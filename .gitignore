@@ -1,0 +1,31 @@
+# Dépendances
+node_modules/
+dist/
+.next/
+
+# Variables d'environnement — NE JAMAIS COMMITTER
+.env
+.env.local
+.env.production
+.env.staging
+
+# Logs
+*.log
+npm-debug.log*
+logs/
+
+# Docker volumes locaux
+pgdata/
+redis-data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/settings.json
+
+# Build
+build/
+coverage/

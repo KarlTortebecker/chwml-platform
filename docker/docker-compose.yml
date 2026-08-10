@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+
+  # ── PostgreSQL 15 + PostGIS ──────────────────────────────────────────────────
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: chwml_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       chwml_dev
+      POSTGRES_USER:     chwml
+      POSTGRES_PASSWORD: chwml_dev_secret
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U chwml -d chwml_dev']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis ─────────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: chwml_redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ── NestJS API ────────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: ../backend
+      target: development
+    container_name: chwml_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://chwml:chwml_dev_secret@postgres:5432/chwml_dev
+      REDIS_URL:    redis://redis:6379
+      JWT_SECRET:   dev_jwt_secret_32_chars_minimum_change_in_prod
+      NODE_ENV:     development
+      PORT:         3000
+      API_PREFIX:   api/v1
+      CORS_ORIGINS: 'http://localhost:5173'
+    ports:
+      - '3000:3000'
+    volumes:
+      - ../backend:/app
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: npm run start:dev
+
+volumes:
+  pgdata:

@@ -103,7 +103,7 @@ export function DashboardPage() {
                   <Statistic
                     title={<span style={{ color: '#6b7280', fontSize: 13 }}>{kpi.title}</span>}
                     value={kpi.value}
-                    valueStyle={{ color: '#111827', fontSize: 28, fontWeight: 700 }}
+                    styles={{ content: { color: '#111827', fontSize: 28, fontWeight: 700 } }}
                   />
                 </div>
               ) : (

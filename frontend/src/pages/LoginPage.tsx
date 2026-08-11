@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Form, Input, Button, Alert, Typography } from 'antd';
-import { LockOutlined, MailOutlined } from '@ant-design/icons';
+import { Form, Input, Button, Typography } from 'antd';
+import { LockOutlined, MailOutlined, GlobalOutlined, TeamOutlined, BankOutlined } from '@ant-design/icons';
 import { useAuthStore } from '../store/auth.store';
 
 const { Title, Text } = Typography;
+
+const stats = [
+  { icon: <GlobalOutlined />, label: '10 Régions', sub: 'Couverture nationale' },
+  { icon: <TeamOutlined />,   label: '31 887 ASCp', sub: 'Agents enregistrés' },
+  { icon: <BankOutlined />,   label: 'CHAI Cameroun', sub: 'MINSANTE-DOSTS' },
+];
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -25,95 +31,148 @@ export function LoginPage() {
     <div style={{
       minHeight: '100vh',
       display: 'flex',
-      background: 'linear-gradient(135deg, #0d4f3c 0%, #1a7a5e 50%, #0d4f3c 100%)',
+      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
     }}>
-      {/* Left panel — branding */}
+      {/* ── Left — branding ─────────────────────────────────────────── */}
       <div style={{
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'center',
-        padding: '60px',
+        justifyContent: 'space-between',
+        padding: '52px 56px',
+        background: 'linear-gradient(160deg, #0b3d2e 0%, #1a6b4f 55%, #0f5240 100%)',
         color: '#fff',
+        position: 'relative',
+        overflow: 'hidden',
       }}>
-        <div style={{ marginBottom: 48 }}>
+        {/* Decorative circle */}
+        <div style={{
+          position: 'absolute', bottom: -120, right: -80,
+          width: 380, height: 380, borderRadius: '50%',
+          background: 'rgba(255,255,255,0.04)',
+          pointerEvents: 'none',
+        }} />
+        <div style={{
+          position: 'absolute', top: -60, right: 60,
+          width: 200, height: 200, borderRadius: '50%',
+          background: 'rgba(255,255,255,0.03)',
+          pointerEvents: 'none',
+        }} />
+
+        {/* Logo */}
+        <div>
           <div style={{
-            width: 56, height: 56, borderRadius: 14,
-            background: 'rgba(255,255,255,0.15)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 28, marginBottom: 24,
-          }}>🏥</div>
-          <Title level={1} style={{ color: '#fff', margin: 0, fontSize: 36, fontWeight: 700 }}>
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            width: 48, height: 48, borderRadius: 12,
+            background: 'rgba(255,255,255,0.12)',
+            fontSize: 22, marginBottom: 28,
+            border: '1px solid rgba(255,255,255,0.15)',
+          }}>
+            ⚕
+          </div>
+          <Title level={1} style={{
+            color: '#fff', margin: '0 0 6px',
+            fontSize: 40, fontWeight: 800, letterSpacing: '-0.5px', lineHeight: 1,
+          }}>
             CHWML
           </Title>
-          <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: 16 }}>
+          <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 15, letterSpacing: '0.01em' }}>
             Community Health Worker Master List
           </Text>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {[
-            { icon: '📍', label: '10 Régions', sub: 'Couverture nationale' },
-            { icon: '👥', label: '31 887 ASCp', sub: 'Agents enregistrés' },
-            { icon: '🏗️', label: 'CHAI Cameroun', sub: 'MINSANTE-DOSTS' },
-          ].map((item) => (
-            <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        {/* Stats */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {stats.map((s) => (
+            <div key={s.label} style={{
+              display: 'flex', alignItems: 'center', gap: 16,
+              background: 'rgba(255,255,255,0.07)',
+              border: '1px solid rgba(255,255,255,0.1)',
+              borderRadius: 12, padding: '14px 18px',
+            }}>
               <div style={{
-                width: 44, height: 44, borderRadius: 10,
+                width: 38, height: 38, borderRadius: 9,
                 background: 'rgba(255,255,255,0.12)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 20, flexShrink: 0,
-              }}>{item.icon}</div>
+                fontSize: 17, color: 'rgba(255,255,255,0.85)', flexShrink: 0,
+              }}>
+                {s.icon}
+              </div>
               <div>
-                <div style={{ color: '#fff', fontWeight: 600 }}>{item.label}</div>
-                <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>{item.sub}</div>
+                <div style={{ color: '#fff', fontWeight: 700, fontSize: 15, lineHeight: 1.2 }}>{s.label}</div>
+                <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, marginTop: 2 }}>{s.sub}</div>
               </div>
             </div>
           ))}
         </div>
+
+        {/* Footer */}
+        <Text style={{ color: 'rgba(255,255,255,0.3)', fontSize: 11 }}>
+          SNT Partners × CHAI Cameroun © 2026
+        </Text>
       </div>
 
-      {/* Right panel — login form */}
+      {/* ── Right — form ────────────────────────────────────────────── */}
       <div style={{
-        width: 460,
-        background: '#fff',
+        width: 480,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
-        padding: '60px 48px',
-        boxShadow: '-8px 0 40px rgba(0,0,0,0.15)',
+        padding: '60px 52px',
+        background: '#fff',
       }}>
-        <Title level={2} style={{ margin: '0 0 8px', color: '#0d4f3c' }}>Connexion</Title>
-        <Text style={{ color: '#6b7280', marginBottom: 36, display: 'block' }}>
-          Accédez à votre espace CHWML
-        </Text>
+        <div style={{ marginBottom: 36 }}>
+          <Title level={2} style={{ margin: '0 0 8px', color: '#0b3d2e', fontWeight: 800, fontSize: 28 }}>
+            Connexion
+          </Title>
+          <Text style={{ color: '#6b7280', fontSize: 14 }}>
+            Accédez à votre espace CHWML
+          </Text>
+        </div>
 
-        {error && (
-          <Alert message={error} type="error" showIcon style={{ marginBottom: 24, borderRadius: 8 }} />
-        )}
-
-        <Form layout="vertical" onFinish={onFinish} size="large">
+        <Form layout="vertical" onFinish={onFinish} size="large" requiredMark={false}>
           <Form.Item
             name="email"
             rules={[{ required: true, type: 'email', message: 'Email requis' }]}
+            style={{ marginBottom: 14 }}
           >
             <Input
-              prefix={<MailOutlined style={{ color: '#9ca3af' }} />}
+              prefix={<MailOutlined style={{ color: '#9ca3af', marginRight: 4 }} />}
               placeholder="Email"
-              style={{ borderRadius: 8 }}
+              style={{
+                borderRadius: 10, height: 48,
+                border: '1.5px solid #e5e7eb',
+                fontSize: 14,
+              }}
             />
           </Form.Item>
 
           <Form.Item
             name="password"
             rules={[{ required: true, message: 'Mot de passe requis' }]}
+            style={{ marginBottom: 24 }}
           >
             <Input.Password
-              prefix={<LockOutlined style={{ color: '#9ca3af' }} />}
+              prefix={<LockOutlined style={{ color: '#9ca3af', marginRight: 4 }} />}
               placeholder="Mot de passe"
-              style={{ borderRadius: 8 }}
+              style={{
+                borderRadius: 10, height: 48,
+                border: '1.5px solid #e5e7eb',
+                fontSize: 14,
+              }}
             />
           </Form.Item>
+
+          {error && (
+            <div style={{
+              background: '#fef2f2', border: '1px solid #fecaca',
+              borderRadius: 10, padding: '10px 14px',
+              color: '#dc2626', fontSize: 13, marginBottom: 16,
+              display: 'flex', alignItems: 'center', gap: 8,
+            }}>
+              <span>⚠</span> {error}
+            </div>
+          )}
 
           <Button
             type="primary"
@@ -121,19 +180,25 @@ export function LoginPage() {
             loading={isLoading}
             block
             style={{
-              height: 46, borderRadius: 8, marginTop: 8,
-              background: '#0d4f3c', borderColor: '#0d4f3c',
-              fontWeight: 600, fontSize: 15,
+              height: 48, borderRadius: 10,
+              background: '#0b3d2e', borderColor: '#0b3d2e',
+              fontWeight: 700, fontSize: 15, letterSpacing: '0.01em',
+              boxShadow: '0 4px 14px rgba(11,61,46,0.35)',
             }}
           >
-            Se connecter
+            {isLoading ? 'Connexion…' : 'Se connecter'}
           </Button>
         </Form>
 
-        <Text style={{ color: '#9ca3af', fontSize: 12, marginTop: 40, textAlign: 'center', display: 'block' }}>
-          SNT Partners × CHAI Cameroun — MINSANTE-DOSTS<br />
-          © 2026 Plateforme CHWML
-        </Text>
+        <div style={{
+          marginTop: 'auto', paddingTop: 40,
+          borderTop: '1px solid #f3f4f6',
+          textAlign: 'center',
+        }}>
+          <Text style={{ color: '#d1d5db', fontSize: 11 }}>
+            MINSANTE-DOSTS · Plateforme Nationale CHWML · 2026
+          </Text>
+        </div>
       </div>
     </div>
   );

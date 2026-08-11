@@ -1,6 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { UsersModule } from './users/users.module';
+import { AuthModule } from './auth/auth.module';
+import { AgentsModule } from './agents/agents.module';
 
 @Module({
   imports: [
@@ -15,10 +18,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         logging: cfg.get('NODE_ENV') === 'development',
       }),
     }),
-    // AuthModule,
-    // AgentsModule,
-    // UsersModule,
-    // GeoModule,
+    UsersModule,
+    AuthModule,
+    AgentsModule,
   ],
 })
 export class AppModule {}

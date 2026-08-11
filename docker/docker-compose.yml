@@ -46,7 +46,7 @@ services:
       NODE_ENV:     development
       PORT:         3000
       API_PREFIX:   api/v1
-      CORS_ORIGINS: 'http://localhost:5173'
+      CORS_ORIGINS: 'http://localhost:5173,http://localhost:5174'
     ports:
       - '3000:3000'
     volumes:

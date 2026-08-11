@@ -35,7 +35,7 @@ export function LoginPage() {
     }}>
       {/* ── Left — branding ─────────────────────────────────────────── */}
       <div style={{
-        flex: 1,
+        flex: '0 0 58%',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -114,7 +114,7 @@ export function LoginPage() {
 
       {/* ── Right — form ────────────────────────────────────────────── */}
       <div style={{
-        width: 480,
+        flex: '0 0 42%',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',

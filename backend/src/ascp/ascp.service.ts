@@ -1,0 +1,129 @@
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
+import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
+import { Repository, ILike, DataSource } from 'typeorm';
+import { Ascp, StatutASC } from './entities/ascp.entity';
+import { CreateAscpDto } from './dto/create-ascp.dto';
+import { QueryAscpDto } from './dto/query-ascp.dto';
+
+@Injectable()
+export class AscpService {
+  constructor(
+    @InjectRepository(Ascp)
+    private readonly repo: Repository<Ascp>,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
+  ) {}
+
+  async create(dto: CreateAscpDto, creeParId: string): Promise<Ascp> {
+    if (dto.numeroCNI) {
+      const exists = await this.repo.findOne({
+        where: { numeroCNI: dto.numeroCNI },
+      });
+      if (exists)
+        throw new ConflictException(
+          'Numéro de CNI déjà enregistré pour un autre ASCp',
+        );
+    }
+
+    const ascp = this.repo.create({ ...dto, creeParId });
+    await this.repo.save(ascp);
+
+    // Identifiant unique national (§10) : généré après insertion via la
+    // séquence Postgres dédiée plutôt qu'en mémoire applicative, pour
+    // garantir l'unicité sous écritures concurrentes (voir migration
+    // InitExtensionsAndSequences et docs/analyse-technique-modele-domaine-ASCp.md §5).
+    ascp.codeAscp = await this.genererCodeAscp();
+    return this.repo.save(ascp);
+  }
+
+  private async genererCodeAscp(): Promise<string> {
+    const [{ nextval }] = await this.dataSource.query<{ nextval: string }[]>(
+      "SELECT nextval('ascp_code_seq')::text AS nextval",
+    );
+    const annee = new Date().getFullYear();
+    return `ASCP-${annee}-${nextval.padStart(6, '0')}`;
+  }
+
+  async findAll(query: QueryAscpDto) {
+    const { search, structureRattachementActuelleId, statut, page, limit } =
+      query;
+    const where: any[] = [];
+
+    const base: Record<string, any> = {};
+    if (structureRattachementActuelleId)
+      base.structureRattachementActuelleId = structureRattachementActuelleId;
+    if (statut) base.statutFonctionnel = statut;
+
+    if (search) {
+      where.push({ ...base, nomComplet: ILike(`%${search}%`) });
+      where.push({ ...base, prenom: ILike(`%${search}%`) });
+      where.push({ ...base, codeAscp: ILike(`%${search}%`) });
+    } else {
+      where.push(base);
+    }
+
+    const [data, total] = await this.repo.findAndCount({
+      where,
+      order: { createdAt: 'DESC' },
+      skip: ((page ?? 1) - 1) * (limit ?? 20),
+      take: limit ?? 20,
+    });
+
+    return {
+      data,
+      total,
+      page: page ?? 1,
+      limit: limit ?? 20,
+      pages: Math.ceil(total / (limit ?? 20)),
+    };
+  }
+
+  async findOne(id: string): Promise<Ascp> {
+    const ascp = await this.repo.findOne({ where: { id } });
+    if (!ascp) throw new NotFoundException('ASCp introuvable');
+    return ascp;
+  }
+
+  async update(
+    id: string,
+    dto: Partial<CreateAscpDto>,
+    valideParId: string,
+  ): Promise<Ascp> {
+    const ascp = await this.findOne(id);
+    Object.assign(ascp, dto, { valideParId });
+    return this.repo.save(ascp);
+  }
+
+  /**
+   * Change le statut fonctionnel avec date d'effet (§6.5). Le cycle de vie
+   * ne prévoit pas de suppression physique — un ASCp inactif ou décédé reste
+   * consultable dans l'historique.
+   */
+  async changerStatut(
+    id: string,
+    statut: StatutASC,
+    dateEffet: string,
+    valideParId: string,
+  ): Promise<Ascp> {
+    const ascp = await this.findOne(id);
+    ascp.statutFonctionnel = statut;
+    ascp.dateEffetStatut = dateEffet;
+    ascp.valideParId = valideParId;
+    return this.repo.save(ascp);
+  }
+
+  async stats() {
+    const total = await this.repo.count();
+    const actifs = await this.repo.count({
+      where: { statutFonctionnel: StatutASC.ACTIF },
+    });
+    // Ventilation géographique (région/district) reportée : nécessite de
+    // remonter la hiérarchie Localite depuis adresse.quartierId — voir
+    // recommandation ltree, docs/analyse-technique-modele-domaine-ASCp.md §5.
+    return { total, actifs, inactifs: total - actifs };
+  }
+}

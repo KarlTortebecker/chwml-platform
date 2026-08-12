@@ -3,7 +3,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
-import { AgentsModule } from './agents/agents.module';
+import { GeographieModule } from './geographie/geographie.module';
+import { ReferentielsModule } from './referentiels/referentiels.module';
+import { AscpModule } from './ascp/ascp.module';
+import { GouvernanceModule } from './gouvernance/gouvernance.module';
 
 @Module({
   imports: [
@@ -20,7 +23,10 @@ import { AgentsModule } from './agents/agents.module';
     }),
     UsersModule,
     AuthModule,
-    AgentsModule,
+    GeographieModule,
+    ReferentielsModule,
+    AscpModule,
+    GouvernanceModule,
   ],
 })
 export class AppModule {}

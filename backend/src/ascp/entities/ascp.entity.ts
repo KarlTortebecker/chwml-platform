@@ -1,0 +1,179 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
+import { User } from '../../users/entities/user.entity';
+import { StructureSanitaire } from '../../geographie/entities/structure-sanitaire.entity';
+import { Adresse } from './adresse.embeddable';
+import { BackgroundProfessionnel } from './background-professionnel.embeddable';
+import { CategorieAscp } from './categorie-ascp.entity';
+import { Affectation } from './affectation.entity';
+
+// Cahier des charges §9, champ 8 — valeurs fermées
+export enum Sexe {
+  MASCULIN = 'MASCULIN',
+  FEMININ = 'FEMININ',
+}
+
+// §9, champ 16
+export enum StatutMatrimonial {
+  CELIBATAIRE = 'CELIBATAIRE',
+  MARIE = 'MARIE',
+  MARIAGE_COUTUMIER = 'MARIAGE_COUTUMIER',
+  UNION_LIBRE = 'UNION_LIBRE',
+  DIVORCE = 'DIVORCE',
+  SEPARE = 'SEPARE',
+  VEUF = 'VEUF',
+}
+
+// §9, champ 18
+export enum ConditionPhysique {
+  NORMAL = 'NORMAL',
+  HANDICAPE = 'HANDICAPE',
+}
+
+// §6.5 : « suivre l'évolution du statut des ASCp (actif, inactif, décédé) »
+export enum StatutASC {
+  ACTIF = 'ACTIF',
+  INACTIF = 'INACTIF',
+  DECEDE = 'DECEDE',
+}
+
+/**
+ * Agent de Santé Communautaire polyvalent — agrégat racine du registre
+ * CHWML (§9 section I du cahier des charges). Les sections II à V du
+ * formulaire (localisation, background pro, formation, suivi/financement)
+ * sont réparties sur les entités liées ci-dessous plutôt que sur des colonnes
+ * à plat, voir docs/analyse-technique-modele-domaine-ASCp.md.
+ *
+ * `codeAscp` est le numéro d'identifiant unique national exigé par le §10
+ * (« générer et attribuer un identifiant unique ASC selon une règle
+ * paramétrable, et empêcher les doublons »). Il est renseigné après
+ * insertion par le service, via la séquence Postgres `ascp_code_seq`
+ * (voir migration InitExtensionsAndSequences) — pas par TypeORM directement.
+ */
+@Entity('ascp')
+export class Ascp {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Index({ unique: true, where: '"codeAscp" IS NOT NULL' })
+  @Column({ nullable: true })
+  codeAscp: string;
+
+  @Column({ nullable: true })
+  numeroMinfi: string;
+
+  @Index({ unique: true, where: '"numeroCNI" IS NOT NULL' })
+  @Column({ nullable: true })
+  numeroCNI: string;
+
+  @Column({ type: 'date', nullable: true })
+  dateDelivranceCNI: string | null;
+
+  @Column()
+  nomComplet: string;
+
+  @Column({ nullable: true })
+  prenom: string;
+
+  @Column({ nullable: true })
+  petitNomLocal: string;
+
+  @Column({ type: 'date', nullable: true })
+  dateNaissance: string | null;
+
+  @Column({ type: 'enum', enum: Sexe, nullable: true })
+  sexe: Sexe | null;
+
+  @Column({ nullable: true })
+  telephone: string;
+
+  @Column({ nullable: true })
+  telephoneSecondaire: string;
+
+  @Column({ nullable: true })
+  email: string;
+
+  @Column({ nullable: true })
+  villeNaissance: string;
+
+  @Column({ nullable: true })
+  regionNaissance: string;
+
+  @Column({ nullable: true })
+  nomMere: string;
+
+  @Column({ nullable: true })
+  regionOrigineDuPere: string;
+
+  @Column({ type: 'enum', enum: StatutMatrimonial, nullable: true })
+  statutMatrimonial: StatutMatrimonial | null;
+
+  @Column({ type: 'int', nullable: true })
+  nombreEnfants: number | null;
+
+  @Column({ type: 'enum', enum: ConditionPhysique, nullable: true })
+  conditionPhysique: ConditionPhysique | null;
+
+  @Column({ nullable: true })
+  photoUrl: string; // référence vers un stockage objet — pas de blob en base (recommandation DBA)
+
+  @Column({ type: 'enum', enum: StatutASC, default: StatutASC.ACTIF })
+  statutFonctionnel: StatutASC;
+
+  @Column({ type: 'date', nullable: true })
+  dateEffetStatut: string | null;
+
+  @Column(() => Adresse, { prefix: false })
+  adresse: Adresse;
+
+  @Column(() => BackgroundProfessionnel, { prefix: false })
+  backgroundProfessionnel: BackgroundProfessionnel;
+
+  @Column({ type: 'uuid', nullable: true })
+  structureRattachementActuelleId: string | null;
+
+  @ManyToOne(() => StructureSanitaire, { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'structureRattachementActuelleId' })
+  structureRattachementActuelle: StructureSanitaire | null;
+  // FOSA courante dénormalisée pour la lecture rapide (recherche/dashboard) ;
+  // l'historique complet des rattachements vit dans Affectation.
+
+  @OneToMany(() => CategorieAscp, (categorie) => categorie.ascp)
+  categories: CategorieAscp[];
+
+  @OneToMany(() => Affectation, (affectation) => affectation.ascp)
+  affectations: Affectation[];
+
+  @Column({ type: 'uuid', nullable: true })
+  creeParId: string | null;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'creeParId' })
+  creePar: User | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  valideParId: string | null;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'valideParId' })
+  validePar: User | null;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+
+  // TODO(sécurité) : chiffrement colonne (pgcrypto) sur numeroCNI et
+  // telephone — voir docs/analyse-technique-modele-domaine-ASCp.md §5.
+  // Reporté : demande une décision de gestion de clé avant implémentation.
+}

@@ -4,7 +4,7 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
-import { User } from '../users/entities/user.entity';
+import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -19,8 +19,8 @@ export class AuthController {
   @Get('me')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  me(@CurrentUser() user: User) {
-    const { passwordHash: _, ...result } = user;
+  me(@CurrentUser() user: AuthenticatedUser) {
+    const { passwordHash: _passwordHash, ...result } = user;
     return result;
   }
 }

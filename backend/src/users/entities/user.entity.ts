@@ -2,10 +2,11 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
+  OneToMany,
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Role } from '../../common/enums/role.enum';
+import { UserRoleAssignment } from '../../acces/entities/user-role-assignment.entity';
 
 @Entity('users')
 export class User {
@@ -24,8 +25,11 @@ export class User {
   @Column()
   prenom: string;
 
-  @Column({ type: 'enum', enum: Role, array: true, default: [Role.LECTEUR] })
-  roles: Role[];
+  // Remplace l'ancien `roles: Role[]` (enum array) — voir
+  // acces/entities/user-role-assignment.entity.ts et
+  // docs/analyse-technique-modele-domaine-ASCp.md, RBAC.
+  @OneToMany(() => UserRoleAssignment, (assignment) => assignment.user)
+  roleAssignments: UserRoleAssignment[];
 
   @Column({ default: true })
   actif: boolean;

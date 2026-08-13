@@ -1,6 +1,11 @@
-import { IsEmail, IsString, MinLength, IsEnum, IsArray, IsOptional } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  MinLength,
+  IsUUID,
+  IsOptional,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Role } from '../../common/enums/role.enum';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'karlin@sntpartners.cm' })
@@ -20,9 +25,16 @@ export class CreateUserDto {
   @IsString()
   prenom: string;
 
-  @ApiPropertyOptional({ enum: Role, isArray: true })
+  // Affectation de rôle initiale optionnelle, en une seule requête. Le
+  // compte est de toute façon utilisable sans rôle (accès minimal, menu
+  // vide) — les rôles s'ajoutent/se révoquent ensuite via
+  // POST/DELETE /acces/affectations.
+  @ApiPropertyOptional({
+    description: 'Rôle à affecter immédiatement au compte créé',
+  })
   @IsOptional()
-  @IsArray()
-  @IsEnum(Role, { each: true })
-  roles?: Role[];
+  @IsUUID()
+  roleId?: string;
+
+  @ApiPropertyOptional() @IsOptional() @IsUUID() perimetreLocaliteId?: string;
 }

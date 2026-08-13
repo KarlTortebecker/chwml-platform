@@ -10,52 +10,52 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../common/guards/roles.guard';
-import { Roles } from '../common/decorators/roles.decorator';
+import { PermissionsGuard } from '../acces/guards/permissions.guard';
+import { RequirePermissions } from '../acces/decorators/require-permissions.decorator';
+import { PERMISSIONS } from '../acces/constants/permissions.constants';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
-import { Role } from '../common/enums/role.enum';
-import { User } from '../users/entities/user.entity';
+import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 import { AscpService } from './ascp.service';
 import { CreateAscpDto } from './dto/create-ascp.dto';
 import { QueryAscpDto } from './dto/query-ascp.dto';
 
 @ApiTags('ascp')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('ascp')
 export class AscpController {
   constructor(private readonly ascpService: AscpService) {}
 
   @Post()
-  @Roles(Role.ADMIN, Role.AGENT_SAISIE)
-  create(@Body() dto: CreateAscpDto, @CurrentUser() user: User) {
+  @RequirePermissions(PERMISSIONS.ASCP_CREATE)
+  create(@Body() dto: CreateAscpDto, @CurrentUser() user: AuthenticatedUser) {
     return this.ascpService.create(dto, user.id);
   }
 
   @Get()
-  @Roles(Role.ADMIN, Role.SUPERVISEUR, Role.AGENT_SAISIE, Role.LECTEUR)
+  @RequirePermissions(PERMISSIONS.ASCP_READ)
   findAll(@Query() query: QueryAscpDto) {
     return this.ascpService.findAll(query);
   }
 
   @Get('stats')
-  @Roles(Role.ADMIN, Role.SUPERVISEUR)
+  @RequirePermissions(PERMISSIONS.ASCP_STATS_READ)
   stats() {
     return this.ascpService.stats();
   }
 
   @Get(':id')
-  @Roles(Role.ADMIN, Role.SUPERVISEUR, Role.AGENT_SAISIE, Role.LECTEUR)
+  @RequirePermissions(PERMISSIONS.ASCP_READ)
   findOne(@Param('id') id: string) {
     return this.ascpService.findOne(id);
   }
 
   @Patch(':id')
-  @Roles(Role.ADMIN, Role.AGENT_SAISIE)
+  @RequirePermissions(PERMISSIONS.ASCP_UPDATE)
   update(
     @Param('id') id: string,
     @Body() dto: Partial<CreateAscpDto>,
-    @CurrentUser() user: User,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.ascpService.update(id, dto, user.id);
   }

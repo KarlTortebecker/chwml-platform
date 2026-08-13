@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
+import { AccesModule } from './acces/acces.module';
 import { GeographieModule } from './geographie/geographie.module';
 import { ReferentielsModule } from './referentiels/referentiels.module';
 import { AscpModule } from './ascp/ascp.module';
@@ -21,6 +22,7 @@ import { GouvernanceModule } from './gouvernance/gouvernance.module';
         logging: cfg.get('NODE_ENV') === 'development',
       }),
     }),
+    AccesModule,
     UsersModule,
     AuthModule,
     GeographieModule,

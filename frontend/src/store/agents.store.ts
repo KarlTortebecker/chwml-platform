@@ -54,8 +54,12 @@ export const useAgentsStore = create<AgentsState>((set) => ({
 
   fetchAgents: async (params = {}) => {
     set({ isLoading: true });
-    const { data } = await api.get('/ascp', { params });
-    set({ page: data, isLoading: false });
+    try {
+      const { data } = await api.get('/ascp', { params });
+      set({ page: data, isLoading: false });
+    } catch {
+      set({ isLoading: false });
+    }
   },
 
   fetchStats: async () => {

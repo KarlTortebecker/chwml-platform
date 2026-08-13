@@ -8,6 +8,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { AgentsListPage } from './pages/AgentsListPage';
 import { AgentDetailPage } from './pages/AgentDetailPage';
 import { AgentFormPage } from './pages/AgentFormPage';
+import { UsersListPage } from './pages/UsersListPage';
 
 const theme = {
   token: {
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="agents/new" element={<AgentFormPage />} />
             <Route path="agents/:id/edit" element={<AgentFormPage />} />
             <Route path="agents/:id" element={<AgentDetailPage />} />
+            <Route path="utilisateurs" element={<UsersListPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

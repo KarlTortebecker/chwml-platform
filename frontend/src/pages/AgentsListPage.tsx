@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Table, Input, Select, Button, Tag, Space, Typography, Card, Row, Col, Tooltip,
@@ -22,15 +22,27 @@ export function AgentsListPage() {
   const canEdit = hasRole('ADMIN_NATIONAL') || hasRole('EQUIPE_CADRE_DISTRICT') || hasRole('ADMIN') || hasRole('AGENT_SAISIE');
 
   const [filters, setFilters] = useState<Record<string, string>>({});
+  const [searchText, setSearchText] = useState('');
+  // Ref pour éviter stale closure dans l'effet debounce
+  const filtersRef = useRef(filters);
+  useEffect(() => { filtersRef.current = filters; }, [filters]);
 
   useEffect(() => {
-    fetchAgents({ ...filters, limit: 20, page: 1 });
-  }, []);
+    fetchAgents({ limit: 20, page: 1 });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Debounce : attend 350 ms après la dernière frappe avant d'envoyer la requête
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchAgents({ ...filtersRef.current, search: searchText, limit: 20, page: 1 });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchText, fetchAgents]);
 
   const applyFilters = (newFilters: Record<string, string>) => {
     const merged = { ...filters, ...newFilters };
     setFilters(merged);
-    fetchAgents({ ...merged, limit: 20, page: 1 });
+    fetchAgents({ ...merged, search: searchText, limit: 20, page: 1 });
   };
 
   const columns: ColumnsType<Ascp> = [
@@ -127,7 +139,8 @@ export function AgentsListPage() {
               prefix={<SearchOutlined style={{ color: '#9ca3af' }} />}
               allowClear
               style={{ borderRadius: 8 }}
-              onChange={(e) => applyFilters({ search: e.target.value })}
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
             />
           </Col>
           <Col xs={12} sm={8} lg={5}>

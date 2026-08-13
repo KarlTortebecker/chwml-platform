@@ -14,7 +14,7 @@ import { PermissionsGuard } from '../acces/guards/permissions.guard';
 import { RequirePermissions } from '../acces/decorators/require-permissions.decorator';
 import { PERMISSIONS } from '../acces/constants/permissions.constants';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
-import { AuthenticatedUser } from '../acces/types/authenticated-user.type';
+import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';

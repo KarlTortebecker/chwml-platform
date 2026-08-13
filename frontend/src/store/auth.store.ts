@@ -1,7 +1,15 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
 
-export type Role = 'ADMIN' | 'SUPERVISEUR' | 'AGENT_SAISIE' | 'LECTEUR';
+export type Role =
+  | 'ADMIN_NATIONAL'
+  | 'POINT_FOCAL_REGIONAL'
+  | 'EQUIPE_CADRE_DISTRICT'
+  | 'RESPONSABLE_FOSA'
+  | 'PARTENAIRE_TECHNIQUE'
+  | 'UNITE_SIS_AUDIT'
+  // legacy (Sprint S1 — garde la compatibilité avec les anciens tokens stockés)
+  | 'ADMIN' | 'SUPERVISEUR' | 'AGENT_SAISIE' | 'LECTEUR';
 
 export interface AuthUser {
   id: string;

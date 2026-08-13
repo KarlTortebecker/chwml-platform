@@ -83,7 +83,10 @@ export class AscpService {
   }
 
   async findOne(id: string): Promise<Ascp> {
-    const ascp = await this.repo.findOne({ where: { id } });
+    const ascp = await this.repo.findOne({
+      where: { id },
+      relations: ['structureRattachementActuelle'],
+    });
     if (!ascp) throw new NotFoundException('ASCp introuvable');
     return ascp;
   }

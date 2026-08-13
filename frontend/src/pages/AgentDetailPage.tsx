@@ -1,63 +1,96 @@
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Descriptions, Tag, Button, Typography, Card, Row, Col, Skeleton, Divider, Space,
+  Descriptions, Tag, Button, Typography, Card, Row, Col, Skeleton, Space, Divider,
 } from 'antd';
 import { ArrowLeftOutlined, EditOutlined } from '@ant-design/icons';
-import { useAgentsStore } from '../store/agents.store';
+import { useAgentsStore, type Ascp } from '../store/agents.store';
 import { useAuthStore } from '../store/auth.store';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
 
-export function AgentDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const { selected, fetchOne } = useAgentsStore();
-  const { hasRole } = useAuthStore();
-  const canEdit = hasRole('ADMIN') || hasRole('AGENT_SAISIE');
+const dash = '—';
+const fmt = (d?: string | null) => d ? dayjs(d).format('DD/MM/YYYY') : dash;
 
-  useEffect(() => { if (id) fetchOne(id); }, [id]);
+const STATUT_COLORS: Record<string, string> = {
+  ACTIF: 'green', INACTIF: 'orange', DECEDE: 'red',
+};
+const STATUT_MATRIMONIAL_LABELS: Record<string, string> = {
+  CELIBATAIRE: 'Célibataire', MARIE: 'Marié(e)', MARIAGE_COUTUMIER: 'Mariage coutumier',
+  UNION_LIBRE: 'Union libre', DIVORCE: 'Divorcé(e)', SEPARE: 'Séparé(e)', VEUF: 'Veuf/Veuve',
+};
+const NIVEAU_LABELS: Record<string, string> = {
+  NON_SCOLARISE: 'Non scolarisé', CEPE: 'CEPE', BEPC: 'BEPC', PROBATOIRE: 'Probatoire',
+  BACCALAUREAT: 'Baccalauréat', BTS: 'BTS', LICENCE: 'Licence', MAITRISE: 'Maîtrise',
+  DOCTORAT: 'Doctorat',
+};
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const a = selected as any;
-
-  const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
     <Card
-      title={<span style={{ fontWeight: 600, color: '#0d4f3c' }}>{title}</span>}
+      title={<span style={{ fontWeight: 600, color: '#0d4f3c', fontSize: 14 }}>{title}</span>}
       style={{ borderRadius: 12, border: '1px solid #f3f4f6', marginBottom: 16 }}
+      styles={{ body: { padding: '16px 20px' } }}
     >
       {children}
     </Card>
   );
+}
 
-  if (!a) return (
-    <div style={{ paddingBottom: 40 }}>
-      <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/agents')} style={{ marginBottom: 20 }}>
-        Retour
-      </Button>
-      <Skeleton active />
-    </div>
-  );
+const descProps = {
+  column: 2 as const,
+  size: 'small' as const,
+  labelStyle: { color: '#6b7280', fontWeight: 500, fontSize: 12 },
+  contentStyle: { fontSize: 13 },
+};
+
+export function AgentDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { selected, isLoading, fetchOne } = useAgentsStore();
+  const { hasRole } = useAuthStore();
+  const canEdit = hasRole('ADMIN_NATIONAL') || hasRole('ADMIN') || hasRole('AGENT_SAISIE');
+
+  useEffect(() => { if (id) fetchOne(id); }, [id]);
+
+  if (isLoading || !selected) {
+    return (
+      <div style={{ paddingBottom: 40 }}>
+        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/agents')} style={{ marginBottom: 20 }}>
+          Retour
+        </Button>
+        <Skeleton active paragraph={{ rows: 8 }} />
+      </div>
+    );
+  }
+
+  // Cast to any for nested objects (adresse, backgroundProfessionnel) returned by API
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const a = selected as any as Ascp & Record<string, any>;
+  const bg = a.backgroundProfessionnel ?? {};
+  const adresse = a.adresse ?? {};
+  const fosa = a.structureRattachementActuelle;
 
   return (
-    <div style={{ paddingBottom: 40 }}>
-      {/* Header */}
+    <div style={{ paddingBottom: 60 }}>
+      {/* ── Header ─────────────────────────────────────────────── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/agents')} />
           <div>
-            <Title level={3} style={{ margin: 0 }}>{a.nomComplet ?? a.prenom}</Title>
-            <Space>
+            <Title level={3} style={{ margin: '0 0 4px' }}>{a.nomComplet}</Title>
+            <Space size={6} wrap>
               {a.codeAscp && (
-                <Text code style={{ fontSize: 13 }}>{a.codeAscp as string}</Text>
+                <Text code style={{ fontSize: 13, color: '#0d4f3c' }}>{a.codeAscp}</Text>
               )}
-              <Tag color={a.statutFonctionnel === 'ACTIF' ? 'green' : a.statutFonctionnel === 'DECEDE' ? 'red' : 'orange'}>
-                {a.statutFonctionnel as string}
+              <Tag color={STATUT_COLORS[a.statutFonctionnel] ?? 'default'} style={{ margin: 0 }}>
+                {a.statutFonctionnel}
               </Tag>
-              <Tag color={a.valide ? 'green' : 'default'}>
-                {a.valide ? '✓ Validée' : 'Brouillon'}
-              </Tag>
+              {a.valide
+                ? <Tag color="green" style={{ margin: 0 }}>✓ Validée</Tag>
+                : <Tag color="default" style={{ margin: 0 }}>Brouillon</Tag>
+              }
             </Space>
           </div>
         </div>
@@ -73,120 +106,135 @@ export function AgentDetailPage() {
       </div>
 
       <Row gutter={16}>
+        {/* ── Colonne principale ────────────────────────────────── */}
         <Col xs={24} lg={16}>
+
           <Section title="1. Identification">
-            <Descriptions column={2} size="small" labelStyle={{ color: '#6b7280', fontWeight: 500 }}>
-              <Descriptions.Item label="Nom">{a.nom}</Descriptions.Item>
-              <Descriptions.Item label="Prénom">{a.prenom}</Descriptions.Item>
-              <Descriptions.Item label="Sexe">{a.sexe ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Date de naissance">
-                {a.dateNaissance ? dayjs(a.dateNaissance).format('DD/MM/YYYY') : '—'}
+            <Descriptions {...descProps}>
+              <Descriptions.Item label="Nom complet" span={2}>{a.nomComplet}</Descriptions.Item>
+              <Descriptions.Item label="Prénom usuel">{a.prenom ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Petit nom local">{a.petitNomLocal ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Sexe">
+                {a.sexe === 'MASCULIN' ? 'Masculin' : a.sexe === 'FEMININ' ? 'Féminin' : dash}
               </Descriptions.Item>
-              <Descriptions.Item label="Lieu de naissance">{a.lieuNaissance ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Statut de vie">{a.statutVie ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Pièce d'identité">
-                {a.typePieceIdentite ? `${a.typePieceIdentite} — ${a.numeroPieceIdentite ?? ''}` : '—'}
+              <Descriptions.Item label="Date de naissance">{fmt(a.dateNaissance)}</Descriptions.Item>
+              <Descriptions.Item label="Ville de naissance">{a.villeNaissance ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Région de naissance">{a.regionNaissance ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Nom de la mère">{a.nomMere ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Région d'origine du père">{a.regionOrigineDuPere ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Statut matrimonial">
+                {a.statutMatrimonial ? (STATUT_MATRIMONIAL_LABELS[a.statutMatrimonial] ?? a.statutMatrimonial) : dash}
               </Descriptions.Item>
-              <Descriptions.Item label="Téléphone">{a.telephone ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Tél. alternatif">{a.telephoneAlternatif ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Email">{a.email ?? '—'}</Descriptions.Item>
+              <Descriptions.Item label="Nombre d'enfants">
+                {a.nombreEnfants != null ? a.nombreEnfants : dash}
+              </Descriptions.Item>
+              <Descriptions.Item label="Condition physique">
+                {a.conditionPhysique === 'HANDICAPE' ? 'Handicapé(e)' : a.conditionPhysique === 'NORMAL' ? 'Normal' : dash}
+              </Descriptions.Item>
+            </Descriptions>
+            <Divider style={{ margin: '12px 0' }} />
+            <Descriptions {...descProps}>
+              <Descriptions.Item label="Téléphone principal">{a.telephone ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Téléphone secondaire">{a.telephoneSecondaire ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Email">{a.email ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Numéro CNI">{a.numeroCNI ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Date délivrance CNI">{fmt(a.dateDelivranceCNI)}</Descriptions.Item>
+              <Descriptions.Item label="N° MINFI / solde">{a.numeroMinfi ?? dash}</Descriptions.Item>
             </Descriptions>
           </Section>
 
           <Section title="2. Localisation géographique">
-            <Descriptions column={2} size="small" labelStyle={{ color: '#6b7280', fontWeight: 500 }}>
-              <Descriptions.Item label="Région">{a.region ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Département">{a.departement ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Arrondissement">{a.arrondissement ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Aire de service">{(a.aireDeService as string) ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Zone de responsabilité" span={2}>{a.zoneDeResponsabilite ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Localité de résidence" span={2}>{a.localiteResidence ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="GPS">
-                {a.latitude && a.longitude ? `${a.latitude}, ${a.longitude}` : '—'}
+            <Descriptions {...descProps}>
+              <Descriptions.Item label="Quartier de domicile" span={2}>
+                {adresse.quartierDomicile ?? dash}
               </Descriptions.Item>
             </Descriptions>
+            <Text type="secondary" style={{ fontSize: 11 }}>
+              La région, le district et l'aire de santé seront disponibles une fois la hiérarchie géographique renseignée.
+            </Text>
           </Section>
 
-          <Section title="3. Formation & qualification">
-            <Descriptions column={2} size="small" labelStyle={{ color: '#6b7280', fontWeight: 500 }}>
-              <Descriptions.Item label="Niveau d'étude">{a.niveauEtude ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Spécialité">{a.specialiteFormation ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Formation initiale">
-                {a.dateFormationInitiale ? dayjs(a.dateFormationInitiale).format('DD/MM/YYYY') : '—'}
+          <Section title="3. Background professionnel">
+            <Descriptions {...descProps}>
+              <Descriptions.Item label="Niveau d'éducation">
+                {bg.niveauScolaire ? (NIVEAU_LABELS[bg.niveauScolaire] ?? bg.niveauScolaire) : dash}
               </Descriptions.Item>
-              <Descriptions.Item label="Structure de formation">{a.structureFormation ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Dernier recyclage">
-                {a.dateDerniereFormation ? dayjs(a.dateDerniereFormation).format('DD/MM/YYYY') : '—'}
-              </Descriptions.Item>
-              <Descriptions.Item label="Thème recyclage">{a.themeDerniereFormation ?? '—'}</Descriptions.Item>
+              <Descriptions.Item label="Profession principale">{bg.professionPrincipale ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Lieu de travail principal">{bg.lieuTravailPrincipal ?? dash}</Descriptions.Item>
+              <Descriptions.Item label="Langue locale principale">{bg.langueLocalePrincipale ?? dash}</Descriptions.Item>
             </Descriptions>
-            <Divider style={{ margin: '12px 0' }} />
-            <Row gutter={8}>
-              {[
-                { key: 'formeEnSMNT', label: 'SMNT' },
-                { key: 'formeEnNutrition', label: 'Nutrition' },
-                { key: 'formeEnPaludisme', label: 'Paludisme' },
-                { key: 'formeEnVIH', label: 'VIH/SIDA' },
-                { key: 'formeEnPF', label: 'Planif. Familiale' },
-                { key: 'formeEnHygiene', label: 'Hygiène' },
-              ].map((f) => (
-                <Col key={f.key}>
-                  <Tag color={a[f.key] ? 'green' : 'default'}>{f.label}</Tag>
-                </Col>
-              ))}
-            </Row>
+            {bg.competencesInformatiques?.length > 0 && (
+              <>
+                <Divider style={{ margin: '10px 0' }} />
+                <div style={{ fontSize: 12, color: '#6b7280', fontWeight: 500, marginBottom: 8 }}>
+                  Compétences informatiques
+                </div>
+                <Space size={4} wrap>
+                  {(bg.competencesInformatiques as string[]).map((c: string) => (
+                    <Tag key={c} color="blue" style={{ fontSize: 11 }}>{c}</Tag>
+                  ))}
+                </Space>
+              </>
+            )}
           </Section>
+
         </Col>
 
+        {/* ── Colonne latérale ──────────────────────────────────── */}
         <Col xs={24} lg={8}>
-          <Section title="4. Statut & affiliation">
-            <Descriptions column={1} size="small" labelStyle={{ color: '#6b7280', fontWeight: 500 }}>
+
+          <Section title="4. Statut fonctionnel">
+            <Descriptions column={1} size="small"
+              labelStyle={{ color: '#6b7280', fontWeight: 500, fontSize: 12 }}
+              contentStyle={{ fontSize: 13 }}
+            >
               <Descriptions.Item label="Statut">
-                <Tag color={a.statutFonctionnel === 'ACTIF' ? 'green' : a.statutFonctionnel === 'DECEDE' ? 'red' : 'orange'}>{a.statutFonctionnel as string}</Tag>
+                <Tag color={STATUT_COLORS[a.statutFonctionnel] ?? 'default'}>{a.statutFonctionnel}</Tag>
               </Descriptions.Item>
-              <Descriptions.Item label="Début de service">
-                {a.dateDebutService ? dayjs(a.dateDebutService).format('DD/MM/YYYY') : '—'}
-              </Descriptions.Item>
-              <Descriptions.Item label="FOSA de rattachement">{a.structureRattachement ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Code DHIS2 FOSA">{a.codeStructureRattachement ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Superviseur">
-                {a.superviseurNom ? `${a.superviseurNom} — ${a.superviseurTelephone ?? ''}` : '—'}
-              </Descriptions.Item>
-              <Descriptions.Item label="Salarié">
-                <Tag color={a.salarie ? 'blue' : 'default'}>{a.salarie ? 'Oui' : 'Non'}</Tag>
-              </Descriptions.Item>
-              {a.salarie && (
-                <Descriptions.Item label="Montant mensuel">{a.montantMensuel ?? '—'}</Descriptions.Item>
-              )}
-              <Descriptions.Item label="Source financement">{a.sourcefinancement ?? '—'}</Descriptions.Item>
+              <Descriptions.Item label="Date d'effet">{fmt(a.dateEffetStatut)}</Descriptions.Item>
             </Descriptions>
           </Section>
 
-          <Section title="5. Outils & performance">
-            <Descriptions column={1} size="small" labelStyle={{ color: '#6b7280', fontWeight: 500 }}>
-              <Descriptions.Item label="Smartphone">
-                <Tag color={a.possedeSmartphone ? 'blue' : 'default'}>{a.possedeSmartphone ? 'Oui' : 'Non'}</Tag>
-              </Descriptions.Item>
-              {a.possedeSmartphone && (
-                <Descriptions.Item label="Application">{a.applicationMobile ?? '—'}</Descriptions.Item>
+          <Section title="5. FOSA de rattachement">
+            <Descriptions column={1} size="small"
+              labelStyle={{ color: '#6b7280', fontWeight: 500, fontSize: 12 }}
+              contentStyle={{ fontSize: 13 }}
+            >
+              {fosa ? (
+                <>
+                  <Descriptions.Item label="Nom">{fosa.nom ?? dash}</Descriptions.Item>
+                  <Descriptions.Item label="Code MFL">{fosa.codeMfl ?? dash}</Descriptions.Item>
+                  <Descriptions.Item label="Niveau">{fosa.niveau ?? dash}</Descriptions.Item>
+                  <Descriptions.Item label="Statut">{fosa.statut ?? dash}</Descriptions.Item>
+                </>
+              ) : (
+                <Descriptions.Item label="FOSA">
+                  <Text type="secondary" style={{ fontSize: 12 }}>Non renseignée</Text>
+                </Descriptions.Item>
               )}
-              <Descriptions.Item label="Kit ASCp">
-                <Tag color={a.possedeKitASBC ? 'blue' : 'default'}>{a.possedeKitASBC ? 'Oui' : 'Non'}</Tag>
-              </Descriptions.Item>
-              <Descriptions.Item label="Ménages enregistrés">{a.nombreMenagesEnregistres ?? 0}</Descriptions.Item>
-              <Descriptions.Item label="Visites à domicile">{a.nombreVisitesDomicile ?? 0}</Descriptions.Item>
-              <Descriptions.Item label="Références FOSA">{a.nombreReferencesFaites ?? 0}</Descriptions.Item>
-              <Descriptions.Item label="Séances CSC/CCC">{a.nombreSedancesCSC ?? 0}</Descriptions.Item>
             </Descriptions>
           </Section>
 
-          <Section title="6. Interopérabilité">
-            <Descriptions column={1} size="small" labelStyle={{ color: '#6b7280', fontWeight: 500 }}>
-              <Descriptions.Item label="UID DHIS2">{a.dhis2Uid ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="ID openIMIS">{a.openImisId ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="ID ISS FOSA">{a.issFosaid ?? '—'}</Descriptions.Item>
+          <Section title="6. Méta-données">
+            <Descriptions column={1} size="small"
+              labelStyle={{ color: '#6b7280', fontWeight: 500, fontSize: 12 }}
+              contentStyle={{ fontSize: 13 }}
+            >
+              <Descriptions.Item label="Créé le">
+                {a.createdAt ? dayjs(a.createdAt).format('DD/MM/YYYY HH:mm') : dash}
+              </Descriptions.Item>
+              <Descriptions.Item label="Modifié le">
+                {a.updatedAt ? dayjs(a.updatedAt).format('DD/MM/YYYY HH:mm') : dash}
+              </Descriptions.Item>
+              <Descriptions.Item label="Fiche">
+                {a.valide
+                  ? <Tag color="green">✓ Validée</Tag>
+                  : <Tag color="default">Brouillon</Tag>
+                }
+              </Descriptions.Item>
             </Descriptions>
           </Section>
+
         </Col>
       </Row>
     </div>

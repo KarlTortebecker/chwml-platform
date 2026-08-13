@@ -12,6 +12,9 @@ export class Adresse {
   @Column({ type: 'uuid', nullable: true, name: 'adresse_quartier_id' })
   quartierId: string | null; // FK logique vers Localite (type QUARTIER) — pas de relation TypeORM sur un embedded
 
+  @Column({ type: 'varchar', nullable: true, name: 'adresse_region' })
+  region: string | null; // dénormalisé pour stats/filtrage avant import MFL complet
+
   @Column({ type: 'varchar', nullable: true, name: 'adresse_quartier_domicile' })
   quartierDomicile: string | null; // libellé en clair, pour affichage/recherche sans jointure
 

@@ -150,6 +150,28 @@ async function seedUsers(roles: Map<RoleCode, Role>) {
       prenom: 'Daniel',
       roleCodes: [RoleCode.ADMIN_NATIONAL, RoleCode.UNITE_SIS_AUDIT],
     },
+    // Comptes de test E2E — rôles spécifiques pour valider les restrictions RBAC
+    {
+      email: 'pfr@chwml.cm',
+      password: 'PFR@CHWML2026!',
+      nom: 'MBARGA',
+      prenom: 'Point Focal Région Centre',
+      roleCodes: [RoleCode.POINT_FOCAL_REGIONAL],
+    },
+    {
+      email: 'ecd@chwml.cm',
+      password: 'ECD@CHWML2026!',
+      nom: 'NKOMO',
+      prenom: 'ECD District Yaoundé',
+      roleCodes: [RoleCode.EQUIPE_CADRE_DISTRICT],
+    },
+    {
+      email: 'partenaire@chwml.cm',
+      password: 'Partner@CHWML2026!',
+      nom: 'UNICEF',
+      prenom: 'Partenaire Technique',
+      roleCodes: [RoleCode.PARTENAIRE_TECHNIQUE],
+    },
   ];
 
   for (const c of comptes) {

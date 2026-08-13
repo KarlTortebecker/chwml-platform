@@ -49,7 +49,7 @@ export class AscpService {
   }
 
   async findAll(query: QueryAscpDto) {
-    const { search, structureRattachementActuelleId, statut, page, limit } =
+    const { search, structureRattachementActuelleId, statut, region, page, limit } =
       query;
     const where: any[] = [];
 
@@ -57,6 +57,7 @@ export class AscpService {
     if (structureRattachementActuelleId)
       base.structureRattachementActuelleId = structureRattachementActuelleId;
     if (statut) base.statutFonctionnel = statut;
+    if (region) base.adresse_region = region;
 
     if (search) {
       where.push({ ...base, nomComplet: ILike(`%${search}%`) });
@@ -106,6 +107,20 @@ export class AscpService {
    * ne prévoit pas de suppression physique — un ASCp inactif ou décédé reste
    * consultable dans l'historique.
    */
+  async valider(id: string, valideParId: string): Promise<Ascp> {
+    const ascp = await this.findOne(id);
+    ascp.valide = true;
+    ascp.valideParId = valideParId;
+    return this.repo.save(ascp);
+  }
+
+  async rejeter(id: string, valideParId: string): Promise<Ascp> {
+    const ascp = await this.findOne(id);
+    ascp.valide = false;
+    ascp.valideParId = valideParId;
+    return this.repo.save(ascp);
+  }
+
   async changerStatut(
     id: string,
     statut: StatutASC,
@@ -124,9 +139,16 @@ export class AscpService {
     const actifs = await this.repo.count({
       where: { statutFonctionnel: StatutASC.ACTIF },
     });
-    // Ventilation géographique (région/district) reportée : nécessite de
-    // remonter la hiérarchie Localite depuis adresse.quartierId — voir
-    // recommandation ltree, docs/analyse-technique-modele-domaine-ASCp.md §5.
-    return { total, actifs, inactifs: total - actifs };
+
+    const parRegionRaw = await this.repo
+      .createQueryBuilder('a')
+      .select('a.adresse_region', 'region')
+      .addSelect('COUNT(*)', 'count')
+      .where('a.adresse_region IS NOT NULL')
+      .groupBy('a.adresse_region')
+      .orderBy('count', 'DESC')
+      .getRawMany<{ region: string; count: string }>();
+
+    return { total, actifs, inactifs: total - actifs, parRegion: parRegionRaw };
   }
 }

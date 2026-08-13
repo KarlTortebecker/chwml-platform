@@ -35,6 +35,7 @@ export default function App() {
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="agents" element={<AgentsListPage />} />
             <Route path="agents/new" element={<AgentFormPage />} />
+            <Route path="agents/:id/edit" element={<AgentFormPage />} />
             <Route path="agents/:id" element={<AgentDetailPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

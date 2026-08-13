@@ -13,6 +13,7 @@ export const PERMISSIONS = {
   ASCP_CREATE: 'ASCP_CREATE',
   ASCP_READ: 'ASCP_READ',
   ASCP_UPDATE: 'ASCP_UPDATE',
+  ASCP_VALIDATE: 'ASCP_VALIDATE',
   ASCP_STATS_READ: 'ASCP_STATS_READ',
   USER_CREATE: 'USER_CREATE',
   USER_READ: 'USER_READ',
@@ -46,6 +47,12 @@ export const PERMISSION_CATALOGUE: {
     ressource: 'ASCP',
     action: TypeAction.UPDATE,
     description: 'Mettre à jour une fiche ASCp (§6.2)',
+  },
+  {
+    code: PERMISSIONS.ASCP_VALIDATE,
+    ressource: 'ASCP',
+    action: TypeAction.UPDATE,
+    description: 'Valider / rejeter une fiche ASCp (§6.3)',
   },
   {
     code: PERMISSIONS.ASCP_STATS_READ,
@@ -149,6 +156,7 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.ASCP_CREATE,
     PERMISSIONS.ASCP_READ,
     PERMISSIONS.ASCP_UPDATE,
+    PERMISSIONS.ASCP_VALIDATE,
     PERMISSIONS.ASCP_STATS_READ,
     PERMISSIONS.USER_CREATE,
     PERMISSIONS.USER_READ,
@@ -158,6 +166,7 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
   ],
   [RoleCode.POINT_FOCAL_REGIONAL]: [
     PERMISSIONS.ASCP_READ,
+    PERMISSIONS.ASCP_VALIDATE,
     PERMISSIONS.ASCP_STATS_READ,
   ],
   [RoleCode.EQUIPE_CADRE_DISTRICT]: [

@@ -42,6 +42,8 @@ interface AgentsState {
   fetchOne: (id: string) => Promise<void>;
   createAgent: (dto: Partial<Ascp>) => Promise<Ascp>;
   updateAgent: (id: string, dto: Partial<Ascp>) => Promise<Ascp>;
+  validerAgent: (id: string) => Promise<Ascp>;
+  rejeterAgent: (id: string) => Promise<Ascp>;
 }
 
 export const useAgentsStore = create<AgentsState>((set) => ({
@@ -73,6 +75,18 @@ export const useAgentsStore = create<AgentsState>((set) => ({
 
   updateAgent: async (id, dto) => {
     const { data } = await api.patch(`/ascp/${id}`, dto);
+    return data;
+  },
+
+  validerAgent: async (id) => {
+    const { data } = await api.patch(`/ascp/${id}/valider`);
+    set((s) => ({ selected: s.selected?.id === id ? { ...s.selected, valide: true } : s.selected }));
+    return data;
+  },
+
+  rejeterAgent: async (id) => {
+    const { data } = await api.patch(`/ascp/${id}/rejeter`);
+    set((s) => ({ selected: s.selected?.id === id ? { ...s.selected, valide: false } : s.selected }));
     return data;
   },
 }));

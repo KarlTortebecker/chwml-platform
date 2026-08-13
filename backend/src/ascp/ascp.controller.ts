@@ -50,6 +50,18 @@ export class AscpController {
     return this.ascpService.findOne(id);
   }
 
+  @Patch(':id/valider')
+  @RequirePermissions(PERMISSIONS.ASCP_VALIDATE)
+  valider(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.ascpService.valider(id, user.id);
+  }
+
+  @Patch(':id/rejeter')
+  @RequirePermissions(PERMISSIONS.ASCP_VALIDATE)
+  rejeter(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.ascpService.rejeter(id, user.id);
+  }
+
   @Patch(':id')
   @RequirePermissions(PERMISSIONS.ASCP_UPDATE)
   update(

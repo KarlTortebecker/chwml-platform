@@ -29,6 +29,11 @@ export class QueryAscpDto {
   @IsEnum(StatutASC)
   statut?: StatutASC;
 
+  @ApiPropertyOptional({ description: 'Filtrer par région de résidence (adresse_region)' })
+  @IsOptional()
+  @IsString()
+  region?: string;
+
   @ApiPropertyOptional({ default: 1 })
   @IsOptional()
   @Type(() => Number)

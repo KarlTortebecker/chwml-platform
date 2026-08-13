@@ -160,6 +160,9 @@ export class Ascp {
   @JoinColumn({ name: 'creeParId' })
   creePar: User | null;
 
+  @Column({ type: 'boolean', default: false })
+  valide: boolean;
+
   @Column({ type: 'uuid', nullable: true })
   valideParId: string | null;
 

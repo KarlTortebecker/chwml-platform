@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Descriptions, Tag, Button, Typography, Card, Row, Col, Skeleton, Space, Divider,
+  Popconfirm, message,
 } from 'antd';
-import { ArrowLeftOutlined, EditOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, EditOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import { useAgentsStore, type Ascp } from '../store/agents.store';
 import { useAuthStore } from '../store/auth.store';
 import dayjs from 'dayjs';
@@ -48,9 +49,10 @@ const descProps = {
 export function AgentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { selected, isLoading, fetchOne } = useAgentsStore();
+  const { selected, isLoading, fetchOne, validerAgent, rejeterAgent } = useAgentsStore();
   const { hasRole } = useAuthStore();
-  const canEdit = hasRole('ADMIN_NATIONAL') || hasRole('ADMIN') || hasRole('AGENT_SAISIE');
+  const canEdit = hasRole('ADMIN_NATIONAL') || hasRole('EQUIPE_CADRE_DISTRICT') || hasRole('ADMIN') || hasRole('AGENT_SAISIE');
+  const canValidate = hasRole('ADMIN_NATIONAL') || hasRole('POINT_FOCAL_REGIONAL');
 
   useEffect(() => { if (id) fetchOne(id); }, [id]);
 
@@ -94,15 +96,49 @@ export function AgentDetailPage() {
             </Space>
           </div>
         </div>
-        {canEdit && (
-          <Button
-            type="primary" icon={<EditOutlined />}
-            onClick={() => navigate(`/agents/${a.id}/edit`)}
-            style={{ background: '#0d4f3c', borderColor: '#0d4f3c', borderRadius: 8 }}
-          >
-            Modifier
-          </Button>
-        )}
+        <Space>
+          {canValidate && !a.valide && (
+            <Popconfirm
+              title="Valider cette fiche ASCp ?"
+              description="La fiche passera du statut Brouillon à Validée."
+              okText="Valider" cancelText="Annuler"
+              onConfirm={async () => {
+                await validerAgent(a.id);
+                message.success('Fiche validée');
+              }}
+            >
+              <Button icon={<CheckCircleOutlined />}
+                style={{ borderRadius: 8, borderColor: '#0d4f3c', color: '#0d4f3c' }}
+              >
+                Valider
+              </Button>
+            </Popconfirm>
+          )}
+          {canValidate && a.valide && (
+            <Popconfirm
+              title="Rejeter cette fiche ?"
+              description="La fiche repassera en Brouillon."
+              okText="Rejeter" cancelText="Annuler" okButtonProps={{ danger: true }}
+              onConfirm={async () => {
+                await rejeterAgent(a.id);
+                message.warning('Fiche repassée en brouillon');
+              }}
+            >
+              <Button icon={<CloseCircleOutlined />} danger style={{ borderRadius: 8 }}>
+                Rejeter
+              </Button>
+            </Popconfirm>
+          )}
+          {canEdit && (
+            <Button
+              type="primary" icon={<EditOutlined />}
+              onClick={() => navigate(`/agents/${a.id}/edit`)}
+              style={{ background: '#0d4f3c', borderColor: '#0d4f3c', borderRadius: 8 }}
+            >
+              Modifier
+            </Button>
+          )}
+        </Space>
       </div>
 
       <Row gutter={16}>
@@ -145,12 +181,15 @@ export function AgentDetailPage() {
 
           <Section title="2. Localisation géographique">
             <Descriptions {...descProps}>
-              <Descriptions.Item label="Quartier de domicile" span={2}>
+              <Descriptions.Item label="Région de résidence">
+                {adresse.region ?? dash}
+              </Descriptions.Item>
+              <Descriptions.Item label="Quartier de domicile">
                 {adresse.quartierDomicile ?? dash}
               </Descriptions.Item>
             </Descriptions>
             <Text type="secondary" style={{ fontSize: 11 }}>
-              La région, le district et l'aire de santé seront disponibles une fois la hiérarchie géographique renseignée.
+              Le district et l'aire de santé seront déduits automatiquement depuis la hiérarchie MFL (fonctionnalité à venir).
             </Text>
           </Section>
 

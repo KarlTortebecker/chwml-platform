@@ -21,6 +21,7 @@ import {
 import { NiveauScolaire } from '../entities/background-professionnel.embeddable';
 
 export class AdresseDto {
+  @ApiPropertyOptional() @IsOptional() @IsString() region?: string;
   @ApiPropertyOptional() @IsOptional() @IsUUID() quartierId?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() quartierDomicile?: string;
 }

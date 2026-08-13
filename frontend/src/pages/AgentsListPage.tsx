@@ -19,7 +19,7 @@ export function AgentsListPage() {
   const navigate = useNavigate();
   const { page, isLoading, fetchAgents } = useAgentsStore();
   const { hasRole } = useAuthStore();
-  const canEdit = hasRole('ADMIN') || hasRole('AGENT_SAISIE');
+  const canEdit = hasRole('ADMIN_NATIONAL') || hasRole('EQUIPE_CADRE_DISTRICT') || hasRole('ADMIN') || hasRole('AGENT_SAISIE');
 
   const [filters, setFilters] = useState<Record<string, string>>({});
 

@@ -174,8 +174,14 @@ async function seedUsers(roles: Map<RoleCode, Role>) {
   }
 }
 
+async function ensureDbPrerequisites() {
+  await ds.query("CREATE EXTENSION IF NOT EXISTS postgis");
+  await ds.query("CREATE SEQUENCE IF NOT EXISTS ascp_code_seq START 1 INCREMENT 1");
+}
+
 async function seed() {
   await ds.initialize();
+  await ensureDbPrerequisites();
 
   const permissions = await seedPermissions();
   const roles = await seedRoles();

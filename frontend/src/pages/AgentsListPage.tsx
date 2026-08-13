@@ -5,7 +5,7 @@ import {
 } from 'antd';
 import { SearchOutlined, PlusOutlined, EyeOutlined, EditOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import { useAgentsStore, type Agent } from '../store/agents.store';
+import { useAgentsStore, type Ascp } from '../store/agents.store';
 import { useAuthStore } from '../store/auth.store';
 
 const { Title } = Typography;
@@ -33,34 +33,31 @@ export function AgentsListPage() {
     fetchAgents({ ...merged, limit: 20, page: 1 });
   };
 
-  const columns: ColumnsType<Agent> = [
+  const columns: ColumnsType<Ascp> = [
     {
       title: 'Code ASCp',
-      dataIndex: 'codeAscpNational',
-      width: 120,
+      dataIndex: 'codeAscp',
+      width: 140,
       render: (v) => v ? (
         <span style={{ fontFamily: 'monospace', color: '#0d4f3c', fontWeight: 600 }}>{v}</span>
       ) : <span style={{ color: '#d1d5db' }}>—</span>,
     },
     {
-      title: 'Nom & Prénom',
+      title: 'Nom complet',
       render: (_, r) => (
         <div>
-          <div style={{ fontWeight: 600, color: '#111827' }}>{r.nom} {r.prenom}</div>
-          {r.telephone && <div style={{ fontSize: 12, color: '#6b7280' }}>{r.telephone}</div>}
+          <div style={{ fontWeight: 600, color: '#111827' }}>{r.nomComplet ?? r.prenom}</div>
+          {r.telephone && <div style={{ fontSize: 12, color: '#6b7280' }}>{r.telephone as string}</div>}
         </div>
       ),
     },
-    { title: 'Région', dataIndex: 'region', width: 130, render: (v) => v ?? '—' },
-    { title: 'Arrondissement', dataIndex: 'arrondissement', width: 140, render: (v) => v ?? '—' },
-    { title: 'FOSA', dataIndex: 'aireDeService', render: (v) => v ?? '—' },
     {
       title: 'Statut',
-      dataIndex: 'statutActivite',
+      dataIndex: 'statutFonctionnel',
       width: 110,
       render: (v) => (
         <Tag
-          color={v === 'ACTIF' ? 'green' : v === 'SUSPENDU' ? 'orange' : 'red'}
+          color={v === 'ACTIF' ? 'green' : v === 'DECEDE' ? 'red' : 'orange'}
           style={{ borderRadius: 20, fontWeight: 500 }}
         >
           {v}
@@ -150,7 +147,7 @@ export function AgentsListPage() {
               options={[
                 { value: 'ACTIF', label: 'Actif' },
                 { value: 'INACTIF', label: 'Inactif' },
-                { value: 'SUSPENDU', label: 'Suspendu' },
+                { value: 'DECEDE', label: 'Décédé' },
               ]}
               onChange={(v) => applyFilters({ statut: v ?? '' })}
             />

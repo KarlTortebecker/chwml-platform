@@ -4,7 +4,6 @@ import { Layout, Menu, Avatar, Dropdown, Typography, Tag } from 'antd';
 import {
   DashboardOutlined,
   TeamOutlined,
-  UserOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,

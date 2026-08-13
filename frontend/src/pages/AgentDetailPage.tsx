@@ -19,7 +19,8 @@ export function AgentDetailPage() {
 
   useEffect(() => { if (id) fetchOne(id); }, [id]);
 
-  const a = selected;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const a = selected as any;
 
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <Card
@@ -46,13 +47,13 @@ export function AgentDetailPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/agents')} />
           <div>
-            <Title level={3} style={{ margin: 0 }}>{a.prenom} {a.nom}</Title>
+            <Title level={3} style={{ margin: 0 }}>{a.nomComplet ?? a.prenom}</Title>
             <Space>
-              {a.codeAscpNational && (
-                <Text code style={{ fontSize: 13 }}>{a.codeAscpNational}</Text>
+              {a.codeAscp && (
+                <Text code style={{ fontSize: 13 }}>{a.codeAscp as string}</Text>
               )}
-              <Tag color={a.statutActivite === 'ACTIF' ? 'green' : 'red'}>
-                {a.statutActivite}
+              <Tag color={a.statutFonctionnel === 'ACTIF' ? 'green' : a.statutFonctionnel === 'DECEDE' ? 'red' : 'orange'}>
+                {a.statutFonctionnel as string}
               </Tag>
               <Tag color={a.valide ? 'green' : 'default'}>
                 {a.valide ? '✓ Validée' : 'Brouillon'}
@@ -97,7 +98,7 @@ export function AgentDetailPage() {
               <Descriptions.Item label="Région">{a.region ?? '—'}</Descriptions.Item>
               <Descriptions.Item label="Département">{a.departement ?? '—'}</Descriptions.Item>
               <Descriptions.Item label="Arrondissement">{a.arrondissement ?? '—'}</Descriptions.Item>
-              <Descriptions.Item label="Aire de service">{a.aireDeService ?? '—'}</Descriptions.Item>
+              <Descriptions.Item label="Aire de service">{(a.aireDeService as string) ?? '—'}</Descriptions.Item>
               <Descriptions.Item label="Zone de responsabilité" span={2}>{a.zoneDeResponsabilite ?? '—'}</Descriptions.Item>
               <Descriptions.Item label="Localité de résidence" span={2}>{a.localiteResidence ?? '—'}</Descriptions.Item>
               <Descriptions.Item label="GPS">
@@ -141,7 +142,7 @@ export function AgentDetailPage() {
           <Section title="4. Statut & affiliation">
             <Descriptions column={1} size="small" labelStyle={{ color: '#6b7280', fontWeight: 500 }}>
               <Descriptions.Item label="Statut">
-                <Tag color={a.statutActivite === 'ACTIF' ? 'green' : 'red'}>{a.statutActivite}</Tag>
+                <Tag color={a.statutFonctionnel === 'ACTIF' ? 'green' : a.statutFonctionnel === 'DECEDE' ? 'red' : 'orange'}>{a.statutFonctionnel as string}</Tag>
               </Descriptions.Item>
               <Descriptions.Item label="Début de service">
                 {a.dateDebutService ? dayjs(a.dateDebutService).format('DD/MM/YYYY') : '—'}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Form, Input, Button, Typography } from 'antd';
-import { LockOutlined, MailOutlined, GlobalOutlined, TeamOutlined, BankOutlined } from '@ant-design/icons';
+import { MailOutlined, GlobalOutlined, TeamOutlined, BankOutlined } from '@ant-design/icons';
 import { useAuthStore } from '../store/auth.store';
 
 const { Title, Text } = Typography;

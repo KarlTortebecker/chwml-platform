@@ -1,27 +1,24 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
 
-export interface Agent {
+export interface Ascp {
   id: string;
-  codeAscpNational?: string;
-  nom: string;
+  codeAscp?: string;
+  nomComplet: string;
   prenom: string;
-  sexe?: 'M' | 'F';
+  sexe?: 'MASCULIN' | 'FEMININ';
   telephone?: string;
-  region?: string;
-  departement?: string;
-  arrondissement?: string;
-  aireDeService?: string;
-  statutActivite: 'ACTIF' | 'INACTIF' | 'SUSPENDU';
-  dateDebutService?: string;
-  structureRattachement?: string;
+  statutFonctionnel: 'ACTIF' | 'INACTIF' | 'DECEDE';
   valide: boolean;
   createdAt: string;
   [key: string]: unknown;
 }
 
+/** @deprecated use Ascp */
+export type Agent = Ascp;
+
 export interface AgentsPage {
-  data: Agent[];
+  data: Ascp[];
   total: number;
   page: number;
   limit: number;
@@ -32,19 +29,19 @@ export interface AgentStats {
   total: number;
   actifs: number;
   inactifs: number;
-  parRegion: { region: string; count: string }[];
+  parRegion?: { region: string; count: string }[];
 }
 
 interface AgentsState {
   page: AgentsPage | null;
   stats: AgentStats | null;
-  selected: Agent | null;
+  selected: Ascp | null;
   isLoading: boolean;
   fetchAgents: (params?: Record<string, unknown>) => Promise<void>;
   fetchStats: () => Promise<void>;
   fetchOne: (id: string) => Promise<void>;
-  createAgent: (dto: Partial<Agent>) => Promise<Agent>;
-  updateAgent: (id: string, dto: Partial<Agent>) => Promise<Agent>;
+  createAgent: (dto: Partial<Ascp>) => Promise<Ascp>;
+  updateAgent: (id: string, dto: Partial<Ascp>) => Promise<Ascp>;
 }
 
 export const useAgentsStore = create<AgentsState>((set) => ({
@@ -55,27 +52,27 @@ export const useAgentsStore = create<AgentsState>((set) => ({
 
   fetchAgents: async (params = {}) => {
     set({ isLoading: true });
-    const { data } = await api.get('/agents', { params });
+    const { data } = await api.get('/ascp', { params });
     set({ page: data, isLoading: false });
   },
 
   fetchStats: async () => {
-    const { data } = await api.get('/agents/stats');
+    const { data } = await api.get('/ascp/stats');
     set({ stats: data });
   },
 
   fetchOne: async (id) => {
-    const { data } = await api.get(`/agents/${id}`);
+    const { data } = await api.get(`/ascp/${id}`);
     set({ selected: data });
   },
 
   createAgent: async (dto) => {
-    const { data } = await api.post('/agents', dto);
+    const { data } = await api.post('/ascp', dto);
     return data;
   },
 
   updateAgent: async (id, dto) => {
-    const { data } = await api.patch(`/agents/${id}`, dto);
+    const { data } = await api.patch(`/ascp/${id}`, dto);
     return data;
   },
 }));

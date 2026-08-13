@@ -22,20 +22,19 @@ export function DashboardPage() {
   const columns = [
     {
       title: 'Code ASCp',
-      dataIndex: 'codeAscpNational',
+      dataIndex: 'codeAscp',
       render: (v: string) => v ?? <span style={{ color: '#9ca3af' }}>—</span>,
     },
     {
       title: 'Nom complet',
-      render: (_: unknown, r: { prenom: string; nom: string }) => `${r.prenom} ${r.nom}`,
+      render: (_: unknown, r: { prenom: string; nomComplet: string }) =>
+        r.nomComplet ?? r.prenom ?? '—',
     },
-    { title: 'Région', dataIndex: 'region', render: (v: string) => v ?? '—' },
-    { title: 'FOSA', dataIndex: 'aireDeService', render: (v: string) => v ?? '—' },
     {
       title: 'Statut',
-      dataIndex: 'statutActivite',
+      dataIndex: 'statutFonctionnel',
       render: (v: string) => (
-        <Tag color={v === 'ACTIF' ? 'green' : v === 'SUSPENDU' ? 'orange' : 'red'}>
+        <Tag color={v === 'ACTIF' ? 'green' : v === 'DECEDE' ? 'red' : 'orange'}>
           {v}
         </Tag>
       ),
@@ -121,7 +120,7 @@ export function DashboardPage() {
             title={<span style={{ fontWeight: 600 }}>Répartition par région</span>}
             style={{ borderRadius: 12, border: '1px solid #f3f4f6' }}
           >
-            {stats?.parRegion?.length ? (
+            {stats?.parRegion && stats.parRegion.length > 0 ? (
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={stats.parRegion} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
                   <XAxis dataKey="region" tick={{ fontSize: 11 }} />

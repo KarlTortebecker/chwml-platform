@@ -26,10 +26,10 @@ export class BackgroundProfessionnel {
   })
   niveauScolaire: NiveauScolaire | null;
 
-  @Column({ nullable: true, name: 'bgpro_profession_principale' })
+  @Column({ type: 'varchar', nullable: true, name: 'bgpro_profession_principale' })
   professionPrincipale: string | null;
 
-  @Column({ nullable: true, name: 'bgpro_lieu_travail_principal' })
+  @Column({ type: 'varchar', nullable: true, name: 'bgpro_lieu_travail_principal' })
   lieuTravailPrincipal: string | null;
 
   @Column({
@@ -57,6 +57,6 @@ export class BackgroundProfessionnel {
   })
   competencesLinguistiques: string[]; // cases à cocher (§9 champ 40)
 
-  @Column({ nullable: true, name: 'bgpro_langue_locale_principale' })
+  @Column({ type: 'varchar', nullable: true, name: 'bgpro_langue_locale_principale' })
   langueLocalePrincipale: string | null;
 }

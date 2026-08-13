@@ -28,10 +28,10 @@ export class Menu {
   @Column()
   libelle: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   icone: string | null;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   route: string | null;
 
   @Column({ type: 'int', default: 0 })

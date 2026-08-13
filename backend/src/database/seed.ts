@@ -8,6 +8,8 @@ import { Permission } from '../acces/entities/permission.entity';
 import { RolePermission } from '../acces/entities/role-permission.entity';
 import { Menu } from '../acces/entities/menu.entity';
 import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entity';
+import { Localite } from '../geographie/entities/localite.entity';
+import { AccordPartage } from '../gouvernance/entities/accord-partage.entity';
 import {
   PERMISSION_CATALOGUE,
   ROLE_CATALOGUE,
@@ -20,7 +22,7 @@ dotenv.config();
 const ds = new DataSource({
   type: 'postgres',
   url: process.env.DATABASE_URL,
-  entities: [User, Role, Permission, RolePermission, Menu, UserRoleAssignment],
+  entities: [User, Role, Permission, RolePermission, Menu, UserRoleAssignment, Localite, AccordPartage],
   synchronize: true,
 });
 

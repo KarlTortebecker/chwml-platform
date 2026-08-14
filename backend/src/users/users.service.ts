@@ -2,12 +2,15 @@ import {
   Injectable,
   ConflictException,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, MoreThanOrEqual, Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { AccesService } from '../acces/acces.service';
 
 @Injectable()
@@ -39,7 +42,7 @@ export class UsersService {
       });
     }
 
-    const { passwordHash: _passwordHash, ...result } = saved;
+    const { passwordHash: _h, ...result } = saved;
     return result;
   }
 
@@ -55,6 +58,64 @@ export class UsersService {
 
   async findAll(): Promise<Omit<User, 'passwordHash'>[]> {
     const users = await this.repo.find({ order: { createdAt: 'DESC' } });
-    return users.map(({ passwordHash: _passwordHash, ...u }) => u);
+    return users.map(({ passwordHash: _h, ...u }) => u);
+  }
+
+  /** Liste avec rôles actifs inclus pour affichage dans le tableau de gestion. */
+  async findAllWithRoles(): Promise<object[]> {
+    const today = new Date().toISOString().slice(0, 10);
+    const users = await this.repo.find({
+      order: { createdAt: 'DESC' },
+      relations: {
+        roleAssignments: { role: true },
+      },
+    });
+
+    return users.map(({ passwordHash: _h, roleAssignments, ...u }) => ({
+      ...u,
+      roles: (roleAssignments ?? [])
+        .filter(
+          (a) => a.dateFin === null || a.dateFin >= today,
+        )
+        .map((a) => ({ assignmentId: a.id, code: a.role.code, libelle: a.role.libelle })),
+    }));
+  }
+
+  async update(id: string, dto: UpdateUserDto): Promise<Omit<User, 'passwordHash'>> {
+    const user = await this.findById(id);
+
+    if (dto.email && dto.email !== user.email) {
+      const conflict = await this.repo.findOne({ where: { email: dto.email } });
+      if (conflict) throw new ConflictException('Email déjà utilisé');
+      user.email = dto.email;
+    }
+    if (dto.nom !== undefined) user.nom = dto.nom;
+    if (dto.prenom !== undefined) user.prenom = dto.prenom;
+
+    const saved = await this.repo.save(user);
+    const { passwordHash: _h, ...result } = saved;
+    return result;
+  }
+
+  async resetPassword(id: string, dto: ResetPasswordDto, requesterId: string): Promise<void> {
+    if (id === requesterId) {
+      throw new BadRequestException(
+        'Utilisez le formulaire de changement de mot de passe pour modifier votre propre mot de passe',
+      );
+    }
+    const user = await this.findById(id);
+    user.passwordHash = await bcrypt.hash(dto.newPassword, 12);
+    await this.repo.save(user);
+  }
+
+  async setActif(id: string, actif: boolean, requesterId: string): Promise<Omit<User, 'passwordHash'>> {
+    if (id === requesterId) {
+      throw new BadRequestException('Impossible de modifier le statut de son propre compte');
+    }
+    const user = await this.findById(id);
+    user.actif = actif;
+    const saved = await this.repo.save(user);
+    const { passwordHash: _h, ...result } = saved;
+    return result;
   }
 }

@@ -4,6 +4,7 @@ import { Layout, Menu, Avatar, Dropdown, Typography, Tag } from 'antd';
 import {
   DashboardOutlined,
   TeamOutlined,
+  UserOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -29,6 +30,9 @@ export function AppLayout() {
   const menuItems = [
     { key: '/dashboard', icon: <DashboardOutlined />, label: 'Tableau de bord' },
     { key: '/agents', icon: <TeamOutlined />, label: 'Registre ASCp' },
+    ...(user?.roles.includes('ADMIN_NATIONAL')
+      ? [{ key: '/utilisateurs', icon: <UserOutlined />, label: 'Utilisateurs' }]
+      : []),
   ];
 
   const userMenu = {

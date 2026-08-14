@@ -178,8 +178,11 @@ export function AgentsListPage() {
             total: page?.total,
             pageSize: page?.limit ?? 20,
             current: page?.page ?? 1,
-            showTotal: (t) => `${t} agents`,
-            onChange: (p) => fetchAgents({ ...filters, page: p, limit: 20 }),
+            showSizeChanger: true,
+            pageSizeOptions: ['10', '20', '50', '100'],
+            showTotal: (total, range) => `${range[0]}–${range[1]} sur ${total} agents`,
+            onChange: (p, size) => fetchAgents({ ...filters, search: searchText, page: p, limit: size }),
+            onShowSizeChange: (_, size) => fetchAgents({ ...filters, search: searchText, page: 1, limit: size }),
             style: { marginBottom: 0 },
           }}
           size="small"

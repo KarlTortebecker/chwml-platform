@@ -31,6 +31,12 @@ export interface UpdateUserPayload {
   prenom?: string;
 }
 
+export interface AssignerRolePayload {
+  userId: string;
+  roleId: string;
+  perimetreLocaliteId?: string;
+}
+
 interface UsersState {
   users: ManagedUser[];
   isLoading: boolean;
@@ -41,6 +47,8 @@ interface UsersState {
   resetPassword: (id: string, newPassword: string) => Promise<void>;
   desactiverUser: (id: string) => Promise<void>;
   activerUser: (id: string) => Promise<void>;
+  assignerRole: (payload: AssignerRolePayload) => Promise<void>;
+  revoquerRole: (assignmentId: string, userId: string) => Promise<void>;
 }
 
 export const useUsersStore = create<UsersState>((set, get) => ({
@@ -86,6 +94,23 @@ export const useUsersStore = create<UsersState>((set, get) => ({
     const { data } = await api.patch<ManagedUser>(`/users/${id}/activer`);
     set({
       users: get().users.map((u) => (u.id === id ? { ...u, actif: data.actif } : u)),
+    });
+  },
+
+  assignerRole: async (payload) => {
+    await api.post('/acces/affectations', payload);
+    const { data } = await api.get<ManagedUser[]>('/users');
+    set({ users: data });
+  },
+
+  revoquerRole: async (assignmentId, userId) => {
+    await api.delete(`/acces/affectations/${assignmentId}`);
+    set({
+      users: get().users.map((u) =>
+        u.id === userId
+          ? { ...u, roles: u.roles.filter((r) => r.assignmentId !== assignmentId) }
+          : u,
+      ),
     });
   },
 }));

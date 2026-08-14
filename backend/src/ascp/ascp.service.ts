@@ -57,7 +57,7 @@ export class AscpService {
     if (structureRattachementActuelleId)
       base.structureRattachementActuelleId = structureRattachementActuelleId;
     if (statut) base.statutFonctionnel = statut;
-    if (region) base.adresse_region = region;
+    if (region) base.adresse = { region };
 
     if (search) {
       where.push({ ...base, nomComplet: ILike(`%${search}%`) });

@@ -45,54 +45,88 @@
 - Drawer "Gérer les rôles" : carte utilisateur (avatar + email + statut), liste des affectations actives + révocation par Popconfirm
 - Ajout d'un rôle filtré (rôles déjà assignés exclus du select)
 - Utilisation de `POST /acces/affectations` et `DELETE /acces/affectations/:id`
-- Note : `perimetreLocaliteId` reporté à S10 (dépend du référentiel géographique)
+- Note : `perimetreLocaliteId` reporté à S11 (dépend du référentiel géographique)
+
+#### S5.2 — Responsive & Export ✅
+- Refonte responsive complète (smartphone, tablette, desktop) via `useBreakpoint()` Ant Design
+- Sidebar mobile : `Drawer` au lieu du `Sider` fixe (`AppLayout.tsx`)
+- `ExportModal.tsx` : filtres pré-remplis depuis le datatable actif, batch fetch 500 enreg./requête, barre de progression
+- Export Excel via `xlsx` (static import), impression PDF via iframe caché (sans popup blocker)
+- Backend : `@Max(500)` sur `QueryAscpDto.limit`
+- Correction astérisques requis rouges : `labelRequiredMarkColor` dans le thème Ant Design
 
 ### Correctifs transversaux ✅
 - **Fix filtre région ASCp** : `base.adresse = { region }` au lieu de `base.adresse_region` dans `ascp.service.ts` (embedded TypeORM attend le chemin objet, pas le nom de colonne)
 - **Fix proxy Vite** : `vite.config.ts` proxy `/api` → WSL IP ; `api.ts` baseURL relative `/api/v1`
 - **Pagination modulable** : sélecteur 10 / 20 / 50 / 100 par page sur les listes ASCp et Utilisateurs, avec compteur `X–Y sur Z`
 
+### S6 — Fiche détail ASCp ✅
+- Backend `findOneDetail()` : chargement complet en parallèle (catégories, parcours de formation + modules validés, activités, supervisions, contrats, difficultés rencontrées) — distinct de `findOne()` interne (léger, utilisé par valider/rejeter/update)
+- Frontend `AgentDetailPage.tsx` réécrit avec 4 onglets Ant Design :
+  - **Onglet I** — Identification & Localisation (données perso, contacts, CNI, FOSA, statut)
+  - **Onglet II** — Background professionnel & Catégories ASCp
+  - **Onglet III** — Parcours de formation (modules validés, année d'enrôlement)
+  - **Onglet IV** — Suivi, supervision & financement (activités, supervisions, contrats, difficultés)
+- Responsive : header compact sur mobile, boutons icône seul
+
+### S7 — Sécurité : changement de mot de passe à la première connexion ✅
+- Champ `mustChangePassword: boolean` (default false) sur l'entité `User`
+- Lors d'un reset admin → `mustChangePassword = true`
+- Flag renvoyé dans la réponse login, stocké dans `auth.store.ts`
+- `LoginPage.tsx` : redirige vers `/change-password` si flag actif
+- `ProtectedRoute.tsx` : guard bloque toute navigation tant que le mot de passe n'est pas changé
+- Page `ChangePasswordPage.tsx` (hors layout, standalone) : 3 champs, validation client, appelle `POST /auth/change-password`, remet le flag à false, redirige vers `/dashboard`
+- Endpoint `POST /auth/change-password` dans `auth.controller.ts` (JWT requis)
+
+---
+
+### S8 — Administration dynamique des rôles & permissions ✅
+- Objectif : permettre la création de nouveaux rôles sans développement, depuis l'interface admin
+- Backend : 6 nouvelles méthodes dans `acces.service.ts` (`creerRole`, `modifierRole`, `supprimerRole`, `getPermissionsRole`, `assignerPermission`, `revoquerPermission`) + repo `RolePermission` injecté
+- 6 nouvelles routes dans `acces.controller.ts` : `POST/PATCH/DELETE /acces/roles`, `GET/POST/DELETE /acces/roles/:id/permissions` — protégées par `ACCES_ROLE_ASSIGN`
+- `supprimerRole` vérifie les affectations actives avant suppression (évite les orphelins)
+- `assignerPermission` idempotente (pas de doublon si appelée deux fois)
+- Frontend `RolesAdminPage.tsx` : tableau des rôles, modal création/édition, Drawer permissions (checkboxes groupées par ressource, diff ajout/suppression en parallèle)
+- Popconfirm suppression avec message d'erreur si rôle encore assigné à des utilisateurs
+- Route `/admin/roles` + item menu "Rôles & Permissions" (`SafetyCertificateOutlined`) visible ADMIN_NATIONAL / ADMIN
+
 ---
 
 ## À faire — Backlog priorisé
 
-### S6 — Fiche détail ASCp *(priorité haute)*
-- `GET /ascp/:id` enrichi avec toutes les relations TypeORM (background, formations, activités, contrats, supervisions, affectations)
-- Page frontend `/agents/:id` en onglets :
-  - Onglet I : Identification & Localisation
-  - Onglet II : Background professionnel
-  - Onglet III : Parcours de formation
-  - Onglet IV : Suivi, supervision & financement
-- Entités déjà présentes : `BackgroundProfessionnel`, `ParcoursFormation`, `Activite`, `Supervision`, `Contrat`, `DifficulteRencontree`
-
-### S7 — Saisie complète multi-étapes
+### S9 — Saisie complète multi-étapes
 - Formulaire création en 5 étapes (sections I–V du cahier des charges §9)
 - Enrichissement de `CreateAscpDto` avec tous les champs requis
 - Upload de photo ASCp (Multer déjà en dépendance backend)
 
-### S8 — Workflow DemandeModification
+### S10 — Workflow DemandeModification
 - Entité `DemandeModification` déjà définie (`gouvernance/entities/`)
 - Toute modification d'une fiche validée crée une demande (statut PENDING)
 - Approbation par POINT_FOCAL_REGIONAL ou EQUIPE_CADRE_DISTRICT selon le périmètre
 - Notifications in-app (badge)
 
-### S9 — Journal d'audit
+### S11 — Référentiel géographique (admin)
+- CRUD localités (`Localite` : région → district → aire de santé → FOSA)
+- Import CSV des localités officielles Cameroun
+- Utilisé dans : périmètre des rôles (perimetreLocaliteId reporté depuis S5.1), localisation ASCp, filtres
+
+### S12 — Journal d'audit
 - Entité `AscpAuditLog` déjà présente (`ascp/entities/`)
 - Backend : alimentation automatique sur CREATE / UPDATE / VALIDATE / REJECT
 - Frontend : onglet "Historique" sur la fiche détail + page admin `/audit`
 
-### S10 — Référentiel géographique (admin)
-- CRUD localités (`Localite` : région → district → aire de santé → FOSA)
-- Import CSV des localités officielles Cameroun
-- Utilisé dans : périmètre des rôles, localisation ASCp, filtres
+### S13 — Internationalisation (i18n) fr/en
+- Rendre la plateforme bilingue français/anglais
+- react-i18next côté frontend, messages d'erreur NestJS localisés
+- Switcher de langue dans le header
 
-### S11 — PWA offline (agents terrain)
+### S14 — PWA offline (agents terrain)
 - Service Worker Workbox pour mise en cache des pages
 - Dexie.js (IndexedDB) pour file de synchronisation des fiches créées hors ligne
 - Sync background au retour en ligne
 - Page "Mode hors-ligne" avec indicateur de connexion
 
-### S12 — Interopérabilité FHIR / OpenHIM
+### S15 — Interopérabilité FHIR / OpenHIM
 - Exposition des ASCp au format HL7 FHIR R4 (`Practitioner` resource)
 - Channel OpenHIM pour les systèmes DHIS2 / OpenMRS
 - Mapping DTO → FHIR R4 Practitioner
@@ -107,3 +141,7 @@
 | T2 | Docker sans sudo | Basse | `sudo usermod -aG docker $USER && newgrp docker` dans WSL pour éviter sudo à chaque `docker restart`. |
 | T3 | Reload API sans restart | Basse | Le container NestJS ne capte pas les changements depuis Windows (inotify). Envisager `ts-node-dev --watch` avec polling dans le Dockerfile dev. |
 | T4 | Tests S5 | Moyenne | E2E Playwright pour la gestion des utilisateurs (7 scénarios écrits mais non exécutés contre l'API réelle). |
+
+---
+
+*Dernière mise à jour : 2026-08-17*

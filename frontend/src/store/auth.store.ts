@@ -17,15 +17,17 @@ export interface AuthUser {
   nom: string;
   prenom: string;
   roles: Role[];
+  mustChangePassword: boolean;
 }
 
 interface AuthState {
   user: AuthUser | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<{ mustChangePassword: boolean }>;
   logout: () => void;
   hasRole: (role: Role) => boolean;
+  clearMustChangePassword: () => void;
 }
 
 const stored = localStorage.getItem('chwml_user');
@@ -42,6 +44,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       localStorage.setItem('chwml_token', data.access_token);
       localStorage.setItem('chwml_user', JSON.stringify(data.user));
       set({ token: data.access_token, user: data.user, isLoading: false });
+      return { mustChangePassword: !!data.user.mustChangePassword };
     } catch (e) {
       set({ isLoading: false });
       throw e;
@@ -55,4 +58,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   hasRole: (role) => get().user?.roles.includes(role) ?? false,
+
+  clearMustChangePassword: () => {
+    const user = get().user;
+    if (!user) return;
+    const updated = { ...user, mustChangePassword: false };
+    localStorage.setItem('chwml_user', JSON.stringify(updated));
+    set({ user: updated });
+  },
 }));

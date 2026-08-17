@@ -34,6 +34,9 @@ export class User {
   @Column({ default: true })
   actif: boolean;
 
+  @Column({ default: false })
+  mustChangePassword: boolean;
+
   @CreateDateColumn()
   createdAt: Date;
 

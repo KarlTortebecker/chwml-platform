@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Form, Input, Button, Select, DatePicker, Steps, Card,
-  Row, Col, Typography, Checkbox, InputNumber, message, Space, Skeleton,
+  Row, Col, Typography, Checkbox, InputNumber, message, Space, Skeleton, Grid,
 } from 'antd';
 import { ArrowLeftOutlined, ArrowRightOutlined, SaveOutlined } from '@ant-design/icons';
+
+const { useBreakpoint } = Grid;
 import { useAgentsStore } from '../store/agents.store';
 import dayjs from 'dayjs';
 
@@ -93,6 +95,8 @@ export function AgentFormPage() {
   const navigate  = useNavigate();
   const { id }    = useParams<{ id?: string }>();
   const isEdit    = Boolean(id);
+  const screens   = useBreakpoint();
+  const isMobile  = !screens.md;
 
   const { selected, isLoading, fetchOne, createAgent, updateAgent } = useAgentsStore();
   const [form]         = Form.useForm();
@@ -178,7 +182,7 @@ export function AgentFormPage() {
 
   const sp = {
     style: { borderRadius: 12, border: '1px solid #f3f4f6' },
-    styles: { body: { padding: '28px 32px' } },
+    styles: { body: { padding: isMobile ? '16px' : '28px 32px' } },
   };
 
   if (isEdit && (isLoading || !selected)) {
@@ -195,7 +199,7 @@ export function AgentFormPage() {
     <Card key="ident" {...sp}>
       <Row gutter={[20, 4]}>
         <Col xs={24} md={12}>
-          <Form.Item name="nomComplet" label={<span style={lbl}>Nom complet *</span>}
+          <Form.Item name="nomComplet" label={<span style={lbl}>Nom complet <span style={{ color: '#e03131' }}>*</span></span>}
             rules={[{ required: true, message: 'Le nom complet est requis' }]}>
             <Input placeholder="NOM Prénom" size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
@@ -304,7 +308,7 @@ export function AgentFormPage() {
     <Card key="local" {...sp}>
       <Row gutter={[20, 4]}>
         <Col xs={24} md={12}>
-          <Form.Item name="adresse_region" label={<span style={lbl}>Région de résidence *</span>}
+          <Form.Item name="adresse_region" label={<span style={lbl}>Région de résidence <span style={{ color: '#e03131' }}>*</span></span>}
             rules={[{ required: true, message: 'La région est requise pour les statistiques' }]}>
             <Select placeholder="Sélectionner la région" size="large">
               {REGIONS.map((r) => <Option key={r} value={r}>{r}</Option>)}
@@ -386,45 +390,87 @@ export function AgentFormPage() {
 
   return (
     <div style={{ paddingBottom: 60, maxWidth: 900, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 28 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: isMobile ? 16 : 28 }}>
         <Button icon={<ArrowLeftOutlined />}
           onClick={() => navigate(isEdit && id ? `/agents/${id}` : '/agents')} />
         <div>
-          <Title level={3} style={{ margin: 0 }}>
+          <Title level={isMobile ? 4 : 3} style={{ margin: 0 }}>
             {isEdit ? 'Modifier la fiche ASCp' : 'Enregistrer un ASCp'}
           </Title>
-          <Text type="secondary" style={{ fontSize: 13 }}>
-            Cahier des charges §9 — formulaire en 4 sections
-          </Text>
+          {!isMobile && (
+            <Text type="secondary" style={{ fontSize: 13 }}>
+              Cahier des charges §9 — formulaire en 4 sections
+            </Text>
+          )}
         </div>
       </div>
 
-      <Steps current={current} items={STEPS} style={{ marginBottom: 28 }} size="small" />
+      {isMobile ? (
+        /* Mobile: compact step indicator */
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 8,
+          marginBottom: 16, padding: '10px 14px',
+          background: '#fff', borderRadius: 10, border: '1px solid #f3f4f6',
+        }}>
+          <div style={{
+            width: 28, height: 28, borderRadius: '50%',
+            background: '#0d4f3c', color: '#fff',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: 13, fontWeight: 700, flexShrink: 0,
+          }}>
+            {current + 1}
+          </div>
+          <div>
+            <div style={{ fontWeight: 600, fontSize: 13 }}>{STEPS[current].title}</div>
+            <div style={{ fontSize: 11, color: '#9ca3af' }}>
+              Étape {current + 1} sur {STEPS.length}
+            </div>
+          </div>
+          {/* Mini progress dots */}
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
+            {STEPS.map((_, i) => (
+              <div key={i} style={{
+                width: i === current ? 20 : 8, height: 8, borderRadius: 4,
+                background: i <= current ? '#0d4f3c' : '#e5e7eb',
+                transition: 'all 0.3s',
+              }} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <Steps current={current} items={STEPS} style={{ marginBottom: 28 }} size="small" />
+      )}
 
       <Form form={form} layout="vertical" requiredMark={false}
         initialValues={{ statutFonctionnel: 'ACTIF' }}>
         {sections[current]}
 
         <div style={{
-          display: 'flex', justifyContent: 'space-between',
-          marginTop: 24, paddingTop: 20, borderTop: '1px solid #f3f4f6',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          marginTop: 20, paddingTop: 16, borderTop: '1px solid #f3f4f6',
+          gap: 8,
         }}>
           <Button onClick={prevStep} disabled={current === 0}
-            icon={<ArrowLeftOutlined />} size="large" style={{ borderRadius: 8 }}>
-            Précédent
+            icon={<ArrowLeftOutlined />} size={isMobile ? 'middle' : 'large'}
+            style={{ borderRadius: 8 }}>
+            {!isMobile && 'Précédent'}
           </Button>
-          <Space>
-            <Text type="secondary" style={{ fontSize: 12 }}>{current + 1} / {STEPS.length}</Text>
+          <Space size={8}>
+            {!isMobile && (
+              <Text type="secondary" style={{ fontSize: 12 }}>{current + 1} / {STEPS.length}</Text>
+            )}
             {current < STEPS.length - 1 ? (
-              <Button type="primary" onClick={nextStep} icon={<ArrowRightOutlined />}
-                size="large" style={{ borderRadius: 8, background: '#0d4f3c', borderColor: '#0d4f3c' }}>
+              <Button type="primary" onClick={nextStep}
+                icon={<ArrowRightOutlined />}
+                size={isMobile ? 'middle' : 'large'}
+                style={{ borderRadius: 8, background: '#0d4f3c', borderColor: '#0d4f3c' }}>
                 Suivant
               </Button>
             ) : (
               <Button type="primary" onClick={onFinish} loading={isSubmitting}
-                icon={<SaveOutlined />} size="large"
+                icon={<SaveOutlined />} size={isMobile ? 'middle' : 'large'}
                 style={{ borderRadius: 8, background: '#0d4f3c', borderColor: '#0d4f3c' }}>
-                {isEdit ? 'Enregistrer les modifications' : "Enregistrer l'ASCp"}
+                {isEdit ? 'Enregistrer' : 'Enregistrer'}
               </Button>
             )}
           </Space>

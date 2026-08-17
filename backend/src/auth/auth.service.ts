@@ -36,6 +36,7 @@ export class AuthService {
         prenom: user.prenom,
         roles: roleCodes,
         permissions: permissionCodes,
+        mustChangePassword: user.mustChangePassword,
       },
     };
   }

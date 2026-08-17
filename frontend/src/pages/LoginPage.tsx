@@ -20,8 +20,8 @@ export function LoginPage() {
   const onFinish = async (v: { email: string; password: string }) => {
     setError(null);
     try {
-      await login(v.email, v.password);
-      navigate('/dashboard', { replace: true });
+      const { mustChangePassword } = await login(v.email, v.password);
+      navigate(mustChangePassword ? '/change-password' : '/dashboard', { replace: true });
     } catch {
       setError('Email ou mot de passe incorrect');
     }
@@ -106,6 +106,7 @@ export function LoginPage() {
                 <Input.Password
                   placeholder="••••••••"
                   size="large"
+                  autoComplete="current-password"
                   style={{
                     borderRadius: 10, height: 52,
                     border: '1.5px solid #e5e7eb',

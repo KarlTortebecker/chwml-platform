@@ -47,7 +47,7 @@ export class AscpController {
   @Get(':id')
   @RequirePermissions(PERMISSIONS.ASCP_READ)
   findOne(@Param('id') id: string) {
-    return this.ascpService.findOne(id);
+    return this.ascpService.findOneDetail(id);
   }
 
   @Patch(':id/valider')

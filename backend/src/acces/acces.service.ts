@@ -7,9 +7,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThanOrEqual, IsNull, Repository } from 'typeorm';
 import { Role, RoleCode } from './entities/role.entity';
 import { Permission } from './entities/permission.entity';
+import { RolePermission } from './entities/role-permission.entity';
 import { Menu } from './entities/menu.entity';
 import { UserRoleAssignment } from './entities/user-role-assignment.entity';
 import { AssignerRoleDto } from './dto/assigner-role.dto';
+import { CreateRoleDto } from './dto/create-role.dto';
+import { UpdateRoleDto } from './dto/update-role.dto';
 import { PermissionCode } from './constants/permissions.constants';
 
 export interface MenuNode {
@@ -26,6 +29,8 @@ export class AccesService {
     @InjectRepository(Role) private readonly roleRepo: Repository<Role>,
     @InjectRepository(Permission)
     private readonly permissionRepo: Repository<Permission>,
+    @InjectRepository(RolePermission)
+    private readonly rolePermissionRepo: Repository<RolePermission>,
     @InjectRepository(Menu) private readonly menuRepo: Repository<Menu>,
     @InjectRepository(UserRoleAssignment)
     private readonly assignmentRepo: Repository<UserRoleAssignment>,
@@ -39,6 +44,71 @@ export class AccesService {
     return this.permissionRepo.find({
       order: { ressource: 'ASC', action: 'ASC' },
     });
+  }
+
+  async creerRole(dto: CreateRoleDto): Promise<Role> {
+    const doublon = await this.roleRepo.findOne({ where: { code: dto.code } });
+    if (doublon)
+      throw new ConflictException(`Un rôle avec le code "${dto.code}" existe déjà`);
+    const role = this.roleRepo.create(dto);
+    return this.roleRepo.save(role);
+  }
+
+  async modifierRole(id: string, dto: UpdateRoleDto): Promise<Role> {
+    const role = await this.roleRepo.findOne({ where: { id } });
+    if (!role) throw new NotFoundException('Rôle introuvable');
+    Object.assign(role, dto);
+    return this.roleRepo.save(role);
+  }
+
+  async supprimerRole(id: string): Promise<void> {
+    const role = await this.roleRepo.findOne({ where: { id } });
+    if (!role) throw new NotFoundException('Rôle introuvable');
+    const affectationsActives = await this.assignmentRepo.count({
+      where: [
+        { roleId: id, dateFin: IsNull() },
+        { roleId: id, dateFin: MoreThanOrEqual(new Date().toISOString().slice(0, 10)) },
+      ],
+    });
+    if (affectationsActives > 0)
+      throw new ConflictException(
+        'Ce rôle est encore affecté à des utilisateurs actifs et ne peut pas être supprimé',
+      );
+    await this.roleRepo.remove(role);
+  }
+
+  async getPermissionsRole(roleId: string): Promise<RolePermission[]> {
+    const role = await this.roleRepo.findOne({
+      where: { id: roleId },
+      relations: { rolePermissions: { permission: true } },
+    });
+    if (!role) throw new NotFoundException('Rôle introuvable');
+    return role.rolePermissions ?? [];
+  }
+
+  async assignerPermission(roleId: string, permissionId: string): Promise<RolePermission> {
+    const [role, permission] = await Promise.all([
+      this.roleRepo.findOne({ where: { id: roleId } }),
+      this.permissionRepo.findOne({ where: { id: permissionId } }),
+    ]);
+    if (!role) throw new NotFoundException('Rôle introuvable');
+    if (!permission) throw new NotFoundException('Permission introuvable');
+
+    const existante = await this.rolePermissionRepo.findOne({
+      where: { roleId, permissionId },
+    });
+    if (existante) return existante;
+
+    const rp = this.rolePermissionRepo.create({ roleId, permissionId });
+    return this.rolePermissionRepo.save(rp);
+  }
+
+  async revoquerPermission(roleId: string, permissionId: string): Promise<void> {
+    const rp = await this.rolePermissionRepo.findOne({
+      where: { roleId, permissionId },
+    });
+    if (!rp) throw new NotFoundException('Association rôle-permission introuvable');
+    await this.rolePermissionRepo.remove(rp);
   }
 
   /**
@@ -61,7 +131,7 @@ export class AccesService {
     const roleCodes = new Set<RoleCode>();
     const permissionCodes = new Set<PermissionCode>();
     for (const assignment of assignments) {
-      roleCodes.add(assignment.role.code);
+      roleCodes.add(assignment.role.code as RoleCode);
       for (const rp of assignment.role.rolePermissions ?? []) {
         permissionCodes.add(rp.permission.code as PermissionCode);
       }

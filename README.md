@@ -87,7 +87,6 @@ chwml-platform/
 |-----|------|--------|
 | Karlin TCHOUMI | Chef de Projet + Fullstack | [@KarlTortebecker](https://github.com/KarlTortebecker) |
 | Daniel NGANTCHOU | Architecte | — |
-| Abel TEDONGMOUO | Ingénieur | — |
 | Frantz Dimitri TAPAMO | DevOps | — |
 
 ---

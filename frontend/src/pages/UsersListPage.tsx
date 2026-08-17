@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import {
-  Table, Button, Tag, Space, Typography, Popconfirm,
+  Button, Tag, Space, Typography, Popconfirm,
   Modal, Form, Input, Select, message, Badge, Drawer,
-  List, Divider, Empty, Row, Col, Alert, Avatar, Tooltip,
+  List, Divider, Empty, Row, Col, Alert, Avatar, Tooltip, Grid, Radio,
 } from 'antd';
+import { FileExcelOutlined, PrinterOutlined } from '@ant-design/icons';
+import { exportToExcel, printTable } from '../utils/exportHelpers';
+import type { ExportColumn } from '../components/DataTable';
+
+const { useBreakpoint } = Grid;
+import { DataTable } from '../components/DataTable';
 import {
   UserAddOutlined, EditOutlined, LockOutlined,
   StopOutlined, CheckCircleOutlined, TeamOutlined,
@@ -47,6 +53,28 @@ export function UsersListPage() {
   } = useUsersStore();
   const { user: currentUser, hasRole } = useAuthStore();
   const canWrite = hasRole('ADMIN_NATIONAL');
+  const screens = useBreakpoint();
+  const isMobile = !screens.md;
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportFormat, setExportFormat] = useState<'excel' | 'print'>('excel');
+
+  const USER_EXPORT_COLUMNS: ExportColumn<ManagedUser>[] = [
+    { label: 'Prénom',   value: (r) => r.prenom },
+    { label: 'Nom',      value: (r) => r.nom },
+    { label: 'Email',    value: (r) => r.email },
+    { label: 'Rôle(s)', value: (r) => (r.roles ?? []).map((ro) => ro.libelle).join(', ') },
+    { label: 'Statut',   value: (r) => r.actif ? 'Actif' : 'Inactif' },
+    { label: 'Créé le',  value: (r) => new Date(r.createdAt).toLocaleDateString('fr-FR') },
+  ];
+
+  const handleUserExport = () => {
+    if (exportFormat === 'excel') {
+      exportToExcel(users, USER_EXPORT_COLUMNS, 'utilisateurs');
+    } else {
+      printTable(users, USER_EXPORT_COLUMNS, 'Gestion des utilisateurs', 'Comptes et rôles');
+    }
+    setExportOpen(false);
+  };
 
   const [roleOptions, setRoleOptions] = useState<RoleOption[]>([]);
   const [createOpen, setCreateOpen] = useState(false);
@@ -290,34 +318,69 @@ export function UsersListPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: isMobile ? 12 : 24, gap: 8 }}>
         <div>
-          <Title level={3} style={{ margin: 0 }}>Gestion des utilisateurs</Title>
-          <Text type="secondary" style={{ fontSize: 13 }}>
-            Comptes, rôles et accès à la plateforme
-          </Text>
+          <Title level={isMobile ? 4 : 3} style={{ margin: 0 }}>Gestion des utilisateurs</Title>
+          {!isMobile && (
+            <Text type="secondary" style={{ fontSize: 13 }}>
+              Comptes, rôles et accès à la plateforme
+            </Text>
+          )}
         </div>
         {canWrite && (
-          <Button type="primary" icon={<UserAddOutlined />} onClick={() => setCreateOpen(true)}>
-            Nouvel utilisateur
+          <Button type="primary" icon={<UserAddOutlined />} onClick={() => setCreateOpen(true)}
+            style={{ flexShrink: 0 }}>
+            {isMobile ? null : 'Nouvel utilisateur'}
           </Button>
         )}
       </div>
 
-      <Table
-        dataSource={users}
+      <DataTable<ManagedUser>
         columns={columns}
+        dataSource={users}
         rowKey="id"
         loading={isLoading}
         size="middle"
-        pagination={{
-          pageSize: 20,
-          showSizeChanger: true,
-          pageSizeOptions: ['10', '20', '50', '100'],
-          showTotal: (total, range) => `${range[0]}–${range[1]} sur ${total} utilisateur(s)`,
-        }}
         rowClassName={(r) => (!r.actif ? 'row-inactive' : '')}
+        onExportClick={() => { setExportFormat('excel'); setExportOpen(true); }}
       />
+
+      {/* ── Modal export utilisateurs ── */}
+      <Modal
+        open={exportOpen}
+        onCancel={() => setExportOpen(false)}
+        title="Exporter les utilisateurs"
+        onOk={handleUserExport}
+        okText={exportFormat === 'excel' ? 'Télécharger Excel' : 'Imprimer / PDF'}
+        okButtonProps={{ style: { background: '#0d4f3c', borderColor: '#0d4f3c' } }}
+        cancelText="Annuler"
+        width={isMobile ? '94vw' : 420}
+      >
+        <div style={{ padding: '12px 0' }}>
+          <p style={{ color: '#6b7280', fontSize: 13, marginBottom: 16 }}>
+            {users.length.toLocaleString('fr-FR')} utilisateur{users.length > 1 ? 's' : ''} seront exportés.
+          </p>
+          <Radio.Group
+            value={exportFormat}
+            onChange={(e) => setExportFormat(e.target.value)}
+          >
+            <Space direction="vertical" size={10}>
+              <Radio value="excel">
+                <Space>
+                  <FileExcelOutlined style={{ color: '#217346' }} />
+                  <span><strong>Excel (.xlsx)</strong> — idéal pour l'analyse</span>
+                </Space>
+              </Radio>
+              <Radio value="print">
+                <Space>
+                  <PrinterOutlined style={{ color: '#0d4f3c' }} />
+                  <span><strong>Imprimer / PDF</strong> — mise en page A4</span>
+                </Space>
+              </Radio>
+            </Space>
+          </Radio.Group>
+        </div>
+      </Modal>
 
       {/* ── Modal création ── */}
       <Modal
@@ -333,7 +396,7 @@ export function UsersListPage() {
         okText="Créer le compte"
         cancelText="Annuler"
         confirmLoading={submitting}
-        width={520}
+        width={isMobile ? '94vw' : 520}
       >
         <Form form={createForm} layout="vertical" style={{ marginTop: 20 }}>
           <div style={{ background: '#fafafa', borderRadius: 8, padding: '16px 16px 4px', marginBottom: 16, border: '1px solid #f0f0f0' }}>
@@ -396,7 +459,7 @@ export function UsersListPage() {
         okText="Enregistrer"
         cancelText="Annuler"
         confirmLoading={submitting}
-        width={460}
+        width={isMobile ? '94vw' : 460}
       >
         <Form form={editForm} layout="vertical" style={{ marginTop: 20 }}>
           <Row gutter={12}>
@@ -432,7 +495,7 @@ export function UsersListPage() {
         okButtonProps={{ danger: true }}
         cancelText="Annuler"
         confirmLoading={submitting}
-        width={460}
+        width={isMobile ? '94vw' : 460}
       >
         {resetTarget && (
           <>
@@ -482,7 +545,7 @@ export function UsersListPage() {
         title="Gestion des rôles"
         open={!!rolesTarget}
         onClose={() => { setRolesTarget(null); addRoleForm.resetFields(); }}
-        width={460}
+        width={isMobile ? '94vw' : 460}
       >
         {rolesTargetLive && (
           <>

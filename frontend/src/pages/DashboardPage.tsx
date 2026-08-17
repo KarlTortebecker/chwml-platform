@@ -193,6 +193,7 @@ export function DashboardPage() {
           loading={isLoading}
           pagination={false}
           size="small"
+          scroll={{ x: 'max-content' }}
           style={{ fontSize: 13 }}
         />
       </Card>

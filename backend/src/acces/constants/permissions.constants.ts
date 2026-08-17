@@ -22,6 +22,7 @@ export const PERMISSIONS = {
   ACCES_ROLE_ASSIGN: 'ACCES_ROLE_ASSIGN',
   AUDIT_READ: 'AUDIT_READ',
   REFERENTIEL_MANAGE: 'REFERENTIEL_MANAGE',
+  ROLE_MANAGE: 'ROLE_MANAGE',
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -106,6 +107,13 @@ export const PERMISSION_CATALOGUE: {
     description:
       'Gérer les référentiels géographiques et catalogues (Localite, StructureSanitaire, ModuleFormation, Ressource)',
   },
+  {
+    code: PERMISSIONS.ROLE_MANAGE,
+    ressource: 'ROLE',
+    action: TypeAction.ADMINISTER,
+    description:
+      'Créer, modifier et supprimer des rôles applicatifs, et gérer leurs permissions',
+  },
 ];
 
 export const ROLE_CATALOGUE: {
@@ -179,6 +187,7 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.ACCES_ROLE_ASSIGN,
     PERMISSIONS.AUDIT_READ,
     PERMISSIONS.REFERENTIEL_MANAGE,
+    PERMISSIONS.ROLE_MANAGE,
   ],
   [RoleCode.POINT_FOCAL_REGIONAL]: [
     PERMISSIONS.ASCP_READ,

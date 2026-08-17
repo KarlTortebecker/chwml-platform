@@ -35,8 +35,11 @@ export class Role {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'enum', enum: RoleCode, unique: true })
-  code: RoleCode;
+  // varchar au lieu d'un enum PostgreSQL pour permettre la création de rôles
+  // dynamiques depuis l'interface d'administration (module admin rôles).
+  // RoleCode reste exporté pour la compatibilité du seed et de la matrice.
+  @Column({ type: 'varchar', length: 100, unique: true })
+  code: string;
 
   @Column()
   libelle: string;

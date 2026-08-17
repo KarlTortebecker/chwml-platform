@@ -1,0 +1,234 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Form, Input, Button, Typography } from 'antd';
+import { MailOutlined, GlobalOutlined, TeamOutlined, BankOutlined } from '@ant-design/icons';
+import { useAuthStore } from '../store/auth.store';
+
+const { Title, Text } = Typography;
+
+const stats = [
+  { icon: <GlobalOutlined />, label: '10 Régions',   sub: 'Couverture nationale' },
+  { icon: <TeamOutlined />,   label: '31 887 ASCp',  sub: 'Agents enregistrés' },
+  { icon: <BankOutlined />,   label: 'CHAI Cameroun',sub: 'MINSANTE-DOSTS' },
+];
+
+export function LoginPage() {
+  const navigate  = useNavigate();
+  const { login, isLoading } = useAuthStore();
+  const [error, setError] = useState<string | null>(null);
+
+  const onFinish = async (v: { email: string; password: string }) => {
+    setError(null);
+    try {
+      const { mustChangePassword } = await login(v.email, v.password);
+      navigate(mustChangePassword ? '/change-password' : '/dashboard', { replace: true });
+    } catch {
+      setError('Email ou mot de passe incorrect');
+    }
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', fontFamily: "'Inter', sans-serif" }}>
+
+      {/* ══════════════════ LEFT — Form ══════════════════ */}
+      <div style={{
+        flex: '0 0 42%',
+        display: 'flex',
+        flexDirection: 'column',
+        background: '#fff',
+      }}>
+        {/* Top bar with logo */}
+        <div style={{ padding: '32px 48px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <div style={{
+              width: 38, height: 38, borderRadius: 10,
+              background: '#0b3d2e',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: '#fff', fontSize: 18, fontWeight: 700,
+              flexShrink: 0,
+            }}>⚕</div>
+            <span style={{ fontWeight: 800, fontSize: 17, color: '#0b3d2e', letterSpacing: '-0.3px' }}>
+              CHWML
+            </span>
+          </div>
+        </div>
+
+        {/* Centered form area */}
+        <div style={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '0 48px',
+        }}>
+          <div style={{ width: '100%', maxWidth: 400 }}>
+
+            <Text style={{ color: '#6b7280', fontSize: 14, display: 'block', marginBottom: 8 }}>
+              Bienvenue sur CHWML
+            </Text>
+            <Title level={2} style={{
+              margin: '0 0 32px',
+              color: '#111827',
+              fontWeight: 800,
+              fontSize: 28,
+              lineHeight: 1.25,
+              letterSpacing: '-0.4px',
+            }}>
+              Connectez-vous à<br />votre espace
+            </Title>
+
+            <Form layout="vertical" onFinish={onFinish} requiredMark={false}>
+
+              <Form.Item
+                name="email"
+                label={<span style={{ fontWeight: 600, fontSize: 13, color: '#374151' }}>E-mail</span>}
+                rules={[{ required: true, type: 'email', message: 'Email requis' }]}
+                style={{ marginBottom: 16 }}
+              >
+                <Input
+                  suffix={<MailOutlined style={{ color: '#9ca3af' }} />}
+                  placeholder="exemple@email.com"
+                  size="large"
+                  style={{
+                    borderRadius: 10, height: 52,
+                    border: '1.5px solid #e5e7eb',
+                    fontSize: 14, color: '#111827',
+                  }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="password"
+                label={<span style={{ fontWeight: 600, fontSize: 13, color: '#374151' }}>Mot de passe</span>}
+                rules={[{ required: true, message: 'Requis' }]}
+                style={{ marginBottom: 28 }}
+              >
+                <Input.Password
+                  placeholder="••••••••"
+                  size="large"
+                  autoComplete="current-password"
+                  style={{
+                    borderRadius: 10, height: 52,
+                    border: '1.5px solid #e5e7eb',
+                    fontSize: 14,
+                  }}
+                />
+              </Form.Item>
+
+              {error && (
+                <div style={{
+                  background: '#fef2f2', border: '1px solid #fecaca',
+                  borderRadius: 10, padding: '11px 16px',
+                  color: '#dc2626', fontSize: 13,
+                  display: 'flex', alignItems: 'center', gap: 8,
+                  marginBottom: 20,
+                }}>
+                  ⚠ {error}
+                </div>
+              )}
+
+              <Button
+                type="primary" htmlType="submit" loading={isLoading} block size="large"
+                style={{
+                  height: 52, borderRadius: 10,
+                  background: '#0b3d2e', borderColor: '#0b3d2e',
+                  fontWeight: 700, fontSize: 15,
+                  boxShadow: '0 4px 16px rgba(11,61,46,0.28)',
+                }}
+              >
+                {isLoading ? 'Connexion…' : 'Se connecter'}
+              </Button>
+
+            </Form>
+          </div>
+        </div>
+
+        {/* Bottom footer */}
+        <div style={{ padding: '24px 48px' }}>
+          <Text style={{ color: '#d1d5db', fontSize: 11 }}>
+            SNT Partners × CHAI Cameroun © 2026
+          </Text>
+        </div>
+      </div>
+
+      {/* ══════════════════ RIGHT — Branding ══════════════════ */}
+      <div style={{
+        flex: '0 0 58%',
+        position: 'relative',
+        overflow: 'hidden',
+        background: 'linear-gradient(145deg, #0a3528 0%, #155c42 45%, #0d4a36 100%)',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        padding: '64px 72px',
+      }}>
+
+        {/* Decorative circles */}
+        {[
+          { top: -140, right: -80,  size: 440, op: 0.06 },
+          { top:   60, right: 120,  size: 200, op: 0.04 },
+          { bottom: -140, left: -60, size: 380, op: 0.05 },
+        ].map((c, i) => (
+          <div key={i} style={{
+            position: 'absolute',
+            top:    'top'    in c ? c.top    : undefined,
+            bottom: 'bottom' in c ? c.bottom : undefined,
+            right:  'right'  in c ? c.right  : undefined,
+            left:   'left'   in c ? c.left   : undefined,
+            width: c.size, height: c.size, borderRadius: '50%',
+            background: `rgba(255,255,255,${c.op})`,
+            pointerEvents: 'none',
+          }} />
+        ))}
+
+        {/* Content */}
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <Title level={1} style={{
+            color: '#fff', margin: '0 0 12px',
+            fontSize: 42, fontWeight: 800,
+            lineHeight: 1.15, letterSpacing: '-0.6px',
+          }}>
+            Plateforme Nationale<br />des ASCp du Cameroun
+          </Title>
+
+          <Text style={{
+            color: 'rgba(255,255,255,0.55)',
+            fontSize: 15, display: 'block', marginBottom: 48,
+            letterSpacing: '0.01em',
+          }}>
+            Community Health Worker Master List
+          </Text>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {stats.map((s) => (
+              <div key={s.label} style={{
+                display: 'flex', alignItems: 'center', gap: 18,
+                background: 'rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.12)',
+                borderRadius: 14, padding: '16px 22px',
+              }}>
+                <div style={{
+                  width: 44, height: 44, borderRadius: 11,
+                  background: 'rgba(255,255,255,0.12)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 20, color: 'rgba(255,255,255,0.9)', flexShrink: 0,
+                }}>
+                  {s.icon}
+                </div>
+                <div>
+                  <div style={{ color: '#fff', fontWeight: 700, fontSize: 16, lineHeight: 1.2 }}>
+                    {s.label}
+                  </div>
+                  <div style={{ color: 'rgba(255,255,255,0.45)', fontSize: 12, marginTop: 3 }}>
+                    {s.sub}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  );
+}

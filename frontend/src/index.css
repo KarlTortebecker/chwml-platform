@@ -1,0 +1,93 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: #f9fafb;
+  overflow-x: hidden;
+}
+
+/* Prevent horizontal overflow on all pages */
+#root {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Tables always scrollable horizontally */
+.ant-table-wrapper {
+  overflow-x: auto;
+}
+
+.ant-table {
+  min-width: 0;
+}
+
+/* Row hover */
+.chwml-row:hover td {
+  background: #f0faf6 !important;
+}
+
+/* Inactive row in users list */
+.row-inactive td {
+  opacity: 0.6;
+}
+
+/* Ant Design overrides */
+.ant-menu-dark .ant-menu-item-selected {
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+.ant-menu-dark .ant-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Mobile: tighter cards */
+@media (max-width: 767px) {
+  .ant-card-body {
+    padding: 16px !important;
+  }
+
+  .ant-steps-item-description {
+    display: none !important;
+  }
+
+  /* Steps: smaller on mobile */
+  .ant-steps .ant-steps-item-title {
+    font-size: 12px !important;
+  }
+
+  /* Modal full-width on small screens */
+  .ant-modal {
+    max-width: calc(100vw - 24px) !important;
+    margin: 12px auto !important;
+  }
+
+  .ant-modal-content {
+    padding: 16px !important;
+  }
+
+  /* Drawer content padding */
+  .ant-drawer-body {
+    padding: 0 !important;
+  }
+
+  /* Form items tighter on mobile */
+  .ant-form-item {
+    margin-bottom: 12px;
+  }
+
+  /* Tags wrap in table cells */
+  .ant-table-cell {
+    white-space: normal !important;
+  }
+}
+
+/* Tablet: moderate padding */
+@media (max-width: 991px) and (min-width: 768px) {
+  .ant-card-body {
+    padding: 20px !important;
+  }
+}

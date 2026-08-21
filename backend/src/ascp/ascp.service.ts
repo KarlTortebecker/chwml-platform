@@ -8,6 +8,7 @@ import { Repository, ILike, DataSource } from 'typeorm';
 import { Ascp, StatutASC } from './entities/ascp.entity';
 import { CategorieAscp } from './entities/categorie-ascp.entity';
 import { ParcoursFormation } from './entities/parcours-formation.entity';
+import { ValidationModule } from './entities/validation-module.entity';
 import { Activite } from './entities/activite.entity';
 import { Supervision } from './entities/supervision.entity';
 import { Contrat } from './entities/contrat.entity';
@@ -50,8 +51,115 @@ export class AscpService {
         );
     }
 
-    const ascp = this.repo.create({ ...dto, creeParId });
-    await this.repo.save(ascp);
+    const {
+      categories,
+      parcoursFormation,
+      activites,
+      supervision,
+      contrat,
+      difficultes,
+      ...ascpFields
+    } = dto;
+
+    // Les sous-champs {lat,lng} ne sont pas des colonnes `geometry` valides
+    // pour un save() direct — retirés ici, écrits en SQL brut après insertion.
+    const { geolocalisationDomicile, ...adresseFields } = ascpFields.adresse ?? {};
+    const { geolocalisationTravail, ...bgProFields } =
+      ascpFields.backgroundProfessionnel ?? {};
+    const ascpFieldsSansGeom = {
+      ...ascpFields,
+      ...(ascpFields.adresse ? { adresse: adresseFields } : {}),
+      ...(ascpFields.backgroundProfessionnel
+        ? { backgroundProfessionnel: bgProFields }
+        : {}),
+    };
+
+    const ascp = await this.dataSource.transaction(async (manager) => {
+      const ascp = manager.create(Ascp, { ...ascpFieldsSansGeom, creeParId });
+      await manager.save(ascp);
+
+      if (categories?.length) {
+        await manager.save(
+          CategorieAscp,
+          categories.map((c) => manager.create(CategorieAscp, { ...c, ascpId: ascp.id })),
+        );
+      }
+
+      if (parcoursFormation) {
+        const { validations, ...parcoursFields } = parcoursFormation;
+        const parcours = manager.create(ParcoursFormation, {
+          ...parcoursFields,
+          ascpId: ascp.id,
+        });
+        await manager.save(parcours);
+        if (validations?.length) {
+          await manager.save(
+            ValidationModule,
+            validations.map((v) =>
+              manager.create(ValidationModule, {
+                ...v,
+                parcoursFormationId: parcours.id,
+              }),
+            ),
+          );
+        }
+      }
+
+      if (activites?.length) {
+        await manager.save(
+          Activite,
+          activites.map((a) => manager.create(Activite, { ...a, ascpId: ascp.id })),
+        );
+      }
+
+      if (supervision) {
+        await manager.save(
+          manager.create(Supervision, { ...supervision, ascpId: ascp.id }),
+        );
+      }
+
+      if (contrat) {
+        const { montantMensuel, ...contratFields } = contrat;
+        await manager.save(
+          manager.create(Contrat, {
+            ...contratFields,
+            // Colonne `decimal` — TypeORM/pg attend une chaîne, pas le number du DTO.
+            montantMensuel: montantMensuel != null ? String(montantMensuel) : undefined,
+            ascpId: ascp.id,
+          }),
+        );
+      }
+
+      if (difficultes?.length) {
+        await manager.save(
+          DifficulteRencontree,
+          difficultes.map((d) =>
+            manager.create(DifficulteRencontree, { ...d, ascpId: ascp.id }),
+          ),
+        );
+      }
+
+      // Colonnes géométriques (PostGIS) : TypeORM ne convertit pas un objet
+      // {lat,lng} en `geometry` — écriture en SQL brut paramétré une fois
+      // l'ASCp inséré, plutôt qu'un ValueTransformer non testé sous charge
+      // concurrente (voir docs/analyse-technique-modele-domaine-ASCp.md §5).
+      if (dto.adresse?.geolocalisationDomicile) {
+        const { lat, lng } = dto.adresse.geolocalisationDomicile;
+        await manager.query(
+          `UPDATE ascp SET "adresse_geolocalisation" = ST_SetSRID(ST_MakePoint($1,$2),4326) WHERE id = $3`,
+          [lng, lat, ascp.id],
+        );
+      }
+      if (dto.backgroundProfessionnel?.geolocalisationTravail) {
+        const { lat, lng } = dto.backgroundProfessionnel.geolocalisationTravail;
+        await manager.query(
+          `UPDATE ascp SET "bgpro_geolocalisation_travail" = ST_SetSRID(ST_MakePoint($1,$2),4326) WHERE id = $3`,
+          [lng, lat, ascp.id],
+        );
+      }
+
+      return ascp;
+    });
 
     // Identifiant unique national (§10) : généré après insertion via la
     // séquence Postgres dédiée plutôt qu'en mémoire applicative, pour

@@ -10,6 +10,7 @@ import { Menu } from '../acces/entities/menu.entity';
 import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entity';
 import { Localite } from '../geographie/entities/localite.entity';
 import { AccordPartage } from '../gouvernance/entities/accord-partage.entity';
+import { ModuleFormation } from '../referentiels/entities/module-formation.entity';
 import {
   PERMISSION_CATALOGUE,
   ROLE_CATALOGUE,
@@ -22,7 +23,17 @@ dotenv.config();
 const ds = new DataSource({
   type: 'postgres',
   url: process.env.DATABASE_URL,
-  entities: [User, Role, Permission, RolePermission, Menu, UserRoleAssignment, Localite, AccordPartage],
+  entities: [
+    User,
+    Role,
+    Permission,
+    RolePermission,
+    Menu,
+    UserRoleAssignment,
+    Localite,
+    AccordPartage,
+    ModuleFormation,
+  ],
   synchronize: true,
 });
 
@@ -196,6 +207,45 @@ async function seedUsers(roles: Map<RoleCode, Role>) {
   }
 }
 
+// Cahier des charges §9, note sous la question 44 — « Liste de base des
+// modules pour Q44 à Q47 », reprise telle quelle (référentiel fixe, pas de
+// CRUD admin prévu contrairement à Localite/StructureSanitaire qui dépendent
+// de la synchronisation MFL — voir S11/S16).
+const MODULES_FORMATION_BASE: string[] = [
+  'Généralités sur les interventions sous directives communautaires',
+  'Communication pour le changement social et comportemental',
+  'Prise en charge communautaire du paludisme',
+  'Diarrhée',
+  'Wash',
+  'Prise en charge des maladies respiratoires',
+  'Lutte contre la tuberculose, le VIH et les IST en communauté',
+  "Santé de l'enfant et vaccination",
+  'Santé de la mère et planning familial',
+  'Santé du nouveau-né et enregistrement des naissances',
+  'Nutrition',
+  'Violences basées sur le genre et violences sur les enfants, prévention du harcèlement, exploitation et abus sexuels',
+  'Prévention de la Covid-19',
+  'Dépistage des maladies chroniques en communauté, hypertension et diabète',
+  'Surveillance des décès maternels, périnatals et ripostes en communauté',
+  'Surveillance à base communautaire',
+  'Gestion des approvisionnements de stocks des médicaments et intrants',
+  'Soins mère kangourou en communauté',
+  'Égalité de genre et droits humains',
+  'RMAC',
+  'Autres (à préciser)',
+];
+
+async function seedModulesFormation() {
+  const repo = ds.getRepository(ModuleFormation);
+  for (const libelle of MODULES_FORMATION_BASE) {
+    const exists = await repo.findOne({ where: { libelle } });
+    if (!exists) {
+      await repo.save(repo.create({ libelle }));
+      console.log(`✓  module de formation "${libelle}" créé`);
+    }
+  }
+}
+
 async function ensureDbPrerequisites() {
   await ds.query("CREATE EXTENSION IF NOT EXISTS postgis");
   await ds.query("CREATE SEQUENCE IF NOT EXISTS ascp_code_seq START 1 INCREMENT 1");
@@ -210,6 +260,7 @@ async function seed() {
   await seedRolePermissions(roles, permissions);
   await seedMenu(permissions);
   await seedUsers(roles);
+  await seedModulesFormation();
 
   await ds.destroy();
   console.log('\n✅ Seed terminé');

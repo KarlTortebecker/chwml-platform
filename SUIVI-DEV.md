@@ -131,6 +131,25 @@
 - Channel OpenHIM pour les systèmes DHIS2 / OpenMRS
 - Mapping DTO → FHIR R4 Practitioner
 
+### S16 — Intégration MFL & bootstrap du registre existant
+- Nettoyage / dédoublonnage du jeu de données existant (~31 887 agents) avant import
+- Import massif vers le registre ASCp (mapping champs sources → `CreateAscpDto` / entité `ASCp`)
+- Synchronisation avec le Master Facility List (référentiel FOSA officiel MINSANTE) pour le rattachement géographique
+- Dépend du référentiel géographique (S11)
+- Rapport de migration (comptage, rejets, anomalies)
+
+### S17 — Tableaux de bord analytiques (dashboards de pilotage)
+- Vues agrégées par région / district / catégorie ASCp / statut
+- Indicateurs attendus par CHAI/DOSTS (couverture, statut de validation, ancienneté des agents)
+- Composants graphiques (recharts déjà en dépendance frontend)
+- Réutilisation des filtres du datatable actif, export des indicateurs (cf. `ExportModal.tsx`)
+
+### S18 — Intégration DHIS2 / IASO-Superset / ISS
+- Spécification des échanges avec DHIS2 (tracker/agrégats) et le Système d'Information Sanitaire (ISS)
+- Connexion à IASO/Superset (même infrastructure d'hébergement MINSANTE que la plateforme CHWML)
+- Channel OpenHIM dédié, en extension de S15
+- Dépendance externe : accès et spécifications techniques à confirmer par CHAI
+
 ---
 
 ## Points techniques ouverts
@@ -144,4 +163,4 @@
 
 ---
 
-*Dernière mise à jour : 2026-08-17*
+*Dernière mise à jour : 2026-08-21*

@@ -7,8 +7,12 @@ import {
   Param,
   Query,
   UseGuards,
+  UseInterceptors,
+  UploadedFile,
+  BadRequestException,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../acces/guards/permissions.guard';
 import { RequirePermissions } from '../acces/decorators/require-permissions.decorator';
@@ -18,6 +22,7 @@ import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 import { AscpService } from './ascp.service';
 import { CreateAscpDto } from './dto/create-ascp.dto';
 import { QueryAscpDto } from './dto/query-ascp.dto';
+import { ascpPhotoMulterOptions } from './ascp-photo.multer';
 
 @ApiTags('ascp')
 @ApiBearerAuth()
@@ -30,6 +35,15 @@ export class AscpController {
   @RequirePermissions(PERMISSIONS.ASCP_CREATE)
   create(@Body() dto: CreateAscpDto, @CurrentUser() user: AuthenticatedUser) {
     return this.ascpService.create(dto, user.id);
+  }
+
+  @Post('upload-photo')
+  @RequirePermissions(PERMISSIONS.ASCP_CREATE)
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('photo', ascpPhotoMulterOptions))
+  uploadPhoto(@UploadedFile() file: Express.Multer.File) {
+    if (!file) throw new BadRequestException('Aucun fichier reçu');
+    return { url: `/uploads/ascp-photos/${file.filename}` };
   }
 
   @Get()

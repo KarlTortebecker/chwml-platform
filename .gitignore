@@ -18,6 +18,9 @@ logs/
 pgdata/
 redis-data/
 
+# Fichiers uploadés (photos ASCp, etc.)
+backend/uploads/
+
 # OS
 .DS_Store
 Thumbs.db

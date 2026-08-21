@@ -59,4 +59,7 @@ export class BackgroundProfessionnel {
 
   @Column({ type: 'varchar', nullable: true, name: 'bgpro_langue_locale_principale' })
   langueLocalePrincipale: string | null;
+
+  @Column({ type: 'varchar', nullable: true, name: 'bgpro_autres_langues_locales' })
+  autresLanguesLocales: string | null; // §9 champ 42
 }

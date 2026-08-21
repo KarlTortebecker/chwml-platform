@@ -7,7 +7,10 @@ import {
   IsDateString,
   IsUUID,
   IsArray,
+  IsBoolean,
+  IsNumber,
   Min,
+  Max,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -19,11 +22,25 @@ import {
   StatutASC,
 } from '../entities/ascp.entity';
 import { NiveauScolaire } from '../entities/background-professionnel.embeddable';
+import { TypeCategorieAscp } from '../entities/categorie-ascp.entity';
+import { TypeActivite } from '../entities/activite.entity';
+import { TypeContrat } from '../entities/contrat.entity';
+
+export class PointDto {
+  @ApiProperty() @IsNumber() lat: number;
+  @ApiProperty() @IsNumber() lng: number;
+}
 
 export class AdresseDto {
   @ApiPropertyOptional() @IsOptional() @IsString() region?: string;
   @ApiPropertyOptional() @IsOptional() @IsUUID() quartierId?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() quartierDomicile?: string;
+
+  @ApiPropertyOptional({ type: PointDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PointDto)
+  geolocalisationDomicile?: PointDto; // §9 champ 33
 }
 
 export class BackgroundProfessionnelDto {
@@ -39,6 +56,13 @@ export class BackgroundProfessionnelDto {
   @IsOptional()
   @IsString()
   lieuTravailPrincipal?: string;
+
+  @ApiPropertyOptional({ type: PointDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PointDto)
+  geolocalisationTravail?: PointDto; // §9 champ 38
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsArray()
@@ -53,13 +77,91 @@ export class BackgroundProfessionnelDto {
   @IsOptional()
   @IsString()
   langueLocalePrincipale?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  autresLanguesLocales?: string; // §9 champ 42
+}
+
+/** §9 section I, champs 19-20 — catégories d'appartenance de l'agent, cumulables. */
+export class CategorieAscpDto {
+  @ApiProperty({ enum: TypeCategorieAscp }) @IsEnum(TypeCategorieAscp) type: TypeCategorieAscp;
+  @ApiPropertyOptional() @IsOptional() @IsDateString() anneeDebut?: string;
+  @ApiPropertyOptional() @IsOptional() @IsDateString() anneeFin?: string;
+}
+
+/** §9 section IV, champ 44 — un module de formation validé, avec son année. */
+export class ValidationModuleDto {
+  @ApiProperty() @IsUUID() moduleFormationId: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(1990)
+  @Max(2100)
+  anneeValidation?: number;
+}
+
+/** §9 section IV, champs 43-44 — parcours de formation de l'agent. */
+export class ParcoursFormationDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(1990)
+  @Max(2100)
+  anneeEnrolement?: number;
+
+  @ApiPropertyOptional({ type: [ValidationModuleDto] })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ValidationModuleDto)
+  validations?: ValidationModuleDto[];
+}
+
+/** §9 section IV, champs 50-55 — une activité menée (libellé libre, cf. listes CdC côté frontend). */
+export class ActiviteDto {
+  @ApiProperty({ enum: TypeActivite }) @IsEnum(TypeActivite) type: TypeActivite;
+  @ApiProperty() @IsString() libelle: string;
+  @ApiPropertyOptional() @IsOptional() @IsDateString() periode?: string;
+}
+
+/** §9 section V, champs 59-61 — suivi de supervision. */
+export class SupervisionDto {
+  @ApiPropertyOptional() @IsOptional() @IsString() frequence?: string;
+  @ApiPropertyOptional() @IsOptional() @IsDateString() dateDerniereSupervision?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() entiteSuperviseuse?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() profilSuperviseur?: string;
+}
+
+/** §9 section V, champs 62-68 — motivation financière et contractualisation. */
+export class ContratDto {
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() motivationFinanciere?: boolean;
+  @ApiPropertyOptional() @IsOptional() @IsNumber() montantMensuel?: number;
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() contractualise?: boolean;
+  @ApiPropertyOptional() @IsOptional() @IsString() organisationContractuelle?: string;
+  @ApiPropertyOptional() @IsOptional() @IsDateString() debutPriseEnCharge?: string;
+  @ApiPropertyOptional() @IsOptional() @IsDateString() finContrat?: string;
+  @ApiPropertyOptional({ enum: TypeContrat }) @IsOptional() @IsEnum(TypeContrat) typeContrat?: TypeContrat;
+}
+
+/** §9 section V, champ 69 — une difficulté rencontrée (libellé libre, cf. liste CdC côté frontend). */
+export class DifficulteRencontreeDto {
+  @ApiProperty() @IsString() type: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() descriptif?: string;
 }
 
 /**
- * DTO de création couvrant les champs propres à l'agrégat Ascp (§9 sections
- * I, II partielle et III). Les collections liées (catégories, formation,
- * activités, supervision, contrat…) ont leurs propres endpoints à venir —
- * hors périmètre de ce lot « modèles pour la BD ».
+ * DTO de création couvrant l'agrégat Ascp et ses collections liées — §9
+ * sections I à V du cahier des charges (formulaire de saisie complète, S9).
+ *
+ * Restent hors périmètre, bloqués sur le référentiel géographique (S11) et
+ * la synchronisation MFL (S16) faute de données réelles à sélectionner :
+ * département/district/arrondissement/aire de santé, FOSA de rattachement
+ * (structureRattachementActuelleId reste utilisable si l'appelant connaît
+ * déjà un id), zone d'intervention (localités). Restent aussi hors
+ * périmètre : dotations en équipements/intrants (§9 champs 48-49, non
+ * obligatoires, aucun endpoint Ressource/DotationRessource encore exposé) et
+ * besoins en renforcement de capacités (§9 champs 56-57, aucune entité dédiée).
  */
 export class CreateAscpDto {
   @ApiPropertyOptional() @IsOptional() @IsString() numeroMinfi?: string;
@@ -116,4 +218,43 @@ export class CreateAscpDto {
   @IsOptional()
   @IsUUID()
   structureRattachementActuelleId?: string;
+
+  @ApiPropertyOptional({ type: [CategorieAscpDto] })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CategorieAscpDto)
+  categories?: CategorieAscpDto[];
+
+  @ApiPropertyOptional({ type: ParcoursFormationDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ParcoursFormationDto)
+  parcoursFormation?: ParcoursFormationDto;
+
+  @ApiPropertyOptional({ type: [ActiviteDto] })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ActiviteDto)
+  activites?: ActiviteDto[];
+
+  @ApiPropertyOptional({ type: SupervisionDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SupervisionDto)
+  supervision?: SupervisionDto;
+
+  @ApiPropertyOptional({ type: ContratDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ContratDto)
+  contrat?: ContratDto;
+
+  @ApiPropertyOptional({ type: [DifficulteRencontreeDto] })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => DifficulteRencontreeDto)
+  difficultes?: DifficulteRencontreeDto[];
 }

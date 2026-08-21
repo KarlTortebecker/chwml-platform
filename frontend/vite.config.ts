@@ -10,6 +10,10 @@ export default defineConfig({
         target: 'http://172.25.203.95:3000',
         changeOrigin: true,
       },
+      '/uploads': {
+        target: 'http://172.25.203.95:3000',
+        changeOrigin: true,
+      },
     },
   },
 })

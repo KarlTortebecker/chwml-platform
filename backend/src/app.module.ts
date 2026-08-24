@@ -8,6 +8,7 @@ import { GeographieModule } from './geographie/geographie.module';
 import { ReferentielsModule } from './referentiels/referentiels.module';
 import { AscpModule } from './ascp/ascp.module';
 import { GouvernanceModule } from './gouvernance/gouvernance.module';
+import { AuditModule } from './audit/audit.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { GouvernanceModule } from './gouvernance/gouvernance.module';
     ReferentielsModule,
     AscpModule,
     GouvernanceModule,
+    AuditModule,
   ],
 })
 export class AppModule {}

@@ -15,7 +15,11 @@ export class Adresse {
   @Column({ type: 'varchar', nullable: true, name: 'adresse_region' })
   region: string | null; // dénormalisé pour stats/filtrage avant import MFL complet
 
-  @Column({ type: 'varchar', nullable: true, name: 'adresse_quartier_domicile' })
+  @Column({
+    type: 'varchar',
+    nullable: true,
+    name: 'adresse_quartier_domicile',
+  })
   quartierDomicile: string | null; // libellé en clair, pour affichage/recherche sans jointure
 
   @Column({

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Layout, Menu, Avatar, Dropdown, Typography, Tag, Drawer, Grid } from 'antd';
+import { Layout, Menu, Avatar, Badge, Dropdown, Typography, Tag, Drawer, Grid } from 'antd';
+import type { MenuProps } from 'antd';
 import {
   DashboardOutlined,
   TeamOutlined,
@@ -10,8 +11,14 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   MenuOutlined,
+  FileSearchOutlined,
+  FileSyncOutlined,
+  EnvironmentOutlined,
+  AppstoreOutlined,
+  AuditOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '../store/auth.store';
+import { api } from '../lib/api';
 
 const { Sider, Header, Content } = Layout;
 const { Text } = Typography;
@@ -24,31 +31,104 @@ const ROLE_COLOR: Record<string, string> = {
   LECTEUR: 'default',
 };
 
+/** Une entrée de menu telle que renvoyée par GET /acces/menu (MenuNode). */
+interface MenuNode {
+  code: string;
+  libelle: string;
+  icone: string | null;
+  route: string | null;
+  enfants: MenuNode[];
+}
+
+/**
+ * Correspondance code d'icône (catalogue backend) → composant Ant Design.
+ * Un code inconnu retombe sur une icône générique plutôt que de casser le
+ * rendu du menu.
+ */
+const ICONES: Record<string, React.ReactNode> = {
+  dashboard: <DashboardOutlined />,
+  team: <TeamOutlined />,
+  user: <UserOutlined />,
+  'safety-certificate': <SafetyCertificateOutlined />,
+  'file-search': <FileSearchOutlined />,
+  'file-sync': <FileSyncOutlined />,
+  environment: <EnvironmentOutlined />,
+  audit: <AuditOutlined />,
+};
+
+const iconeDe = (code: string | null) =>
+  (code && ICONES[code]) || <AppstoreOutlined />;
+
+/**
+ * Menu de repli si `GET /acces/menu` est indisponible (API coupée, session
+ * ouverte avant le sprint 2) : l'utilisateur garde l'accès aux deux écrans
+ * cœur du registre plutôt que de se retrouver devant une barre vide.
+ */
+const MENU_REPLI: MenuNode[] = [
+  { code: 'DASHBOARD', libelle: 'Tableau de bord', icone: 'dashboard', route: '/dashboard', enfants: [] },
+  { code: 'REGISTRE', libelle: 'Registre ASCp', icone: 'team', route: '/agents', enfants: [] },
+];
+
 export function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useAuthStore();
+  const { user, logout, hasPermission } = useAuthStore();
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const screens = useBreakpoint();
   const isMobile = !screens.md;
 
-  const isAdmin = user?.roles.includes('ADMIN_NATIONAL') || user?.roles.includes('ADMIN');
+  // Menu construit côté serveur à partir des permissions effectives
+  // (GET /acces/menu, sprint S2) : le frontend n'a plus à dupliquer la matrice
+  // RBAC, et une permission ajoutée en base apparaît sans redéploiement.
+  const [noeuds, setNoeuds] = useState<MenuNode[]>(MENU_REPLI);
+  const [demandesEnAttente, setDemandesEnAttente] = useState(0);
 
-  const menuItems = [
-    { key: '/dashboard', icon: <DashboardOutlined />, label: 'Tableau de bord' },
-    { key: '/agents', icon: <TeamOutlined />, label: 'Registre ASCp' },
-    ...(isAdmin
-      ? [{ key: '/utilisateurs', icon: <UserOutlined />, label: 'Utilisateurs' }]
-      : []),
-    ...(isAdmin
-      ? [{
-          key: '/admin/roles',
-          icon: <SafetyCertificateOutlined />,
-          label: 'Rôles & Permissions',
-        }]
-      : []),
-  ];
+  useEffect(() => {
+    api
+      .get<MenuNode[]>('/acces/menu')
+      .then(({ data }) => { if (data?.length) setNoeuds(data); })
+      .catch(() => setNoeuds(MENU_REPLI));
+  }, []);
+
+  // Badge des demandes à examiner (§10 — Workflow). Silencieux si l'utilisateur
+  // n'a pas DEMANDE_READ : l'appel serait refusé et le badge n'a pas de sens.
+  useEffect(() => {
+    if (!hasPermission('DEMANDE_READ')) return;
+    api
+      .get<{ count: number }>('/gouvernance/demandes/en-attente/count')
+      .then(({ data }) => setDemandesEnAttente(data.count ?? 0))
+      .catch(() => setDemandesEnAttente(0));
+  }, [hasPermission, location.pathname]);
+
+  const versItem = (noeud: MenuNode): NonNullable<MenuProps['items']>[number] => ({
+    key: noeud.route ?? noeud.code,
+    icon: iconeDe(noeud.icone),
+    label:
+      noeud.route === '/demandes' && demandesEnAttente > 0 ? (
+        <span>
+          {noeud.libelle}{' '}
+          <Badge
+            count={demandesEnAttente}
+            size="small"
+            style={{ backgroundColor: '#f59e0b', marginLeft: 4 }}
+          />
+        </span>
+      ) : (
+        noeud.libelle
+      ),
+    children: noeud.enfants?.length ? noeud.enfants.map(versItem) : undefined,
+  });
+
+  const menuItems = noeuds.map(versItem);
+
+  /** Toutes les routes du menu, y compris les sous-niveaux, pour la sélection. */
+  const routes = (function collecter(liste: MenuNode[]): string[] {
+    return liste.flatMap((n) => [
+      ...(n.route ? [n.route] : []),
+      ...collecter(n.enfants ?? []),
+    ]);
+  })(noeuds);
 
   const userMenu = {
     items: [
@@ -62,7 +142,12 @@ export function AppLayout() {
     ],
   };
 
-  const selectedKey = menuItems.find((m) => location.pathname.startsWith(m.key))?.key ?? '/dashboard';
+  // La route la plus longue qui préfixe l'URL courante : sans cela
+  // /admin/localites serait surligné par une entrée /admin plus courte.
+  const selectedKey =
+    routes
+      .filter((r) => location.pathname.startsWith(r))
+      .sort((a, b) => b.length - a.length)[0] ?? '/dashboard';
 
   const siderStyle: React.CSSProperties = {
     background: '#0d4f3c',

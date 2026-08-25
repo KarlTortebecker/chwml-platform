@@ -12,6 +12,10 @@ import { Localite } from '../geographie/entities/localite.entity';
 import { AccordPartage } from '../gouvernance/entities/accord-partage.entity';
 import { ModuleFormation } from '../referentiels/entities/module-formation.entity';
 import {
+  Ressource,
+  CategorieRessource,
+} from '../referentiels/entities/ressource.entity';
+import {
   PERMISSION_CATALOGUE,
   ROLE_CATALOGUE,
   ROLE_PERMISSIONS_MATRIX,
@@ -33,6 +37,7 @@ const ds = new DataSource({
     Localite,
     AccordPartage,
     ModuleFormation,
+    Ressource,
   ],
   synchronize: true,
 });
@@ -246,9 +251,81 @@ async function seedModulesFormation() {
   }
 }
 
+// Cahier des charges §9, champ 48 « EQUIPEMENTS » — liste de cases à cocher
+// reprise telle quelle (page 14 du CdC).
+const EQUIPEMENTS_BASE: string[] = [
+  'Sac',
+  'Thermomètre',
+  'Kit de lavage des mains (1 kit tous les 2 mois : savon, stérilisant, mouchoirs)',
+  'Caisse de conservation des médicaments',
+  'Registres et fiches',
+  "Boîte à images intégrée de l'ASC polyvalent",
+  'Mégaphone',
+  'Piles alcalines (paires de piles)',
+  'Téléphone',
+  'Puce téléphonique',
+  'Supports de collecte de données et de gestion des intrants',
+  'Bics bleus',
+  'Bic rouge',
+  'Crayon de papier',
+  'Taille-crayon',
+  'Gomme',
+  "Gilet d'identification (chasuble)",
+  "Badge d'identification",
+  'Botte',
+  'Aides-mémoires',
+  'Calendrier vaccinal',
+  'Boîte de sécurité',
+  'Manteau imperméable',
+  'Lampe solaire',
+  'Tensiomètre électronique',
+  'Glucomètre',
+  'Pèse-personne',
+  'Minuteur',
+  'MUAC',
+  'Poche kangourou',
+  'Tablette',
+  'Autres (à préciser)',
+];
+
+// §9, champ 49 « INTRANTS ET MEDICAMENTS DE BASE FOURNIS A L'ASC ».
+const INTRANTS_BASE: string[] = [
+  'SRO',
+  'Zinc',
+  'Fer + Acide folique',
+  'Vitamine A',
+  'Amoxicilline',
+  'Mébendazole',
+  'Préservatifs féminins',
+  'Pilules injectables',
+  'TDR Palu',
+  'ASAQ/AL',
+  'Artésunate 100 mg suppositoire',
+  'Paracétamol',
+];
+
+async function seedRessources() {
+  const repo = ds.getRepository(Ressource);
+  const listes: [CategorieRessource, string[]][] = [
+    [CategorieRessource.EQUIPEMENT, EQUIPEMENTS_BASE],
+    [CategorieRessource.INTRANT, INTRANTS_BASE],
+  ];
+  for (const [categorie, noms] of listes) {
+    for (const nom of noms) {
+      const exists = await repo.findOne({ where: { nom } });
+      if (!exists) {
+        await repo.save(repo.create({ nom, categorie }));
+        console.log(`✓  ressource ${categorie} "${nom}" créée`);
+      }
+    }
+  }
+}
+
 async function ensureDbPrerequisites() {
-  await ds.query("CREATE EXTENSION IF NOT EXISTS postgis");
-  await ds.query("CREATE SEQUENCE IF NOT EXISTS ascp_code_seq START 1 INCREMENT 1");
+  await ds.query('CREATE EXTENSION IF NOT EXISTS postgis');
+  await ds.query(
+    'CREATE SEQUENCE IF NOT EXISTS ascp_code_seq START 1 INCREMENT 1',
+  );
 }
 
 async function seed() {
@@ -261,6 +338,7 @@ async function seed() {
   await seedMenu(permissions);
   await seedUsers(roles);
   await seedModulesFormation();
+  await seedRessources();
 
   await ds.destroy();
   console.log('\n✅ Seed terminé');

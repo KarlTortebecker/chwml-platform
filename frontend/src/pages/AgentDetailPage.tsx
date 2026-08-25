@@ -7,10 +7,11 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import {
   ArrowLeftOutlined, EditOutlined, CheckCircleOutlined, CloseCircleOutlined,
-  UserOutlined, BookOutlined, BarChartOutlined, TeamOutlined,
+  UserOutlined, BookOutlined, BarChartOutlined, TeamOutlined, HistoryOutlined,
 } from '@ant-design/icons';
 import { useAgentsStore, type Ascp } from '../store/agents.store';
 import { useAuthStore } from '../store/auth.store';
+import { HistoriqueAscp } from '../components/HistoriqueAscp';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
@@ -541,6 +542,16 @@ export function AgentDetailPage() {
       ),
       children: <TabSuivi a={a} />,
     },
+    {
+      key: 'historique',
+      label: (
+        <span>
+          <HistoryOutlined style={{ marginRight: 6 }} />
+          {isMobile ? 'Histo.' : 'Historique'}
+        </span>
+      ),
+      children: <HistoriqueAscp ascpId={a.id as string} />,
+    },
   ];
 
   return (
@@ -623,9 +634,9 @@ export function AgentDetailPage() {
         display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap',
         fontSize: 12, color: '#6b7280',
       }}>
-        <span>Créé le {a.createdAt ? dayjs(a.createdAt as Date).format('DD/MM/YYYY HH:mm') : dash}</span>
+        <span>Créé le {a.createdAt ? dayjs(a.createdAt).format('DD/MM/YYYY HH:mm') : dash}</span>
         <span>·</span>
-        <span>Modifié le {a.updatedAt ? dayjs(a.updatedAt as Date).format('DD/MM/YYYY HH:mm') : dash}</span>
+        <span>Modifié le {a.updatedAt ? dayjs(a.updatedAt).format('DD/MM/YYYY HH:mm') : dash}</span>
       </div>
 
       {/* ── Onglets ── */}

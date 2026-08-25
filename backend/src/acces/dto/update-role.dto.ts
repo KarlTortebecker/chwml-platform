@@ -1,4 +1,10 @@
-import { IsString, IsOptional, MaxLength, IsBoolean, IsEnum } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  MaxLength,
+  IsBoolean,
+  IsEnum,
+} from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { TypePerimetre } from '../entities/role.entity';
 

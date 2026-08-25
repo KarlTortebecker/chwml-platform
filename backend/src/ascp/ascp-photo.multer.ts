@@ -26,10 +26,18 @@ export const ascpPhotoMulterOptions = {
     },
   }),
   limits: { fileSize: TAILLE_MAX_OCTETS },
-  fileFilter: (_req: Request, file: Express.Multer.File, cb: FileFilterCallback) => {
+  fileFilter: (
+    _req: Request,
+    file: Express.Multer.File,
+    cb: FileFilterCallback,
+  ) => {
     const ext = extname(file.originalname).toLowerCase();
     if (!EXTENSIONS_AUTORISEES.includes(ext)) {
-      cb(new BadRequestException('Format de photo non supporté (jpg, png, webp uniquement)'));
+      cb(
+        new BadRequestException(
+          'Format de photo non supporté (jpg, png, webp uniquement)',
+        ),
+      );
       return;
     }
     cb(null, true);

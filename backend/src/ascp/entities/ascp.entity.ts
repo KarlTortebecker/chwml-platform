@@ -138,6 +138,12 @@ export class Ascp {
   @Column(() => BackgroundProfessionnel, { prefix: false })
   backgroundProfessionnel: BackgroundProfessionnel;
 
+  // §9 champ 56 — « BESOINS EN RENFORCEMENT DE CAPACITES » (Oui/Non, non
+  // obligatoire). Nullable pour distinguer « Non » d'une absence de réponse ;
+  // les modules souhaités du champ 57 vivent dans BesoinRenforcement.
+  @Column({ type: 'boolean', nullable: true })
+  besoinRenforcement: boolean | null;
+
   @Column({ type: 'uuid', nullable: true })
   structureRattachementActuelleId: string | null;
 

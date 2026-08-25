@@ -69,6 +69,15 @@ export class DemandeModification {
   @JoinColumn({ name: 'soumisParId' })
   soumisPar: User;
 
+  /**
+   * Retour de l'examinateur à l'auteur de la demande — §10 : « fournir les
+   * informations nécessaires pour assurer le suivi auprès de l'utilisateur
+   * qui a soumis la demande ». Obligatoire au refus (motif), facultatif à
+   * l'acceptation.
+   */
+  @Column({ type: 'text', nullable: true })
+  commentaireExamen: string | null;
+
   @Column({ type: 'uuid', nullable: true })
   examineParId: string | null;
 

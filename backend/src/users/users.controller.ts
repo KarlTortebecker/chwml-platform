@@ -47,10 +47,7 @@ export class UsersController {
 
   @Patch(':id')
   @RequirePermissions(PERMISSIONS.USER_UPDATE)
-  update(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateUserDto,
-  ) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto) {
     return this.usersService.update(id, dto);
   }
 

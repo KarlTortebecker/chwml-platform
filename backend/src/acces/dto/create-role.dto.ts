@@ -1,9 +1,19 @@
-import { IsString, IsNotEmpty, MaxLength, IsEnum, IsOptional, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  MaxLength,
+  IsEnum,
+  IsOptional,
+  IsBoolean,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { TypePerimetre } from '../entities/role.entity';
 
 export class CreateRoleDto {
-  @ApiProperty({ description: 'Code unique du rôle (ex. SUPERVISEUR_ZONAL)', maxLength: 100 })
+  @ApiProperty({
+    description: 'Code unique du rôle (ex. SUPERVISEUR_ZONAL)',
+    maxLength: 100,
+  })
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)

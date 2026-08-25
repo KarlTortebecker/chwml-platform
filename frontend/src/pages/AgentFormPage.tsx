@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Form, Input, Button, Select, DatePicker, Steps, Card,
+  Form, Input, Button, Select, DatePicker, Steps, Card, Alert,
   Row, Col, Typography, Checkbox, InputNumber, message, Space, Skeleton, Grid,
   Upload, Avatar, Divider,
 } from 'antd';
@@ -14,6 +14,14 @@ const { useBreakpoint } = Grid;
 import { useAgentsStore } from '../store/agents.store';
 import { api } from '../lib/api';
 import dayjs from 'dayjs';
+import {
+  LocalisationCascade, SELECTION_VIDE, feuilleDe,
+  type SelectionLocalisation,
+} from '../components/LocalisationCascade';
+import {
+  useGeoStore, NIVEAUX_LOCALITE,
+  type Localite, type StructureSanitaire,
+} from '../store/geo.store';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -55,6 +63,13 @@ const COMPETENCES_INFORMATIQUES = [
 const COMPETENCES_LINGUISTIQUES = [
   'Lire le français', 'Écrire le français', "Lire l'anglais", "Écrire l'anglais", 'Parler la langue locale',
 ];
+/**
+ * Régions du Cameroun — conservées pour les seuls champs 13 et 15 (région de
+ * naissance, région d'origine du père), qui sont des informations d'état civil
+ * sans rattachement au référentiel géographique. La région de résidence
+ * (§9 champ 22) vient désormais de `GET /geographie/localites` via
+ * `LocalisationCascade`.
+ */
 const REGIONS = [
   'Adamaoua', 'Centre', 'Est', 'Extrême-Nord', 'Littoral',
   'Nord', 'Nord-Ouest', 'Ouest', 'Sud', 'Sud-Ouest',
@@ -116,24 +131,34 @@ const DIFFICULTES = [
 const FREQUENCE_SUPERVISION = ['Trimestrielle', 'Semestrielle', 'Annuelle'];
 const TYPE_CONTRAT = [{ value: 'PERMANENT', label: 'Permanent' }, { value: 'TEMPORAIRE', label: 'Temporaire' }];
 
-const STEPS_CREATION = [
+/**
+ * Les cinq sections du §9. La création et l'édition partagent désormais le
+ * même parcours : une fiche dont les sections IV et V ne seraient saisissables
+ * qu'à la création laisserait une erreur de module, de contrat ou d'activité
+ * définitivement figée, alors que le §10 classe « modifier un profil ASC »
+ * parmi les exigences obligatoires.
+ */
+const STEPS_FORMULAIRE = [
   { title: 'Identification', description: 'État civil, contact & catégories' },
-  { title: 'Localisation', description: 'Région & adresse' },
+  { title: 'Localisation', description: 'Référentiel géographique & FOSA' },
   { title: 'Background', description: 'Formation & métier' },
-  { title: 'Formation', description: "Parcours & modules" },
+  { title: 'Formation', description: 'Parcours, modules & dotations' },
   { title: 'Suivi & financement', description: 'Statut, supervision, activités' },
 ];
-const STEPS_EDITION = [
-  { title: 'Identification', description: 'État civil & contact' },
-  { title: 'Localisation', description: 'Région & adresse' },
-  { title: 'Background', description: 'Formation & métier' },
-  { title: 'Statut', description: 'Situation fonctionnelle' },
-];
+/** Index de l'étape Localisation, pour la validation de la région (§9 champ 22). */
+const ETAPE_LOCALISATION = 1;
 
 const lbl: React.CSSProperties = { fontWeight: 600, fontSize: 13 };
 const sectionTitle: React.CSSProperties = { fontWeight: 700, fontSize: 14, marginBottom: 8, display: 'block' };
 
 interface ModuleFormation { id: string; libelle: string; categorie: string | null; }
+interface Ressource { id: string; nom: string; categorie: 'EQUIPEMENT' | 'INTRANT'; }
+
+/** Catalogues §9 champs 48-49, chargés depuis GET /referentiels/ressources. */
+const CATEGORIES_RESSOURCE: { cle: 'EQUIPEMENT' | 'INTRANT'; titre: string }[] = [
+  { cle: 'EQUIPEMENT', titre: 'Équipements fournis (§9 champ 48)' },
+  { cle: 'INTRANT', titre: 'Intrants et médicaments de base (§9 champ 49)' },
+];
 
 interface CategorieSelection { checked: boolean; anneeDebut?: ReturnType<typeof dayjs>; anneeFin?: ReturnType<typeof dayjs>; }
 interface ModuleSelection { checked: boolean; anneeValidation?: number; }
@@ -167,6 +192,28 @@ function flattenForForm(a: any): Record<string, unknown> {
   // Section 4 — statut
   if (a.statutFonctionnel)  v.statutFonctionnel = a.statutFonctionnel;
   if (a.dateEffetStatut)    v.dateEffetStatut = dayjs(a.dateEffetStatut);
+
+  // Section V — supervision et contrat (findOneDetail les renvoie en listes
+  // triées par date décroissante : le plus récent fait foi dans le formulaire).
+  const sup = a.supervisions?.[0];
+  if (sup) {
+    if (sup.frequence)          v.sup_frequence = sup.frequence;
+    if (sup.entiteSuperviseuse) v.sup_entiteSuperviseuse = sup.entiteSuperviseuse;
+    if (sup.profilSuperviseur)  v.sup_profilSuperviseur = sup.profilSuperviseur;
+    if (sup.dateDerniereSupervision) {
+      v.sup_dateDerniereSupervision = dayjs(sup.dateDerniereSupervision);
+    }
+  }
+  const contrat = a.contrats?.[0];
+  if (contrat) {
+    if (contrat.motivationFinanciere != null) v.contrat_motivationFinanciere = contrat.motivationFinanciere;
+    if (contrat.contractualise != null)       v.contrat_contractualise = contrat.contractualise;
+    if (contrat.montantMensuel != null)       v.contrat_montantMensuel = Number(contrat.montantMensuel);
+    if (contrat.organisationContractuelle)    v.contrat_organisationContractuelle = contrat.organisationContractuelle;
+    if (contrat.typeContrat)                  v.contrat_typeContrat = contrat.typeContrat;
+    if (contrat.debutPriseEnCharge) v.contrat_debutPriseEnCharge = dayjs(contrat.debutPriseEnCharge);
+    if (contrat.finContrat)         v.contrat_finContrat = dayjs(contrat.finContrat);
+  }
   return v;
 }
 
@@ -192,15 +239,41 @@ export function AgentFormPage() {
   const [difficultesSelections, setDifficultesSelections] = useState<string[]>([]);
   const [photoUploading, setPhotoUploading] = useState(false);
 
-  const STEPS = isEdit ? STEPS_EDITION : STEPS_CREATION;
+  // ── Section II : référentiel géographique (S11) ──
+  const [localisation, setLocalisation] = useState<SelectionLocalisation>(SELECTION_VIDE);
+  const [structures, setStructures] = useState<StructureSanitaire[]>([]);
+  const [fosaId, setFosaId] = useState<string | undefined>();
+  const [zoneOptions, setZoneOptions] = useState<Localite[]>([]);
+  const [zoneIds, setZoneIds] = useState<string[]>([]);
 
+  // ── §9 champs 48-49 (dotations) et 56-57 (renforcement de capacités) ──
+  const [ressources, setRessources] = useState<Ressource[]>([]);
+  const [dotationIds, setDotationIds] = useState<string[]>([]);
+  const [besoinRenforcement, setBesoinRenforcement] = useState<boolean | undefined>();
+  const [modulesSouhaites, setModulesSouhaites] = useState<string[]>([]);
+
+  const { chargerChaine } = useGeoStore();
+  const STEPS = STEPS_FORMULAIRE;
+
+  /**
+   * Une fiche déjà validée ne se modifie plus directement : le PATCH crée des
+   * demandes de modification examinées au niveau attribut (§10 — Workflow).
+   */
+  const ficheValidee = Boolean(isEdit && (selected as { valide?: boolean } | null)?.valide);
+
+  // Catalogues nécessaires aux deux modes (la création comme l'édition
+  // désormais, l'étape Formation étant accessible dans les deux cas).
   useEffect(() => {
-    if (!isEdit) {
-      api.get<ModuleFormation[]>('/referentiels/modules-formation')
-        .then(({ data }) => setModules(data))
-        .catch(() => setModules([]));
-    }
-  }, [isEdit]);
+    api.get<ModuleFormation[]>('/referentiels/modules-formation')
+      .then(({ data }) => setModules(data))
+      .catch(() => setModules([]));
+    api.get<Ressource[]>('/referentiels/ressources')
+      .then(({ data }) => setRessources(data))
+      .catch(() => setRessources([]));
+    api.get<{ data: StructureSanitaire[] }>('/geographie/structures', { params: { limit: 500 } })
+      .then(({ data }) => setStructures(data.data ?? []))
+      .catch(() => setStructures([]));
+  }, []);
 
   // In edit mode, load the existing record and pre-fill
   useEffect(() => {
@@ -209,18 +282,119 @@ export function AgentFormPage() {
     }
   }, [id]);
 
+  // Pré-remplissage complet en édition : les sections I à V sont toutes
+  // modifiables, il faut donc restituer aussi les collections liées renvoyées
+  // par findOneDetail, et pas seulement les colonnes à plat de l'agrégat.
   useEffect(() => {
-    if (isEdit && selected && (selected as any).id === id) {
-      const flat = flattenForForm(selected);
-      form.setFieldsValue(flat);
-      setAllValues(flat);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const a = selected as any;
+    if (!isEdit || !a || a.id !== id) return;
+
+    const flat = flattenForForm(a);
+    form.setFieldsValue(flat);
+    setAllValues(flat);
+
+    // §9 champs 19-20 — catégories cumulables
+    setCategorieSelections(
+      Object.fromEntries(
+        (a.categories ?? []).map((c: any) => [
+          c.type,
+          {
+            checked: true,
+            anneeDebut: c.anneeDebut ? dayjs(c.anneeDebut) : undefined,
+            anneeFin: c.anneeFin ? dayjs(c.anneeFin) : undefined,
+          },
+        ]),
+      ),
+    );
+
+    // §9 champs 43-44 — parcours de formation
+    setAnneeEnrolement(a.parcoursFormation?.anneeEnrolement ?? undefined);
+    setModuleSelections(
+      Object.fromEntries(
+        (a.parcoursFormation?.validations ?? []).map((v: any) => [
+          v.moduleFormationId,
+          { checked: true, anneeValidation: v.anneeValidation ?? undefined },
+        ]),
+      ),
+    );
+
+    // §9 champs 50-55 et 69 — activités et difficultés
+    const parType: Record<string, string[]> = {};
+    for (const act of a.activites ?? []) {
+      parType[act.type] = [...(parType[act.type] ?? []), act.libelle];
     }
-  }, [selected]);
+    setActiviteSelections(parType);
+    setDifficultesSelections((a.difficultes ?? []).map((d: any) => d.type));
+
+    // §9 champs 48-49 et 56-57
+    setDotationIds((a.dotations ?? []).map((d: any) => d.ressourceId));
+    setBesoinRenforcement(a.besoinRenforcement ?? undefined);
+    setModulesSouhaites((a.besoinsRenforcement ?? []).map((b: any) => b.moduleFormationId));
+
+    // §9 champs 28-32 et 34 — FOSA de rattachement et zone d'intervention
+    setFosaId(a.structureRattachementActuelleId ?? undefined);
+    const zones = (a.zonesIntervention ?? []).filter((z: any) => z.localite);
+    setZoneIds(zones.map((z: any) => z.localiteId));
+    setZoneOptions(zones.map((z: any) => z.localite));
+
+    // §9 champs 22-27 — reconstitue la cascade depuis le quartier enregistré.
+    if (a.adresse?.quartierId) {
+      chargerChaine(a.adresse.quartierId).then((chaine) => {
+        if (!chaine.length) return;
+        const ids = [...SELECTION_VIDE.ids];
+        const noms = [...SELECTION_VIDE.noms];
+        // Indexé par type et non par position : une hiérarchie incomplète
+        // (quartier rattaché directement à une aire de santé) décalerait sinon
+        // tous les niveaux.
+        for (const loc of chaine) {
+          const niveau = NIVEAUX_LOCALITE.indexOf(loc.type);
+          if (niveau >= 0) { ids[niveau] = loc.id; noms[niveau] = loc.nom; }
+        }
+        setLocalisation({ ids, noms });
+      });
+    }
+  }, [selected, isEdit, id, form, chargerChaine]);
 
   const save = (vals: Record<string, unknown>) =>
     setAllValues((prev) => ({ ...prev, ...vals }));
 
+  /**
+   * Recherche libre dans le référentiel pour la zone d'intervention (§9
+   * champ 34) : contrairement aux six niveaux de la cascade, une localité
+   * couverte n'est pas contrainte à un parent, la recherche porte donc sur
+   * l'ensemble du référentiel. Les options déjà sélectionnées sont conservées
+   * pour que leur libellé ne disparaisse pas d'une recherche à l'autre.
+   */
+  const rechercherLocalites = async (recherche: string) => {
+    if (recherche.trim().length < 2) return;
+    try {
+      const { data } = await api.get<{ data: Localite[] }>('/geographie/localites', {
+        params: { search: recherche, limit: 50 },
+      });
+      setZoneOptions((prev) => {
+        const parId = new Map(prev.filter((l) => zoneIds.includes(l.id)).map((l) => [l.id, l]));
+        for (const l of data.data ?? []) parId.set(l.id, l);
+        return [...parId.values()];
+      });
+    } catch {
+      // Référentiel indisponible : le select reste sur les options connues.
+    }
+  };
+
   const nextStep = async () => {
+    // La région de résidence (§9 champ 22, obligatoire) est portée par la
+    // cascade géographique, hors du Form Ant Design : contrôle explicite.
+    // En édition, une fiche antérieure au référentiel géographique n'a qu'un
+    // libellé de région en base : l'exiger dans la cascade rendrait toutes ces
+    // fiches immodifiables tant que la MFL n'est pas importée.
+    const regionHeritee = Boolean(
+      isEdit && (selected as { adresse?: { region?: string } } | null)?.adresse?.region,
+    );
+    if (current === ETAPE_LOCALISATION && !localisation.ids[0] && !regionHeritee) {
+      message.error('La région de résidence est requise (§9 champ 22)');
+      return;
+    }
     try {
       const vals = await form.validateFields();
       save(vals);
@@ -255,8 +429,14 @@ export function AgentFormPage() {
     // Champs lat/lng à plat dans le formulaire — recomposés en {lat,lng} pour le DTO backend
     let domicileLat: number | undefined, domicileLng: number | undefined;
     let travailLat: number | undefined, travailLng: number | undefined;
-    for (const [k, v] of Object.entries(merged)) {
-      if (v === undefined || v === null || v === '') continue;
+    for (const [k, valeurBrute] of Object.entries(merged)) {
+      if (valeurBrute === undefined || valeurBrute === null) continue;
+      // En édition, un champ vidé doit réellement effacer la valeur : sans
+      // cela l'utilisateur corrige un téléphone erroné, lit « Fiche mise à
+      // jour » et retrouve l'ancienne valeur au rechargement. En création,
+      // une chaîne vide n'a rien à dire au backend.
+      if (valeurBrute === '' && !isEdit) continue;
+      const v = valeurBrute === '' ? null : valeurBrute;
       if (k === 'adresse_geolocalisationDomicile_lat') { domicileLat = v as number; continue; }
       if (k === 'adresse_geolocalisationDomicile_lng') { domicileLng = v as number; continue; }
       if (k === 'bg_geolocalisationTravail_lat') { travailLat = v as number; continue; }
@@ -273,10 +453,47 @@ export function AgentFormPage() {
     if (travailLat != null && travailLng != null) {
       bg.geolocalisationTravail = { lat: travailLat, lng: travailLng };
     }
+    // §9 champs 22-27 : la cascade fait foi. `region` reste envoyée en clair —
+    // elle porte les filtres et les statistiques du registre — et `quartierId`
+    // rattache la fiche au référentiel géographique.
+    if (localisation.noms[0]) adresse.region = localisation.noms[0];
+    const feuille = feuilleDe(localisation);
+    if (feuille) adresse.quartierId = feuille;
+
     if (Object.keys(adresse).length) dto.adresse = adresse;
     if (Object.keys(bg).length) dto.backgroundProfessionnel = bg;
 
-    if (!isEdit) {
+    if (fosaId) dto.structureRattachementActuelleId = fosaId;
+    // Liste vide envoyée en édition : retirer toutes les localités couvertes
+    // est une modification légitime (§9 champ 34).
+    if (zoneIds.length || isEdit) dto.zonesInterventionLocaliteIds = zoneIds;
+
+    // Sur une fiche validée, le backend ouvre des demandes de modification et
+    // ne sait le faire que pour des attributs scalaires : lui envoyer une
+    // collection, une géométrie ou une colonne tableau déclenche un 400.
+    // Comme le pré-remplissage recharge tout le contenu de la fiche, il faut
+    // les retirer explicitement — sans quoi aucune fiche validée réelle ne
+    // serait modifiable (§10 — Workflow).
+    if (ficheValidee) {
+      delete dto.zonesInterventionLocaliteIds;
+      delete adresse.geolocalisationDomicile;
+      delete bg.geolocalisationTravail;
+      delete bg.competencesInformatiques;
+      delete bg.competencesLinguistiques;
+      if (!Object.keys(adresse).length) delete dto.adresse;
+      if (!Object.keys(bg).length) delete dto.backgroundProfessionnel;
+      return dto;
+    }
+
+    // Hors fiche validée, les collections sont envoyées en création comme en
+    // édition : côté backend, une clé présente remplace la collection, une clé
+    // absente la laisse inchangée. En édition on envoie donc aussi les listes
+    // vides — sinon tout décocher n'effacerait rien, alors que l'interface
+    // annoncerait la mise à jour.
+    {
+      const listeOuRien = <T,>(liste: T[]): T[] | undefined =>
+        liste.length || isEdit ? liste : undefined;
+
       const categories = Object.entries(categorieSelections)
         .filter(([, v]) => v.checked)
         .map(([type, v]) => ({
@@ -284,26 +501,39 @@ export function AgentFormPage() {
           anneeDebut: v.anneeDebut ? v.anneeDebut.format('YYYY-MM-DD') : undefined,
           anneeFin: v.anneeFin ? v.anneeFin.format('YYYY-MM-DD') : undefined,
         }));
-      if (categories.length) dto.categories = categories;
+      dto.categories = listeOuRien(categories);
 
       const validations = Object.entries(moduleSelections)
         .filter(([, v]) => v.checked)
         .map(([moduleFormationId, v]) => ({ moduleFormationId, anneeValidation: v.anneeValidation }));
-      if (anneeEnrolement || validations.length) {
+      if (anneeEnrolement || validations.length || isEdit) {
         dto.parcoursFormation = { anneeEnrolement, validations: validations.length ? validations : undefined };
       }
 
       const activites = Object.entries(activiteSelections).flatMap(([type, libelles]) =>
         libelles.map((libelle) => ({ type, libelle })),
       );
-      if (activites.length) dto.activites = activites;
+      dto.activites = listeOuRien(activites);
 
-      if (difficultesSelections.length) {
-        dto.difficultes = difficultesSelections.map((type) => ({ type }));
-      }
+      dto.difficultes = listeOuRien(
+        difficultesSelections.map((type) => ({ type })),
+      );
 
       if (Object.keys(sup).length) dto.supervision = sup;
       if (Object.keys(contrat).length) dto.contrat = contrat;
+
+      // §9 champs 48-49 — dotations en équipements et intrants
+      dto.dotations = listeOuRien(
+        dotationIds.map((ressourceId) => ({ ressourceId })),
+      );
+
+      // §9 champs 56-57 — besoin en renforcement de capacités. Répondre « Non »
+      // doit vider les modules souhaités : laisser le champ 57 rempli alors
+      // que le champ 56 vaut Non produirait une fiche contradictoire.
+      if (besoinRenforcement !== undefined) dto.besoinRenforcement = besoinRenforcement;
+      dto.besoinsRenforcementModuleIds = listeOuRien(
+        besoinRenforcement ? modulesSouhaites : [],
+      );
     }
 
     return dto;
@@ -314,7 +544,21 @@ export function AgentFormPage() {
       setIsSubmitting(true);
       const dto = await buildDto();
       if (isEdit && id) {
-        await updateAgent(id, dto);
+        const reponse = (await updateAgent(id, dto)) as unknown as
+          | { demandeCreee?: boolean; nombreAttributs?: number }
+          | undefined;
+
+        // Fiche déjà validée : le backend n'a rien modifié, il a ouvert des
+        // demandes examinées au niveau attribut (§10 — Workflow).
+        if (reponse?.demandeCreee) {
+          const n = reponse.nombreAttributs ?? 0;
+          message.success(
+            `Fiche validée : votre modification a été soumise pour approbation — ${n} demande${n > 1 ? 's' : ''} créée${n > 1 ? 's' : ''}`,
+            6,
+          );
+          navigate('/demandes');
+          return;
+        }
         message.success('Fiche ASCp mise à jour');
         navigate(`/agents/${id}`);
       } else {
@@ -543,18 +787,73 @@ export function AgentFormPage() {
   const localisationSection = (
     <Card key="local" {...sp}>
       <Row gutter={[20, 4]}>
+        <Col xs={24}>
+          <span style={sectionTitle}>
+            Rattachement géographique{' '}
+            <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>
+              (§9 champs 22 à 27 — référentiel officiel)
+            </Text>
+          </span>
+          <LocalisationCascade
+            value={localisation}
+            onChange={setLocalisation}
+            regionRequise
+          />
+        </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="adresse_region" label={<span style={lbl}>Région de résidence <span style={{ color: '#e03131' }}>*</span></span>}
-            rules={[{ required: true, message: 'La région est requise pour les statistiques' }]}>
-            <Select placeholder="Sélectionner la région" size="large">
-              {REGIONS.map((r) => <Option key={r} value={r}>{r}</Option>)}
-            </Select>
+          <Form.Item name="adresse_quartierDomicile" label={<span style={lbl}>Quartier / Village de domicile (libellé)</span>}>
+            <Input placeholder="Nom du quartier ou village" size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="adresse_quartierDomicile" label={<span style={lbl}>Quartier / Village de domicile</span>}>
-            <Input placeholder="Nom du quartier ou village" size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ ...lbl, marginBottom: 8 }}>
+              FOSA de rattachement{' '}
+              <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>(§9 champs 28-32)</Text>
+            </div>
+            <Select
+              size="large"
+              style={{ width: '100%' }}
+              allowClear
+              showSearch
+              optionFilterProp="label"
+              value={fosaId}
+              onChange={setFosaId}
+              placeholder="Sélectionner la formation sanitaire tutrice"
+              options={structures.map((s) => ({ value: s.id, label: s.nom }))}
+              notFoundContent={
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  Aucune structure dans le référentiel — import MFL à venir (S16)
+                </Text>
+              }
+            />
+          </div>
+        </Col>
+        <Col xs={24}>
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ ...lbl, marginBottom: 8 }}>
+              Zone d'intervention{' '}
+              <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>
+                (§9 champ 34 — localités couvertes, choix multiples)
+              </Text>
+            </div>
+            <Select
+              mode="multiple"
+              size="large"
+              style={{ width: '100%' }}
+              value={zoneIds}
+              onChange={setZoneIds}
+              filterOption={false}
+              onSearch={rechercherLocalites}
+              placeholder="Rechercher une localité couverte"
+              options={zoneOptions.map((l) => ({ value: l.id, label: l.nom }))}
+              notFoundContent={
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  Saisir au moins deux caractères pour rechercher
+                </Text>
+              }
+            />
+          </div>
         </Col>
         <Col xs={24} md={12}>
           <Form.Item name="adresse_geolocalisationDomicile_lat" label={<span style={lbl}>Latitude domicile</span>}>
@@ -568,8 +867,9 @@ export function AgentFormPage() {
         </Col>
         <Col xs={24}>
           <Text type="secondary" style={{ fontSize: 12 }}>
-            Département, district, aire de santé, FOSA de rattachement et zone d'intervention seront disponibles
-            une fois le référentiel géographique (S11) et la synchronisation MFL (S16) en place.
+            Les listes proviennent du référentiel géographique (menu « Référentiel
+            géographique »). Les districts et les FOSA sont alimentés par
+            l'import de la Master Facility List.
           </Text>
         </Col>
       </Row>
@@ -691,6 +991,76 @@ export function AgentFormPage() {
             )}
           </Row>
         </Col>
+
+        {/* §9 champs 48-49 — dotations en équipements et intrants */}
+        {CATEGORIES_RESSOURCE.map(({ cle, titre }) => {
+          const liste = ressources.filter((r) => r.categorie === cle);
+          if (liste.length === 0) return null;
+          return (
+            <Col xs={24} key={cle}>
+              <Divider />
+              <span style={sectionTitle}>{titre}</span>
+              <Checkbox.Group
+                value={dotationIds.filter((rid) => liste.some((r) => r.id === rid))}
+                onChange={(vals) => {
+                  // Ne réécrit que la catégorie affichée : l'autre liste garde
+                  // ses coches.
+                  const autres = dotationIds.filter((rid) => !liste.some((r) => r.id === rid));
+                  setDotationIds([...autres, ...(vals as string[])]);
+                }}
+              >
+                <Row gutter={[8, 8]}>
+                  {liste.map((r) => (
+                    <Col xs={24} sm={12} md={8} key={r.id}>
+                      <Checkbox value={r.id}>{r.nom}</Checkbox>
+                    </Col>
+                  ))}
+                </Row>
+              </Checkbox.Group>
+            </Col>
+          );
+        })}
+
+        {/* §9 champs 56-57 — besoins en renforcement de capacités */}
+        <Col xs={24}>
+          <Divider />
+          <span style={sectionTitle}>
+            Besoins en renforcement de capacités{' '}
+            <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>(§9 champs 56-57)</Text>
+          </span>
+          <Select
+            size="large"
+            style={{ width: 240 }}
+            allowClear
+            placeholder="Non renseigné"
+            value={besoinRenforcement}
+            onChange={(v?: boolean) => {
+              setBesoinRenforcement(v);
+              if (!v) setModulesSouhaites([]);
+            }}
+            options={[
+              { value: true, label: 'Oui' },
+              { value: false, label: 'Non' },
+            ]}
+          />
+          {besoinRenforcement && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ ...lbl, marginBottom: 8 }}>Modules souhaités</div>
+              <Checkbox.Group
+                value={modulesSouhaites}
+                onChange={(vals) => setModulesSouhaites(vals as string[])}
+              >
+                <Row gutter={[8, 8]}>
+                  {modules.map((m) => (
+                    <Col xs={24} md={12} key={m.id}>
+                      <Checkbox value={m.id}>{m.libelle}</Checkbox>
+                    </Col>
+                  ))}
+                </Row>
+              </Checkbox.Group>
+            </div>
+          )}
+        </Col>
       </Row>
     </Card>
   );
@@ -711,8 +1081,9 @@ export function AgentFormPage() {
           </Form.Item>
         </Col>
 
-        {!isEdit && (
-          <>
+        {/* Sections V complètes en création comme en édition : une supervision
+            ou un contrat saisis à tort devaient jusqu'ici rester tels quels. */}
+        <>
             <Col xs={24}><Divider style={{ margin: '4px 0 12px' }} /></Col>
             <Col xs={24}><span style={sectionTitle}>Supervision</span></Col>
             <Col xs={24} md={8}>
@@ -803,15 +1174,15 @@ export function AgentFormPage() {
                 </Row>
               </Checkbox.Group>
             </Col>
-          </>
-        )}
+        </>
       </Row>
     </Card>
   );
 
-  const sections = isEdit
-    ? [identificationSection, localisationSection, backgroundSection, suiviSection]
-    : [identificationSection, localisationSection, backgroundSection, formationSection, suiviSection];
+  const sections = [
+    identificationSection, localisationSection, backgroundSection,
+    formationSection, suiviSection,
+  ];
 
   return (
     <div style={{ paddingBottom: 60, maxWidth: 900, margin: '0 auto' }}>
@@ -868,6 +1239,27 @@ export function AgentFormPage() {
 
       <Form form={form} layout="vertical" requiredMark={false}
         initialValues={{ statutFonctionnel: 'ACTIF' }}>
+        {ficheValidee && (
+          <Alert
+            type="warning"
+            showIcon
+            style={{ marginBottom: 16, borderRadius: 10 }}
+            message="Fiche validée — modification soumise à approbation"
+            description={
+              <>
+                <div style={{ marginBottom: 12, fontSize: 13 }}>
+                  Cette fiche ayant été validée, vos changements ne sont pas
+                  appliqués directement : ils créent une demande de modification
+                  par attribut, examinée par un valideur (cahier des charges §10).
+                </div>
+                <Form.Item name="motif" style={{ marginBottom: 0 }}
+                  label={<span style={lbl}>Motif de la demande</span>}>
+                  <Input.TextArea rows={2} placeholder="Expliquez la raison du changement — l'examinateur s'appuie dessus" />
+                </Form.Item>
+              </>
+            }
+          />
+        )}
         {sections[current]}
 
         <div style={{

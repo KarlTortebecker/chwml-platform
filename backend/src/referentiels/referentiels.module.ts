@@ -8,9 +8,9 @@ import { ReferentielsController } from './referentiels.controller';
 /**
  * Catalogues partagés (§9 sections IV et V) : modules de formation et
  * ressources (équipements/intrants). Édités par un administrateur, réutilisés
- * par tous les ASCp — d'où un module séparé de `ascp/`. Seul ModuleFormation
- * a un endpoint de lecture pour l'instant (formulaire S9) ; Ressource reste
- * entité-seule (dotations en équipements/intrants hors périmètre S9).
+ * par tous les ASCp — d'où un module séparé de `ascp/`. Les deux catalogues
+ * sont exposés en lecture pour le formulaire de saisie (§9 champs 44, 48-49
+ * et 57) et seedés à partir des listes du cahier des charges.
  */
 @Module({
   imports: [TypeOrmModule.forFeature([ModuleFormation, Ressource])],

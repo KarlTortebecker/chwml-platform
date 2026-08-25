@@ -490,7 +490,9 @@ export function RolesAdminPage() {
         ) : (
           Object.entries(permissionsParRessource).map(([ressource, perms]) => (
             <div key={ressource}>
-              <Divider orientation="left" style={{ fontSize: 13, color: '#6b7280' }}>
+              {/* antd 6 : `orientation` vaut horizontal/vertical, le placement
+                  du titre passe désormais par `titlePlacement`. */}
+              <Divider titlePlacement="start" style={{ fontSize: 13, color: '#6b7280' }}>
                 {ressource}
               </Divider>
               {perms.map((p) => (

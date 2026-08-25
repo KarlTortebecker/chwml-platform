@@ -6,7 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, MoreThanOrEqual, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -75,14 +75,19 @@ export class UsersService {
     return users.map(({ passwordHash: _h, roleAssignments, ...u }) => ({
       ...u,
       roles: (roleAssignments ?? [])
-        .filter(
-          (a) => a.dateFin === null || a.dateFin >= today,
-        )
-        .map((a) => ({ assignmentId: a.id, code: a.role.code, libelle: a.role.libelle })),
+        .filter((a) => a.dateFin === null || a.dateFin >= today)
+        .map((a) => ({
+          assignmentId: a.id,
+          code: a.role.code,
+          libelle: a.role.libelle,
+        })),
     }));
   }
 
-  async update(id: string, dto: UpdateUserDto): Promise<Omit<User, 'passwordHash'>> {
+  async update(
+    id: string,
+    dto: UpdateUserDto,
+  ): Promise<Omit<User, 'passwordHash'>> {
     const user = await this.findById(id);
 
     if (dto.email && dto.email !== user.email) {
@@ -98,7 +103,11 @@ export class UsersService {
     return result;
   }
 
-  async resetPassword(id: string, dto: ResetPasswordDto, requesterId: string): Promise<void> {
+  async resetPassword(
+    id: string,
+    dto: ResetPasswordDto,
+    requesterId: string,
+  ): Promise<void> {
     if (id === requesterId) {
       throw new BadRequestException(
         'Utilisez le formulaire de changement de mot de passe pour modifier votre propre mot de passe',
@@ -110,18 +119,29 @@ export class UsersService {
     await this.repo.save(user);
   }
 
-  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void> {
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<void> {
     const user = await this.findById(userId);
     const valid = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!valid) throw new UnauthorizedException('Mot de passe actuel incorrect');
+    if (!valid)
+      throw new UnauthorizedException('Mot de passe actuel incorrect');
     user.passwordHash = await bcrypt.hash(newPassword, 12);
     user.mustChangePassword = false;
     await this.repo.save(user);
   }
 
-  async setActif(id: string, actif: boolean, requesterId: string): Promise<Omit<User, 'passwordHash'>> {
+  async setActif(
+    id: string,
+    actif: boolean,
+    requesterId: string,
+  ): Promise<Omit<User, 'passwordHash'>> {
     if (id === requesterId) {
-      throw new BadRequestException('Impossible de modifier le statut de son propre compte');
+      throw new BadRequestException(
+        'Impossible de modifier le statut de son propre compte',
+      );
     }
     const user = await this.findById(id);
     user.actif = actif;

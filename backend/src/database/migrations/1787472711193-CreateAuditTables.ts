@@ -74,7 +74,9 @@ export class CreateAuditTables1787472711193 implements MigrationInterface {
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`DROP TABLE IF EXISTS "ascp_audit_log";`);
-    await queryRunner.query(`DROP TYPE IF EXISTS "ascp_audit_log_action_enum";`);
+    await queryRunner.query(
+      `DROP TYPE IF EXISTS "ascp_audit_log_action_enum";`,
+    );
     await queryRunner.query(`DROP TABLE IF EXISTS "audit_log";`);
     await queryRunner.query(`DROP TYPE IF EXISTS "audit_log_operation_enum";`);
   }

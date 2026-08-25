@@ -1,10 +1,21 @@
-import { IsOptional, IsString, IsEnum, IsInt, IsUUID, IsDateString, Min, Max } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsEnum,
+  IsInt,
+  IsUUID,
+  IsDateString,
+  Min,
+  Max,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { TypeOperationAudit } from '../entities/audit-log.entity';
 
 export class QueryAuditDto {
-  @ApiPropertyOptional({ description: 'Nom de la classe entité (ex. User, Role)' })
+  @ApiPropertyOptional({
+    description: 'Nom de la classe entité (ex. User, Role)',
+  })
   @IsOptional()
   @IsString()
   entite?: string;

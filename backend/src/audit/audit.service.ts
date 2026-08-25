@@ -12,14 +12,24 @@ export class AuditService {
   ) {}
 
   async rechercher(query: QueryAuditDto) {
-    const { entite, entiteId, utilisateurId, operation, dateDebut, dateFin, page, limit } = query;
+    const {
+      entite,
+      entiteId,
+      utilisateurId,
+      operation,
+      dateDebut,
+      dateFin,
+      page,
+      limit,
+    } = query;
 
     const where: Record<string, unknown> = {};
     if (entite) where.entite = entite;
     if (entiteId) where.entiteId = entiteId;
     if (utilisateurId) where.utilisateurId = utilisateurId;
     if (operation) where.operation = operation;
-    if (dateDebut && dateFin) where.horodatage = Between(new Date(dateDebut), new Date(dateFin));
+    if (dateDebut && dateFin)
+      where.horodatage = Between(new Date(dateDebut), new Date(dateFin));
     else if (dateDebut) where.horodatage = MoreThanOrEqual(new Date(dateDebut));
     else if (dateFin) where.horodatage = LessThanOrEqual(new Date(dateFin));
 

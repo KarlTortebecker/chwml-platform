@@ -1,4 +1,9 @@
-import { Injectable, NestInterceptor, ExecutionContext, CallHandler } from '@nestjs/common';
+import {
+  Injectable,
+  NestInterceptor,
+  ExecutionContext,
+  CallHandler,
+} from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 import { executerAvecUtilisateur } from './audit-context';
@@ -16,6 +21,8 @@ export class AuditContextInterceptor implements NestInterceptor {
     const request = context
       .switchToHttp()
       .getRequest<{ user?: AuthenticatedUser }>();
-    return executerAvecUtilisateur(request.user?.id ?? null, () => next.handle());
+    return executerAvecUtilisateur(request.user?.id ?? null, () =>
+      next.handle(),
+    );
   }
 }

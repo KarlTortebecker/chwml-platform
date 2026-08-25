@@ -34,7 +34,9 @@ export class QueryAscpDto {
   @IsEnum(Sexe)
   sexe?: Sexe;
 
-  @ApiPropertyOptional({ description: 'Filtrer par région de résidence (adresse_region)' })
+  @ApiPropertyOptional({
+    description: 'Filtrer par région de résidence (adresse_region)',
+  })
   @IsOptional()
   @IsString()
   region?: string;

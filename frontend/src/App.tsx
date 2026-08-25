@@ -11,6 +11,10 @@ import { AgentFormPage } from './pages/AgentFormPage';
 import { UsersListPage } from './pages/UsersListPage';
 import { RolesAdminPage } from './pages/RolesAdminPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
+import { AuditPage } from './pages/AuditPage';
+import { DemandesPage } from './pages/DemandesPage';
+import { LocalitesAdminPage } from './pages/LocalitesAdminPage';
+import { GouvernanceAdminPage } from './pages/GouvernanceAdminPage';
 
 const theme = {
   token: {
@@ -50,6 +54,10 @@ export default function App() {
             <Route path="agents/:id" element={<AgentDetailPage />} />
             <Route path="utilisateurs" element={<UsersListPage />} />
             <Route path="admin/roles" element={<RolesAdminPage />} />
+            <Route path="admin/localites" element={<LocalitesAdminPage />} />
+            <Route path="admin/gouvernance" element={<GouvernanceAdminPage />} />
+            <Route path="demandes" element={<DemandesPage />} />
+            <Route path="audit" element={<AuditPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

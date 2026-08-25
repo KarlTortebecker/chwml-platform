@@ -49,7 +49,9 @@ export class AccesService {
   async creerRole(dto: CreateRoleDto): Promise<Role> {
     const doublon = await this.roleRepo.findOne({ where: { code: dto.code } });
     if (doublon)
-      throw new ConflictException(`Un rôle avec le code "${dto.code}" existe déjà`);
+      throw new ConflictException(
+        `Un rôle avec le code "${dto.code}" existe déjà`,
+      );
     const role = this.roleRepo.create(dto);
     return this.roleRepo.save(role);
   }
@@ -67,7 +69,10 @@ export class AccesService {
     const affectationsActives = await this.assignmentRepo.count({
       where: [
         { roleId: id, dateFin: IsNull() },
-        { roleId: id, dateFin: MoreThanOrEqual(new Date().toISOString().slice(0, 10)) },
+        {
+          roleId: id,
+          dateFin: MoreThanOrEqual(new Date().toISOString().slice(0, 10)),
+        },
       ],
     });
     if (affectationsActives > 0)
@@ -86,7 +91,10 @@ export class AccesService {
     return role.rolePermissions ?? [];
   }
 
-  async assignerPermission(roleId: string, permissionId: string): Promise<RolePermission> {
+  async assignerPermission(
+    roleId: string,
+    permissionId: string,
+  ): Promise<RolePermission> {
     const [role, permission] = await Promise.all([
       this.roleRepo.findOne({ where: { id: roleId } }),
       this.permissionRepo.findOne({ where: { id: permissionId } }),
@@ -103,11 +111,15 @@ export class AccesService {
     return this.rolePermissionRepo.save(rp);
   }
 
-  async revoquerPermission(roleId: string, permissionId: string): Promise<void> {
+  async revoquerPermission(
+    roleId: string,
+    permissionId: string,
+  ): Promise<void> {
     const rp = await this.rolePermissionRepo.findOne({
       where: { roleId, permissionId },
     });
-    if (!rp) throw new NotFoundException('Association rôle-permission introuvable');
+    if (!rp)
+      throw new NotFoundException('Association rôle-permission introuvable');
     await this.rolePermissionRepo.remove(rp);
   }
 

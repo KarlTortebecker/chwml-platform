@@ -1,0 +1,426 @@
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common';
+import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
+import { Repository, DataSource, EntityManager, ILike } from 'typeorm';
+import { ColumnMetadata } from 'typeorm/metadata/ColumnMetadata';
+import {
+  DemandeModification,
+  EntiteCible,
+  StatutDemande,
+} from './entities/demande-modification.entity';
+import { CreateDemandeDto } from './dto/create-demande.dto';
+import { UpdateDemandeDto } from './dto/update-demande.dto';
+import { QueryDemandeDto } from './dto/query-demande.dto';
+import { Ascp } from '../ascp/entities/ascp.entity';
+import { ClasseEntite } from '../audit/entites-auditees';
+import { Localite } from '../geographie/entities/localite.entity';
+import { StructureSanitaire } from '../geographie/entities/structure-sanitaire.entity';
+import { GouvernanceParametresService } from './gouvernance-parametres.service';
+import { ModeGouvernance } from './entities/parametre-gouvernance.entity';
+
+/** Un attribut scalaire modifié, tel que détecté par AscpService.update(). */
+export interface ChangementAttribut {
+  attribut: string;
+  ancienneValeur: string | null;
+  nouvelleValeur: string;
+}
+
+// Entité TypeORM derrière chaque valeur d'EntiteCible : la demande est
+// polymorphe (entiteType + entiteId), l'application de la valeur ne peut donc
+// pas être typée statiquement.
+const ENTITES_CIBLES: Record<EntiteCible, ClasseEntite> = {
+  [EntiteCible.ASCP]: Ascp,
+  [EntiteCible.LOCALITE]: Localite,
+  [EntiteCible.STRUCTURE_SANITAIRE]: StructureSanitaire,
+};
+
+// Les attributs qu'une demande ne peut pas viser sont désormais résolus par
+// GouvernanceParametresService : verrous en dur (validation, identifiant
+// national, traçabilité) d'abord, paramétrage MINSANTE ensuite. Voir
+// entities/parametre-gouvernance.entity.ts pour le régime et son garde-fou.
+
+/**
+ * Workflow de demande de modification (§10 — Workflow, exigences
+ * obligatoires : « consulter et suivre les demandes soumises (avec filtrage
+ * et recherche) » et « examiner, accepter ou refuser les demandes soumises,
+ * et ce jusqu'au niveau des attributs »).
+ *
+ * Granularité : une demande = un attribut. Un PATCH portant sur cinq champs
+ * d'une fiche validée produit cinq demandes, chacune approuvable ou refusable
+ * indépendamment — c'est précisément ce que veut dire « jusqu'au niveau des
+ * attributs ».
+ *
+ * Les valeurs sont stockées en texte (colonne `text`, lisible telle quelle
+ * par l'examinateur et par le frontend) puis reconverties vers le type réel
+ * de la colonne à l'approbation, via les métadonnées TypeORM — plutôt qu'un
+ * JSON opaque qu'il faudrait décoder pour l'afficher.
+ */
+@Injectable()
+export class DemandesModificationService {
+  constructor(
+    @InjectRepository(DemandeModification)
+    private readonly repo: Repository<DemandeModification>,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
+    private readonly parametres: GouvernanceParametresService,
+  ) {}
+
+  /**
+   * Sérialise une valeur d'entité vers la représentation texte stockée dans
+   * la demande. `null`/`undefined` → null côté `ancienneValeur`, chaîne vide
+   * côté `nouvelleValeur` (colonne NOT NULL) — voir convertirDepuisTexte().
+   */
+  static formaterValeur(valeur: unknown): string | null {
+    if (valeur === null || valeur === undefined) return null;
+    if (valeur instanceof Date) return valeur.toISOString().slice(0, 10);
+    // Les valeurs non scalaires n'ont pas leur place dans une demande (voir
+    // resoudreColonne) ; sérialisées en JSON par sécurité plutôt que de
+    // produire un « [object Object] » illisible pour l'examinateur.
+    if (typeof valeur === 'object' || typeof valeur === 'function')
+      return JSON.stringify(valeur) ?? null;
+    if (typeof valeur === 'string') return valeur;
+    if (
+      typeof valeur === 'number' ||
+      typeof valeur === 'bigint' ||
+      typeof valeur === 'boolean'
+    ) {
+      return valeur.toString();
+    }
+    // Type sans représentation texte utile (symbol) — traité comme absent.
+    return null;
+  }
+
+  /**
+   * Reconstitue la valeur typée attendue par la colonne. Le texte vide vaut
+   * « remise à vide » sur une colonne nullable — sans quoi une demande ne
+   * pourrait jamais effacer une valeur.
+   */
+  // Public : AscpService s'en sert pour appliquer les attributs en régime
+  // DIRECT, afin que la conversion texte → type de colonne soit strictement
+  // la même que sur le chemin d'approbation.
+  convertirDepuisTexte(texte: string, colonne: ColumnMetadata): unknown {
+    if (texte === '') {
+      if (!colonne.isNullable) {
+        throw new BadRequestException(
+          `L'attribut « ${colonne.propertyPath} » ne peut pas être vidé (colonne obligatoire)`,
+        );
+      }
+      return null;
+    }
+
+    const type = String(colonne.type);
+    if (colonne.type === Boolean || type === 'boolean' || type === 'bool') {
+      const normalise = texte.trim().toLowerCase();
+      if (['true', '1', 'oui', 'yes'].includes(normalise)) return true;
+      if (['false', '0', 'non', 'no'].includes(normalise)) return false;
+      throw new BadRequestException(
+        `Valeur booléenne invalide pour « ${colonne.propertyPath} » : ${texte}`,
+      );
+    }
+    if (
+      colonne.type === Number ||
+      [
+        'int',
+        'int2',
+        'int4',
+        'int8',
+        'integer',
+        'smallint',
+        'bigint',
+        'float',
+        'float4',
+        'float8',
+        'double precision',
+        'numeric',
+        'decimal',
+        'real',
+      ].includes(type)
+    ) {
+      const nombre = Number(texte);
+      if (Number.isNaN(nombre)) {
+        throw new BadRequestException(
+          `Valeur numérique invalide pour « ${colonne.propertyPath} » : ${texte}`,
+        );
+      }
+      // Les colonnes `decimal` sont typées string côté entité (pg renvoie du
+      // texte pour ne pas perdre en précision) — on ne les convertit pas.
+      return ['numeric', 'decimal'].includes(type) ? texte : nombre;
+    }
+    return texte;
+  }
+
+  /**
+   * Localise la colonne visée par `attribut` et refuse tout ce qui n'est pas
+   * un scalaire : les collections (catégories, activités, dotations…) et les
+   * géométries PostGIS n'ont pas de représentation « avant/après » en texte
+   * exploitable par un examinateur.
+   */
+  private async resoudreColonne(
+    manager: EntityManager,
+    entiteType: EntiteCible,
+    attribut: string,
+  ): Promise<ColumnMetadata> {
+    const metadata = manager.connection.getMetadata(ENTITES_CIBLES[entiteType]);
+    const colonne = metadata.findColumnWithPropertyPath(attribut);
+    if (!colonne) {
+      throw new BadRequestException(
+        `Attribut inconnu pour ${entiteType} : « ${attribut} »`,
+      );
+    }
+    if (String(colonne.type) === 'geometry' || colonne.isArray) {
+      throw new BadRequestException(
+        `L'attribut « ${attribut} » n'est pas un scalaire : il n'est pas géré par le workflow de demande de modification`,
+      );
+    }
+    // Contrôlé ici, et non dans le contrôleur, pour couvrir d'un seul tenant
+    // la soumission (creer) et l'application (approuver) : une demande créée
+    // avant un durcissement du paramétrage ne doit pas non plus pouvoir être
+    // appliquée.
+    const mode = await this.parametres.modeDe(entiteType, colonne.propertyPath);
+    if (mode === ModeGouvernance.INTERDIT) {
+      const raison = GouvernanceParametresService.estVerrouille(
+        colonne.propertyPath,
+      )
+        ? 'il relève de la gouvernance de la fiche (validation, identifiant national, traçabilité)'
+        : 'il a été déclaré non modifiable dans le paramétrage de gouvernance';
+      throw new BadRequestException(
+        `L'attribut « ${attribut} » ne peut pas faire l'objet d'une demande de modification : ${raison}`,
+      );
+    }
+    return colonne;
+  }
+
+  async creer(
+    dto: CreateDemandeDto,
+    soumisParId: string,
+  ): Promise<DemandeModification> {
+    await this.resoudreColonne(
+      this.dataSource.manager,
+      dto.entiteType,
+      dto.attribut,
+    );
+
+    const cible = await this.dataSource.manager.findOne(
+      ENTITES_CIBLES[dto.entiteType],
+      { where: { id: dto.entiteId } },
+    );
+    if (!cible) {
+      throw new NotFoundException(
+        `${dto.entiteType} introuvable : ${dto.entiteId}`,
+      );
+    }
+
+    return this.repo.save(
+      this.repo.create({
+        entiteType: dto.entiteType,
+        entiteId: dto.entiteId,
+        attribut: dto.attribut,
+        ancienneValeur: dto.ancienneValeur ?? null,
+        nouvelleValeur: dto.nouvelleValeur,
+        motif: dto.motif ?? null,
+        dateValiditeTemporelle: dto.dateValiditeTemporelle ?? null,
+        statut: StatutDemande.SOUMISE,
+        soumisParId,
+      }),
+    );
+  }
+
+  /**
+   * Crée en lot les demandes issues d'un PATCH sur une entité déjà validée
+   * (voir AscpService.update). Un attribut = une demande.
+   */
+  async creerLot(
+    entiteType: EntiteCible,
+    entiteId: string,
+    changements: ChangementAttribut[],
+    soumisParId: string,
+    motif?: string | null,
+    dateValiditeTemporelle?: string | null,
+  ): Promise<DemandeModification[]> {
+    const demandes = changements.map((changement) =>
+      this.repo.create({
+        entiteType,
+        entiteId,
+        attribut: changement.attribut,
+        ancienneValeur: changement.ancienneValeur,
+        nouvelleValeur: changement.nouvelleValeur,
+        motif: motif ?? null,
+        dateValiditeTemporelle: dateValiditeTemporelle ?? null,
+        statut: StatutDemande.SOUMISE,
+        soumisParId,
+      }),
+    );
+    return this.repo.save(demandes);
+  }
+
+  async rechercher(query: QueryDemandeDto) {
+    const { statut, entiteType, entiteId, soumisParId, search, page, limit } =
+      query;
+
+    const base: Record<string, unknown> = {};
+    if (statut) base.statut = statut;
+    if (entiteType) base.entiteType = entiteType;
+    if (entiteId) base.entiteId = entiteId;
+    if (soumisParId) base.soumisParId = soumisParId;
+
+    // La recherche libre porte sur les trois colonnes textuelles qui font
+    // sens pour un examinateur : quel attribut, pourquoi, quelle valeur.
+    const where = search
+      ? [
+          { ...base, attribut: ILike(`%${search}%`) },
+          { ...base, motif: ILike(`%${search}%`) },
+          { ...base, nouvelleValeur: ILike(`%${search}%`) },
+        ]
+      : [base];
+
+    const [data, total] = await this.repo.findAndCount({
+      where,
+      relations: ['soumisPar', 'examinePar'],
+      order: { createdAt: 'DESC' },
+      skip: ((page ?? 1) - 1) * (limit ?? 20),
+      take: limit ?? 20,
+    });
+
+    return {
+      data,
+      total,
+      page: page ?? 1,
+      limit: limit ?? 20,
+      pages: Math.ceil(total / (limit ?? 20)),
+    };
+  }
+
+  /** Badge « demandes en attente » du frontend. */
+  async compterEnAttente(): Promise<{ count: number }> {
+    const count = await this.repo.count({
+      where: { statut: StatutDemande.SOUMISE },
+    });
+    return { count };
+  }
+
+  async findOne(id: string): Promise<DemandeModification> {
+    const demande = await this.repo.findOne({
+      where: { id },
+      relations: ['soumisPar', 'examinePar'],
+    });
+    if (!demande) throw new NotFoundException('Demande introuvable');
+    return demande;
+  }
+
+  /**
+   * §10 : « modifier les demandes de changement soumises tant qu'elles n'ont
+   * pas été examinées ». Réservé à l'auteur : un tiers qui veut autre chose
+   * soumet sa propre demande, sinon la traçabilité de qui a demandé quoi
+   * s'effondre.
+   */
+  async modifier(
+    id: string,
+    dto: UpdateDemandeDto,
+    utilisateurId: string,
+  ): Promise<DemandeModification> {
+    const demande = await this.findOne(id);
+
+    if (demande.soumisParId !== utilisateurId) {
+      throw new ForbiddenException(
+        'Seul l’auteur d’une demande peut la modifier',
+      );
+    }
+    if (demande.statut !== StatutDemande.SOUMISE) {
+      throw new ConflictException(
+        `Demande déjà examinée (statut ${demande.statut}) : elle n’est plus modifiable`,
+      );
+    }
+
+    if (dto.nouvelleValeur !== undefined)
+      demande.nouvelleValeur = dto.nouvelleValeur;
+    if (dto.motif !== undefined) demande.motif = dto.motif;
+    if (dto.dateValiditeTemporelle !== undefined)
+      demande.dateValiditeTemporelle = dto.dateValiditeTemporelle;
+
+    return this.repo.save(demande);
+  }
+
+  /**
+   * Applique la valeur demandée à l'entité cible et clôt la demande, le tout
+   * dans une seule transaction : une demande ne doit jamais être marquée
+   * ACCEPTEE si l'écriture sur l'entité a échoué.
+   *
+   * L'écriture passe par repo.save() sur l'entité chargée (et non un UPDATE
+   * direct) pour que le subscriber d'audit journalise l'avant/après comme
+   * pour n'importe quelle modification.
+   */
+  async approuver(
+    id: string,
+    examineParId: string,
+    commentaire?: string,
+  ): Promise<DemandeModification> {
+    const demande = await this.findOne(id);
+    this.verifierExaminable(demande);
+
+    // TODO(S11) — Périmètre géographique : le §10 attend un examen filtré par
+    // périmètre (un POINT_FOCAL_REGIONAL ne devrait approuver que les
+    // demandes de sa région, une EQUIPE_CADRE_DISTRICT que celles de son
+    // district). Le filtre s'insère ici, sur le `perimetreLocaliteId` de
+    // l'affectation de rôle de l'examinateur comparé à la localité de
+    // l'entité cible — il dépend du référentiel géographique (S11, en cours).
+    // Jusque-là, le contrôle se limite à la permission DEMANDE_REVIEW.
+
+    return this.dataSource.transaction(async (manager) => {
+      const colonne = await this.resoudreColonne(
+        manager,
+        demande.entiteType,
+        demande.attribut,
+      );
+      const cibleClass = ENTITES_CIBLES[demande.entiteType];
+      const entite = await manager.findOne(cibleClass, {
+        where: { id: demande.entiteId },
+      });
+      if (!entite) {
+        throw new NotFoundException(
+          `${demande.entiteType} introuvable : ${demande.entiteId}`,
+        );
+      }
+
+      colonne.setEntityValue(
+        entite,
+        this.convertirDepuisTexte(demande.nouvelleValeur, colonne),
+      );
+      await manager.save(cibleClass, entite);
+
+      demande.statut = StatutDemande.ACCEPTEE;
+      demande.examineParId = examineParId;
+      demande.commentaireExamen = commentaire ?? null;
+      return manager.save(DemandeModification, demande);
+    });
+  }
+
+  async refuser(
+    id: string,
+    examineParId: string,
+    commentaire: string,
+  ): Promise<DemandeModification> {
+    const demande = await this.findOne(id);
+    this.verifierExaminable(demande);
+
+    demande.statut = StatutDemande.REFUSEE;
+    demande.examineParId = examineParId;
+    demande.commentaireExamen = commentaire;
+    return this.repo.save(demande);
+  }
+
+  private verifierExaminable(demande: DemandeModification): void {
+    if (
+      demande.statut !== StatutDemande.SOUMISE &&
+      demande.statut !== StatutDemande.EN_REVUE
+    ) {
+      throw new ConflictException(
+        `Demande déjà examinée (statut ${demande.statut})`,
+      );
+    }
+  }
+}

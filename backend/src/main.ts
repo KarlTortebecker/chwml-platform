@@ -18,7 +18,11 @@ async function bootstrap() {
   app.setGlobalPrefix(process.env.API_PREFIX ?? 'api/v1');
 
   app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }),
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      forbidNonWhitelisted: true,
+    }),
   );
   app.useGlobalInterceptors(new AuditContextInterceptor());
 

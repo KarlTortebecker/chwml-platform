@@ -85,7 +85,9 @@ export class BackgroundProfessionnelDto {
 
 /** §9 section I, champs 19-20 — catégories d'appartenance de l'agent, cumulables. */
 export class CategorieAscpDto {
-  @ApiProperty({ enum: TypeCategorieAscp }) @IsEnum(TypeCategorieAscp) type: TypeCategorieAscp;
+  @ApiProperty({ enum: TypeCategorieAscp })
+  @IsEnum(TypeCategorieAscp)
+  type: TypeCategorieAscp;
   @ApiPropertyOptional() @IsOptional() @IsDateString() anneeDebut?: string;
   @ApiPropertyOptional() @IsOptional() @IsDateString() anneeFin?: string;
 }
@@ -128,26 +130,53 @@ export class ActiviteDto {
 /** §9 section V, champs 59-61 — suivi de supervision. */
 export class SupervisionDto {
   @ApiPropertyOptional() @IsOptional() @IsString() frequence?: string;
-  @ApiPropertyOptional() @IsOptional() @IsDateString() dateDerniereSupervision?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString()
+  dateDerniereSupervision?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() entiteSuperviseuse?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() profilSuperviseur?: string;
 }
 
 /** §9 section V, champs 62-68 — motivation financière et contractualisation. */
 export class ContratDto {
-  @ApiPropertyOptional() @IsOptional() @IsBoolean() motivationFinanciere?: boolean;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  motivationFinanciere?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsNumber() montantMensuel?: number;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() contractualise?: boolean;
-  @ApiPropertyOptional() @IsOptional() @IsString() organisationContractuelle?: string;
-  @ApiPropertyOptional() @IsOptional() @IsDateString() debutPriseEnCharge?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  organisationContractuelle?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString()
+  debutPriseEnCharge?: string;
   @ApiPropertyOptional() @IsOptional() @IsDateString() finContrat?: string;
-  @ApiPropertyOptional({ enum: TypeContrat }) @IsOptional() @IsEnum(TypeContrat) typeContrat?: TypeContrat;
+  @ApiPropertyOptional({ enum: TypeContrat })
+  @IsOptional()
+  @IsEnum(TypeContrat)
+  typeContrat?: TypeContrat;
 }
 
 /** §9 section V, champ 69 — une difficulté rencontrée (libellé libre, cf. liste CdC côté frontend). */
 export class DifficulteRencontreeDto {
   @ApiProperty() @IsString() type: string;
   @ApiPropertyOptional() @IsOptional() @IsString() descriptif?: string;
+}
+
+/**
+ * §9 section IV, champs 48-49 — un équipement ou un intrant/médicament doté à
+ * l'ASCp. `ressourceId` référence le catalogue `Ressource`
+ * (GET /referentiels/ressources?categorie=EQUIPEMENT|INTRANT), les deux listes
+ * du cahier des charges étant seedées en base.
+ */
+export class DotationRessourceDto {
+  @ApiProperty() @IsUUID() ressourceId: string;
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) quantite?: number;
+  @ApiPropertyOptional() @IsOptional() @IsDateString() dateAttribution?: string;
 }
 
 /**
@@ -158,10 +187,12 @@ export class DifficulteRencontreeDto {
  * la synchronisation MFL (S16) faute de données réelles à sélectionner :
  * département/district/arrondissement/aire de santé, FOSA de rattachement
  * (structureRattachementActuelleId reste utilisable si l'appelant connaît
- * déjà un id), zone d'intervention (localités). Restent aussi hors
- * périmètre : dotations en équipements/intrants (§9 champs 48-49, non
- * obligatoires, aucun endpoint Ressource/DotationRessource encore exposé) et
- * besoins en renforcement de capacités (§9 champs 56-57, aucune entité dédiée).
+ * déjà un id).
+ *
+ * Complété depuis : dotations en équipements/intrants (§9 champs 48-49),
+ * besoins en renforcement de capacités (§9 champs 56-57) et zone
+ * d'intervention (§9 champ 34, par référence à des localités existantes — ce
+ * DTO ne crée aucune localité, le CRUD géographique relevant de S11).
  */
 export class CreateAscpDto {
   @ApiPropertyOptional() @IsOptional() @IsString() numeroMinfi?: string;
@@ -257,4 +288,41 @@ export class CreateAscpDto {
   @ValidateNested({ each: true })
   @Type(() => DifficulteRencontreeDto)
   difficultes?: DifficulteRencontreeDto[];
+
+  @ApiPropertyOptional({
+    type: [DotationRessourceDto],
+    description: '§9 champs 48-49 — équipements et intrants/médicaments dotés',
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => DotationRessourceDto)
+  dotations?: DotationRessourceDto[];
+
+  @ApiPropertyOptional({
+    description: '§9 champ 56 — besoin en renforcement de capacités (Oui/Non)',
+  })
+  @IsOptional()
+  @IsBoolean()
+  besoinRenforcement?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      '§9 champ 57 — modules de formation souhaités (ids du référentiel ModuleFormation)',
+  })
+  @IsOptional()
+  @IsArray()
+  @IsUUID(undefined, { each: true })
+  besoinsRenforcementModuleIds?: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      '§9 champ 34 — localités couvertes (ids de localités existantes ; la création du référentiel géographique relève de S11)',
+  })
+  @IsOptional()
+  @IsArray()
+  @IsUUID(undefined, { each: true })
+  zonesInterventionLocaliteIds?: string[];
 }

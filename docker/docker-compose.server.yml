@@ -46,11 +46,9 @@ services:
     container_name: chwml_api
     restart: unless-stopped
     environment:
-      DATABASE_HOST: postgres
-      DATABASE_PORT: 5432
-      DATABASE_NAME: ${DATABASE_NAME}
-      DATABASE_USER: ${DATABASE_USER}
-      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      # AppModule lit DATABASE_URL (getOrThrow) et non les variables séparées :
+      # c'est la seule forme qui fasse démarrer l'application.
+      DATABASE_URL: postgresql://${DATABASE_USER}:${DATABASE_PASSWORD}@postgres:5432/${DATABASE_NAME}
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRY: 15m

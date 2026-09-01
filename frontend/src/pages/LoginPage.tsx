@@ -4,6 +4,7 @@ import { Form, Input, Button, Typography, Grid } from 'antd';
 import { MailOutlined, GlobalOutlined, TeamOutlined, BankOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/auth.store';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -44,7 +45,10 @@ export function LoginPage() {
         background: '#fff',
       }}>
         {/* Top bar with logo */}
-        <div style={{ padding: isMobile ? '20px 20px 0' : '32px 48px' }}>
+        <div style={{
+          padding: isMobile ? '20px 20px 0' : '32px 48px',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
             <div style={{
               width: 38, height: 38, borderRadius: 10,
@@ -57,6 +61,9 @@ export function LoginPage() {
               CHWML
             </span>
           </div>
+          {/* Seul point d'accès à la langue avant authentification — le
+              switcher du header n'existe que dans AppLayout, côté connecté. */}
+          <LanguageSwitcher />
         </div>
 
         {/* Centered form area */}

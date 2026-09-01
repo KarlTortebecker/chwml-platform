@@ -1,43 +1,32 @@
 import { useTranslation } from 'react-i18next';
-import { Dropdown } from 'antd';
-import type { MenuProps } from 'antd';
 import { GlobalOutlined } from '@ant-design/icons';
 
-const LANGUES = [
-  { code: 'fr', label: 'Français' },
-  { code: 'en', label: 'English' },
-];
-
-/** Sélecteur de langue fr/en, persisté dans localStorage par i18next-browser-languagedetector. */
+/**
+ * Bascule fr/en directe (un seul clic, pas de menu) — persistée dans
+ * localStorage par i18next-browser-languagedetector. Un simple toggle plutôt
+ * qu'un choix parmi une liste : il n'y a que deux langues.
+ */
 export function LanguageSwitcher() {
   const { i18n } = useTranslation();
-
-  const items: MenuProps['items'] = LANGUES.map((l) => ({
-    key: l.code,
-    label: l.label,
-    disabled: i18n.language?.startsWith(l.code),
-  }));
+  const isEn = i18n.language?.startsWith('en');
 
   return (
-    <Dropdown
-      menu={{ items, onClick: ({ key }) => i18n.changeLanguage(key) }}
-      placement="bottomRight"
+    <div
+      role="button"
+      onClick={() => i18n.changeLanguage(isEn ? 'fr' : 'en')}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+        cursor: 'pointer',
+        color: '#6b7280',
+        fontSize: 13,
+        fontWeight: 600,
+        padding: '4px 8px',
+      }}
     >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 6,
-          cursor: 'pointer',
-          color: '#6b7280',
-          fontSize: 13,
-          fontWeight: 600,
-          padding: '4px 8px',
-        }}
-      >
-        <GlobalOutlined style={{ fontSize: 16 }} />
-        {i18n.language?.startsWith('en') ? 'EN' : 'FR'}
-      </div>
-    </Dropdown>
+      <GlobalOutlined style={{ fontSize: 16 }} />
+      {isEn ? 'EN' : 'FR'}
+    </div>
   );
 }

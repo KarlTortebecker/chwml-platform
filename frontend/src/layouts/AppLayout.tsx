@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Layout, Menu, Avatar, Badge, Dropdown, Typography, Tag, Drawer, Grid } from 'antd';
 import type { MenuProps } from 'antd';
+import { useTranslation } from 'react-i18next';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import {
   DashboardOutlined,
   TeamOutlined,
@@ -72,6 +74,7 @@ const MENU_REPLI: MenuNode[] = [
 export function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation('layout');
   const { user, logout, hasPermission } = useAuthStore();
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -101,13 +104,18 @@ export function AppLayout() {
       .catch(() => setDemandesEnAttente(0));
   }, [hasPermission, location.pathname]);
 
+  // Le libellé vient du backend (GET /acces/menu, données seedées en français).
+  // On préfère la traduction locale par code de menu quand elle existe, et on
+  // retombe sur le libelle serveur pour un code pas encore traduit.
+  const libelleTraduit = (noeud: MenuNode) => t(`menu.${noeud.code}`, noeud.libelle);
+
   const versItem = (noeud: MenuNode): NonNullable<MenuProps['items']>[number] => ({
     key: noeud.route ?? noeud.code,
     icon: iconeDe(noeud.icone),
     label:
       noeud.route === '/demandes' && demandesEnAttente > 0 ? (
         <span>
-          {noeud.libelle}{' '}
+          {libelleTraduit(noeud)}{' '}
           <Badge
             count={demandesEnAttente}
             size="small"
@@ -115,7 +123,7 @@ export function AppLayout() {
           />
         </span>
       ) : (
-        noeud.libelle
+        libelleTraduit(noeud)
       ),
     children: noeud.enfants?.length ? noeud.enfants.map(versItem) : undefined,
   });
@@ -135,7 +143,7 @@ export function AppLayout() {
       {
         key: 'logout',
         icon: <LogoutOutlined />,
-        label: 'Se déconnecter',
+        label: t('logout'),
         danger: true,
         onClick: () => { logout(); navigate('/login'); },
       },
@@ -257,25 +265,28 @@ export function AppLayout() {
             }
           </div>
 
-          <Dropdown menu={userMenu} placement="bottomRight">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-              <Avatar style={{ background: '#0d4f3c', fontWeight: 700, flexShrink: 0 }}>
-                {user?.prenom?.[0]}{user?.nom?.[0]}
-              </Avatar>
-              {!isMobile && (
-                <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
-                  <Text strong style={{ fontSize: 13 }}>{user?.prenom} {user?.nom}</Text>
-                  <div>
-                    {user?.roles.map((r) => (
-                      <Tag key={r} color={ROLE_COLOR[r]} style={{ fontSize: 10, padding: '0 4px', margin: 0 }}>
-                        {r}
-                      </Tag>
-                    ))}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <LanguageSwitcher />
+            <Dropdown menu={userMenu} placement="bottomRight">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+                <Avatar style={{ background: '#0d4f3c', fontWeight: 700, flexShrink: 0 }}>
+                  {user?.prenom?.[0]}{user?.nom?.[0]}
+                </Avatar>
+                {!isMobile && (
+                  <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
+                    <Text strong style={{ fontSize: 13 }}>{user?.prenom} {user?.nom}</Text>
+                    <div>
+                      {user?.roles.map((r) => (
+                        <Tag key={r} color={ROLE_COLOR[r]} style={{ fontSize: 10, padding: '0 4px', margin: 0 }}>
+                          {r}
+                        </Tag>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          </Dropdown>
+                )}
+              </div>
+            </Dropdown>
+          </div>
         </Header>
 
         <Content style={{

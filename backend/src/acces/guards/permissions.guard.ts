@@ -5,13 +5,17 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 import { PERMISSIONS_KEY } from '../decorators/require-permissions.decorator';
 import { PermissionCode } from '../constants/permissions.constants';
 import { AuthenticatedUser } from '../types/authenticated-user.type';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector) {}
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly i18n: I18nService,
+  ) {}
 
   canActivate(context: ExecutionContext): boolean {
     const required = this.reflector.getAllAndOverride<PermissionCode[]>(
@@ -28,8 +32,9 @@ export class PermissionsGuard implements CanActivate {
     const hasAll = required.every((permission) => granted.has(permission));
 
     if (!hasAll) {
+      const lang = I18nContext.current()?.lang;
       throw new ForbiddenException(
-        'Permissions insuffisantes pour cette action',
+        this.i18n.t('acces.insufficientPermissions', { lang }),
       );
     }
     return true;

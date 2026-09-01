@@ -1,0 +1,417 @@
+{
+  "regions": [
+    "Adamawa", "Centre", "East", "Far North", "Littoral",
+    "North", "North-West", "West", "South", "South-West"
+  ],
+
+  "options": {
+    "sexe": { "MASCULIN": "Male", "FEMININ": "Female" },
+    "statutMatrimonial": {
+      "CELIBATAIRE": "Single",
+      "MARIE": "Married",
+      "MARIAGE_COUTUMIER": "Customary marriage",
+      "UNION_LIBRE": "Common-law union",
+      "DIVORCE": "Divorced",
+      "SEPARE": "Separated",
+      "VEUF": "Widowed"
+    },
+    "conditionPhysique": { "NORMAL": "Normal", "HANDICAPE": "Living with a disability" },
+    "statutAsc": { "ACTIF": "Active", "INACTIF": "Inactive", "DECEDE": "Deceased" },
+    "niveauScolaire": {
+      "NON_SCOLARISE": "No schooling",
+      "CEPE": "CEPE (primary school certificate)",
+      "BEPC": "BEPC (lower secondary certificate)",
+      "PROBATOIRE": "Probatoire (pre-baccalaureate)",
+      "BACCALAUREAT": "Baccalaureate",
+      "BTS": "BTS (higher technician diploma)",
+      "LICENCE": "Bachelor's degree",
+      "MAITRISE": "Master's degree",
+      "DOCTORAT": "Doctorate"
+    },
+    "typeContrat": { "PERMANENT": "Permanent", "TEMPORAIRE": "Temporary" },
+    "categoriesAsc": {
+      "ASCP": "ASCp",
+      "ACCRA": "ACCRA",
+      "APS": "APS",
+      "PERE_EDUCATEUR": "Father educator",
+      "MERE_NAVIGATEUR": "Mother navigator",
+      "RELAIS_COMMUNAUTAIRE": "Community relay",
+      "AUTRE": "Other"
+    },
+    "activiteType": {
+      "CURATIVE": "Curative",
+      "PREVENTIVE": "Preventive",
+      "PROMOTIONNELLE": "Promotional",
+      "REHABILITATION": "Rehabilitation",
+      "RAPPORTAGE": "Reporting",
+      "REFERENCE": "Referral"
+    }
+  },
+
+  "form": {
+    "datePlaceholder": "DD/MM/YYYY",
+    "header": {
+      "titleCreate": "Register an ASCp",
+      "titleEdit": "Edit ASCp record",
+      "subtitle": "Terms of reference §9 — form in {{count}} sections"
+    },
+    "mobileStep": "Step {{current}} of {{total}}",
+    "steps": {
+      "identification": { "title": "Identification", "description": "Personal details, contact & categories" },
+      "localisation": { "title": "Location", "description": "Geographic reference data & health facility" },
+      "background": { "title": "Background", "description": "Education & occupation" },
+      "formation": { "title": "Training", "description": "Track record, modules & supplies" },
+      "suivi": { "title": "Monitoring & funding", "description": "Status, supervision, activities" }
+    },
+    "nav": {
+      "previous": "Previous",
+      "next": "Next",
+      "save": "Save"
+    },
+    "validatedAlert": {
+      "message": "Record validated — change submitted for approval",
+      "description": "As this record has already been validated, your changes are not applied directly: they create a modification request for each attribute, reviewed by an approver (terms of reference §10).",
+      "motifLabel": "Reason for the request",
+      "motifPlaceholder": "Explain the reason for the change — the reviewer relies on this"
+    },
+    "messages": {
+      "regionRequired": "Region of residence is required (§9 field 22)",
+      "photoUploaded": "Photo uploaded",
+      "photoUploadFailed": "Failed to upload the photo",
+      "updated": "ASCp record updated",
+      "requestCreated_one": "Record validated: your change was submitted for approval — {{count}} request created",
+      "requestCreated_other": "Record validated: your change was submitted for approval — {{count}} requests created",
+      "created": "ASCp created successfully",
+      "updateError": "Error while updating",
+      "createError": "Error while creating"
+    },
+    "photo": {
+      "change": "Change photo",
+      "add": "Add a photo (§9 field 21)"
+    },
+    "identification": {
+      "fields": {
+        "nomComplet": { "label": "Full name", "placeholder": "SURNAME First name", "required": "Full name is required" },
+        "prenom": { "label": "Usual first name", "placeholder": "First name" },
+        "petitNomLocal": { "label": "Local nickname", "placeholder": "Nickname or local name" },
+        "sexe": { "label": "Sex", "placeholder": "Sex" },
+        "dateNaissance": { "label": "Date of birth", "placeholder": "DD/MM/YYYY" },
+        "villeNaissance": { "label": "Town of birth", "placeholder": "Town" },
+        "regionNaissance": { "label": "Region of birth", "placeholder": "Region" },
+        "nomMere": { "label": "Mother's name", "placeholder": "Mother's full name" },
+        "regionOrigineDuPere": { "label": "Father's region of origin", "placeholder": "Region" },
+        "statutMatrimonial": { "label": "Marital status", "placeholder": "Status" },
+        "nombreEnfants": { "label": "Number of children" },
+        "conditionPhysique": { "label": "Physical condition", "placeholder": "Condition" },
+        "telephone": { "label": "Primary phone", "placeholder": "+237 6XX XXX XXX", "invalid": "Invalid format" },
+        "telephoneSecondaire": { "label": "Secondary phone", "placeholder": "+237 6XX XXX XXX" },
+        "email": { "label": "Email", "placeholder": "example@email.com", "invalid": "Invalid email" },
+        "numeroCNI": { "label": "National ID number", "placeholder": "National identity card number" },
+        "dateDelivranceCNI": { "label": "National ID issue date" },
+        "numeroMinfi": { "label": "MINFI / payroll number", "placeholder": "MINFI staff number" }
+      },
+      "categories": {
+        "title": "ASC category / categories",
+        "hint": "(§9 fields 19-20 — cumulative)",
+        "yearStartPlaceholder": "Start year",
+        "yearEndPlaceholder": "End year (if completed)"
+      }
+    },
+    "localisation": {
+      "rattachement": {
+        "title": "Geographic assignment",
+        "hint": "(§9 fields 22 to 27 — official reference data)"
+      },
+      "quartier": { "label": "Neighborhood / home village (label)", "placeholder": "Name of the neighborhood or village" },
+      "fosa": {
+        "label": "Assigned health facility",
+        "hint": "(§9 fields 28-32)",
+        "placeholder": "Select the supervising health facility",
+        "empty": "No facility in the reference data yet — MFL import coming (S16)"
+      },
+      "zone": {
+        "label": "Area of intervention",
+        "hint": "(§9 field 34 — localities covered, multiple choice)",
+        "placeholder": "Search for a covered locality",
+        "empty": "Type at least two characters to search"
+      },
+      "latDomicile": { "label": "Home latitude", "placeholder": "e.g. 3.848" },
+      "lngDomicile": { "label": "Home longitude", "placeholder": "e.g. 11.502" },
+      "footnote": "The lists come from the geographic reference data (\"Geographic reference data\" menu). Districts and health facilities are populated by the Master Facility List import."
+    },
+    "background": {
+      "fields": {
+        "niveauScolaire": { "label": "Education level", "placeholder": "Level attained" },
+        "professionPrincipale": { "label": "Main profession", "placeholder": "Profession practiced" },
+        "lieuTravailPrincipal": { "label": "Main place of work", "placeholder": "Facility / place of work" },
+        "latTravail": { "label": "Work latitude" },
+        "lngTravail": { "label": "Work longitude" },
+        "langueLocalePrincipale": { "label": "Main local language", "placeholder": "e.g. Bamileke, Bassa, Hausa…" },
+        "autresLanguesLocales": { "label": "Other local languages spoken", "placeholder": "e.g. Ewondo, Duala…" }
+      },
+      "competencesInformatiquesLabel": "Computer skills",
+      "competencesLinguistiquesLabel": "Language skills",
+      "competencesInformatiques": [
+        "Word processing", "Spreadsheets", "Presentation software", "Email",
+        "Internet", "Mobile applications", "DHIS2 software"
+      ],
+      "competencesLinguistiques": [
+        "Read French", "Write French", "Read English", "Write English", "Speak the local language"
+      ]
+    },
+    "formation": {
+      "anneeEnrolement": { "label": "Enrollment year", "placeholder": "e.g. 2022" },
+      "modules": {
+        "title": "Training modules received",
+        "hint": "(check each completed module, specify the year)",
+        "yearPlaceholder": "Year of completion",
+        "loading": "Loading module catalog…"
+      },
+      "ressources": {
+        "equipement": "Equipment provided (§9 field 48)",
+        "intrant": "Basic supplies and medicines (§9 field 49)"
+      },
+      "renforcement": {
+        "title": "Capacity-building needs",
+        "hint": "(§9 fields 56-57)",
+        "placeholder": "Not specified",
+        "yes": "Yes",
+        "no": "No",
+        "modulesSouhaitesLabel": "Desired modules"
+      }
+    },
+    "suivi": {
+      "statut": { "label": "Functional status", "placeholder": "Status" },
+      "dateEffet": { "label": "Status effective date" },
+      "supervision": {
+        "title": "Supervision",
+        "frequence": { "label": "Supervision frequency", "placeholder": "Frequency" },
+        "dateDerniere": { "label": "Date of last supervision" },
+        "entite": { "label": "Supervising entity", "placeholder": "Council, District, CSO, Health area…" }
+      },
+      "contrat": {
+        "title": "Financial motivation & contracting",
+        "motivationFinanciere": { "label": "Financial motivation", "checkbox": "The worker receives compensation" },
+        "montantMensuel": { "label": "Monthly amount (XAF)" },
+        "contractualise": { "label": "Under contract", "checkbox": "A contract exists" },
+        "organisation": { "label": "Contracting organization" },
+        "type": { "label": "Contract type", "placeholder": "Type" },
+        "debut": { "label": "Start of coverage" },
+        "fin": { "label": "Contract end" }
+      },
+      "activites": {
+        "title": "Activities carried out",
+        "curative": {
+          "label": "Curative activities",
+          "items": [
+            "Community-based malaria case management", "Diarrhea",
+            "Community-based management of respiratory illnesses", "Other (to specify)"
+          ]
+        },
+        "preventive": {
+          "label": "Preventive activities",
+          "items": [
+            "Community tuberculosis control", "Community HIV control", "Community STI control",
+            "Newborn health", "Nutrition", "Child health and immunization",
+            "Gender-based violence and violence against children, prevention of harassment, exploitation and sexual abuse",
+            "COVID-19 prevention", "Community screening for chronic diseases, hypertension and diabetes", "Other (to specify)"
+          ]
+        },
+        "promotionnelle": {
+          "label": "Promotional activities",
+          "items": ["Social and behavior change communication", "Other (to specify)"]
+        },
+        "rehabilitation": {
+          "label": "Rehabilitation activities",
+          "items": [
+            "WASH", "Community kangaroo mother care", "Gender equality and human rights",
+            "Reintegration of former TB patients", "Other (to specify)"
+          ]
+        },
+        "rapportage": {
+          "label": "Reporting activities",
+          "items": [
+            "Birth registration", "Surveillance of maternal and perinatal deaths and community response",
+            "Community-based surveillance", "Management of drug and supply stock replenishment", "Other (to specify)"
+          ]
+        },
+        "reference": {
+          "label": "Referral activities",
+          "items": ["Referral of cases showing signs of severity", "Other"]
+        }
+      },
+      "difficultes": {
+        "title": "Specific difficulties encountered",
+        "items": [
+          "Insufficient motivation", "Insufficient equipment", "Stock shortages", "Lack of means of transportation",
+          "Language barrier", "Rejection by the community", "Low coverage rate relative to targets", "Other (to specify)"
+        ]
+      }
+    },
+    "frequenceSupervision": ["Quarterly", "Semi-annual", "Annual"]
+  },
+
+  "detail": {
+    "back": "Back",
+    "actions": { "validate": "Validate", "reject": "Reject", "edit": "Edit" },
+    "confirmValidate": {
+      "title": "Validate this ASCp record?",
+      "description": "The record will move from Draft to Validated status.",
+      "okText": "Validate",
+      "cancelText": "Cancel"
+    },
+    "confirmReject": {
+      "title": "Reject this record?",
+      "description": "The record will revert to Draft.",
+      "okText": "Reject",
+      "cancelText": "Cancel"
+    },
+    "messages": { "validated": "Record validated", "rejected": "Record reverted to draft" },
+    "meta": { "createdAt": "Created on {{date}}", "updatedAt": "Updated on {{date}}" },
+    "recordTag": { "validated": "✓ Validated", "draft": "Draft" },
+    "tabs": {
+      "identification": { "full": "Identification", "short": "ID" },
+      "background": { "full": "Background", "short": "BG" },
+      "formation": { "full": "Training", "short": "Training" },
+      "suivi": { "full": "Monitoring & Funding", "short": "Monitoring" },
+      "historique": { "full": "History", "short": "Hist." }
+    },
+    "sections": {
+      "identificationPersonnelle": {
+        "title": "Personal identification",
+        "fields": {
+          "nomComplet": "Full name",
+          "prenomUsuel": "Usual first name",
+          "petitNomLocal": "Local nickname",
+          "sexe": "Sex",
+          "dateNaissance": "Date of birth",
+          "villeNaissance": "Town of birth",
+          "regionNaissance": "Region of birth",
+          "nomMere": "Mother's name",
+          "regionOrigineDuPere": "Father's region of origin",
+          "statutMatrimonial": "Marital status",
+          "nombreEnfants": "Number of children",
+          "conditionPhysique": "Physical condition"
+        }
+      },
+      "contactsDocuments": {
+        "title": "Contacts & documents",
+        "fields": {
+          "telephonePrincipal": "Primary phone",
+          "telephoneSecondaire": "Secondary phone",
+          "email": "Email",
+          "numeroCNI": "National ID number",
+          "dateDelivranceCNI": "National ID issue date",
+          "numeroMinfi": "MINFI / payroll number"
+        }
+      },
+      "localisationGeo": {
+        "title": "Geographic location",
+        "fields": { "regionResidence": "Region of residence", "quartierDomicile": "Home neighborhood" }
+      },
+      "statutFosa": {
+        "title": "Functional status & health facility",
+        "fields": {
+          "statut": "Status",
+          "dateEffet": "Effective date",
+          "fosaNom": "Facility — Name",
+          "fosaCode": "Facility — MFL code",
+          "fosaNiveau": "Facility — Level",
+          "fosaStatut": "Facility — Status"
+        }
+      },
+      "backgroundPro": {
+        "title": "Professional background",
+        "fields": {
+          "niveauEducation": "Education level",
+          "professionPrincipale": "Main profession",
+          "lieuTravailPrincipal": "Main place of work",
+          "langueLocalePrincipale": "Main local language"
+        },
+        "competencesInformatiquesLabel": "Computer skills"
+      },
+      "categoriesAscp": {
+        "title": "ASCp categories",
+        "columns": { "categorie": "Category", "debut": "Start", "fin": "End" },
+        "enCours": "Ongoing",
+        "empty": "No category recorded"
+      },
+      "formationParcours": {
+        "title": "Training record",
+        "anneeEnrolement": "Enrollment year",
+        "columns": { "module": "Module", "categorie": "Category", "anneeValidation": "Year completed", "statut": "Status" },
+        "emptyModules": "No module completed",
+        "emptyParcours": "Training record not provided"
+      },
+      "activitesMenees": {
+        "title": "Activities carried out",
+        "columns": { "type": "Type", "libelle": "Description", "periode": "Period" },
+        "empty": "No activity recorded"
+      },
+      "supervisions": {
+        "title": "Supervisions",
+        "columns": { "frequence": "Frequency", "entite": "Supervising entity", "profil": "Supervisor profile", "derniereSupervision": "Last supervision" },
+        "empty": "No supervision recorded"
+      },
+      "financement": {
+        "title": "Funding & Contracts",
+        "columns": {
+          "motivation": "Financial motivation",
+          "montant": "Monthly amount",
+          "contractualise": "Under contract",
+          "organisation": "Organization",
+          "typeContrat": "Contract type",
+          "debut": "Start of coverage",
+          "fin": "Contract end"
+        },
+        "oui": "Yes",
+        "non": "No",
+        "enCours": "Ongoing",
+        "empty": "No contract recorded"
+      },
+      "difficultes": {
+        "title": "Difficulties encountered",
+        "empty": "No difficulty recorded"
+      }
+    }
+  },
+
+  "list": {
+    "title": "ASCp Registry",
+    "subtitle": "{{count}} agents registered",
+    "newButton": "New ASCp",
+    "search": { "placeholder": "Search by name, ASCp code…" },
+    "filters": { "region": "Region", "sexe": "Sex", "statut": "Status" },
+    "columns": {
+      "code": "ASCp code",
+      "fullName": "Full name",
+      "region": "Region",
+      "sexe": "Sex",
+      "statut": "Status",
+      "fiche": "Record",
+      "actions": "Actions"
+    },
+    "recordTag": { "validated": "✓ Validated", "draft": "Draft" },
+    "actionsTooltip": { "view": "View record", "edit": "Edit" },
+    "export": {
+      "title": "ASCp Registry",
+      "columns": {
+        "code": "ASCp code",
+        "fullName": "Full name",
+        "telephone": "Phone",
+        "region": "Region",
+        "sexe": "Sex",
+        "statut": "Status",
+        "ficheValidee": "Record validated",
+        "oui": "Yes",
+        "non": "No"
+      },
+      "filters": {
+        "search": { "label": "Search", "placeholder": "Name, ASCp code…" },
+        "region": { "label": "Region" },
+        "sexe": { "label": "Sex", "male": "♂ Male", "female": "♀ Female" },
+        "statut": { "label": "Status", "actif": "Active", "inactif": "Inactive", "decede": "Deceased" }
+      }
+    }
+  }
+}

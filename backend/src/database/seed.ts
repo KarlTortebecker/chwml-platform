@@ -101,25 +101,42 @@ async function seedMenu(permissions: Map<string, Permission>) {
   const parCode = new Map<string, Menu>();
   for (const item of MENU_CATALOGUE) {
     let menu = await repo.findOne({ where: { code: item.code } });
+    const valeurs = {
+      libelle: item.libelle,
+      icone: item.icone,
+      route: item.route,
+      ordre: item.ordre,
+      parentId: item.parentCode
+        ? (parCode.get(item.parentCode)?.id ?? null)
+        : null,
+      permissionRequiseId: item.permissionCode
+        ? (permissions.get(item.permissionCode)?.id ?? null)
+        : null,
+    };
     if (!menu) {
-      menu = await repo.save(
-        repo.create({
-          code: item.code,
-          libelle: item.libelle,
-          icone: item.icone,
-          route: item.route,
-          ordre: item.ordre,
-          parentId: item.parentCode
-            ? (parCode.get(item.parentCode)?.id ?? null)
-            : null,
-          permissionRequiseId: item.permissionCode
-            ? (permissions.get(item.permissionCode)?.id ?? null)
-            : null,
-        }),
-      );
+      menu = await repo.save(repo.create({ code: item.code, ...valeurs }));
       console.log(`✓  menu ${item.code} créé`);
+    } else {
+      // Ré-appliqué à chaque seed : sans ça, une entrée déjà en base garde sa
+      // route d'origine même si MENU_CATALOGUE change, et un item de menu
+      // pointant vers une route qui n'existe plus fait boucler AppLayout
+      // (redirection silencieuse par la route `*`, voir commentaire plus haut).
+      await repo.update(menu.id, valeurs);
+      Object.assign(menu, valeurs);
     }
     parCode.set(item.code, menu);
+  }
+  // Retire du menu les codes qui n'existent plus dans MENU_CATALOGUE (ex.
+  // ancienne structure REFERENTIELS/ASCP_NOUVEAU) — sinon ils restent
+  // navigables vers une route morte.
+  const codesActuels = new Set(MENU_CATALOGUE.map((m) => m.code));
+  const tousLesMenus = await repo.find();
+  const obsoletes = tousLesMenus.filter((m) => !codesActuels.has(m.code));
+  if (obsoletes.length) {
+    await repo.remove(obsoletes);
+    console.log(
+      `✓  menu obsolète supprimé : ${obsoletes.map((m) => m.code).join(', ')}`,
+    );
   }
 }
 

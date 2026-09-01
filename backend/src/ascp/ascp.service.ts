@@ -13,6 +13,7 @@ import {
   EntityManager,
   FindOptionsWhere,
 } from 'typeorm';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 import { Ascp, StatutASC } from './entities/ascp.entity';
 import { CategorieAscp } from './entities/categorie-ascp.entity';
 import { ParcoursFormation } from './entities/parcours-formation.entity';
@@ -138,6 +139,7 @@ export class AscpService {
     private readonly parametres: GouvernanceParametresService,
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    private readonly i18n: I18nService,
   ) {}
 
   // ---------------------------------------------------------------------
@@ -145,13 +147,14 @@ export class AscpService {
   // ---------------------------------------------------------------------
 
   async create(dto: CreateAscpDto, creeParId: string): Promise<Ascp> {
+    const lang = I18nContext.current()?.lang;
     if (dto.numeroCNI) {
       const exists = await this.repo.findOne({
         where: { numeroCNI: dto.numeroCNI },
       });
       if (exists)
         throw new ConflictException(
-          'Numéro de CNI déjà enregistré pour un autre ASCp',
+          this.i18n.t('ascp.cniDejaEnregistre', { lang }),
         );
     }
 
@@ -233,20 +236,24 @@ export class AscpService {
   }
 
   async findOne(id: string): Promise<Ascp> {
+    const lang = I18nContext.current()?.lang;
     const ascp = await this.repo.findOne({
       where: { id },
       relations: ['structureRattachementActuelle'],
     });
-    if (!ascp) throw new NotFoundException('ASCp introuvable');
+    if (!ascp)
+      throw new NotFoundException(this.i18n.t('ascp.introuvable', { lang }));
     return ascp;
   }
 
   async findOneDetail(id: string): Promise<Record<string, unknown>> {
+    const lang = I18nContext.current()?.lang;
     const ascp = await this.repo.findOne({
       where: { id },
       relations: ['structureRattachementActuelle'],
     });
-    if (!ascp) throw new NotFoundException('ASCp introuvable');
+    if (!ascp)
+      throw new NotFoundException(this.i18n.t('ascp.introuvable', { lang }));
 
     const [
       categories,
@@ -439,6 +446,7 @@ export class AscpService {
     dto: UpdateAscpDto,
     utilisateurId: string,
   ): Promise<Ascp | ReponseDemandeCreee> {
+    const lang = I18nContext.current()?.lang;
     const ascp = await this.findOne(id);
 
     if (ascp.valide) {
@@ -451,7 +459,7 @@ export class AscpService {
       });
       if (exists)
         throw new ConflictException(
-          'Numéro de CNI déjà enregistré pour un autre ASCp',
+          this.i18n.t('ascp.cniDejaEnregistre', { lang }),
         );
     }
 
@@ -489,18 +497,21 @@ export class AscpService {
     dto: UpdateAscpDto,
     utilisateurId: string,
   ): Promise<ReponseDemandeCreee> {
+    const lang = I18nContext.current()?.lang;
     const collectionsVisees = CLES_COLLECTIONS.filter(
       (cle) => dto[cle] !== undefined,
     );
     if (collectionsVisees.length) {
       throw new BadRequestException(
-        `Fiche validée : le workflow de demande de modification ne gère que les attributs scalaires. ` +
-          `Collections non prises en charge dans cette demande : ${collectionsVisees.join(', ')}.`,
+        this.i18n.t('ascp.collectionsNonSupportees', {
+          lang,
+          args: { collections: collectionsVisees.join(', ') },
+        }),
       );
     }
     if (this.extraireGeometries(dto).length) {
       throw new BadRequestException(
-        'Fiche validée : les coordonnées GPS ne sont pas des attributs scalaires et ne peuvent pas passer par le workflow de demande de modification.',
+        this.i18n.t('ascp.geometriesNonSupportees', { lang }),
       );
     }
 
@@ -577,6 +588,7 @@ export class AscpService {
     ascp: Ascp,
     dto: UpdateAscpDto,
   ): ChangementAttribut[] {
+    const lang = I18nContext.current()?.lang;
     const champs = this.champsScalairesSansGeometrie(dto);
     const metadata = this.repo.metadata;
     const changements: ChangementAttribut[] = [];
@@ -604,12 +616,12 @@ export class AscpService {
       const colonne = metadata.findColumnWithPropertyPath(chemin);
       if (!colonne) {
         throw new BadRequestException(
-          `Attribut inconnu sur une fiche ASCp : ${chemin}`,
+          this.i18n.t('ascp.attributInconnu', { lang, args: { chemin } }),
         );
       }
       if (colonne.isArray) {
         throw new BadRequestException(
-          `Fiche validée : l'attribut « ${chemin} » est multi-valué et n'est pas géré par le workflow de demande de modification.`,
+          this.i18n.t('ascp.attributMultiValue', { lang, args: { chemin } }),
         );
       }
 
@@ -1004,6 +1016,7 @@ export class AscpService {
     ids: string[],
     libelle: string,
   ): Promise<void> {
+    const lang = I18nContext.current()?.lang;
     const uniques = [...new Set(ids)];
     if (!uniques.length) return;
     const trouves = await manager.find(cible, {
@@ -1013,7 +1026,10 @@ export class AscpService {
     const manquants = uniques.filter((id) => !connus.has(id));
     if (manquants.length) {
       throw new BadRequestException(
-        `${libelle} inconnu(e)(s) : ${manquants.join(', ')}`,
+        this.i18n.t('ascp.referenceInconnue', {
+          lang,
+          args: { libelle, manquants: manquants.join(', ') },
+        }),
       );
     }
   }

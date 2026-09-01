@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 import { EntiteCible } from './entities/demande-modification.entity';
 import {
   ModeGouvernance,
@@ -49,6 +50,7 @@ export class GouvernanceParametresService {
   constructor(
     @InjectRepository(ParametreGouvernance)
     private readonly repo: Repository<ParametreGouvernance>,
+    private readonly i18n: I18nService,
   ) {}
 
   private static cle(entiteType: EntiteCible, attribut: string): string {
@@ -113,8 +115,12 @@ export class GouvernanceParametresService {
     justification?: string,
   ): Promise<ParametreGouvernance> {
     if (ATTRIBUTS_VERROUILLES.has(attribut)) {
+      const lang = I18nContext.current()?.lang;
       throw new BadRequestException(
-        `L'attribut « ${attribut} » relève de la gouvernance de la fiche (validation, identifiant national, traçabilité) : son régime est verrouillé et ne peut pas être paramétré.`,
+        this.i18n.t('gouvernance.attributVerrouille', {
+          lang,
+          args: { attribut },
+        }),
       );
     }
 

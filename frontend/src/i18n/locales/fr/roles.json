@@ -1,0 +1,70 @@
+{
+  "page": {
+    "title": "Gestion des rôles & permissions",
+    "newRole": "Nouveau rôle"
+  },
+  "perimetre": {
+    "NATIONAL": "National",
+    "REGION": "Région",
+    "DISTRICT": "District",
+    "AIRE_SANTE": "Aire de santé",
+    "FOSA": "FOSA",
+    "CONFIGURABLE": "Configurable (partenaire)"
+  },
+  "table": {
+    "name": "Nom",
+    "code": "Code",
+    "perimetre": "Périmètre",
+    "description": "Description",
+    "permissions": "Permissions",
+    "actions": "Actions",
+    "permissionsButton": "Permissions",
+    "editButton": "Modifier",
+    "deleteButton": "Supprimer",
+    "noDescription": "—"
+  },
+  "popconfirm": {
+    "deleteTitle": "Supprimer ce rôle ?",
+    "deleteDesc": "Cette action est irréversible si aucun utilisateur ne l'utilise.",
+    "deleteOk": "Supprimer",
+    "cancel": "Annuler"
+  },
+  "messages": {
+    "loadRolesError": "Impossible de charger les rôles",
+    "loadPermissionsError": "Impossible de charger les permissions",
+    "updateSuccess": "Rôle modifié",
+    "createSuccess": "Rôle créé",
+    "genericError": "Une erreur est survenue",
+    "deleteSuccess": "Rôle supprimé",
+    "deleteError": "Impossible de supprimer ce rôle",
+    "loadRolePermissionsError": "Impossible de charger les permissions du rôle",
+    "permissionsUpdateSuccess": "Permissions mises à jour",
+    "permissionsUpdateError": "Erreur lors de la mise à jour des permissions"
+  },
+  "modal": {
+    "editTitle": "Modifier le rôle",
+    "createTitle": "Nouveau rôle",
+    "okEdit": "Enregistrer",
+    "okCreate": "Créer",
+    "cancel": "Annuler",
+    "libelleLabel": "Libellé",
+    "libelleRequired": "Le libellé est requis",
+    "libellePlaceholder": "Ex : Point focal régional",
+    "codeLabel": "Code",
+    "codeRequired": "Le code est requis",
+    "codeTooltip": "Identifiant unique du rôle, en majuscules (ex. POINT_FOCAL_REGIONAL)",
+    "codePlaceholder": "EX_CODE_ROLE",
+    "perimetreLabel": "Type de périmètre",
+    "perimetreRequired": "Le périmètre est requis",
+    "perimetrePlaceholder": "Sélectionner…",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Description optionnelle du rôle",
+    "masquageLabel": "Masquage des champs sensibles"
+  },
+  "drawer": {
+    "title": "Permissions",
+    "cancel": "Annuler",
+    "save": "Sauvegarder",
+    "loading": "Chargement…"
+  }
+}

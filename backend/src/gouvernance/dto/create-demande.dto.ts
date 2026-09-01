@@ -6,6 +6,7 @@ import {
   IsDateString,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { i18nValidationMessage } from 'nestjs-i18n';
 import { EntiteCible } from '../entities/demande-modification.entity';
 
 /**
@@ -24,40 +25,43 @@ import { EntiteCible } from '../entities/demande-modification.entity';
  */
 export class CreateDemandeDto {
   @ApiProperty({ enum: EntiteCible })
-  @IsEnum(EntiteCible)
+  @IsEnum(EntiteCible, { message: i18nValidationMessage('validation.isEnum') })
   entiteType: EntiteCible;
 
   @ApiProperty()
-  @IsUUID()
+  @IsUUID(undefined, { message: i18nValidationMessage('validation.isUuid') })
   entiteId: string;
 
   @ApiProperty({ example: 'adresse.region' })
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   attribut: string;
 
   @ApiPropertyOptional({
     description: 'Valeur avant modification (informative)',
   })
   @IsOptional()
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   ancienneValeur?: string;
 
   @ApiProperty({
     description:
       'Valeur demandée. Chaîne vide = demande de remise à vide (colonne nullable).',
   })
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   nouvelleValeur: string;
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   motif?: string;
 
   @ApiPropertyOptional({
     description: 'Date de prise d’effet souhaitée (§10 — validité temporelle)',
   })
   @IsOptional()
-  @IsDateString()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
   dateValiditeTemporelle?: string;
 }

@@ -9,6 +9,7 @@ import type { UploadProps } from 'antd';
 import {
   ArrowLeftOutlined, ArrowRightOutlined, SaveOutlined, UserOutlined, LoadingOutlined,
 } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 
 const { useBreakpoint } = Grid;
 import { useAgentsStore } from '../store/agents.store';
@@ -26,43 +27,6 @@ import {
 const { Title, Text } = Typography;
 const { Option } = Select;
 
-const SEXE = [{ value: 'MASCULIN', label: 'Masculin' }, { value: 'FEMININ', label: 'Féminin' }];
-const STATUT_MATRIMONIAL = [
-  { value: 'CELIBATAIRE', label: 'Célibataire' },
-  { value: 'MARIE', label: 'Marié(e)' },
-  { value: 'MARIAGE_COUTUMIER', label: 'Mariage coutumier' },
-  { value: 'UNION_LIBRE', label: 'Union libre' },
-  { value: 'DIVORCE', label: 'Divorcé(e)' },
-  { value: 'SEPARE', label: 'Séparé(e)' },
-  { value: 'VEUF', label: 'Veuf/Veuve' },
-];
-const CONDITION_PHYSIQUE = [
-  { value: 'NORMAL', label: 'Normal' },
-  { value: 'HANDICAPE', label: 'Handicapé(e)' },
-];
-const STATUT_ASC = [
-  { value: 'ACTIF', label: 'Actif' },
-  { value: 'INACTIF', label: 'Inactif' },
-  { value: 'DECEDE', label: 'Décédé(e)' },
-];
-const NIVEAU_SCOLAIRE = [
-  { value: 'NON_SCOLARISE', label: 'Non scolarisé' },
-  { value: 'CEPE', label: 'CEPE' },
-  { value: 'BEPC', label: 'BEPC' },
-  { value: 'PROBATOIRE', label: 'Probatoire' },
-  { value: 'BACCALAUREAT', label: 'Baccalauréat' },
-  { value: 'BTS', label: 'BTS' },
-  { value: 'LICENCE', label: 'Licence' },
-  { value: 'MAITRISE', label: 'Maîtrise' },
-  { value: 'DOCTORAT', label: 'Doctorat' },
-];
-const COMPETENCES_INFORMATIQUES = [
-  'Traitement de texte', 'Tableur', 'Présentation', 'Messagerie électronique',
-  'Internet', 'Application mobile', 'Logiciel DHIS2',
-];
-const COMPETENCES_LINGUISTIQUES = [
-  'Lire le français', 'Écrire le français', "Lire l'anglais", "Écrire l'anglais", 'Parler la langue locale',
-];
 /**
  * Régions du Cameroun — conservées pour les seuls champs 13 et 15 (région de
  * naissance, région d'origine du père), qui sont des informations d'état civil
@@ -70,81 +34,7 @@ const COMPETENCES_LINGUISTIQUES = [
  * (§9 champ 22) vient désormais de `GET /geographie/localites` via
  * `LocalisationCascade`.
  */
-const REGIONS = [
-  'Adamaoua', 'Centre', 'Est', 'Extrême-Nord', 'Littoral',
-  'Nord', 'Nord-Ouest', 'Ouest', 'Sud', 'Sud-Ouest',
-];
 
-// §9 champ 19 — catégories d'ASC cumulables
-const CATEGORIES_ASC: { value: string; label: string }[] = [
-  { value: 'ASCP', label: 'ASCp' },
-  { value: 'ACCRA', label: 'ACCRA' },
-  { value: 'APS', label: 'APS' },
-  { value: 'PERE_EDUCATEUR', label: 'Père éducateur' },
-  { value: 'MERE_NAVIGATEUR', label: 'Mère navigateur' },
-  { value: 'RELAIS_COMMUNAUTAIRE', label: 'Relais communautaire' },
-  { value: 'AUTRE', label: 'Autre' },
-];
-
-// §9 champs 50-55 — listes d'activités fixées par le cahier des charges
-const ACTIVITES_PAR_TYPE: { type: string; label: string; libelles: string[] }[] = [
-  {
-    type: 'CURATIVE', label: 'Activités curatives',
-    libelles: ['Prise en charge communautaire du paludisme', 'Diarrhée', 'Prise en charge des maladies respiratoires', 'Autres (à préciser)'],
-  },
-  {
-    type: 'PREVENTIVE', label: 'Activités préventives',
-    libelles: [
-      'Lutte contre la tuberculose en communauté', 'Lutte contre le VIH en communauté', 'Lutte contre les IST en communauté',
-      'Santé du nouveau-né', 'Nutrition', "Santé de l'enfant et vaccination",
-      'Violences basées sur le genre et violences sur les enfants, prévention du harcèlement, exploitation et abus sexuels',
-      'Prévention de la Covid-19', 'Dépistage des maladies chroniques en communauté, hypertension et diabète', 'Autres (à préciser)',
-    ],
-  },
-  {
-    type: 'PROMOTIONNELLE', label: 'Activités promotionnelles',
-    libelles: ['Communication pour le changement social et comportemental', 'Autres (à préciser)'],
-  },
-  {
-    type: 'REHABILITATION', label: 'Activités de réhabilitation',
-    libelles: ['WASH', 'Soins mère kangourou en communauté', 'Égalité de genre et droits humains', 'Réinsertion des anciens malades atteints de TB', 'Autres (à préciser)'],
-  },
-  {
-    type: 'RAPPORTAGE', label: 'Activités de rapportage',
-    libelles: [
-      'Enregistrement des naissances', 'Surveillance des décès maternels, périnatals et ripostes en communauté',
-      'Surveillance à base communautaire', 'Gestion des approvisionnements de stocks des médicaments et intrants', 'Autres (à préciser)',
-    ],
-  },
-  {
-    type: 'REFERENCE', label: 'Activités de référence',
-    libelles: ['Référence des cas présentant des signes de gravité', 'Autres'],
-  },
-];
-
-// §9 champ 69
-const DIFFICULTES = [
-  'Motivation insuffisante', 'Insuffisance de matériel', 'Rupture des stocks', 'Manque de moyen de locomotion',
-  'Barrière linguistique', 'Rejet de la communauté', 'Faible taux de couverture par rapport aux objectifs', 'Autres (à préciser)',
-];
-
-const FREQUENCE_SUPERVISION = ['Trimestrielle', 'Semestrielle', 'Annuelle'];
-const TYPE_CONTRAT = [{ value: 'PERMANENT', label: 'Permanent' }, { value: 'TEMPORAIRE', label: 'Temporaire' }];
-
-/**
- * Les cinq sections du §9. La création et l'édition partagent désormais le
- * même parcours : une fiche dont les sections IV et V ne seraient saisissables
- * qu'à la création laisserait une erreur de module, de contrat ou d'activité
- * définitivement figée, alors que le §10 classe « modifier un profil ASC »
- * parmi les exigences obligatoires.
- */
-const STEPS_FORMULAIRE = [
-  { title: 'Identification', description: 'État civil, contact & catégories' },
-  { title: 'Localisation', description: 'Référentiel géographique & FOSA' },
-  { title: 'Background', description: 'Formation & métier' },
-  { title: 'Formation', description: 'Parcours, modules & dotations' },
-  { title: 'Suivi & financement', description: 'Statut, supervision, activités' },
-];
 /** Index de l'étape Localisation, pour la validation de la région (§9 champ 22). */
 const ETAPE_LOCALISATION = 1;
 
@@ -155,9 +45,9 @@ interface ModuleFormation { id: string; libelle: string; categorie: string | nul
 interface Ressource { id: string; nom: string; categorie: 'EQUIPEMENT' | 'INTRANT'; }
 
 /** Catalogues §9 champs 48-49, chargés depuis GET /referentiels/ressources. */
-const CATEGORIES_RESSOURCE: { cle: 'EQUIPEMENT' | 'INTRANT'; titre: string }[] = [
-  { cle: 'EQUIPEMENT', titre: 'Équipements fournis (§9 champ 48)' },
-  { cle: 'INTRANT', titre: 'Intrants et médicaments de base (§9 champ 49)' },
+const CATEGORIES_RESSOURCE: { cle: 'EQUIPEMENT' | 'INTRANT'; titreKey: string }[] = [
+  { cle: 'EQUIPEMENT', titreKey: 'form.formation.ressources.equipement' },
+  { cle: 'INTRANT', titreKey: 'form.formation.ressources.intrant' },
 ];
 
 interface CategorieSelection { checked: boolean; anneeDebut?: ReturnType<typeof dayjs>; anneeFin?: ReturnType<typeof dayjs>; }
@@ -223,6 +113,7 @@ export function AgentFormPage() {
   const isEdit    = Boolean(id);
   const screens   = useBreakpoint();
   const isMobile  = !screens.md;
+  const { t }     = useTranslation('ascp');
 
   const { selected, isLoading, fetchOne, createAgent, updateAgent } = useAgentsStore();
   const [form]         = Form.useForm();
@@ -253,7 +144,110 @@ export function AgentFormPage() {
   const [modulesSouhaites, setModulesSouhaites] = useState<string[]>([]);
 
   const { chargerChaine } = useGeoStore();
-  const STEPS = STEPS_FORMULAIRE;
+
+  // ── Listes traduites (recalculées à chaque rendu pour suivre la langue active) ──
+  const SEXE = [
+    { value: 'MASCULIN', label: t('options.sexe.MASCULIN') },
+    { value: 'FEMININ', label: t('options.sexe.FEMININ') },
+  ];
+  const STATUT_MATRIMONIAL = [
+    { value: 'CELIBATAIRE', label: t('options.statutMatrimonial.CELIBATAIRE') },
+    { value: 'MARIE', label: t('options.statutMatrimonial.MARIE') },
+    { value: 'MARIAGE_COUTUMIER', label: t('options.statutMatrimonial.MARIAGE_COUTUMIER') },
+    { value: 'UNION_LIBRE', label: t('options.statutMatrimonial.UNION_LIBRE') },
+    { value: 'DIVORCE', label: t('options.statutMatrimonial.DIVORCE') },
+    { value: 'SEPARE', label: t('options.statutMatrimonial.SEPARE') },
+    { value: 'VEUF', label: t('options.statutMatrimonial.VEUF') },
+  ];
+  const CONDITION_PHYSIQUE = [
+    { value: 'NORMAL', label: t('options.conditionPhysique.NORMAL') },
+    { value: 'HANDICAPE', label: t('options.conditionPhysique.HANDICAPE') },
+  ];
+  const STATUT_ASC = [
+    { value: 'ACTIF', label: t('options.statutAsc.ACTIF') },
+    { value: 'INACTIF', label: t('options.statutAsc.INACTIF') },
+    { value: 'DECEDE', label: t('options.statutAsc.DECEDE') },
+  ];
+  const NIVEAU_SCOLAIRE = [
+    { value: 'NON_SCOLARISE', label: t('options.niveauScolaire.NON_SCOLARISE') },
+    { value: 'CEPE', label: t('options.niveauScolaire.CEPE') },
+    { value: 'BEPC', label: t('options.niveauScolaire.BEPC') },
+    { value: 'PROBATOIRE', label: t('options.niveauScolaire.PROBATOIRE') },
+    { value: 'BACCALAUREAT', label: t('options.niveauScolaire.BACCALAUREAT') },
+    { value: 'BTS', label: t('options.niveauScolaire.BTS') },
+    { value: 'LICENCE', label: t('options.niveauScolaire.LICENCE') },
+    { value: 'MAITRISE', label: t('options.niveauScolaire.MAITRISE') },
+    { value: 'DOCTORAT', label: t('options.niveauScolaire.DOCTORAT') },
+  ];
+  const COMPETENCES_INFORMATIQUES = t('form.background.competencesInformatiques', { returnObjects: true }) as string[];
+  const COMPETENCES_LINGUISTIQUES = t('form.background.competencesLinguistiques', { returnObjects: true }) as string[];
+  const REGIONS = t('regions', { returnObjects: true }) as string[];
+
+  // §9 champ 19 — catégories d'ASC cumulables
+  const CATEGORIES_ASC: { value: string; label: string }[] = [
+    { value: 'ASCP', label: t('options.categoriesAsc.ASCP') },
+    { value: 'ACCRA', label: t('options.categoriesAsc.ACCRA') },
+    { value: 'APS', label: t('options.categoriesAsc.APS') },
+    { value: 'PERE_EDUCATEUR', label: t('options.categoriesAsc.PERE_EDUCATEUR') },
+    { value: 'MERE_NAVIGATEUR', label: t('options.categoriesAsc.MERE_NAVIGATEUR') },
+    { value: 'RELAIS_COMMUNAUTAIRE', label: t('options.categoriesAsc.RELAIS_COMMUNAUTAIRE') },
+    { value: 'AUTRE', label: t('options.categoriesAsc.AUTRE') },
+  ];
+
+  // §9 champs 50-55 — listes d'activités fixées par le cahier des charges
+  const ACTIVITES_PAR_TYPE: { type: string; label: string; libelles: string[] }[] = [
+    {
+      type: 'CURATIVE', label: t('form.suivi.activites.curative.label'),
+      libelles: t('form.suivi.activites.curative.items', { returnObjects: true }) as string[],
+    },
+    {
+      type: 'PREVENTIVE', label: t('form.suivi.activites.preventive.label'),
+      libelles: t('form.suivi.activites.preventive.items', { returnObjects: true }) as string[],
+    },
+    {
+      type: 'PROMOTIONNELLE', label: t('form.suivi.activites.promotionnelle.label'),
+      libelles: t('form.suivi.activites.promotionnelle.items', { returnObjects: true }) as string[],
+    },
+    {
+      type: 'REHABILITATION', label: t('form.suivi.activites.rehabilitation.label'),
+      libelles: t('form.suivi.activites.rehabilitation.items', { returnObjects: true }) as string[],
+    },
+    {
+      type: 'RAPPORTAGE', label: t('form.suivi.activites.rapportage.label'),
+      libelles: t('form.suivi.activites.rapportage.items', { returnObjects: true }) as string[],
+    },
+    {
+      type: 'REFERENCE', label: t('form.suivi.activites.reference.label'),
+      libelles: t('form.suivi.activites.reference.items', { returnObjects: true }) as string[],
+    },
+  ];
+
+  // §9 champ 69
+  const DIFFICULTES = t('form.suivi.difficultes.items', { returnObjects: true }) as string[];
+
+  const FREQUENCE_SUPERVISION = t('form.frequenceSupervision', { returnObjects: true }) as string[];
+  const TYPE_CONTRAT = [
+    { value: 'PERMANENT', label: t('options.typeContrat.PERMANENT') },
+    { value: 'TEMPORAIRE', label: t('options.typeContrat.TEMPORAIRE') },
+  ];
+
+  /**
+   * Les cinq sections du §9. La création et l'édition partagent désormais le
+   * même parcours : une fiche dont les sections IV et V ne seraient saisissables
+   * qu'à la création laisserait une erreur de module, de contrat ou d'activité
+   * définitivement figée, alors que le §10 classe « modifier un profil ASC »
+   * parmi les exigences obligatoires.
+   */
+  // La description de chaque étape ne tient qu'à partir de lg (992px) : entre
+  // md et lg, 5 colonnes horizontales n'ont pas la place pour un sous-titre
+  // et le texte se brise mot par mot (Steps AntD ne gère pas ce palier seul).
+  const STEPS = [
+    { title: t('form.steps.identification.title'), description: screens.lg ? t('form.steps.identification.description') : undefined },
+    { title: t('form.steps.localisation.title'), description: screens.lg ? t('form.steps.localisation.description') : undefined },
+    { title: t('form.steps.background.title'), description: screens.lg ? t('form.steps.background.description') : undefined },
+    { title: t('form.steps.formation.title'), description: screens.lg ? t('form.steps.formation.description') : undefined },
+    { title: t('form.steps.suivi.title'), description: screens.lg ? t('form.steps.suivi.description') : undefined },
+  ];
 
   /**
    * Une fiche déjà validée ne se modifie plus directement : le PATCH crée des
@@ -392,7 +386,7 @@ export function AgentFormPage() {
       isEdit && (selected as { adresse?: { region?: string } } | null)?.adresse?.region,
     );
     if (current === ETAPE_LOCALISATION && !localisation.ids[0] && !regionHeritee) {
-      message.error('La région de résidence est requise (§9 champ 22)');
+      message.error(t('form.messages.regionRequired'));
       return;
     }
     try {
@@ -552,23 +546,20 @@ export function AgentFormPage() {
         // demandes examinées au niveau attribut (§10 — Workflow).
         if (reponse?.demandeCreee) {
           const n = reponse.nombreAttributs ?? 0;
-          message.success(
-            `Fiche validée : votre modification a été soumise pour approbation — ${n} demande${n > 1 ? 's' : ''} créée${n > 1 ? 's' : ''}`,
-            6,
-          );
+          message.success(t('form.messages.requestCreated', { count: n }), 6);
           navigate('/demandes');
           return;
         }
-        message.success('Fiche ASCp mise à jour');
+        message.success(t('form.messages.updated'));
         navigate(`/agents/${id}`);
       } else {
         const created = await createAgent(dto);
-        message.success('ASCp créé avec succès');
+        message.success(t('form.messages.created'));
         navigate(`/agents/${created.id}`);
       }
     } catch (err: unknown) {
       const msg = (err as any)?.response?.data?.message;
-      message.error(msg ?? (isEdit ? 'Erreur lors de la mise à jour' : 'Erreur lors de la création'));
+      message.error(msg ?? (isEdit ? t('form.messages.updateError') : t('form.messages.createError')));
     } finally {
       setIsSubmitting(false);
     }
@@ -587,10 +578,10 @@ export function AgentFormPage() {
         form.setFieldValue('photoUrl', data.url);
         setAllValues((prev) => ({ ...prev, photoUrl: data.url }));
         onSuccess?.(data);
-        message.success('Photo téléversée');
+        message.success(t('form.messages.photoUploaded'));
       } catch (err) {
         onError?.(err as Error);
-        message.error("Échec de l'envoi de la photo");
+        message.error(t('form.messages.photoUploadFailed'));
       } finally {
         setPhotoUploading(false);
       }
@@ -625,113 +616,113 @@ export function AgentFormPage() {
             />
             <Upload {...uploadPhotoProps}>
               <Button loading={photoUploading} icon={photoUploading ? <LoadingOutlined /> : undefined}>
-                {photoUrl ? 'Changer la photo' : "Ajouter une photo (§9 champ 21)"}
+                {photoUrl ? t('form.photo.change') : t('form.photo.add')}
               </Button>
             </Upload>
             <Form.Item name="photoUrl" noStyle><Input type="hidden" /></Form.Item>
           </Space>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="nomComplet" label={<span style={lbl}>Nom complet <span style={{ color: '#e03131' }}>*</span></span>}
-            rules={[{ required: true, message: 'Le nom complet est requis' }]}>
-            <Input placeholder="NOM Prénom" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="nomComplet" label={<span style={lbl}>{t('form.identification.fields.nomComplet.label')} <span style={{ color: '#e03131' }}>*</span></span>}
+            rules={[{ required: true, message: t('form.identification.fields.nomComplet.required') }]}>
+            <Input placeholder={t('form.identification.fields.nomComplet.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="prenom" label={<span style={lbl}>Prénom usuel</span>}>
-            <Input placeholder="Prénom" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="prenom" label={<span style={lbl}>{t('form.identification.fields.prenom.label')}</span>}>
+            <Input placeholder={t('form.identification.fields.prenom.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="petitNomLocal" label={<span style={lbl}>Petit nom local</span>}>
-            <Input placeholder="Surnom ou nom local" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="petitNomLocal" label={<span style={lbl}>{t('form.identification.fields.petitNomLocal.label')}</span>}>
+            <Input placeholder={t('form.identification.fields.petitNomLocal.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="sexe" label={<span style={lbl}>Sexe</span>}>
-            <Select placeholder="Sexe" size="large">
+          <Form.Item name="sexe" label={<span style={lbl}>{t('form.identification.fields.sexe.label')}</span>}>
+            <Select placeholder={t('form.identification.fields.sexe.placeholder')} size="large">
               {SEXE.map((s) => <Option key={s.value} value={s.value}>{s.label}</Option>)}
             </Select>
           </Form.Item>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="dateNaissance" label={<span style={lbl}>Date de naissance</span>}>
-            <DatePicker style={{ width: '100%', borderRadius: 8 }} size="large" format="DD/MM/YYYY" placeholder="JJ/MM/AAAA" />
+          <Form.Item name="dateNaissance" label={<span style={lbl}>{t('form.identification.fields.dateNaissance.label')}</span>}>
+            <DatePicker style={{ width: '100%', borderRadius: 8 }} size="large" format="DD/MM/YYYY" placeholder={t('form.identification.fields.dateNaissance.placeholder')} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="villeNaissance" label={<span style={lbl}>Ville de naissance</span>}>
-            <Input placeholder="Ville" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="villeNaissance" label={<span style={lbl}>{t('form.identification.fields.villeNaissance.label')}</span>}>
+            <Input placeholder={t('form.identification.fields.villeNaissance.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="regionNaissance" label={<span style={lbl}>Région de naissance</span>}>
-            <Select placeholder="Région" size="large" allowClear>
+          <Form.Item name="regionNaissance" label={<span style={lbl}>{t('form.identification.fields.regionNaissance.label')}</span>}>
+            <Select placeholder={t('form.identification.fields.regionNaissance.placeholder')} size="large" allowClear>
               {REGIONS.map((r) => <Option key={r} value={r}>{r}</Option>)}
             </Select>
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="nomMere" label={<span style={lbl}>Nom de la mère</span>}>
-            <Input placeholder="Nom complet de la mère" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="nomMere" label={<span style={lbl}>{t('form.identification.fields.nomMere.label')}</span>}>
+            <Input placeholder={t('form.identification.fields.nomMere.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="regionOrigineDuPere" label={<span style={lbl}>Région d'origine du père</span>}>
-            <Select placeholder="Région" size="large" allowClear>
+          <Form.Item name="regionOrigineDuPere" label={<span style={lbl}>{t('form.identification.fields.regionOrigineDuPere.label')}</span>}>
+            <Select placeholder={t('form.identification.fields.regionOrigineDuPere.placeholder')} size="large" allowClear>
               {REGIONS.map((r) => <Option key={r} value={r}>{r}</Option>)}
             </Select>
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="statutMatrimonial" label={<span style={lbl}>Statut matrimonial</span>}>
-            <Select placeholder="Situation" size="large">
+          <Form.Item name="statutMatrimonial" label={<span style={lbl}>{t('form.identification.fields.statutMatrimonial.label')}</span>}>
+            <Select placeholder={t('form.identification.fields.statutMatrimonial.placeholder')} size="large">
               {STATUT_MATRIMONIAL.map((s) => <Option key={s.value} value={s.value}>{s.label}</Option>)}
             </Select>
           </Form.Item>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="nombreEnfants" label={<span style={lbl}>Nombre d'enfants</span>}>
+          <Form.Item name="nombreEnfants" label={<span style={lbl}>{t('form.identification.fields.nombreEnfants.label')}</span>}>
             <InputNumber min={0} style={{ width: '100%' }} size="large" />
           </Form.Item>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="conditionPhysique" label={<span style={lbl}>Condition physique</span>}>
-            <Select placeholder="Condition" size="large">
+          <Form.Item name="conditionPhysique" label={<span style={lbl}>{t('form.identification.fields.conditionPhysique.label')}</span>}>
+            <Select placeholder={t('form.identification.fields.conditionPhysique.placeholder')} size="large">
               {CONDITION_PHYSIQUE.map((s) => <Option key={s.value} value={s.value}>{s.label}</Option>)}
             </Select>
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="telephone" label={<span style={lbl}>Téléphone principal</span>}
-            rules={[{ pattern: /^[0-9+\s()-]{8,20}$/, message: 'Format invalide' }]}>
-            <Input placeholder="+237 6XX XXX XXX" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="telephone" label={<span style={lbl}>{t('form.identification.fields.telephone.label')}</span>}
+            rules={[{ pattern: /^[0-9+\s()-]{8,20}$/, message: t('form.identification.fields.telephone.invalid') }]}>
+            <Input placeholder={t('form.identification.fields.telephone.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="telephoneSecondaire" label={<span style={lbl}>Téléphone secondaire</span>}>
-            <Input placeholder="+237 6XX XXX XXX" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="telephoneSecondaire" label={<span style={lbl}>{t('form.identification.fields.telephoneSecondaire.label')}</span>}>
+            <Input placeholder={t('form.identification.fields.telephoneSecondaire.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="email" label={<span style={lbl}>Email</span>}
-            rules={[{ type: 'email', message: 'Email invalide' }]}>
-            <Input placeholder="exemple@email.com" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="email" label={<span style={lbl}>{t('form.identification.fields.email.label')}</span>}
+            rules={[{ type: 'email', message: t('form.identification.fields.email.invalid') }]}>
+            <Input placeholder={t('form.identification.fields.email.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="numeroCNI" label={<span style={lbl}>Numéro CNI</span>}>
-            <Input placeholder="N° carte nationale d'identité" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="numeroCNI" label={<span style={lbl}>{t('form.identification.fields.numeroCNI.label')}</span>}>
+            <Input placeholder={t('form.identification.fields.numeroCNI.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="dateDelivranceCNI" label={<span style={lbl}>Date délivrance CNI</span>}>
-            <DatePicker style={{ width: '100%', borderRadius: 8 }} size="large" format="DD/MM/YYYY" placeholder="JJ/MM/AAAA" />
+          <Form.Item name="dateDelivranceCNI" label={<span style={lbl}>{t('form.identification.fields.dateDelivranceCNI.label')}</span>}>
+            <DatePicker style={{ width: '100%', borderRadius: 8 }} size="large" format="DD/MM/YYYY" placeholder={t('form.datePlaceholder')} />
           </Form.Item>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="numeroMinfi" label={<span style={lbl}>N° MINFI / solde</span>}>
-            <Input placeholder="Matricule MINFI" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="numeroMinfi" label={<span style={lbl}>{t('form.identification.fields.numeroMinfi.label')}</span>}>
+            <Input placeholder={t('form.identification.fields.numeroMinfi.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
       </Row>
@@ -739,7 +730,7 @@ export function AgentFormPage() {
       {!isEdit && (
         <>
           <Divider />
-          <span style={sectionTitle}>Catégorie(s) d'ASC <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>(§9 champs 19-20 — cumulables)</Text></span>
+          <span style={sectionTitle}>{t('form.identification.categories.title')} <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>{t('form.identification.categories.hint')}</Text></span>
           <Row gutter={[16, 12]}>
             {CATEGORIES_ASC.map((c) => {
               const sel = categorieSelections[c.value] ?? { checked: false };
@@ -757,7 +748,7 @@ export function AgentFormPage() {
                     {sel.checked && (
                       <Row gutter={8} style={{ marginTop: 8 }}>
                         <Col span={12}>
-                          <DatePicker picker="year" placeholder="Année début" style={{ width: '100%' }}
+                          <DatePicker picker="year" placeholder={t('form.identification.categories.yearStartPlaceholder')} style={{ width: '100%' }}
                             value={sel.anneeDebut}
                             onChange={(d) => setCategorieSelections((prev) => ({
                               ...prev, [c.value]: { ...sel, anneeDebut: d ?? undefined },
@@ -765,7 +756,7 @@ export function AgentFormPage() {
                           />
                         </Col>
                         <Col span={12}>
-                          <DatePicker picker="year" placeholder="Année fin (si terminé)" style={{ width: '100%' }}
+                          <DatePicker picker="year" placeholder={t('form.identification.categories.yearEndPlaceholder')} style={{ width: '100%' }}
                             value={sel.anneeFin}
                             onChange={(d) => setCategorieSelections((prev) => ({
                               ...prev, [c.value]: { ...sel, anneeFin: d ?? undefined },
@@ -789,9 +780,9 @@ export function AgentFormPage() {
       <Row gutter={[20, 4]}>
         <Col xs={24}>
           <span style={sectionTitle}>
-            Rattachement géographique{' '}
+            {t('form.localisation.rattachement.title')}{' '}
             <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>
-              (§9 champs 22 à 27 — référentiel officiel)
+              {t('form.localisation.rattachement.hint')}
             </Text>
           </span>
           <LocalisationCascade
@@ -801,15 +792,15 @@ export function AgentFormPage() {
           />
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="adresse_quartierDomicile" label={<span style={lbl}>Quartier / Village de domicile (libellé)</span>}>
-            <Input placeholder="Nom du quartier ou village" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="adresse_quartierDomicile" label={<span style={lbl}>{t('form.localisation.quartier.label')}</span>}>
+            <Input placeholder={t('form.localisation.quartier.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
           <div style={{ marginBottom: 24 }}>
             <div style={{ ...lbl, marginBottom: 8 }}>
-              FOSA de rattachement{' '}
-              <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>(§9 champs 28-32)</Text>
+              {t('form.localisation.fosa.label')}{' '}
+              <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>{t('form.localisation.fosa.hint')}</Text>
             </div>
             <Select
               size="large"
@@ -819,11 +810,11 @@ export function AgentFormPage() {
               optionFilterProp="label"
               value={fosaId}
               onChange={setFosaId}
-              placeholder="Sélectionner la formation sanitaire tutrice"
+              placeholder={t('form.localisation.fosa.placeholder')}
               options={structures.map((s) => ({ value: s.id, label: s.nom }))}
               notFoundContent={
                 <Text type="secondary" style={{ fontSize: 12 }}>
-                  Aucune structure dans le référentiel — import MFL à venir (S16)
+                  {t('form.localisation.fosa.empty')}
                 </Text>
               }
             />
@@ -832,9 +823,9 @@ export function AgentFormPage() {
         <Col xs={24}>
           <div style={{ marginBottom: 24 }}>
             <div style={{ ...lbl, marginBottom: 8 }}>
-              Zone d'intervention{' '}
+              {t('form.localisation.zone.label')}{' '}
               <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>
-                (§9 champ 34 — localités couvertes, choix multiples)
+                {t('form.localisation.zone.hint')}
               </Text>
             </div>
             <Select
@@ -845,31 +836,29 @@ export function AgentFormPage() {
               onChange={setZoneIds}
               filterOption={false}
               onSearch={rechercherLocalites}
-              placeholder="Rechercher une localité couverte"
+              placeholder={t('form.localisation.zone.placeholder')}
               options={zoneOptions.map((l) => ({ value: l.id, label: l.nom }))}
               notFoundContent={
                 <Text type="secondary" style={{ fontSize: 12 }}>
-                  Saisir au moins deux caractères pour rechercher
+                  {t('form.localisation.zone.empty')}
                 </Text>
               }
             />
           </div>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="adresse_geolocalisationDomicile_lat" label={<span style={lbl}>Latitude domicile</span>}>
-            <InputNumber style={{ width: '100%' }} size="large" step={0.000001} placeholder="Ex: 3.848" />
+          <Form.Item name="adresse_geolocalisationDomicile_lat" label={<span style={lbl}>{t('form.localisation.latDomicile.label')}</span>}>
+            <InputNumber style={{ width: '100%' }} size="large" step={0.000001} placeholder={t('form.localisation.latDomicile.placeholder')} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="adresse_geolocalisationDomicile_lng" label={<span style={lbl}>Longitude domicile</span>}>
-            <InputNumber style={{ width: '100%' }} size="large" step={0.000001} placeholder="Ex: 11.502" />
+          <Form.Item name="adresse_geolocalisationDomicile_lng" label={<span style={lbl}>{t('form.localisation.lngDomicile.label')}</span>}>
+            <InputNumber style={{ width: '100%' }} size="large" step={0.000001} placeholder={t('form.localisation.lngDomicile.placeholder')} />
           </Form.Item>
         </Col>
         <Col xs={24}>
           <Text type="secondary" style={{ fontSize: 12 }}>
-            Les listes proviennent du référentiel géographique (menu « Référentiel
-            géographique »). Les districts et les FOSA sont alimentés par
-            l'import de la Master Facility List.
+            {t('form.localisation.footnote')}
           </Text>
         </Col>
       </Row>
@@ -880,44 +869,44 @@ export function AgentFormPage() {
     <Card key="bg" {...sp}>
       <Row gutter={[20, 4]}>
         <Col xs={24} md={12}>
-          <Form.Item name="bg_niveauScolaire" label={<span style={lbl}>Niveau d'éducation</span>}>
-            <Select placeholder="Niveau atteint" size="large">
+          <Form.Item name="bg_niveauScolaire" label={<span style={lbl}>{t('form.background.fields.niveauScolaire.label')}</span>}>
+            <Select placeholder={t('form.background.fields.niveauScolaire.placeholder')} size="large">
               {NIVEAU_SCOLAIRE.map((s) => <Option key={s.value} value={s.value}>{s.label}</Option>)}
             </Select>
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="bg_professionPrincipale" label={<span style={lbl}>Profession principale</span>}>
-            <Input placeholder="Profession exercée" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="bg_professionPrincipale" label={<span style={lbl}>{t('form.background.fields.professionPrincipale.label')}</span>}>
+            <Input placeholder={t('form.background.fields.professionPrincipale.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="bg_lieuTravailPrincipal" label={<span style={lbl}>Lieu de travail principal</span>}>
-            <Input placeholder="Structure / lieu de travail" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="bg_lieuTravailPrincipal" label={<span style={lbl}>{t('form.background.fields.lieuTravailPrincipal.label')}</span>}>
+            <Input placeholder={t('form.background.fields.lieuTravailPrincipal.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="bg_geolocalisationTravail_lat" label={<span style={lbl}>Latitude travail</span>}>
+          <Form.Item name="bg_geolocalisationTravail_lat" label={<span style={lbl}>{t('form.background.fields.latTravail.label')}</span>}>
             <InputNumber style={{ width: '100%' }} size="large" step={0.000001} />
           </Form.Item>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="bg_geolocalisationTravail_lng" label={<span style={lbl}>Longitude travail</span>}>
+          <Form.Item name="bg_geolocalisationTravail_lng" label={<span style={lbl}>{t('form.background.fields.lngTravail.label')}</span>}>
             <InputNumber style={{ width: '100%' }} size="large" step={0.000001} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="bg_langueLocalePrincipale" label={<span style={lbl}>Langue locale principale</span>}>
-            <Input placeholder="Ex: Bamiléké, Bassa, Haoussa…" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="bg_langueLocalePrincipale" label={<span style={lbl}>{t('form.background.fields.langueLocalePrincipale.label')}</span>}>
+            <Input placeholder={t('form.background.fields.langueLocalePrincipale.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="bg_autresLanguesLocales" label={<span style={lbl}>Autres langues locales parlées</span>}>
-            <Input placeholder="Ex: Ewondo, Douala…" size="large" style={{ borderRadius: 8 }} />
+          <Form.Item name="bg_autresLanguesLocales" label={<span style={lbl}>{t('form.background.fields.autresLanguesLocales.label')}</span>}>
+            <Input placeholder={t('form.background.fields.autresLanguesLocales.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
         </Col>
         <Col xs={24}>
-          <Form.Item name="bg_competencesInformatiques" label={<span style={lbl}>Compétences informatiques</span>}>
+          <Form.Item name="bg_competencesInformatiques" label={<span style={lbl}>{t('form.background.competencesInformatiquesLabel')}</span>}>
             <Checkbox.Group>
               <Row gutter={[8, 8]}>
                 {COMPETENCES_INFORMATIQUES.map((c) => (
@@ -930,7 +919,7 @@ export function AgentFormPage() {
           </Form.Item>
         </Col>
         <Col xs={24}>
-          <Form.Item name="bg_competencesLinguistiques" label={<span style={lbl}>Compétences linguistiques</span>}>
+          <Form.Item name="bg_competencesLinguistiques" label={<span style={lbl}>{t('form.background.competencesLinguistiquesLabel')}</span>}>
             <Checkbox.Group>
               <Row gutter={[8, 8]}>
                 {COMPETENCES_LINGUISTIQUES.map((c) => (
@@ -950,16 +939,16 @@ export function AgentFormPage() {
     <Card key="formation" {...sp}>
       <Row gutter={[20, 12]}>
         <Col xs={24} md={8}>
-          <div style={sectionTitle}>Année d'enrôlement</div>
+          <div style={sectionTitle}>{t('form.formation.anneeEnrolement.label')}</div>
           <InputNumber
             style={{ width: '100%' }} size="large" min={1990} max={2100}
-            placeholder="Ex: 2022" value={anneeEnrolement}
+            placeholder={t('form.formation.anneeEnrolement.placeholder')} value={anneeEnrolement}
             onChange={(v) => setAnneeEnrolement(v ?? undefined)}
           />
         </Col>
         <Col xs={24}>
           <Divider />
-          <span style={sectionTitle}>Modules de formation reçus <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>(cocher chaque module validé, préciser l'année)</Text></span>
+          <span style={sectionTitle}>{t('form.formation.modules.title')} <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>{t('form.formation.modules.hint')}</Text></span>
           <Row gutter={[12, 12]}>
             {modules.map((m) => {
               const sel = moduleSelections[m.id] ?? { checked: false };
@@ -975,7 +964,7 @@ export function AgentFormPage() {
                       {m.libelle}
                     </Checkbox>
                     {sel.checked && (
-                      <DatePicker picker="year" placeholder="Année de validation" style={{ width: '100%', marginTop: 8 }}
+                      <DatePicker picker="year" placeholder={t('form.formation.modules.yearPlaceholder')} style={{ width: '100%', marginTop: 8 }}
                         value={sel.anneeValidation ? dayjs().year(sel.anneeValidation) : undefined}
                         onChange={(d) => setModuleSelections((prev) => ({
                           ...prev, [m.id]: { ...sel, anneeValidation: d?.year() },
@@ -987,19 +976,19 @@ export function AgentFormPage() {
               );
             })}
             {modules.length === 0 && (
-              <Col xs={24}><Text type="secondary">Chargement du catalogue de modules…</Text></Col>
+              <Col xs={24}><Text type="secondary">{t('form.formation.modules.loading')}</Text></Col>
             )}
           </Row>
         </Col>
 
         {/* §9 champs 48-49 — dotations en équipements et intrants */}
-        {CATEGORIES_RESSOURCE.map(({ cle, titre }) => {
+        {CATEGORIES_RESSOURCE.map(({ cle, titreKey }) => {
           const liste = ressources.filter((r) => r.categorie === cle);
           if (liste.length === 0) return null;
           return (
             <Col xs={24} key={cle}>
               <Divider />
-              <span style={sectionTitle}>{titre}</span>
+              <span style={sectionTitle}>{t(titreKey)}</span>
               <Checkbox.Group
                 value={dotationIds.filter((rid) => liste.some((r) => r.id === rid))}
                 onChange={(vals) => {
@@ -1025,27 +1014,27 @@ export function AgentFormPage() {
         <Col xs={24}>
           <Divider />
           <span style={sectionTitle}>
-            Besoins en renforcement de capacités{' '}
-            <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>(§9 champs 56-57)</Text>
+            {t('form.formation.renforcement.title')}{' '}
+            <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>{t('form.formation.renforcement.hint')}</Text>
           </span>
           <Select
             size="large"
             style={{ width: 240 }}
             allowClear
-            placeholder="Non renseigné"
+            placeholder={t('form.formation.renforcement.placeholder')}
             value={besoinRenforcement}
             onChange={(v?: boolean) => {
               setBesoinRenforcement(v);
               if (!v) setModulesSouhaites([]);
             }}
             options={[
-              { value: true, label: 'Oui' },
-              { value: false, label: 'Non' },
+              { value: true, label: t('form.formation.renforcement.yes') },
+              { value: false, label: t('form.formation.renforcement.no') },
             ]}
           />
           {besoinRenforcement && (
             <div style={{ marginTop: 12 }}>
-              <div style={{ ...lbl, marginBottom: 8 }}>Modules souhaités</div>
+              <div style={{ ...lbl, marginBottom: 8 }}>{t('form.formation.renforcement.modulesSouhaitesLabel')}</div>
               <Checkbox.Group
                 value={modulesSouhaites}
                 onChange={(vals) => setModulesSouhaites(vals as string[])}
@@ -1069,15 +1058,15 @@ export function AgentFormPage() {
     <Card key="suivi" {...sp}>
       <Row gutter={[20, 4]}>
         <Col xs={24} md={8}>
-          <Form.Item name="statutFonctionnel" label={<span style={lbl}>Statut fonctionnel</span>}>
-            <Select placeholder="Statut" size="large">
+          <Form.Item name="statutFonctionnel" label={<span style={lbl}>{t('form.suivi.statut.label')}</span>}>
+            <Select placeholder={t('form.suivi.statut.placeholder')} size="large">
               {STATUT_ASC.map((s) => <Option key={s.value} value={s.value}>{s.label}</Option>)}
             </Select>
           </Form.Item>
         </Col>
         <Col xs={24} md={8}>
-          <Form.Item name="dateEffetStatut" label={<span style={lbl}>Date d'effet du statut</span>}>
-            <DatePicker style={{ width: '100%', borderRadius: 8 }} size="large" format="DD/MM/YYYY" placeholder="JJ/MM/AAAA" />
+          <Form.Item name="dateEffetStatut" label={<span style={lbl}>{t('form.suivi.dateEffet.label')}</span>}>
+            <DatePicker style={{ width: '100%', borderRadius: 8 }} size="large" format="DD/MM/YYYY" placeholder={t('form.datePlaceholder')} />
           </Form.Item>
         </Col>
 
@@ -1085,67 +1074,67 @@ export function AgentFormPage() {
             ou un contrat saisis à tort devaient jusqu'ici rester tels quels. */}
         <>
             <Col xs={24}><Divider style={{ margin: '4px 0 12px' }} /></Col>
-            <Col xs={24}><span style={sectionTitle}>Supervision</span></Col>
+            <Col xs={24}><span style={sectionTitle}>{t('form.suivi.supervision.title')}</span></Col>
             <Col xs={24} md={8}>
-              <Form.Item name="sup_frequence" label={<span style={lbl}>Fréquence de supervision</span>}>
-                <Select placeholder="Fréquence" size="large" allowClear>
+              <Form.Item name="sup_frequence" label={<span style={lbl}>{t('form.suivi.supervision.frequence.label')}</span>}>
+                <Select placeholder={t('form.suivi.supervision.frequence.placeholder')} size="large" allowClear>
                   {FREQUENCE_SUPERVISION.map((f) => <Option key={f} value={f}>{f}</Option>)}
                 </Select>
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="sup_dateDerniereSupervision" label={<span style={lbl}>Date dernière supervision</span>}>
-                <DatePicker style={{ width: '100%' }} size="large" format="DD/MM/YYYY" placeholder="JJ/MM/AAAA" />
+              <Form.Item name="sup_dateDerniereSupervision" label={<span style={lbl}>{t('form.suivi.supervision.dateDerniere.label')}</span>}>
+                <DatePicker style={{ width: '100%' }} size="large" format="DD/MM/YYYY" placeholder={t('form.datePlaceholder')} />
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="sup_entiteSuperviseuse" label={<span style={lbl}>Entité superviseuse</span>}>
-                <Input placeholder="Commune, District, OSCD, Aire de santé…" size="large" style={{ borderRadius: 8 }} />
+              <Form.Item name="sup_entiteSuperviseuse" label={<span style={lbl}>{t('form.suivi.supervision.entite.label')}</span>}>
+                <Input placeholder={t('form.suivi.supervision.entite.placeholder')} size="large" style={{ borderRadius: 8 }} />
               </Form.Item>
             </Col>
 
             <Col xs={24}><Divider style={{ margin: '4px 0 12px' }} /></Col>
-            <Col xs={24}><span style={sectionTitle}>Motivation financière & contractualisation</span></Col>
+            <Col xs={24}><span style={sectionTitle}>{t('form.suivi.contrat.title')}</span></Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_motivationFinanciere" label={<span style={lbl}>Motivation financière</span>} valuePropName="checked">
-                <Checkbox>L'agent perçoit une rémunération</Checkbox>
+              <Form.Item name="contrat_motivationFinanciere" label={<span style={lbl}>{t('form.suivi.contrat.motivationFinanciere.label')}</span>} valuePropName="checked">
+                <Checkbox>{t('form.suivi.contrat.motivationFinanciere.checkbox')}</Checkbox>
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_montantMensuel" label={<span style={lbl}>Montant mensuel (XAF)</span>}>
+              <Form.Item name="contrat_montantMensuel" label={<span style={lbl}>{t('form.suivi.contrat.montantMensuel.label')}</span>}>
                 <InputNumber style={{ width: '100%' }} size="large" min={0} />
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_contractualise" label={<span style={lbl}>Contractualisé</span>} valuePropName="checked">
-                <Checkbox>Un contrat existe</Checkbox>
+              <Form.Item name="contrat_contractualise" label={<span style={lbl}>{t('form.suivi.contrat.contractualise.label')}</span>} valuePropName="checked">
+                <Checkbox>{t('form.suivi.contrat.contractualise.checkbox')}</Checkbox>
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_organisationContractuelle" label={<span style={lbl}>Organisation signataire</span>}>
+              <Form.Item name="contrat_organisationContractuelle" label={<span style={lbl}>{t('form.suivi.contrat.organisation.label')}</span>}>
                 <Input size="large" style={{ borderRadius: 8 }} />
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_typeContrat" label={<span style={lbl}>Type de contrat</span>}>
-                <Select placeholder="Type" size="large" allowClear>
-                  {TYPE_CONTRAT.map((t) => <Option key={t.value} value={t.value}>{t.label}</Option>)}
+              <Form.Item name="contrat_typeContrat" label={<span style={lbl}>{t('form.suivi.contrat.type.label')}</span>}>
+                <Select placeholder={t('form.suivi.contrat.type.placeholder')} size="large" allowClear>
+                  {TYPE_CONTRAT.map((tc) => <Option key={tc.value} value={tc.value}>{tc.label}</Option>)}
                 </Select>
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_debutPriseEnCharge" label={<span style={lbl}>Début prise en charge</span>}>
-                <DatePicker style={{ width: '100%' }} size="large" format="DD/MM/YYYY" placeholder="JJ/MM/AAAA" />
+              <Form.Item name="contrat_debutPriseEnCharge" label={<span style={lbl}>{t('form.suivi.contrat.debut.label')}</span>}>
+                <DatePicker style={{ width: '100%' }} size="large" format="DD/MM/YYYY" placeholder={t('form.datePlaceholder')} />
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_finContrat" label={<span style={lbl}>Fin du contrat</span>}>
-                <DatePicker style={{ width: '100%' }} size="large" format="DD/MM/YYYY" placeholder="JJ/MM/AAAA" />
+              <Form.Item name="contrat_finContrat" label={<span style={lbl}>{t('form.suivi.contrat.fin.label')}</span>}>
+                <DatePicker style={{ width: '100%' }} size="large" format="DD/MM/YYYY" placeholder={t('form.datePlaceholder')} />
               </Form.Item>
             </Col>
 
             <Col xs={24}><Divider style={{ margin: '4px 0 12px' }} /></Col>
-            <Col xs={24}><span style={sectionTitle}>Activités menées</span></Col>
+            <Col xs={24}><span style={sectionTitle}>{t('form.suivi.activites.title')}</span></Col>
             {ACTIVITES_PAR_TYPE.map(({ type, label, libelles }) => (
               <Col xs={24} md={12} key={type}>
                 <Card size="small" title={label} style={{ borderRadius: 8 }}>
@@ -1165,7 +1154,7 @@ export function AgentFormPage() {
 
             <Col xs={24}><Divider style={{ margin: '4px 0 12px' }} /></Col>
             <Col xs={24}>
-              <span style={sectionTitle}>Difficultés particulières rencontrées</span>
+              <span style={sectionTitle}>{t('form.suivi.difficultes.title')}</span>
               <Checkbox.Group value={difficultesSelections} onChange={(vals) => setDifficultesSelections(vals as string[])}>
                 <Row gutter={[8, 8]}>
                   {DIFFICULTES.map((d) => (
@@ -1191,18 +1180,20 @@ export function AgentFormPage() {
           onClick={() => navigate(isEdit && id ? `/agents/${id}` : '/agents')} />
         <div>
           <Title level={isMobile ? 4 : 3} style={{ margin: 0 }}>
-            {isEdit ? 'Modifier la fiche ASCp' : 'Enregistrer un ASCp'}
+            {isEdit ? t('form.header.titleEdit') : t('form.header.titleCreate')}
           </Title>
           {!isMobile && (
             <Text type="secondary" style={{ fontSize: 13 }}>
-              Cahier des charges §9 — formulaire en {STEPS.length} sections
+              {t('form.header.subtitle', { count: STEPS.length })}
             </Text>
           )}
         </div>
       </div>
 
-      {isMobile ? (
-        /* Mobile: compact step indicator */
+      {!screens.lg ? (
+        /* En dessous de lg (992px), 5 colonnes horizontales n'ont pas la
+           place pour les titres d'étape (cf. STEPS ci-dessus pour les
+           descriptions) : indicateur compact jusqu'en tablette incluse. */
         <div style={{
           display: 'flex', alignItems: 'center', gap: 8,
           marginBottom: 16, padding: '10px 14px',
@@ -1219,7 +1210,7 @@ export function AgentFormPage() {
           <div>
             <div style={{ fontWeight: 600, fontSize: 13 }}>{STEPS[current].title}</div>
             <div style={{ fontSize: 11, color: '#9ca3af' }}>
-              Étape {current + 1} sur {STEPS.length}
+              {t('form.mobileStep', { current: current + 1, total: STEPS.length })}
             </div>
           </div>
           {/* Mini progress dots */}
@@ -1244,17 +1235,15 @@ export function AgentFormPage() {
             type="warning"
             showIcon
             style={{ marginBottom: 16, borderRadius: 10 }}
-            message="Fiche validée — modification soumise à approbation"
+            message={t('form.validatedAlert.message')}
             description={
               <>
                 <div style={{ marginBottom: 12, fontSize: 13 }}>
-                  Cette fiche ayant été validée, vos changements ne sont pas
-                  appliqués directement : ils créent une demande de modification
-                  par attribut, examinée par un valideur (cahier des charges §10).
+                  {t('form.validatedAlert.description')}
                 </div>
                 <Form.Item name="motif" style={{ marginBottom: 0 }}
-                  label={<span style={lbl}>Motif de la demande</span>}>
-                  <Input.TextArea rows={2} placeholder="Expliquez la raison du changement — l'examinateur s'appuie dessus" />
+                  label={<span style={lbl}>{t('form.validatedAlert.motifLabel')}</span>}>
+                  <Input.TextArea rows={2} placeholder={t('form.validatedAlert.motifPlaceholder')} />
                 </Form.Item>
               </>
             }
@@ -1270,7 +1259,7 @@ export function AgentFormPage() {
           <Button onClick={prevStep} disabled={current === 0}
             icon={<ArrowLeftOutlined />} size={isMobile ? 'middle' : 'large'}
             style={{ borderRadius: 8 }}>
-            {!isMobile && 'Précédent'}
+            {!isMobile && t('form.nav.previous')}
           </Button>
           <Space size={8}>
             {!isMobile && (
@@ -1281,13 +1270,13 @@ export function AgentFormPage() {
                 icon={<ArrowRightOutlined />}
                 size={isMobile ? 'middle' : 'large'}
                 style={{ borderRadius: 8, background: '#0d4f3c', borderColor: '#0d4f3c' }}>
-                Suivant
+                {t('form.nav.next')}
               </Button>
             ) : (
               <Button type="primary" onClick={onFinish} loading={isSubmitting}
                 icon={<SaveOutlined />} size={isMobile ? 'middle' : 'large'}
                 style={{ borderRadius: 8, background: '#0d4f3c', borderColor: '#0d4f3c' }}>
-                {isEdit ? 'Enregistrer' : 'Enregistrer'}
+                {t('form.nav.save')}
               </Button>
             )}
           </Space>

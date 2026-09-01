@@ -16,6 +16,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FileSearchOutlined, ReloadOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { api } from '../lib/api';
 import { DiffAvantApres } from '../components/DiffAvantApres';
@@ -52,31 +53,20 @@ interface UtilisateurAudit {
   prenom: string;
 }
 
-const LIBELLE_OPERATION: Record<Operation, string> = {
-  INSERT: 'Création',
-  UPDATE: 'Modification',
-  REMOVE: 'Suppression',
-};
-
 const COULEUR_OPERATION: Record<Operation, string> = {
   INSERT: 'green',
   UPDATE: 'blue',
   REMOVE: 'red',
 };
 
+const ORDRE_OPERATIONS: Operation[] = ['INSERT', 'UPDATE', 'REMOVE'];
+
 /**
  * Entités effectivement tracées par le journal générique
  * (backend/src/audit/entites-auditees.ts, sink « generique »). L'agrégat ASCp
  * a sa propre chronologie, consultable depuis l'onglet Historique de la fiche.
  */
-const ENTITES = [
-  { value: 'User', label: 'Utilisateur' },
-  { value: 'Role', label: 'Rôle' },
-  { value: 'Permission', label: 'Permission' },
-  { value: 'RolePermission', label: 'Permission de rôle' },
-  { value: 'UserRoleAssignment', label: 'Affectation de rôle' },
-  { value: 'Menu', label: 'Entrée de menu' },
-];
+const VALEURS_ENTITES = ['User', 'Role', 'Permission', 'RolePermission', 'UserRoleAssignment', 'Menu'];
 
 /**
  * Journal d'audit applicatif (§6.5 : « enregistrer toutes les opérations dans
@@ -84,8 +74,17 @@ const ENTITES = [
  * valeurs »).
  */
 export function AuditPage() {
+  const { t } = useTranslation('audit');
   const screens = useBreakpoint();
   const isMobile = !screens.md;
+
+  const LIBELLE_OPERATION = Object.fromEntries(
+    ORDRE_OPERATIONS.map((value) => [value, t(`operation.${value}`)]),
+  ) as Record<Operation, string>;
+  const ENTITES = VALEURS_ENTITES.map((value) => ({
+    value,
+    label: t(`entities.${value}`),
+  }));
 
   const [lignes, setLignes] = useState<LigneAudit[]>([]);
   const [total, setTotal] = useState(0);
@@ -138,7 +137,7 @@ export function AuditPage() {
       setLignes(data.data);
       setTotal(data.total);
     } catch {
-      message.error("Impossible de charger le journal d'audit");
+      message.error(t('errors.load'));
       setLignes([]);
       setTotal(0);
     } finally {
@@ -161,7 +160,7 @@ export function AuditPage() {
 
   const colonnes: ColumnsType<LigneAudit> = [
     {
-      title: 'Horodatage',
+      title: t('table.timestamp'),
       dataIndex: 'horodatage',
       width: 170,
       render: (v: string) => (
@@ -169,7 +168,7 @@ export function AuditPage() {
       ),
     },
     {
-      title: 'Opération',
+      title: t('table.operation'),
       dataIndex: 'operation',
       width: 130,
       render: (v: Operation) => (
@@ -177,7 +176,7 @@ export function AuditPage() {
       ),
     },
     {
-      title: 'Entité',
+      title: t('table.entity'),
       dataIndex: 'entite',
       width: 170,
       render: (v: string) => (
@@ -187,7 +186,7 @@ export function AuditPage() {
       ),
     },
     {
-      title: 'Identifiant',
+      title: t('table.objectId'),
       dataIndex: 'entiteId',
       width: 200,
       responsive: ['lg'] as ('lg')[],
@@ -198,24 +197,24 @@ export function AuditPage() {
       ),
     },
     {
-      title: 'Auteur',
+      title: t('table.author'),
       dataIndex: 'utilisateurId',
       render: (v: string | null) =>
         v ? (
           <Text style={{ fontSize: 13 }}>{nomsUtilisateurs.get(v) ?? v}</Text>
         ) : (
           <Text type="secondary" style={{ fontSize: 12 }}>
-            Système
+            {t('system')}
           </Text>
         ),
     },
     {
-      title: 'Détail',
+      title: t('table.detail'),
       key: 'detail',
       width: 110,
       render: (_: unknown, l) => (
         <Button size="small" onClick={() => setDetail(l)}>
-          Voir
+          {t('common:actions.view')}
         </Button>
       ),
     },
@@ -236,14 +235,14 @@ export function AuditPage() {
         <div>
           <Title level={4} style={{ margin: 0, color: '#0d4f3c' }}>
             <FileSearchOutlined style={{ marginRight: 8 }} />
-            Journal d'audit
+            {t('title')}
           </Title>
           <Text type="secondary" style={{ fontSize: 13 }}>
-            Traçabilité des opérations — cahier des charges §6.5
+            {t('subtitle')}
           </Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={charger}>
-          Actualiser
+          {t('common:actions.refresh')}
         </Button>
       </div>
 
@@ -254,7 +253,7 @@ export function AuditPage() {
         <Space wrap size={12} style={{ width: '100%' }}>
           <Select
             allowClear
-            placeholder="Entité"
+            placeholder={t('filters.entity')}
             style={{ width: 200 }}
             value={entite}
             onChange={(v) => {
@@ -265,7 +264,7 @@ export function AuditPage() {
           />
           <Select
             allowClear
-            placeholder="Opération"
+            placeholder={t('filters.operation')}
             style={{ width: 170 }}
             value={operation}
             onChange={(v) => {
@@ -282,7 +281,7 @@ export function AuditPage() {
               allowClear
               showSearch
               optionFilterProp="label"
-              placeholder="Utilisateur"
+              placeholder={t('filters.user')}
               style={{ width: 240 }}
               value={utilisateurId}
               onChange={(v) => {
@@ -297,7 +296,7 @@ export function AuditPage() {
           ) : (
             <Input
               allowClear
-              placeholder="Identifiant utilisateur"
+              placeholder={t('filters.userId')}
               style={{ width: 240 }}
               value={utilisateurId ?? ''}
               onChange={(e) => {
@@ -308,7 +307,7 @@ export function AuditPage() {
           )}
           <Input
             allowClear
-            placeholder="Identifiant de l'objet"
+            placeholder={t('filters.objectId')}
             style={{ width: 240 }}
             value={entiteId}
             onChange={(e) => {
@@ -323,9 +322,9 @@ export function AuditPage() {
               setPeriode(v as typeof periode);
               setPage(1);
             }}
-            placeholder={['Du', 'Au']}
+            placeholder={[t('filters.periodStart'), t('filters.periodEnd')]}
           />
-          <Button onClick={reinitialiser}>Réinitialiser</Button>
+          <Button onClick={reinitialiser}>{t('common:actions.reset')}</Button>
         </Space>
       </Card>
 
@@ -342,7 +341,7 @@ export function AuditPage() {
           total,
           showSizeChanger: true,
           pageSizeOptions: ['10', '20', '50', '100'],
-          showTotal: (t, r) => `${r[0]}–${r[1]} sur ${t}`,
+          showTotal: (tot, r) => t('common:table.total', { from: r[0], to: r[1], total: tot }),
           onChange: (p, l) => {
             setPage(p);
             setLimit(l);
@@ -351,7 +350,7 @@ export function AuditPage() {
       />
 
       <Drawer
-        title="Détail de l'opération"
+        title={t('detail.drawerTitle')}
         open={!!detail}
         onClose={() => setDetail(null)}
         width={isMobile ? '100%' : 720}
@@ -364,43 +363,43 @@ export function AuditPage() {
               labelStyle={{ color: '#6b7280', fontWeight: 500, fontSize: 12 }}
               contentStyle={{ fontSize: 13 }}
             >
-              <Descriptions.Item label="Horodatage">
+              <Descriptions.Item label={t('table.timestamp')}>
                 {dayjs(detail.horodatage).format('DD/MM/YYYY HH:mm:ss')}
               </Descriptions.Item>
-              <Descriptions.Item label="Opération">
+              <Descriptions.Item label={t('table.operation')}>
                 <Tag color={COULEUR_OPERATION[detail.operation]}>
                   {LIBELLE_OPERATION[detail.operation] ?? detail.operation}
                 </Tag>
               </Descriptions.Item>
-              <Descriptions.Item label="Entité">
+              <Descriptions.Item label={t('table.entity')}>
                 {ENTITES.find((e) => e.value === detail.entite)?.label ?? detail.entite}
               </Descriptions.Item>
-              <Descriptions.Item label="Identifiant de l'objet">
+              <Descriptions.Item label={t('detail.objectId')}>
                 <Text code style={{ fontSize: 12 }}>
                   {detail.entiteId}
                 </Text>
               </Descriptions.Item>
-              <Descriptions.Item label="Auteur">
+              <Descriptions.Item label={t('table.author')}>
                 {detail.utilisateurId
                   ? (nomsUtilisateurs.get(detail.utilisateurId) ?? detail.utilisateurId)
-                  : 'Système'}
+                  : t('system')}
               </Descriptions.Item>
             </Descriptions>
 
             <div>
               <Text strong style={{ fontSize: 13 }}>
                 {detail.operation === 'INSERT'
-                  ? 'Valeurs enregistrées'
+                  ? t('detail.recordedValues')
                   : detail.operation === 'REMOVE'
-                    ? 'Valeurs supprimées'
-                    : 'Champs modifiés'}
+                    ? t('detail.deletedValues')
+                    : t('detail.changedFields')}
               </Text>
               <div style={{ marginTop: 8 }}>
                 <DiffAvantApres
                   avant={detail.avant}
                   apres={detail.apres}
                   masquerAvant={detail.operation === 'INSERT'}
-                  vide="Aucun champ n'a changé de valeur"
+                  vide={t('detail.noChange')}
                 />
               </div>
             </div>

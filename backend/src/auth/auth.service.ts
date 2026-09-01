@@ -1,5 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 import * as bcrypt from 'bcryptjs';
 import { UsersService } from '../users/users.service';
 import { AccesService } from '../acces/acces.service';
@@ -11,15 +12,18 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly accesService: AccesService,
     private readonly jwtService: JwtService,
+    private readonly i18n: I18nService,
   ) {}
 
   async login(dto: LoginDto) {
+    const lang = I18nContext.current()?.lang;
     const user = await this.usersService.findByEmail(dto.email);
     if (!user || !user.actif)
-      throw new UnauthorizedException('Identifiants invalides');
+      throw new UnauthorizedException(this.i18n.t('auth.invalidCredentials', { lang }));
 
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
-    if (!valid) throw new UnauthorizedException('Identifiants invalides');
+    if (!valid)
+      throw new UnauthorizedException(this.i18n.t('auth.invalidCredentials', { lang }));
 
     // Le JWT ne porte que l'identité (sub/email) — les rôles/permissions
     // sont résolus à chaque requête par JwtStrategy, pas figés ici.

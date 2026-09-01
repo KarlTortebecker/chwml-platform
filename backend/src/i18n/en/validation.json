@@ -1,0 +1,16 @@
+{
+  "isNotEmpty": "This field is required",
+  "isString": "This field must be text",
+  "isEmail": "This email address is not valid",
+  "isEnum": "This value is not allowed",
+  "isUuid": "Invalid identifier",
+  "isDateString": "Invalid date (expected format: YYYY-MM-DD)",
+  "isNumber": "This field must be a number",
+  "isInt": "This field must be a whole number",
+  "isBoolean": "This field must be true or false",
+  "isArray": "This field must be a list",
+  "min": "The value is below the allowed minimum",
+  "max": "The value exceeds the allowed maximum",
+  "minLength": "This field is too short",
+  "maxLength": "This field is too long"
+}

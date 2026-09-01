@@ -18,6 +18,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../acces/guards/permissions.guard';
 import { RequirePermissions } from '../acces/decorators/require-permissions.decorator';
@@ -37,7 +38,10 @@ import { ascpPhotoMulterOptions } from './ascp-photo.multer';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('ascp')
 export class AscpController {
-  constructor(private readonly ascpService: AscpService) {}
+  constructor(
+    private readonly ascpService: AscpService,
+    private readonly i18n: I18nService,
+  ) {}
 
   @Post()
   @RequirePermissions(PERMISSIONS.ASCP_CREATE)
@@ -50,7 +54,9 @@ export class AscpController {
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FileInterceptor('photo', ascpPhotoMulterOptions))
   uploadPhoto(@UploadedFile() file: Express.Multer.File) {
-    if (!file) throw new BadRequestException('Aucun fichier reçu');
+    const lang = I18nContext.current()?.lang;
+    if (!file)
+      throw new BadRequestException(this.i18n.t('ascp.photoManquante', { lang }));
     return { url: `/uploads/ascp-photos/${file.filename}` };
   }
 

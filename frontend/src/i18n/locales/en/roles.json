@@ -1,0 +1,70 @@
+{
+  "page": {
+    "title": "Role & permission management",
+    "newRole": "New role"
+  },
+  "perimetre": {
+    "NATIONAL": "National",
+    "REGION": "Region",
+    "DISTRICT": "District",
+    "AIRE_SANTE": "Health area",
+    "FOSA": "Health facility",
+    "CONFIGURABLE": "Configurable (partner)"
+  },
+  "table": {
+    "name": "Name",
+    "code": "Code",
+    "perimetre": "Scope",
+    "description": "Description",
+    "permissions": "Permissions",
+    "actions": "Actions",
+    "permissionsButton": "Permissions",
+    "editButton": "Edit",
+    "deleteButton": "Delete",
+    "noDescription": "—"
+  },
+  "popconfirm": {
+    "deleteTitle": "Delete this role?",
+    "deleteDesc": "This action cannot be undone if no user is assigned this role.",
+    "deleteOk": "Delete",
+    "cancel": "Cancel"
+  },
+  "messages": {
+    "loadRolesError": "Unable to load roles",
+    "loadPermissionsError": "Unable to load permissions",
+    "updateSuccess": "Role updated",
+    "createSuccess": "Role created",
+    "genericError": "An error occurred",
+    "deleteSuccess": "Role deleted",
+    "deleteError": "Unable to delete this role",
+    "loadRolePermissionsError": "Unable to load role permissions",
+    "permissionsUpdateSuccess": "Permissions updated",
+    "permissionsUpdateError": "Error updating permissions"
+  },
+  "modal": {
+    "editTitle": "Edit role",
+    "createTitle": "New role",
+    "okEdit": "Save",
+    "okCreate": "Create",
+    "cancel": "Cancel",
+    "libelleLabel": "Label",
+    "libelleRequired": "Label is required",
+    "libellePlaceholder": "e.g. Regional focal point",
+    "codeLabel": "Code",
+    "codeRequired": "Code is required",
+    "codeTooltip": "Unique role identifier, in uppercase (e.g. POINT_FOCAL_REGIONAL)",
+    "codePlaceholder": "EX_ROLE_CODE",
+    "perimetreLabel": "Scope type",
+    "perimetreRequired": "Scope is required",
+    "perimetrePlaceholder": "Select…",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Optional role description",
+    "masquageLabel": "Mask sensitive fields"
+  },
+  "drawer": {
+    "title": "Permissions",
+    "cancel": "Cancel",
+    "save": "Save",
+    "loading": "Loading…"
+  }
+}

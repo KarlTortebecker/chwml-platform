@@ -1,21 +1,26 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Form, Input, Button, Typography } from 'antd';
+import { Form, Input, Button, Typography, Grid } from 'antd';
 import { MailOutlined, GlobalOutlined, TeamOutlined, BankOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/auth.store';
 
 const { Title, Text } = Typography;
-
-const stats = [
-  { icon: <GlobalOutlined />, label: '10 Régions',   sub: 'Couverture nationale' },
-  { icon: <TeamOutlined />,   label: '31 887 ASCp',  sub: 'Agents enregistrés' },
-  { icon: <BankOutlined />,   label: 'CHAI Cameroun',sub: 'MINSANTE-DOSTS' },
-];
+const { useBreakpoint } = Grid;
 
 export function LoginPage() {
   const navigate  = useNavigate();
+  const { t } = useTranslation('auth');
   const { login, isLoading } = useAuthStore();
   const [error, setError] = useState<string | null>(null);
+  const screens = useBreakpoint();
+  const isMobile = !screens.md;
+
+  const stats = [
+    { icon: <GlobalOutlined />, label: t('login.stats.regions'), sub: t('login.stats.regionsSub') },
+    { icon: <TeamOutlined />,   label: t('login.stats.agents'),  sub: t('login.stats.agentsSub') },
+    { icon: <BankOutlined />,   label: t('login.stats.partner'), sub: t('login.stats.partnerSub') },
+  ];
 
   const onFinish = async (v: { email: string; password: string }) => {
     setError(null);
@@ -23,7 +28,7 @@ export function LoginPage() {
       const { mustChangePassword } = await login(v.email, v.password);
       navigate(mustChangePassword ? '/change-password' : '/dashboard', { replace: true });
     } catch {
-      setError('Email ou mot de passe incorrect');
+      setError(t('login.invalidCredentials'));
     }
   };
 
@@ -32,13 +37,14 @@ export function LoginPage() {
 
       {/* ══════════════════ LEFT — Form ══════════════════ */}
       <div style={{
-        flex: '0 0 42%',
+        flex: isMobile ? '1 1 auto' : '0 0 42%',
+        width: isMobile ? '100%' : undefined,
         display: 'flex',
         flexDirection: 'column',
         background: '#fff',
       }}>
         {/* Top bar with logo */}
-        <div style={{ padding: '32px 48px' }}>
+        <div style={{ padding: isMobile ? '20px 20px 0' : '32px 48px' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
             <div style={{
               width: 38, height: 38, borderRadius: 10,
@@ -59,12 +65,12 @@ export function LoginPage() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '0 48px',
+          padding: isMobile ? '24px 20px' : '0 48px',
         }}>
           <div style={{ width: '100%', maxWidth: 400 }}>
 
             <Text style={{ color: '#6b7280', fontSize: 14, display: 'block', marginBottom: 8 }}>
-              Bienvenue sur CHWML
+              {t('login.welcome')}
             </Text>
             <Title level={2} style={{
               margin: '0 0 32px',
@@ -74,20 +80,20 @@ export function LoginPage() {
               lineHeight: 1.25,
               letterSpacing: '-0.4px',
             }}>
-              Connectez-vous à<br />votre espace
+              {t('login.titleLine1')}<br />{t('login.titleLine2')}
             </Title>
 
             <Form layout="vertical" onFinish={onFinish} requiredMark={false}>
 
               <Form.Item
                 name="email"
-                label={<span style={{ fontWeight: 600, fontSize: 13, color: '#374151' }}>E-mail</span>}
-                rules={[{ required: true, type: 'email', message: 'Email requis' }]}
+                label={<span style={{ fontWeight: 600, fontSize: 13, color: '#374151' }}>{t('login.emailLabel')}</span>}
+                rules={[{ required: true, type: 'email', message: t('login.emailRequired') }]}
                 style={{ marginBottom: 16 }}
               >
                 <Input
                   suffix={<MailOutlined style={{ color: '#9ca3af' }} />}
-                  placeholder="exemple@email.com"
+                  placeholder={t('login.emailPlaceholder')}
                   size="large"
                   style={{
                     borderRadius: 10, height: 52,
@@ -99,8 +105,8 @@ export function LoginPage() {
 
               <Form.Item
                 name="password"
-                label={<span style={{ fontWeight: 600, fontSize: 13, color: '#374151' }}>Mot de passe</span>}
-                rules={[{ required: true, message: 'Requis' }]}
+                label={<span style={{ fontWeight: 600, fontSize: 13, color: '#374151' }}>{t('login.passwordLabel')}</span>}
+                rules={[{ required: true, message: t('login.passwordRequired') }]}
                 style={{ marginBottom: 28 }}
               >
                 <Input.Password
@@ -136,7 +142,7 @@ export function LoginPage() {
                   boxShadow: '0 4px 16px rgba(11,61,46,0.28)',
                 }}
               >
-                {isLoading ? 'Connexion…' : 'Se connecter'}
+                {isLoading ? t('login.submitting') : t('login.submit')}
               </Button>
 
             </Form>
@@ -144,14 +150,18 @@ export function LoginPage() {
         </div>
 
         {/* Bottom footer */}
-        <div style={{ padding: '24px 48px' }}>
+        <div style={{ padding: isMobile ? '16px 20px' : '24px 48px' }}>
           <Text style={{ color: '#d1d5db', fontSize: 11 }}>
-            SNT Partners × CHAI Cameroun © 2026
+            {t('login.footer')}
           </Text>
         </div>
       </div>
 
       {/* ══════════════════ RIGHT — Branding ══════════════════ */}
+      {/* Masqué sur mobile : le split fixe 42/58 écrase le formulaire sur un
+          petit écran, et ce panneau n'est que de la mise en avant, pas du
+          contenu fonctionnel. */}
+      {!isMobile && (
       <div style={{
         flex: '0 0 58%',
         position: 'relative',
@@ -188,7 +198,7 @@ export function LoginPage() {
             fontSize: 42, fontWeight: 800,
             lineHeight: 1.15, letterSpacing: '-0.6px',
           }}>
-            Plateforme Nationale<br />des ASCp du Cameroun
+            {t('login.brandingTitleLine1')}<br />{t('login.brandingTitleLine2')}
           </Title>
 
           <Text style={{
@@ -196,7 +206,7 @@ export function LoginPage() {
             fontSize: 15, display: 'block', marginBottom: 48,
             letterSpacing: '0.01em',
           }}>
-            Community Health Worker Master List
+            {t('login.brandingSubtitle')}
           </Text>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -228,6 +238,7 @@ export function LoginPage() {
           </div>
         </div>
       </div>
+      )}
 
     </div>
   );

@@ -1,5 +1,6 @@
 import { IsOptional, IsString } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { i18nValidationMessage } from 'nestjs-i18n';
 
 /**
  * Le §10 parle de « ajouter, modifier, désactiver » et la hiérarchie est
@@ -13,6 +14,6 @@ export class DesactiverLocaliteDto {
       'Date de fin de validité (AAAA-MM-JJ) ; par défaut, la date du jour',
   })
   @IsOptional()
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   validiteFin?: string;
 }

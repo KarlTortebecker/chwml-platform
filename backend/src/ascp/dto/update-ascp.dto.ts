@@ -1,6 +1,7 @@
 import { PartialType } from '@nestjs/swagger';
 import { IsOptional, IsString, IsDateString } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { i18nValidationMessage } from 'nestjs-i18n';
 import { CreateAscpDto } from './create-ascp.dto';
 
 /**
@@ -30,7 +31,7 @@ export class UpdateAscpDto extends PartialType(CreateAscpDto) {
       'Motif de la demande de modification (fiche validée uniquement, §10)',
   })
   @IsOptional()
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   motif?: string;
 
   @ApiPropertyOptional({
@@ -38,6 +39,9 @@ export class UpdateAscpDto extends PartialType(CreateAscpDto) {
       'Date de prise d’effet souhaitée des nouvelles valeurs (fiche validée uniquement, §10)',
   })
   @IsOptional()
-  @IsDateString()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
   dateValiditeTemporelle?: string;
 }

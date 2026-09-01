@@ -1,5 +1,6 @@
 import { IsEnum, IsOptional } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { i18nValidationMessage } from 'nestjs-i18n';
 
 /**
  * §10 « Importation » : « Spécifier le type d'importation (nouvelles
@@ -17,7 +18,7 @@ export enum ModeImport {
 export class ImportLocalitesDto {
   @ApiPropertyOptional({ enum: ModeImport, default: ModeImport.UPSERT })
   @IsOptional()
-  @IsEnum(ModeImport)
+  @IsEnum(ModeImport, { message: i18nValidationMessage('validation.isEnum') })
   mode?: ModeImport = ModeImport.UPSERT;
 }
 

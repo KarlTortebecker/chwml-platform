@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Col, Row, Select, Typography } from 'antd';
+import { useTranslation } from 'react-i18next';
 import {
-  LIBELLE_NIVEAU,
   NIVEAUX_LOCALITE,
   useGeoStore,
   type Localite,
@@ -55,7 +55,9 @@ export function LocalisationCascade({
   regionRequise = false,
   disabled = false,
 }: Props) {
+  const { t } = useTranslation('localites');
   const { chargerNiveau, optionsDe, estEnChargement } = useGeoStore();
+  const libelleNiveau = (type: TypeLocalite) => t(`levels.${type}`);
 
   // Charge chaque niveau dès que son parent est connu.
   useEffect(() => {
@@ -90,7 +92,7 @@ export function LocalisationCascade({
           <Col xs={24} md={12} key={type}>
             <div style={{ marginBottom: 24 }}>
               <div style={{ ...lbl, marginBottom: 8 }}>
-                {LIBELLE_NIVEAU[type]}
+                {libelleNiveau(type)}
                 {requis && <span style={{ color: '#e03131' }}> *</span>}
               </div>
               <Select
@@ -105,13 +107,13 @@ export function LocalisationCascade({
                 onChange={(id?: string) => selectionner(niveau, id, options)}
                 placeholder={
                   bloque
-                    ? `Sélectionner d'abord : ${LIBELLE_NIVEAU[NIVEAUX_LOCALITE[niveau - 1]]}`
-                    : `Sélectionner ${LIBELLE_NIVEAU[type].toLowerCase()}`
+                    ? t('cascade.selectFirst', { level: libelleNiveau(NIVEAUX_LOCALITE[niveau - 1]) })
+                    : t('cascade.selectPlaceholder', { level: libelleNiveau(type).toLowerCase() })
                 }
                 options={options.map((o) => ({ value: o.id, label: o.nom }))}
                 notFoundContent={
                   <Text type="secondary" style={{ fontSize: 12 }}>
-                    Aucune entrée dans le référentiel à ce niveau
+                    {t('cascade.empty')}
                   </Text>
                 }
               />

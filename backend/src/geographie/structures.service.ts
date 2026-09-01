@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 import { Localite, TypeLocalite } from './entities/localite.entity';
 import { StructureSanitaire } from './entities/structure-sanitaire.entity';
 import { CreateStructureDto } from './dto/create-structure.dto';
@@ -30,6 +31,7 @@ export class StructuresService {
     private readonly localiteRepo: Repository<Localite>,
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    private readonly i18n: I18nService,
   ) {}
 
   async findAll(query: QueryStructureDto) {
@@ -64,8 +66,16 @@ export class StructuresService {
         where: { id: ancetre },
       });
       if (!racine) {
+        const lang = I18nContext.current()?.lang;
+        const typeLabel =
+          type === TypeLocalite.DISTRICT
+            ? this.i18n.t('geographie.typeDistrict', { lang })
+            : this.i18n.t('geographie.typeAireSante', { lang });
         throw new BadRequestException(
-          `${type === TypeLocalite.DISTRICT ? 'District' : 'Aire de santé'} introuvable`,
+          this.i18n.t('geographie.racineIntrouvable', {
+            lang,
+            args: { type: typeLabel },
+          }),
         );
       }
       qb.andWhere(
@@ -91,8 +101,12 @@ export class StructuresService {
       where: { id },
       relations: ['localite'],
     });
-    if (!structure)
-      throw new NotFoundException('Structure sanitaire introuvable');
+    if (!structure) {
+      const lang = I18nContext.current()?.lang;
+      throw new NotFoundException(
+        this.i18n.t('geographie.structureIntrouvable', { lang }),
+      );
+    }
     return structure;
   }
 
@@ -109,13 +123,17 @@ export class StructuresService {
 
   async create(dto: CreateStructureDto): Promise<StructureSanitaire> {
     return this.dataSource.transaction(async (manager) => {
+      const lang = I18nContext.current()?.lang;
       if (dto.codeMfl) {
         const doublon = await manager.findOne(StructureSanitaire, {
           where: { codeMfl: dto.codeMfl },
         });
         if (doublon) {
           throw new ConflictException(
-            `Une structure porte déjà le code MFL "${dto.codeMfl}"`,
+            this.i18n.t('geographie.codeMflDejaUtilise', {
+              lang,
+              args: { codeMfl: dto.codeMfl },
+            }),
           );
         }
       }
@@ -124,7 +142,11 @@ export class StructuresService {
           where: { id: dto.localiteId },
         });
         if (!localite)
-          throw new BadRequestException('Localité de rattachement introuvable');
+          throw new BadRequestException(
+            this.i18n.t('geographie.localiteRattachementIntrouvable', {
+              lang,
+            }),
+          );
       }
 
       const { geolocalisation, ...champs } = dto;
@@ -154,11 +176,14 @@ export class StructuresService {
     dto: UpdateStructureDto,
   ): Promise<StructureSanitaire> {
     return this.dataSource.transaction(async (manager) => {
+      const lang = I18nContext.current()?.lang;
       const structure = await manager.findOne(StructureSanitaire, {
         where: { id },
       });
       if (!structure)
-        throw new NotFoundException('Structure sanitaire introuvable');
+        throw new NotFoundException(
+          this.i18n.t('geographie.structureIntrouvable', { lang }),
+        );
 
       if (dto.codeMfl && dto.codeMfl !== structure.codeMfl) {
         const doublon = await manager.findOne(StructureSanitaire, {
@@ -166,7 +191,10 @@ export class StructuresService {
         });
         if (doublon && doublon.id !== id) {
           throw new ConflictException(
-            `Une structure porte déjà le code MFL "${dto.codeMfl}"`,
+            this.i18n.t('geographie.codeMflDejaUtilise', {
+              lang,
+              args: { codeMfl: dto.codeMfl },
+            }),
           );
         }
       }
@@ -175,7 +203,11 @@ export class StructuresService {
           where: { id: dto.localiteId },
         });
         if (!localite)
-          throw new BadRequestException('Localité de rattachement introuvable');
+          throw new BadRequestException(
+            this.i18n.t('geographie.localiteRattachementIntrouvable', {
+              lang,
+            }),
+          );
       }
 
       const { geolocalisation, ...champs } = dto;
@@ -198,8 +230,12 @@ export class StructuresService {
     dto: DesactiverLocaliteDto,
   ): Promise<StructureSanitaire> {
     const structure = await this.repo.findOne({ where: { id } });
-    if (!structure)
-      throw new NotFoundException('Structure sanitaire introuvable');
+    if (!structure) {
+      const lang = I18nContext.current()?.lang;
+      throw new NotFoundException(
+        this.i18n.t('geographie.structureIntrouvable', { lang }),
+      );
+    }
     structure.validiteFin = dto.validiteFin ?? AUJOURDHUI();
     return this.repo.save(structure);
   }

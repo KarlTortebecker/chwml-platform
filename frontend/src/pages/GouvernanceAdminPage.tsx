@@ -5,6 +5,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { DeleteOutlined, LockOutlined, PlusOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { api } from '../lib/api';
 import { libelleChamp } from '../components/DiffAvantApres';
@@ -30,35 +31,14 @@ interface Reponse {
   modeParDefaut: ModeGouvernance;
 }
 
-const MODES: { value: ModeGouvernance; label: string; couleur: string; aide: string }[] = [
-  {
-    value: 'DIRECT',
-    label: 'Direct',
-    couleur: 'green',
-    aide: "Modifiable sans approbation, même sur une fiche validée",
-  },
-  {
-    value: 'APPROBATION',
-    label: 'Approbation',
-    couleur: 'gold',
-    aide: 'Toute modification passe par une demande examinée',
-  },
-  {
-    value: 'INTERDIT',
-    label: 'Interdit',
-    couleur: 'red',
-    aide: 'Ni modification directe, ni demande de modification',
-  },
-];
-
-const LIBELLE_ENTITE: Record<EntiteCible, string> = {
-  ASCP: 'Fiche ASCp',
-  LOCALITE: 'Localité',
-  STRUCTURE_SANITAIRE: 'Structure sanitaire',
+const COULEURS_MODE: Record<ModeGouvernance, string> = {
+  DIRECT: 'green',
+  APPROBATION: 'gold',
+  INTERDIT: 'red',
 };
 
-const modeMeta = (mode: ModeGouvernance) =>
-  MODES.find((m) => m.value === mode) ?? MODES[1];
+const ORDRE_MODES: ModeGouvernance[] = ['DIRECT', 'APPROBATION', 'INTERDIT'];
+const ORDRE_ENTITES: EntiteCible[] = ['ASCP', 'LOCALITE', 'STRUCTURE_SANITAIRE'];
 
 /**
  * Administration du régime de gouvernance des attributs (§10 — Workflow).
@@ -71,8 +51,21 @@ const modeMeta = (mode: ModeGouvernance) =>
  * terrain signaler un départ sans attendre.
  */
 export function GouvernanceAdminPage() {
+  const { t } = useTranslation('gouvernance');
   const screens = useBreakpoint();
   const isMobile = !screens.md;
+
+  const MODES = ORDRE_MODES.map((value) => ({
+    value,
+    label: t(`mode.${value}.label`),
+    couleur: COULEURS_MODE[value],
+    aide: t(`mode.${value}.help`),
+  }));
+  const LIBELLE_ENTITE = Object.fromEntries(
+    ORDRE_ENTITES.map((value) => [value, t(`entity.${value}`)]),
+  ) as Record<EntiteCible, string>;
+  const modeMeta = (mode: ModeGouvernance) =>
+    MODES.find((m) => m.value === mode) ?? MODES[1];
 
   const [donnees, setDonnees] = useState<Reponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -86,7 +79,7 @@ export function GouvernanceAdminPage() {
       const { data } = await api.get<Reponse>('/gouvernance/parametres');
       setDonnees(data);
     } catch {
-      message.error('Impossible de charger le paramétrage de gouvernance');
+      message.error(t('errors.load'));
       setDonnees(null);
     } finally {
       setIsLoading(false);
@@ -102,7 +95,7 @@ export function GouvernanceAdminPage() {
     try {
       const vals = await form.validateFields();
       await api.put('/gouvernance/parametres', vals);
-      message.success('Régime enregistré');
+      message.success(t('messages.saved'));
       setModalOuverte(false);
       form.resetFields();
       charger();
@@ -118,16 +111,16 @@ export function GouvernanceAdminPage() {
   const supprimer = async (p: Parametre) => {
     try {
       await api.delete(`/gouvernance/parametres/${p.entiteType}/${p.attribut}`);
-      message.success(`« ${libelleChamp(p.attribut)} » revient au régime par défaut`);
+      message.success(t('messages.reverted', { field: libelleChamp(p.attribut) }));
       charger();
     } catch {
-      message.error('Suppression impossible');
+      message.error(t('errors.delete'));
     }
   };
 
   const colonnes: ColumnsType<Parametre> = [
     {
-      title: 'Attribut',
+      title: t('table.attribute'),
       dataIndex: 'attribut',
       render: (attribut: string, p) => (
         <div>
@@ -139,7 +132,7 @@ export function GouvernanceAdminPage() {
       ),
     },
     {
-      title: 'Régime',
+      title: t('table.regime'),
       dataIndex: 'mode',
       width: 150,
       render: (mode: ModeGouvernance) => {
@@ -148,7 +141,7 @@ export function GouvernanceAdminPage() {
       },
     },
     {
-      title: 'Justification',
+      title: t('table.justification'),
       dataIndex: 'justification',
       responsive: ['lg'],
       render: (j: string | null, p) => (
@@ -161,16 +154,19 @@ export function GouvernanceAdminPage() {
       ),
     },
     {
-      title: 'Actions',
+      title: t('table.actions'),
       key: 'actions',
       width: 80,
       align: 'right',
       render: (_, p) => (
         <Popconfirm
-          title="Revenir au régime par défaut ?"
-          description={`« ${libelleChamp(p.attribut)} » repassera en ${modeMeta(donnees?.modeParDefaut ?? 'APPROBATION').label.toLowerCase()}.`}
-          okText="Confirmer"
-          cancelText="Annuler"
+          title={t('popconfirm.title')}
+          description={t('popconfirm.description', {
+            field: libelleChamp(p.attribut),
+            mode: modeMeta(donnees?.modeParDefaut ?? 'APPROBATION').label.toLowerCase(),
+          })}
+          okText={t('common:actions.confirm')}
+          cancelText={t('common:actions.cancel')}
           onConfirm={() => supprimer(p)}
         >
           <Button type="text" danger icon={<DeleteOutlined />} />
@@ -187,11 +183,10 @@ export function GouvernanceAdminPage() {
       }}>
         <div>
           <Title level={3} style={{ margin: 0, fontSize: isMobile ? 20 : 24 }}>
-            Gouvernance des attributs
+            {t('title')}
           </Title>
           <Text type="secondary" style={{ fontSize: 13 }}>
-            Cahier des charges §10 — quels champs se modifient directement,
-            lesquels passent par une demande examinée
+            {t('subtitle')}
           </Text>
         </div>
         <Button
@@ -200,7 +195,7 @@ export function GouvernanceAdminPage() {
           onClick={() => { form.resetFields(); setModalOuverte(true); }}
           style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}
         >
-          Définir un régime
+          {t('defineRegime')}
         </Button>
       </div>
 
@@ -208,8 +203,10 @@ export function GouvernanceAdminPage() {
         type="info"
         showIcon
         style={{ marginBottom: 20, borderRadius: 10 }}
-        message={`Régime par défaut : ${modeMeta(donnees?.modeParDefaut ?? 'APPROBATION').label}`}
-        description="Un attribut absent de cette liste suit le régime par défaut. Cette page ne contient donc que les exceptions décidées par le MINSANTE."
+        message={t('defaultRegimeAlert.message', {
+          mode: modeMeta(donnees?.modeParDefaut ?? 'APPROBATION').label,
+        })}
+        description={t('defaultRegimeAlert.description')}
       />
 
       <Card
@@ -224,20 +221,17 @@ export function GouvernanceAdminPage() {
           size="middle"
           pagination={false}
           scroll={{ x: 'max-content' }}
-          locale={{ emptyText: 'Aucune exception — tous les attributs suivent le régime par défaut' }}
+          locale={{ emptyText: t('table.empty') }}
         />
       </Card>
 
       <Card
-        title={<span><LockOutlined /> Attributs verrouillés</span>}
+        title={<span><LockOutlined /> {t('lockedCard.title')}</span>}
         style={{ borderRadius: 12, border: '1px solid #f3f4f6' }}
         styles={{ body: { padding: isMobile ? 16 : 24 } }}
       >
         <Text type="secondary" style={{ fontSize: 13, display: 'block', marginBottom: 12 }}>
-          Ces attributs ne sont modifiables ni directement ni par demande, et
-          leur régime ne peut pas être changé ici. Les rendre modifiables
-          permettrait de valider une fiche ou de réécrire l'identifiant national
-          sans détenir la permission correspondante.
+          {t('lockedCard.description')}
         </Text>
         <Space wrap>
           {(donnees?.verrouilles ?? []).map((a) => (
@@ -249,20 +243,20 @@ export function GouvernanceAdminPage() {
       </Card>
 
       <Modal
-        title="Définir le régime d'un attribut"
+        title={t('modal.title')}
         open={modalOuverte}
         onCancel={() => setModalOuverte(false)}
         onOk={enregistrer}
         confirmLoading={enCours}
-        okText="Enregistrer"
-        cancelText="Annuler"
+        okText={t('common:actions.save')}
+        cancelText={t('common:actions.cancel')}
         okButtonProps={{ style: { background: '#0d4f3c', borderColor: '#0d4f3c' } }}
       >
         <Form form={form} layout="vertical" initialValues={{ entiteType: 'ASCP' }}>
           <Form.Item
             name="entiteType"
-            label="Type d'entité"
-            rules={[{ required: true, message: "Le type d'entité est requis" }]}
+            label={t('modal.entityType')}
+            rules={[{ required: true, message: t('modal.entityTypeRequired') }]}
           >
             <Select
               options={(Object.keys(LIBELLE_ENTITE) as EntiteCible[]).map((k) => ({
@@ -273,16 +267,16 @@ export function GouvernanceAdminPage() {
           </Form.Item>
           <Form.Item
             name="attribut"
-            label="Attribut (nom technique)"
-            extra="Chemin de propriété, ex. statutFonctionnel ou adresse.region"
-            rules={[{ required: true, message: "L'attribut est requis" }]}
+            label={t('modal.attribute')}
+            extra={t('modal.attributeExtra')}
+            rules={[{ required: true, message: t('modal.attributeRequired') }]}
           >
-            <Input placeholder="statutFonctionnel" />
+            <Input placeholder={t('modal.attributePlaceholder')} />
           </Form.Item>
           <Form.Item
             name="mode"
-            label="Régime"
-            rules={[{ required: true, message: 'Le régime est requis' }]}
+            label={t('modal.regime')}
+            rules={[{ required: true, message: t('modal.regimeRequired') }]}
           >
             <Select
               options={MODES.map((m) => ({
@@ -293,8 +287,8 @@ export function GouvernanceAdminPage() {
           </Form.Item>
           <Form.Item
             name="justification"
-            label="Justification"
-            extra="Tracée pour l'audit : pourquoi ce champ échappe au régime par défaut"
+            label={t('modal.justification')}
+            extra={t('modal.justificationExtra')}
           >
             <Input.TextArea rows={3} />
           </Form.Item>

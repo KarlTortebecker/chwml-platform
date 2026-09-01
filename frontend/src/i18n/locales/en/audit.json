@@ -1,0 +1,111 @@
+{
+  "title": "Audit log",
+  "subtitle": "Operation traceability — specifications §6.5",
+  "system": "System",
+  "operation": {
+    "INSERT": "Creation",
+    "UPDATE": "Update",
+    "REMOVE": "Deletion"
+  },
+  "entities": {
+    "User": "User",
+    "Role": "Role",
+    "Permission": "Permission",
+    "RolePermission": "Role permission",
+    "UserRoleAssignment": "Role assignment",
+    "Menu": "Menu entry"
+  },
+  "filters": {
+    "entity": "Entity",
+    "operation": "Operation",
+    "user": "User",
+    "userId": "User ID",
+    "objectId": "Object ID",
+    "periodStart": "From",
+    "periodEnd": "To"
+  },
+  "table": {
+    "timestamp": "Timestamp",
+    "operation": "Operation",
+    "entity": "Entity",
+    "objectId": "ID",
+    "author": "Author",
+    "detail": "Detail"
+  },
+  "detail": {
+    "drawerTitle": "Operation detail",
+    "objectId": "Object ID",
+    "recordedValues": "Recorded values",
+    "deletedValues": "Deleted values",
+    "changedFields": "Changed fields",
+    "noChange": "No field changed value"
+  },
+  "errors": {
+    "load": "Unable to load the audit log"
+  },
+  "diff": {
+    "field": "Field",
+    "before": "Value before",
+    "after": "Value after",
+    "value": "Value",
+    "emptyDefault": "No difference recorded",
+    "emptyList": "— (empty list)"
+  },
+  "history": {
+    "unavailable": "History currently unavailable",
+    "empty": "No activity recorded on this record",
+    "action": {
+      "CREATION": "Record creation",
+      "MODIFICATION": "Update",
+      "VALIDATION": "Validation",
+      "REJET": "Rejection",
+      "CHANGEMENT_STATUT": "Status change",
+      "SUPPRESSION_LOGIQUE": "Deactivation"
+    },
+    "byPrefix": "By",
+    "unknownAuthor": "Author not identified (system operation)",
+    "fieldsChanged_one": "{{count}} field: {{list}}",
+    "fieldsChanged_other": "{{count}} fields: {{list}}",
+    "viewDiff": "View before / after detail"
+  },
+  "fields": {
+    "nomComplet": "Full name",
+    "prenom": "Usual first name",
+    "petitNomLocal": "Local nickname",
+    "sexe": "Sex",
+    "dateNaissance": "Date of birth",
+    "villeNaissance": "City of birth",
+    "regionNaissance": "Region of birth",
+    "nomMere": "Mother's name",
+    "regionOrigineDuPere": "Father's region of origin",
+    "statutMatrimonial": "Marital status",
+    "nombreEnfants": "Number of children",
+    "conditionPhysique": "Physical condition",
+    "telephone": "Primary phone",
+    "telephoneSecondaire": "Secondary phone",
+    "email": "Email",
+    "numeroCNI": "National ID number",
+    "dateDelivranceCNI": "National ID issue date",
+    "numeroMinfi": "MINFI number",
+    "photoUrl": "Photo",
+    "codeAscp": "CHW code",
+    "statutFonctionnel": "Functional status",
+    "dateEffetStatut": "Status effective date",
+    "valide": "Record validated",
+    "besoinRenforcement": "Capacity-building needs",
+    "structureRattachementActuelleId": "Assigned health facility",
+    "adresse": "Address",
+    "adresse.region": "Region of residence",
+    "adresse.quartierDomicile": "Home neighborhood",
+    "adresse.quartierId": "Neighborhood (reference)",
+    "backgroundProfessionnel": "Professional background",
+    "nom": "Name",
+    "type": "Type",
+    "codeSource": "Source code",
+    "parentId": "Parent",
+    "validiteDebut": "Start of validity",
+    "validiteFin": "End of validity",
+    "createdAt": "Created on",
+    "updatedAt": "Updated on"
+  }
+}

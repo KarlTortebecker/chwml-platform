@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { I18nValidationPipe, I18nValidationExceptionFilter } from 'nestjs-i18n';
 import { join } from 'path';
 import { mkdirSync } from 'fs';
 import { AppModule } from './app.module';
@@ -18,12 +18,15 @@ async function bootstrap() {
   app.setGlobalPrefix(process.env.API_PREFIX ?? 'api/v1');
 
   app.useGlobalPipes(
-    new ValidationPipe({
+    new I18nValidationPipe({
       whitelist: true,
       transform: true,
       forbidNonWhitelisted: true,
     }),
   );
+  // Traduit fr/en les erreurs 400 de validation (messages construits avec
+  // i18nValidationMessage()) selon la langue résolue par I18nModule.
+  app.useGlobalFilters(new I18nValidationExceptionFilter());
   app.useGlobalInterceptors(new AuditContextInterceptor());
 
   app.enableCors({

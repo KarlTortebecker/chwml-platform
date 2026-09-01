@@ -8,6 +8,7 @@ import {
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager, ILike } from 'typeorm';
 import { ColumnMetadata } from 'typeorm/metadata/ColumnMetadata';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 import {
   DemandeModification,
   EntiteCible,
@@ -68,6 +69,7 @@ export class DemandesModificationService {
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly parametres: GouvernanceParametresService,
+    private readonly i18n: I18nService,
   ) {}
 
   /**
@@ -104,10 +106,14 @@ export class DemandesModificationService {
   // DIRECT, afin que la conversion texte → type de colonne soit strictement
   // la même que sur le chemin d'approbation.
   convertirDepuisTexte(texte: string, colonne: ColumnMetadata): unknown {
+    const lang = I18nContext.current()?.lang;
     if (texte === '') {
       if (!colonne.isNullable) {
         throw new BadRequestException(
-          `L'attribut « ${colonne.propertyPath} » ne peut pas être vidé (colonne obligatoire)`,
+          this.i18n.t('gouvernance.attributObligatoireVide', {
+            lang,
+            args: { attribut: colonne.propertyPath },
+          }),
         );
       }
       return null;
@@ -119,7 +125,10 @@ export class DemandesModificationService {
       if (['true', '1', 'oui', 'yes'].includes(normalise)) return true;
       if (['false', '0', 'non', 'no'].includes(normalise)) return false;
       throw new BadRequestException(
-        `Valeur booléenne invalide pour « ${colonne.propertyPath} » : ${texte}`,
+        this.i18n.t('gouvernance.valeurBooleenneInvalide', {
+          lang,
+          args: { attribut: colonne.propertyPath, valeur: texte },
+        }),
       );
     }
     if (
@@ -144,7 +153,10 @@ export class DemandesModificationService {
       const nombre = Number(texte);
       if (Number.isNaN(nombre)) {
         throw new BadRequestException(
-          `Valeur numérique invalide pour « ${colonne.propertyPath} » : ${texte}`,
+          this.i18n.t('gouvernance.valeurNumeriqueInvalide', {
+            lang,
+            args: { attribut: colonne.propertyPath, valeur: texte },
+          }),
         );
       }
       // Les colonnes `decimal` sont typées string côté entité (pg renvoie du
@@ -165,16 +177,23 @@ export class DemandesModificationService {
     entiteType: EntiteCible,
     attribut: string,
   ): Promise<ColumnMetadata> {
+    const lang = I18nContext.current()?.lang;
     const metadata = manager.connection.getMetadata(ENTITES_CIBLES[entiteType]);
     const colonne = metadata.findColumnWithPropertyPath(attribut);
     if (!colonne) {
       throw new BadRequestException(
-        `Attribut inconnu pour ${entiteType} : « ${attribut} »`,
+        this.i18n.t('gouvernance.attributInconnu', {
+          lang,
+          args: { entiteType, attribut },
+        }),
       );
     }
     if (String(colonne.type) === 'geometry' || colonne.isArray) {
       throw new BadRequestException(
-        `L'attribut « ${attribut} » n'est pas un scalaire : il n'est pas géré par le workflow de demande de modification`,
+        this.i18n.t('gouvernance.attributNonScalaire', {
+          lang,
+          args: { attribut },
+        }),
       );
     }
     // Contrôlé ici, et non dans le contrôleur, pour couvrir d'un seul tenant
@@ -186,10 +205,13 @@ export class DemandesModificationService {
       const raison = GouvernanceParametresService.estVerrouille(
         colonne.propertyPath,
       )
-        ? 'il relève de la gouvernance de la fiche (validation, identifiant national, traçabilité)'
-        : 'il a été déclaré non modifiable dans le paramétrage de gouvernance';
+        ? this.i18n.t('gouvernance.raisonGouvernanceFiche', { lang })
+        : this.i18n.t('gouvernance.raisonNonModifiable', { lang });
       throw new BadRequestException(
-        `L'attribut « ${attribut} » ne peut pas faire l'objet d'une demande de modification : ${raison}`,
+        this.i18n.t('gouvernance.attributNonModifiable', {
+          lang,
+          args: { attribut, raison },
+        }),
       );
     }
     return colonne;
@@ -210,8 +232,12 @@ export class DemandesModificationService {
       { where: { id: dto.entiteId } },
     );
     if (!cible) {
+      const lang = I18nContext.current()?.lang;
       throw new NotFoundException(
-        `${dto.entiteType} introuvable : ${dto.entiteId}`,
+        this.i18n.t('gouvernance.entiteIntrouvable', {
+          lang,
+          args: { entiteType: dto.entiteType, entiteId: dto.entiteId },
+        }),
       );
     }
 
@@ -308,7 +334,12 @@ export class DemandesModificationService {
       where: { id },
       relations: ['soumisPar', 'examinePar'],
     });
-    if (!demande) throw new NotFoundException('Demande introuvable');
+    if (!demande) {
+      const lang = I18nContext.current()?.lang;
+      throw new NotFoundException(
+        this.i18n.t('gouvernance.demandeIntrouvable', { lang }),
+      );
+    }
     return demande;
   }
 
@@ -324,15 +355,19 @@ export class DemandesModificationService {
     utilisateurId: string,
   ): Promise<DemandeModification> {
     const demande = await this.findOne(id);
+    const lang = I18nContext.current()?.lang;
 
     if (demande.soumisParId !== utilisateurId) {
       throw new ForbiddenException(
-        'Seul l’auteur d’une demande peut la modifier',
+        this.i18n.t('gouvernance.modificationReserveeAuteur', { lang }),
       );
     }
     if (demande.statut !== StatutDemande.SOUMISE) {
       throw new ConflictException(
-        `Demande déjà examinée (statut ${demande.statut}) : elle n’est plus modifiable`,
+        this.i18n.t('gouvernance.demandeDejaExamineeModif', {
+          lang,
+          args: { statut: demande.statut },
+        }),
       );
     }
 
@@ -381,8 +416,12 @@ export class DemandesModificationService {
         where: { id: demande.entiteId },
       });
       if (!entite) {
+        const lang = I18nContext.current()?.lang;
         throw new NotFoundException(
-          `${demande.entiteType} introuvable : ${demande.entiteId}`,
+          this.i18n.t('gouvernance.entiteIntrouvable', {
+            lang,
+            args: { entiteType: demande.entiteType, entiteId: demande.entiteId },
+          }),
         );
       }
 
@@ -418,8 +457,12 @@ export class DemandesModificationService {
       demande.statut !== StatutDemande.SOUMISE &&
       demande.statut !== StatutDemande.EN_REVUE
     ) {
+      const lang = I18nContext.current()?.lang;
       throw new ConflictException(
-        `Demande déjà examinée (statut ${demande.statut})`,
+        this.i18n.t('gouvernance.demandeDejaExaminee', {
+          lang,
+          args: { statut: demande.statut },
+        }),
       );
     }
   }

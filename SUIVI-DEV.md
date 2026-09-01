@@ -134,6 +134,15 @@
 - Un PATCH mixte applique immédiatement les attributs en `DIRECT` et soumet les autres ; la réponse porte `attributsAppliques` en plus de `demandes`
 - `GET/PUT/DELETE /gouvernance/parametres` sous `ROLE_MANAGE` + écran `/admin/gouvernance`
 
+### S13 — Internationalisation (i18n) fr/en ✅
+- Frontend : `react-i18next` + `i18next-browser-languagedetector` (langue persistée dans `localStorage`, clé `chwml_lang`) ; locale AntD (`fr_FR`/`en_US`) commutée dynamiquement dans `App.tsx`
+- Ressources organisées par domaine (`common`, `layout`, `auth`, `dashboard`, `ascp`, `users`, `roles`, `demandes`, `gouvernance`, `localites`, `audit`) plutôt qu'un fichier unique — toutes les pages et composants partagés sont couverts
+- `LanguageSwitcher` dans le header (`AppLayout.tsx`) ; le libellé du menu (servi en français par `GET /acces/menu`) est traduit côté client par code de menu, avec repli sur le libellé serveur pour un code non encore traduit
+- Backend : `nestjs-i18n`, résolution de langue par `?lang=`, en-tête `X-Lang` (envoyé automatiquement par `lib/api.ts`), ou `Accept-Language`, repli français — voir `backend/src/i18n/`
+- Toutes les exceptions métier (`NotFoundException`/`BadRequestException`/`ConflictException`/`ForbiddenException`) des modules acces, users, ascp, geographie, gouvernance et auth localisées via `I18nService.t()`
+- Messages de validation `class-validator` localisés via `i18nValidationMessage()` sur l'essentiel des DTO (dictionnaire générique partagé `backend/src/i18n/*/validation.json`)
+- ⚠️ **Réserve** : la page de connexion (avant authentification) n'a pas de sélecteur de langue — seul le header de l'app authentifiée en a un, conformément au périmètre du sprint. Quelques décorateurs de validation sans clé générique correspondante (ex. `@ValidateNested`) gardent le message par défaut de `class-validator` (anglais)
+
 ### Reliquats S9–S12 (correctifs de suivi)
 - Périmètre géographique sur l'approbation des demandes (dépend de `perimetreLocaliteId`, S5.1)
 - Champ 61 (profil des superviseurs) présent dans le DTO mais absent du formulaire
@@ -143,11 +152,6 @@
 - Pas de réactivation d'une localité ou d'une structure désactivée par erreur
 - Migration de référence (baseline) manquante : la chaîne de migrations n'est pas rejouable sur une base vierge, prérequis à tout déploiement avec `synchronize=false`
 - `codeSource` (clé d'idempotence de l'import) sans contrainte d'unicité en base
-
-### S13 — Internationalisation (i18n) fr/en
-- Rendre la plateforme bilingue français/anglais
-- react-i18next côté frontend, messages d'erreur NestJS localisés
-- Switcher de langue dans le header
 
 ### S14 — PWA offline (agents terrain)
 - Service Worker Workbox pour mise en cache des pages
@@ -181,6 +185,31 @@
 
 ---
 
+## Amendement CdC — questions ouvertes et décisions (2026-09-01)
+
+Le cahier des charges (`docs/Cahier des Charges CHWML 20022026 - Annote.docx`)
+porte 24 commentaires non résolus : 10 du relecteur CHAI/DOSTS (Aubin Javis
+Kacyem Feudjo), 14 générés par une session IA antérieure (non client). Décisions
+prises à date :
+
+- **Volumétrie** : la cible pourrait atteindre 40 000 à 50 000 agents
+  communautaires (pas seulement les ASCp) — à garder en tête pour le
+  dimensionnement (§7 Évolutivité), pas de changement de code requis
+  immédiatement.
+- **MFA** : à mettre en place, prévu dans la suite des travaux (pas encore
+  planifié sur un sprint précis).
+- **Mode hors connexion** : confirmé via le PWA (S14, déjà backlogué).
+- **`QUARTIER DU DOMICILE`** : demande de champ libre — déjà le cas
+  (`<Input>` dans `AgentFormPage.tsx`), rien à faire.
+
+Questions encore sans réponse (génération de l'ID unique ASCp, MUI terrain,
+ARRONDISSEMENT/commune/MFL, année d'enrôlement, timing du recyclage, année des
+activités, seuil de renforcement de capacités, déroulement terrain des
+supervisions, liste des organisations contractuelles, logique conditionnelle
+des champs contrat) restent ouvertes — à trancher avec CHAI ou en interne.
+
+---
+
 ## Points techniques ouverts
 
 | # | Sujet | Priorité | Description |
@@ -194,4 +223,4 @@
 
 ---
 
-*Dernière mise à jour : 2026-08-25*
+*Dernière mise à jour : 2026-09-01*

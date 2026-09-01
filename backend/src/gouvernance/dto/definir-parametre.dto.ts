@@ -1,5 +1,6 @@
 import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { i18nValidationMessage } from 'nestjs-i18n';
 import { EntiteCible } from '../entities/demande-modification.entity';
 import { ModeGouvernance } from '../entities/parametre-gouvernance.entity';
 
@@ -10,22 +11,24 @@ import { ModeGouvernance } from '../entities/parametre-gouvernance.entity';
  */
 export class DefinirParametreDto {
   @ApiProperty({ enum: EntiteCible })
-  @IsEnum(EntiteCible)
+  @IsEnum(EntiteCible, { message: i18nValidationMessage('validation.isEnum') })
   entiteType: EntiteCible;
 
   @ApiProperty({
     description: 'Chemin de propriété, ex. « statutFonctionnel »',
   })
-  @IsString()
-  @MaxLength(200)
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  @MaxLength(200, { message: i18nValidationMessage('validation.maxLength') })
   attribut: string;
 
   @ApiProperty({ enum: ModeGouvernance })
-  @IsEnum(ModeGouvernance)
+  @IsEnum(ModeGouvernance, {
+    message: i18nValidationMessage('validation.isEnum'),
+  })
   mode: ModeGouvernance;
 
   @ApiPropertyOptional({ description: 'Motif du choix, tracé pour l’audit' })
   @IsOptional()
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   justification?: string;
 }

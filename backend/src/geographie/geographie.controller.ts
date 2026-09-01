@@ -19,6 +19,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../acces/guards/permissions.guard';
 import { RequirePermissions } from '../acces/decorators/require-permissions.decorator';
@@ -49,6 +50,7 @@ export class GeographieController {
   constructor(
     private readonly localitesService: LocalitesService,
     private readonly structuresService: StructuresService,
+    private readonly i18n: I18nService,
   ) {}
 
   // ── Localités ─────────────────────────────────────────────────────────────
@@ -77,8 +79,12 @@ export class GeographieController {
     @UploadedFile() fichier: Express.Multer.File,
     @Query() query: ImportLocalitesDto,
   ) {
-    if (!fichier)
-      throw new BadRequestException('Aucun fichier reçu (champ « fichier »)');
+    if (!fichier) {
+      const lang = I18nContext.current()?.lang;
+      throw new BadRequestException(
+        this.i18n.t('geographie.fichierRequis', { lang }),
+      );
+    }
     return this.localitesService.importerCsv(
       fichier.buffer,
       query.mode ?? ModeImport.UPSERT,

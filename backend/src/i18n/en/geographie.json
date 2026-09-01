@@ -1,0 +1,20 @@
+{
+  "fichierRequis": "No file received (\"fichier\" field)",
+  "localiteIntrouvable": "Locality not found",
+  "parentTypeRequis": "A locality of type {type} must be attached to a parent of type {typeAttendu}",
+  "regionSansParent": "A REGION is a root node: it cannot have a parent",
+  "localiteParenteIntrouvable": "Parent locality not found",
+  "incoherenceHierarchique": "Hierarchy mismatch: the parent of a locality of type {type} must be of type {typeAttendu} (parent provided: {parentType})",
+  "codeSourceDejaUtilise": "A locality already uses the source code \"{codeSource}\"",
+  "parentSoiMeme": "A locality cannot be its own parent",
+  "rattachementDescendant": "Cannot attach: the target parent is a descendant of this locality",
+  "desactivationEnfantsActifs": "Cannot deactivate: {enfantsActifs} child locality(ies) still active. Deactivate the lower levels first.",
+  "csvVide": "Empty CSV file",
+  "csvColonnesManquantes": "Missing columns in the CSV: {manquantes}. Expected: {attendu}",
+  "typeDistrict": "District",
+  "typeAireSante": "Health area",
+  "racineIntrouvable": "{type} not found",
+  "structureIntrouvable": "Health facility not found",
+  "codeMflDejaUtilise": "A health facility already uses the MFL code \"{codeMfl}\"",
+  "localiteRattachementIntrouvable": "Attachment locality not found"
+}

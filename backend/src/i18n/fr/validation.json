@@ -1,0 +1,16 @@
+{
+  "isNotEmpty": "Ce champ est obligatoire",
+  "isString": "Ce champ doit être une chaîne de caractères",
+  "isEmail": "L'adresse email n'est pas valide",
+  "isEnum": "Cette valeur n'est pas autorisée",
+  "isUuid": "Identifiant invalide",
+  "isDateString": "Date invalide (format attendu : AAAA-MM-JJ)",
+  "isNumber": "Ce champ doit être un nombre",
+  "isInt": "Ce champ doit être un nombre entier",
+  "isBoolean": "Ce champ doit être vrai ou faux",
+  "isArray": "Ce champ doit être une liste",
+  "min": "La valeur est inférieure au minimum autorisé",
+  "max": "La valeur dépasse le maximum autorisé",
+  "minLength": "Ce champ est trop court",
+  "maxLength": "Ce champ est trop long"
+}

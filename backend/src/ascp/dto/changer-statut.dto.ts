@@ -1,5 +1,6 @@
 import { IsEnum, IsDateString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { i18nValidationMessage } from 'nestjs-i18n';
 import { StatutASC } from '../entities/ascp.entity';
 
 /**
@@ -10,10 +11,13 @@ import { StatutASC } from '../entities/ascp.entity';
  */
 export class ChangerStatutDto {
   @ApiProperty({ enum: StatutASC })
-  @IsEnum(StatutASC)
+  @IsEnum(StatutASC, { message: i18nValidationMessage('validation.isEnum') })
   statut: StatutASC;
 
   @ApiProperty({ example: '2026-03-01' })
-  @IsDateString()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
   dateEffet: string;
 }

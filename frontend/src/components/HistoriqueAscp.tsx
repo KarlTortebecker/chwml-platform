@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Card, Collapse, Empty, Pagination, Skeleton, Tag, Timeline, Typography } from 'antd';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { api } from '../lib/api';
 import { DiffAvantApres, libelleChamp } from './DiffAvantApres';
@@ -31,17 +32,14 @@ interface LigneHistorique {
   entiteSource?: string | null;
 }
 
-const ACTIONS: Record<TypeActionAudit, { libelle: string; couleur: string }> = {
-  CREATION: { libelle: 'Création de la fiche', couleur: 'green' },
-  MODIFICATION: { libelle: 'Modification', couleur: 'blue' },
-  VALIDATION: { libelle: 'Validation', couleur: 'cyan' },
-  REJET: { libelle: 'Rejet', couleur: 'red' },
-  CHANGEMENT_STATUT: { libelle: 'Changement de statut', couleur: 'purple' },
-  SUPPRESSION_LOGIQUE: { libelle: 'Désactivation', couleur: 'default' },
+const COULEURS_ACTIONS: Record<TypeActionAudit, string> = {
+  CREATION: 'green',
+  MODIFICATION: 'blue',
+  VALIDATION: 'cyan',
+  REJET: 'red',
+  CHANGEMENT_STATUT: 'purple',
+  SUPPRESSION_LOGIQUE: 'default',
 };
-
-const metaAction = (action: TypeActionAudit) =>
-  ACTIONS[action] ?? { libelle: action, couleur: 'default' };
 
 /**
  * Historique complet d'une fiche ASCp (§10, exigence obligatoire :
@@ -51,6 +49,7 @@ const metaAction = (action: TypeActionAudit) =>
  * activités…), signalées par `entiteSource`.
  */
 export function HistoriqueAscp({ ascpId }: { ascpId: string }) {
+  const { t } = useTranslation('audit');
   const [lignes, setLignes] = useState<LigneHistorique[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -86,7 +85,7 @@ export function HistoriqueAscp({ ascpId }: { ascpId: string }) {
     return (
       <Empty
         image={Empty.PRESENTED_IMAGE_SIMPLE}
-        description="Historique indisponible pour le moment"
+        description={t('history.unavailable')}
       />
     );
   }
@@ -95,7 +94,7 @@ export function HistoriqueAscp({ ascpId }: { ascpId: string }) {
     return (
       <Empty
         image={Empty.PRESENTED_IMAGE_SIMPLE}
-        description="Aucun mouvement enregistré sur cette fiche"
+        description={t('history.empty')}
       />
     );
   }
@@ -107,13 +106,14 @@ export function HistoriqueAscp({ ascpId }: { ascpId: string }) {
     >
       <Timeline
         items={lignes.map((ligne) => {
-          const meta = metaAction(ligne.action);
+          const couleur = COULEURS_ACTIONS[ligne.action] ?? 'default';
+          const libelleAction = t(`history.action.${ligne.action}`, ligne.action);
           return {
-            color: meta.couleur === 'default' ? 'gray' : meta.couleur,
+            color: couleur === 'default' ? 'gray' : couleur,
             children: (
               <div style={{ paddingBottom: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <Tag color={meta.couleur} style={{ margin: 0 }}>{meta.libelle}</Tag>
+                  <Tag color={couleur} style={{ margin: 0 }}>{libelleAction}</Tag>
                   {ligne.entiteSource && ligne.entiteSource !== 'Ascp' && (
                     <Tag style={{ margin: 0 }}>{ligne.entiteSource}</Tag>
                   )}
@@ -125,18 +125,20 @@ export function HistoriqueAscp({ ascpId }: { ascpId: string }) {
                 <div style={{ fontSize: 13, marginTop: 4 }}>
                   {ligne.utilisateur ? (
                     <>
-                      Par <Text strong>{ligne.utilisateur.nomComplet || ligne.utilisateur.email}</Text>
+                      {t('history.byPrefix')}{' '}
+                      <Text strong>{ligne.utilisateur.nomComplet || ligne.utilisateur.email}</Text>
                     </>
                   ) : (
-                    <Text type="secondary">Auteur non identifié (opération système)</Text>
+                    <Text type="secondary">{t('history.unknownAuthor')}</Text>
                   )}
                 </div>
 
                 {ligne.champsModifies?.length > 0 && (
                   <div style={{ fontSize: 12, color: '#6b7280', marginTop: 4 }}>
-                    {ligne.champsModifies.length} champ
-                    {ligne.champsModifies.length > 1 ? 's' : ''} :{' '}
-                    {ligne.champsModifies.slice(0, 4).map(libelleChamp).join(', ')}
+                    {t('history.fieldsChanged', {
+                      count: ligne.champsModifies.length,
+                      list: ligne.champsModifies.slice(0, 4).map(libelleChamp).join(', '),
+                    })}
                     {ligne.champsModifies.length > 4 && '…'}
                   </div>
                 )}
@@ -148,7 +150,7 @@ export function HistoriqueAscp({ ascpId }: { ascpId: string }) {
                   items={[
                     {
                       key: 'diff',
-                      label: <span style={{ fontSize: 12 }}>Voir le détail avant / après</span>,
+                      label: <span style={{ fontSize: 12 }}>{t('history.viewDiff')}</span>,
                       children: (
                         <DiffAvantApres
                           avant={ligne.anciennesValeurs}
@@ -174,7 +176,7 @@ export function HistoriqueAscp({ ascpId }: { ascpId: string }) {
             total={total}
             showSizeChanger
             pageSizeOptions={['10', '20', '50', '100']}
-            showTotal={(t, [d, f]) => `${d}–${f} sur ${t}`}
+            showTotal={(tot, [d, f]) => t('common:table.total', { from: d, to: f, total: tot })}
             onChange={(p, l) => { setPage(p); setLimit(l); }}
           />
         </div>

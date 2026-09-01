@@ -1,0 +1,111 @@
+{
+  "title": "Journal d'audit",
+  "subtitle": "Traçabilité des opérations — cahier des charges §6.5",
+  "system": "Système",
+  "operation": {
+    "INSERT": "Création",
+    "UPDATE": "Modification",
+    "REMOVE": "Suppression"
+  },
+  "entities": {
+    "User": "Utilisateur",
+    "Role": "Rôle",
+    "Permission": "Permission",
+    "RolePermission": "Permission de rôle",
+    "UserRoleAssignment": "Affectation de rôle",
+    "Menu": "Entrée de menu"
+  },
+  "filters": {
+    "entity": "Entité",
+    "operation": "Opération",
+    "user": "Utilisateur",
+    "userId": "Identifiant utilisateur",
+    "objectId": "Identifiant de l'objet",
+    "periodStart": "Du",
+    "periodEnd": "Au"
+  },
+  "table": {
+    "timestamp": "Horodatage",
+    "operation": "Opération",
+    "entity": "Entité",
+    "objectId": "Identifiant",
+    "author": "Auteur",
+    "detail": "Détail"
+  },
+  "detail": {
+    "drawerTitle": "Détail de l'opération",
+    "objectId": "Identifiant de l'objet",
+    "recordedValues": "Valeurs enregistrées",
+    "deletedValues": "Valeurs supprimées",
+    "changedFields": "Champs modifiés",
+    "noChange": "Aucun champ n'a changé de valeur"
+  },
+  "errors": {
+    "load": "Impossible de charger le journal d'audit"
+  },
+  "diff": {
+    "field": "Champ",
+    "before": "Valeur avant",
+    "after": "Valeur après",
+    "value": "Valeur",
+    "emptyDefault": "Aucune différence enregistrée",
+    "emptyList": "— (liste vide)"
+  },
+  "history": {
+    "unavailable": "Historique indisponible pour le moment",
+    "empty": "Aucun mouvement enregistré sur cette fiche",
+    "action": {
+      "CREATION": "Création de la fiche",
+      "MODIFICATION": "Modification",
+      "VALIDATION": "Validation",
+      "REJET": "Rejet",
+      "CHANGEMENT_STATUT": "Changement de statut",
+      "SUPPRESSION_LOGIQUE": "Désactivation"
+    },
+    "byPrefix": "Par",
+    "unknownAuthor": "Auteur non identifié (opération système)",
+    "fieldsChanged_one": "{{count}} champ : {{list}}",
+    "fieldsChanged_other": "{{count}} champs : {{list}}",
+    "viewDiff": "Voir le détail avant / après"
+  },
+  "fields": {
+    "nomComplet": "Nom complet",
+    "prenom": "Prénom usuel",
+    "petitNomLocal": "Petit nom local",
+    "sexe": "Sexe",
+    "dateNaissance": "Date de naissance",
+    "villeNaissance": "Ville de naissance",
+    "regionNaissance": "Région de naissance",
+    "nomMere": "Nom de la mère",
+    "regionOrigineDuPere": "Région d'origine du père",
+    "statutMatrimonial": "Statut matrimonial",
+    "nombreEnfants": "Nombre d'enfants",
+    "conditionPhysique": "Condition physique",
+    "telephone": "Téléphone principal",
+    "telephoneSecondaire": "Téléphone secondaire",
+    "email": "Email",
+    "numeroCNI": "Numéro CNI",
+    "dateDelivranceCNI": "Date de délivrance CNI",
+    "numeroMinfi": "Numéro MINFI",
+    "photoUrl": "Photo",
+    "codeAscp": "Code ASCp",
+    "statutFonctionnel": "Statut fonctionnel",
+    "dateEffetStatut": "Date d'effet du statut",
+    "valide": "Fiche validée",
+    "besoinRenforcement": "Besoin en renforcement de capacités",
+    "structureRattachementActuelleId": "FOSA de rattachement",
+    "adresse": "Adresse",
+    "adresse.region": "Région de résidence",
+    "adresse.quartierDomicile": "Quartier de domicile",
+    "adresse.quartierId": "Quartier (référentiel)",
+    "backgroundProfessionnel": "Background professionnel",
+    "nom": "Nom",
+    "type": "Type",
+    "codeSource": "Code source",
+    "parentId": "Parent",
+    "validiteDebut": "Début de validité",
+    "validiteFin": "Fin de validité",
+    "createdAt": "Créé le",
+    "updatedAt": "Modifié le"
+  }
+}

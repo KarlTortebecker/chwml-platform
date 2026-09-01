@@ -15,6 +15,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { i18nValidationMessage } from 'nestjs-i18n';
 import {
   Sexe,
   StatutMatrimonial,
@@ -27,14 +28,27 @@ import { TypeActivite } from '../entities/activite.entity';
 import { TypeContrat } from '../entities/contrat.entity';
 
 export class PointDto {
-  @ApiProperty() @IsNumber() lat: number;
-  @ApiProperty() @IsNumber() lng: number;
+  @ApiProperty()
+  @IsNumber({}, { message: i18nValidationMessage('validation.isNumber') })
+  lat: number;
+  @ApiProperty()
+  @IsNumber({}, { message: i18nValidationMessage('validation.isNumber') })
+  lng: number;
 }
 
 export class AdresseDto {
-  @ApiPropertyOptional() @IsOptional() @IsString() region?: string;
-  @ApiPropertyOptional() @IsOptional() @IsUUID() quartierId?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() quartierDomicile?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  region?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID(undefined, { message: i18nValidationMessage('validation.isUuid') })
+  quartierId?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  quartierDomicile?: string;
 
   @ApiPropertyOptional({ type: PointDto })
   @IsOptional()
@@ -46,15 +60,17 @@ export class AdresseDto {
 export class BackgroundProfessionnelDto {
   @ApiPropertyOptional({ enum: NiveauScolaire })
   @IsOptional()
-  @IsEnum(NiveauScolaire)
+  @IsEnum(NiveauScolaire, {
+    message: i18nValidationMessage('validation.isEnum'),
+  })
   niveauScolaire?: NiveauScolaire;
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   professionPrincipale?: string;
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   lieuTravailPrincipal?: string;
 
   @ApiPropertyOptional({ type: PointDto })
@@ -65,41 +81,63 @@ export class BackgroundProfessionnelDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
+  @IsArray({ message: i18nValidationMessage('validation.isArray') })
+  @IsString({
+    each: true,
+    message: i18nValidationMessage('validation.isString'),
+  })
   competencesInformatiques?: string[];
   @ApiPropertyOptional()
   @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
+  @IsArray({ message: i18nValidationMessage('validation.isArray') })
+  @IsString({
+    each: true,
+    message: i18nValidationMessage('validation.isString'),
+  })
   competencesLinguistiques?: string[];
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   langueLocalePrincipale?: string;
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   autresLanguesLocales?: string; // §9 champ 42
 }
 
 /** §9 section I, champs 19-20 — catégories d'appartenance de l'agent, cumulables. */
 export class CategorieAscpDto {
   @ApiProperty({ enum: TypeCategorieAscp })
-  @IsEnum(TypeCategorieAscp)
+  @IsEnum(TypeCategorieAscp, {
+    message: i18nValidationMessage('validation.isEnum'),
+  })
   type: TypeCategorieAscp;
-  @ApiPropertyOptional() @IsOptional() @IsDateString() anneeDebut?: string;
-  @ApiPropertyOptional() @IsOptional() @IsDateString() anneeFin?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
+  anneeDebut?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
+  anneeFin?: string;
 }
 
 /** §9 section IV, champ 44 — un module de formation validé, avec son année. */
 export class ValidationModuleDto {
-  @ApiProperty() @IsUUID() moduleFormationId: string;
+  @ApiProperty()
+  @IsUUID(undefined, { message: i18nValidationMessage('validation.isUuid') })
+  moduleFormationId: string;
   @ApiPropertyOptional()
   @IsOptional()
-  @IsInt()
-  @Min(1990)
-  @Max(2100)
+  @IsInt({ message: i18nValidationMessage('validation.isInt') })
+  @Min(1990, { message: i18nValidationMessage('validation.min') })
+  @Max(2100, { message: i18nValidationMessage('validation.max') })
   anneeValidation?: number;
 }
 
@@ -107,14 +145,14 @@ export class ValidationModuleDto {
 export class ParcoursFormationDto {
   @ApiPropertyOptional()
   @IsOptional()
-  @IsInt()
-  @Min(1990)
-  @Max(2100)
+  @IsInt({ message: i18nValidationMessage('validation.isInt') })
+  @Min(1990, { message: i18nValidationMessage('validation.min') })
+  @Max(2100, { message: i18nValidationMessage('validation.max') })
   anneeEnrolement?: number;
 
   @ApiPropertyOptional({ type: [ValidationModuleDto] })
   @IsOptional()
-  @IsArray()
+  @IsArray({ message: i18nValidationMessage('validation.isArray') })
   @ValidateNested({ each: true })
   @Type(() => ValidationModuleDto)
   validations?: ValidationModuleDto[];
@@ -122,49 +160,91 @@ export class ParcoursFormationDto {
 
 /** §9 section IV, champs 50-55 — une activité menée (libellé libre, cf. listes CdC côté frontend). */
 export class ActiviteDto {
-  @ApiProperty({ enum: TypeActivite }) @IsEnum(TypeActivite) type: TypeActivite;
-  @ApiProperty() @IsString() libelle: string;
-  @ApiPropertyOptional() @IsOptional() @IsDateString() periode?: string;
+  @ApiProperty({ enum: TypeActivite })
+  @IsEnum(TypeActivite, { message: i18nValidationMessage('validation.isEnum') })
+  type: TypeActivite;
+  @ApiProperty()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  libelle: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
+  periode?: string;
 }
 
 /** §9 section V, champs 59-61 — suivi de supervision. */
 export class SupervisionDto {
-  @ApiPropertyOptional() @IsOptional() @IsString() frequence?: string;
   @ApiPropertyOptional()
   @IsOptional()
-  @IsDateString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  frequence?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
   dateDerniereSupervision?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() entiteSuperviseuse?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() profilSuperviseur?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  entiteSuperviseuse?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  profilSuperviseur?: string;
 }
 
 /** §9 section V, champs 62-68 — motivation financière et contractualisation. */
 export class ContratDto {
   @ApiPropertyOptional()
   @IsOptional()
-  @IsBoolean()
+  @IsBoolean({ message: i18nValidationMessage('validation.isBoolean') })
   motivationFinanciere?: boolean;
-  @ApiPropertyOptional() @IsOptional() @IsNumber() montantMensuel?: number;
-  @ApiPropertyOptional() @IsOptional() @IsBoolean() contractualise?: boolean;
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsNumber({}, { message: i18nValidationMessage('validation.isNumber') })
+  montantMensuel?: number;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean({ message: i18nValidationMessage('validation.isBoolean') })
+  contractualise?: boolean;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   organisationContractuelle?: string;
   @ApiPropertyOptional()
   @IsOptional()
-  @IsDateString()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
   debutPriseEnCharge?: string;
-  @ApiPropertyOptional() @IsOptional() @IsDateString() finContrat?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
+  finContrat?: string;
   @ApiPropertyOptional({ enum: TypeContrat })
   @IsOptional()
-  @IsEnum(TypeContrat)
+  @IsEnum(TypeContrat, { message: i18nValidationMessage('validation.isEnum') })
   typeContrat?: TypeContrat;
 }
 
 /** §9 section V, champ 69 — une difficulté rencontrée (libellé libre, cf. liste CdC côté frontend). */
 export class DifficulteRencontreeDto {
-  @ApiProperty() @IsString() type: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() descriptif?: string;
+  @ApiProperty()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  type: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  descriptif?: string;
 }
 
 /**
@@ -174,9 +254,21 @@ export class DifficulteRencontreeDto {
  * du cahier des charges étant seedées en base.
  */
 export class DotationRessourceDto {
-  @ApiProperty() @IsUUID() ressourceId: string;
-  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) quantite?: number;
-  @ApiPropertyOptional() @IsOptional() @IsDateString() dateAttribution?: string;
+  @ApiProperty()
+  @IsUUID(undefined, { message: i18nValidationMessage('validation.isUuid') })
+  ressourceId: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt({ message: i18nValidationMessage('validation.isInt') })
+  @Min(0, { message: i18nValidationMessage('validation.min') })
+  quantite?: number;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
+  dateAttribution?: string;
 }
 
 /**
@@ -195,43 +287,107 @@ export class DotationRessourceDto {
  * DTO ne crée aucune localité, le CRUD géographique relevant de S11).
  */
 export class CreateAscpDto {
-  @ApiPropertyOptional() @IsOptional() @IsString() numeroMinfi?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() numeroCNI?: string;
   @ApiPropertyOptional()
   @IsOptional()
-  @IsDateString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  numeroMinfi?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  numeroCNI?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
   dateDelivranceCNI?: string;
 
-  @ApiProperty() @IsString() nomComplet: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() prenom?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() petitNomLocal?: string;
+  @ApiProperty()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  nomComplet: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  prenom?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  petitNomLocal?: string;
 
-  @ApiPropertyOptional() @IsOptional() @IsDateString() dateNaissance?: string;
-  @ApiPropertyOptional({ enum: Sexe }) @IsOptional() @IsEnum(Sexe) sexe?: Sexe;
-  @ApiPropertyOptional() @IsOptional() @IsString() telephone?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() telephoneSecondaire?: string;
-  @ApiPropertyOptional() @IsOptional() @IsEmail() email?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() villeNaissance?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() regionNaissance?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() nomMere?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() regionOrigineDuPere?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
+  dateNaissance?: string;
+  @ApiPropertyOptional({ enum: Sexe })
+  @IsOptional()
+  @IsEnum(Sexe, { message: i18nValidationMessage('validation.isEnum') })
+  sexe?: Sexe;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  telephone?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  telephoneSecondaire?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsEmail({}, { message: i18nValidationMessage('validation.isEmail') })
+  email?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  villeNaissance?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  regionNaissance?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  nomMere?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  regionOrigineDuPere?: string;
 
   @ApiPropertyOptional({ enum: StatutMatrimonial })
   @IsOptional()
-  @IsEnum(StatutMatrimonial)
+  @IsEnum(StatutMatrimonial, {
+    message: i18nValidationMessage('validation.isEnum'),
+  })
   statutMatrimonial?: StatutMatrimonial;
-  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) nombreEnfants?: number;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt({ message: i18nValidationMessage('validation.isInt') })
+  @Min(0, { message: i18nValidationMessage('validation.min') })
+  nombreEnfants?: number;
   @ApiPropertyOptional({ enum: ConditionPhysique })
   @IsOptional()
-  @IsEnum(ConditionPhysique)
+  @IsEnum(ConditionPhysique, {
+    message: i18nValidationMessage('validation.isEnum'),
+  })
   conditionPhysique?: ConditionPhysique;
-  @ApiPropertyOptional() @IsOptional() @IsString() photoUrl?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  photoUrl?: string;
 
   @ApiPropertyOptional({ enum: StatutASC })
   @IsOptional()
-  @IsEnum(StatutASC)
+  @IsEnum(StatutASC, { message: i18nValidationMessage('validation.isEnum') })
   statutFonctionnel?: StatutASC;
-  @ApiPropertyOptional() @IsOptional() @IsDateString() dateEffetStatut?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
+  dateEffetStatut?: string;
 
   @ApiPropertyOptional({ type: AdresseDto })
   @IsOptional()
@@ -247,12 +403,12 @@ export class CreateAscpDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUUID()
+  @IsUUID(undefined, { message: i18nValidationMessage('validation.isUuid') })
   structureRattachementActuelleId?: string;
 
   @ApiPropertyOptional({ type: [CategorieAscpDto] })
   @IsOptional()
-  @IsArray()
+  @IsArray({ message: i18nValidationMessage('validation.isArray') })
   @ValidateNested({ each: true })
   @Type(() => CategorieAscpDto)
   categories?: CategorieAscpDto[];
@@ -265,7 +421,7 @@ export class CreateAscpDto {
 
   @ApiPropertyOptional({ type: [ActiviteDto] })
   @IsOptional()
-  @IsArray()
+  @IsArray({ message: i18nValidationMessage('validation.isArray') })
   @ValidateNested({ each: true })
   @Type(() => ActiviteDto)
   activites?: ActiviteDto[];
@@ -284,7 +440,7 @@ export class CreateAscpDto {
 
   @ApiPropertyOptional({ type: [DifficulteRencontreeDto] })
   @IsOptional()
-  @IsArray()
+  @IsArray({ message: i18nValidationMessage('validation.isArray') })
   @ValidateNested({ each: true })
   @Type(() => DifficulteRencontreeDto)
   difficultes?: DifficulteRencontreeDto[];
@@ -294,7 +450,7 @@ export class CreateAscpDto {
     description: '§9 champs 48-49 — équipements et intrants/médicaments dotés',
   })
   @IsOptional()
-  @IsArray()
+  @IsArray({ message: i18nValidationMessage('validation.isArray') })
   @ValidateNested({ each: true })
   @Type(() => DotationRessourceDto)
   dotations?: DotationRessourceDto[];
@@ -303,7 +459,7 @@ export class CreateAscpDto {
     description: '§9 champ 56 — besoin en renforcement de capacités (Oui/Non)',
   })
   @IsOptional()
-  @IsBoolean()
+  @IsBoolean({ message: i18nValidationMessage('validation.isBoolean') })
   besoinRenforcement?: boolean;
 
   @ApiPropertyOptional({
@@ -312,8 +468,11 @@ export class CreateAscpDto {
       '§9 champ 57 — modules de formation souhaités (ids du référentiel ModuleFormation)',
   })
   @IsOptional()
-  @IsArray()
-  @IsUUID(undefined, { each: true })
+  @IsArray({ message: i18nValidationMessage('validation.isArray') })
+  @IsUUID(undefined, {
+    each: true,
+    message: i18nValidationMessage('validation.isUuid'),
+  })
   besoinsRenforcementModuleIds?: string[];
 
   @ApiPropertyOptional({
@@ -322,7 +481,10 @@ export class CreateAscpDto {
       '§9 champ 34 — localités couvertes (ids de localités existantes ; la création du référentiel géographique relève de S11)',
   })
   @IsOptional()
-  @IsArray()
-  @IsUUID(undefined, { each: true })
+  @IsArray({ message: i18nValidationMessage('validation.isArray') })
+  @IsUUID(undefined, {
+    each: true,
+    message: i18nValidationMessage('validation.isUuid'),
+  })
   zonesInterventionLocaliteIds?: string[];
 }

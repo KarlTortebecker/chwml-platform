@@ -1,12 +1,13 @@
 import { IsEmail, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { i18nValidationMessage } from 'nestjs-i18n';
 
 export class LoginDto {
   @ApiProperty({ example: 'karlin@sntpartners.cm' })
-  @IsEmail()
+  @IsEmail({}, { message: i18nValidationMessage('validation.isEmail') })
   email: string;
 
   @ApiProperty()
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   password: string;
 }

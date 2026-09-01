@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
+import i18n from '../i18n';
 
 export interface UserRole {
   assignmentId: string;
@@ -62,7 +63,7 @@ export const useUsersStore = create<UsersState>((set, get) => ({
       const { data } = await api.get<ManagedUser[]>('/users');
       set({ users: data, isLoading: false });
     } catch {
-      set({ error: 'Impossible de charger les utilisateurs', isLoading: false });
+      set({ error: i18n.t('users:errors.load'), isLoading: false });
     }
   },
 

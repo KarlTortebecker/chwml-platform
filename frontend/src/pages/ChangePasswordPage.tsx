@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Form, Input, Button, Typography, Grid } from 'antd';
 import { LockOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { useAuthStore } from '../store/auth.store';
 
@@ -10,6 +11,7 @@ const { useBreakpoint } = Grid;
 
 export function ChangePasswordPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation('auth');
   const clearMustChangePassword = useAuthStore((s) => s.clearMustChangePassword);
   const screens = useBreakpoint();
   const isMobile = !screens.md;
@@ -33,7 +35,7 @@ export function ChangePasswordPage() {
       navigate('/dashboard', { replace: true });
     } catch (e: any) {
       const msg = e?.response?.data?.message;
-      setError(msg ?? 'Une erreur est survenue. Veuillez réessayer.');
+      setError(msg ?? t('changePassword.genericError'));
     } finally {
       setLoading(false);
     }
@@ -84,7 +86,7 @@ export function ChangePasswordPage() {
         </div>
 
         <Text style={{ color: '#6b7280', fontSize: 14, display: 'block', marginBottom: 6 }}>
-          Sécurité du compte
+          {t('changePassword.accountSecurity')}
         </Text>
         <Title
           level={3}
@@ -96,10 +98,10 @@ export function ChangePasswordPage() {
             letterSpacing: '-0.3px',
           }}
         >
-          Changement de mot de passe requis
+          {t('changePassword.title')}
         </Title>
         <Text style={{ color: '#6b7280', fontSize: 13, display: 'block', marginBottom: 32 }}>
-          Votre administrateur a réinitialisé votre mot de passe. Veuillez en définir un nouveau pour continuer.
+          {t('changePassword.subtitle')}
         </Text>
 
         <Form layout="vertical" onFinish={onFinish} requiredMark={false}>
@@ -107,15 +109,15 @@ export function ChangePasswordPage() {
             name="currentPassword"
             label={
               <span style={{ fontWeight: 600, fontSize: 13, color: '#374151' }}>
-                Mot de passe temporaire
+                {t('changePassword.currentPasswordLabel')}
               </span>
             }
-            rules={[{ required: true, message: 'Requis' }]}
+            rules={[{ required: true, message: t('changePassword.required') }]}
             style={{ marginBottom: 16 }}
           >
             <Input.Password
               prefix={<LockOutlined style={{ color: '#9ca3af' }} />}
-              placeholder="Mot de passe actuel"
+              placeholder={t('changePassword.currentPasswordPlaceholder')}
               size="large"
               style={{ borderRadius: 10, height: 52, border: '1.5px solid #e5e7eb', fontSize: 14 }}
             />
@@ -125,18 +127,18 @@ export function ChangePasswordPage() {
             name="newPassword"
             label={
               <span style={{ fontWeight: 600, fontSize: 13, color: '#374151' }}>
-                Nouveau mot de passe
+                {t('changePassword.newPasswordLabel')}
               </span>
             }
             rules={[
-              { required: true, message: 'Requis' },
-              { min: 8, message: 'Minimum 8 caractères' },
+              { required: true, message: t('changePassword.required') },
+              { min: 8, message: t('changePassword.minLength') },
             ]}
             style={{ marginBottom: 16 }}
           >
             <Input.Password
               prefix={<LockOutlined style={{ color: '#9ca3af' }} />}
-              placeholder="Minimum 8 caractères"
+              placeholder={t('changePassword.newPasswordPlaceholder')}
               size="large"
               style={{ borderRadius: 10, height: 52, border: '1.5px solid #e5e7eb', fontSize: 14 }}
             />
@@ -146,18 +148,18 @@ export function ChangePasswordPage() {
             name="confirm"
             label={
               <span style={{ fontWeight: 600, fontSize: 13, color: '#374151' }}>
-                Confirmer le mot de passe
+                {t('changePassword.confirmPasswordLabel')}
               </span>
             }
             dependencies={['newPassword']}
             rules={[
-              { required: true, message: 'Requis' },
+              { required: true, message: t('changePassword.required') },
               ({ getFieldValue }) => ({
                 validator(_, value) {
                   if (!value || getFieldValue('newPassword') === value) {
                     return Promise.resolve();
                   }
-                  return Promise.reject(new Error('Les mots de passe ne correspondent pas'));
+                  return Promise.reject(new Error(t('changePassword.mismatch')));
                 },
               }),
             ]}
@@ -165,7 +167,7 @@ export function ChangePasswordPage() {
           >
             <Input.Password
               prefix={<LockOutlined style={{ color: '#9ca3af' }} />}
-              placeholder="Répéter le mot de passe"
+              placeholder={t('changePassword.confirmPasswordPlaceholder')}
               size="large"
               style={{ borderRadius: 10, height: 52, border: '1.5px solid #e5e7eb', fontSize: 14 }}
             />
@@ -206,7 +208,7 @@ export function ChangePasswordPage() {
               boxShadow: '0 4px 16px rgba(13,79,60,0.28)',
             }}
           >
-            {loading ? 'Enregistrement…' : 'Définir mon mot de passe'}
+            {loading ? t('changePassword.submitting') : t('changePassword.submit')}
           </Button>
         </Form>
       </div>

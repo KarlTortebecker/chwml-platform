@@ -1,5 +1,6 @@
 import { IsOptional, IsString, MinLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { i18nValidationMessage } from 'nestjs-i18n';
 
 /**
  * Commentaire d'examen renvoyé au demandeur (§10 — Workflow : « fournir les
@@ -10,13 +11,13 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export class ApprouverDemandeDto {
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   commentaire?: string;
 }
 
 export class RefuserDemandeDto {
   @ApiProperty({ description: 'Motif du refus, restitué au demandeur' })
-  @IsString()
-  @MinLength(3)
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  @MinLength(3, { message: i18nValidationMessage('validation.minLength') })
   commentaire: string;
 }

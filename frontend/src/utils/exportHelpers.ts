@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import type { ExportColumn } from '../components/DataTable';
+import i18n from '../i18n';
 
 // ── Excel ──────────────────────────────────────────────────────────────────
 
@@ -24,7 +25,7 @@ export function exportToExcel<T>(
   }));
 
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Données');
+  XLSX.utils.book_append_sheet(wb, ws, i18n.t('common:exportFile.sheetName'));
   XLSX.writeFile(wb, `${filename}.xlsx`);
 }
 
@@ -48,12 +49,15 @@ export function printTable<T>(
     .map((r) => `<tr>${r.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`)
     .join('');
 
-  const exportDate = new Date().toLocaleDateString('fr-FR', {
+  const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
+  const exportDate = new Date().toLocaleDateString(locale, {
     day: '2-digit', month: 'long', year: 'numeric',
   });
+  const recordsCount = i18n.t('common:exportFile.recordsCount', { count: data.length });
+  const exportedOn = i18n.t('common:exportFile.exportedOn', { date: exportDate });
 
   const html = `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${i18n.language?.startsWith('en') ? 'en' : 'fr'}">
 <head>
   <meta charset="utf-8" />
   <title>${esc(title)}</title>
@@ -79,13 +83,13 @@ export function printTable<T>(
 <body>
   <div class="header">
     <h1>${esc(title)}</h1>
-    <div class="meta">${subtitle ? esc(subtitle) + ' — ' : ''}${data.length.toLocaleString('fr-FR')} enregistrements — Exporté le ${exportDate}</div>
+    <div class="meta">${subtitle ? esc(subtitle) + ' — ' : ''}${esc(recordsCount)} — ${esc(exportedOn)}</div>
   </div>
   <table>
     <thead>${tHead}</thead>
     <tbody>${tBody}</tbody>
   </table>
-  <div class="footer">Plateforme CHWML</div>
+  <div class="footer">${esc(i18n.t('common:exportFile.footer'))}</div>
 </body>
 </html>`;
 

@@ -1,0 +1,417 @@
+{
+  "regions": [
+    "Adamaoua", "Centre", "Est", "Extrême-Nord", "Littoral",
+    "Nord", "Nord-Ouest", "Ouest", "Sud", "Sud-Ouest"
+  ],
+
+  "options": {
+    "sexe": { "MASCULIN": "Masculin", "FEMININ": "Féminin" },
+    "statutMatrimonial": {
+      "CELIBATAIRE": "Célibataire",
+      "MARIE": "Marié(e)",
+      "MARIAGE_COUTUMIER": "Mariage coutumier",
+      "UNION_LIBRE": "Union libre",
+      "DIVORCE": "Divorcé(e)",
+      "SEPARE": "Séparé(e)",
+      "VEUF": "Veuf/Veuve"
+    },
+    "conditionPhysique": { "NORMAL": "Normal", "HANDICAPE": "Handicapé(e)" },
+    "statutAsc": { "ACTIF": "Actif", "INACTIF": "Inactif", "DECEDE": "Décédé(e)" },
+    "niveauScolaire": {
+      "NON_SCOLARISE": "Non scolarisé",
+      "CEPE": "CEPE",
+      "BEPC": "BEPC",
+      "PROBATOIRE": "Probatoire",
+      "BACCALAUREAT": "Baccalauréat",
+      "BTS": "BTS",
+      "LICENCE": "Licence",
+      "MAITRISE": "Maîtrise",
+      "DOCTORAT": "Doctorat"
+    },
+    "typeContrat": { "PERMANENT": "Permanent", "TEMPORAIRE": "Temporaire" },
+    "categoriesAsc": {
+      "ASCP": "ASCp",
+      "ACCRA": "ACCRA",
+      "APS": "APS",
+      "PERE_EDUCATEUR": "Père éducateur",
+      "MERE_NAVIGATEUR": "Mère navigateur",
+      "RELAIS_COMMUNAUTAIRE": "Relais communautaire",
+      "AUTRE": "Autre"
+    },
+    "activiteType": {
+      "CURATIVE": "Curative",
+      "PREVENTIVE": "Préventive",
+      "PROMOTIONNELLE": "Promotionnelle",
+      "REHABILITATION": "Réhabilitation",
+      "RAPPORTAGE": "Rapportage",
+      "REFERENCE": "Référence"
+    }
+  },
+
+  "form": {
+    "datePlaceholder": "JJ/MM/AAAA",
+    "header": {
+      "titleCreate": "Enregistrer un ASCp",
+      "titleEdit": "Modifier la fiche ASCp",
+      "subtitle": "Cahier des charges §9 — formulaire en {{count}} sections"
+    },
+    "mobileStep": "Étape {{current}} sur {{total}}",
+    "steps": {
+      "identification": { "title": "Identification", "description": "État civil, contact & catégories" },
+      "localisation": { "title": "Localisation", "description": "Référentiel géographique & FOSA" },
+      "background": { "title": "Background", "description": "Formation & métier" },
+      "formation": { "title": "Formation", "description": "Parcours, modules & dotations" },
+      "suivi": { "title": "Suivi & financement", "description": "Statut, supervision, activités" }
+    },
+    "nav": {
+      "previous": "Précédent",
+      "next": "Suivant",
+      "save": "Enregistrer"
+    },
+    "validatedAlert": {
+      "message": "Fiche validée — modification soumise à approbation",
+      "description": "Cette fiche ayant été validée, vos changements ne sont pas appliqués directement : ils créent une demande de modification par attribut, examinée par un valideur (cahier des charges §10).",
+      "motifLabel": "Motif de la demande",
+      "motifPlaceholder": "Expliquez la raison du changement — l'examinateur s'appuie dessus"
+    },
+    "messages": {
+      "regionRequired": "La région de résidence est requise (§9 champ 22)",
+      "photoUploaded": "Photo téléversée",
+      "photoUploadFailed": "Échec de l'envoi de la photo",
+      "updated": "Fiche ASCp mise à jour",
+      "requestCreated_one": "Fiche validée : votre modification a été soumise pour approbation — {{count}} demande créée",
+      "requestCreated_other": "Fiche validée : votre modification a été soumise pour approbation — {{count}} demandes créées",
+      "created": "ASCp créé avec succès",
+      "updateError": "Erreur lors de la mise à jour",
+      "createError": "Erreur lors de la création"
+    },
+    "photo": {
+      "change": "Changer la photo",
+      "add": "Ajouter une photo (§9 champ 21)"
+    },
+    "identification": {
+      "fields": {
+        "nomComplet": { "label": "Nom complet", "placeholder": "NOM Prénom", "required": "Le nom complet est requis" },
+        "prenom": { "label": "Prénom usuel", "placeholder": "Prénom" },
+        "petitNomLocal": { "label": "Petit nom local", "placeholder": "Surnom ou nom local" },
+        "sexe": { "label": "Sexe", "placeholder": "Sexe" },
+        "dateNaissance": { "label": "Date de naissance", "placeholder": "JJ/MM/AAAA" },
+        "villeNaissance": { "label": "Ville de naissance", "placeholder": "Ville" },
+        "regionNaissance": { "label": "Région de naissance", "placeholder": "Région" },
+        "nomMere": { "label": "Nom de la mère", "placeholder": "Nom complet de la mère" },
+        "regionOrigineDuPere": { "label": "Région d'origine du père", "placeholder": "Région" },
+        "statutMatrimonial": { "label": "Statut matrimonial", "placeholder": "Situation" },
+        "nombreEnfants": { "label": "Nombre d'enfants" },
+        "conditionPhysique": { "label": "Condition physique", "placeholder": "Condition" },
+        "telephone": { "label": "Téléphone principal", "placeholder": "+237 6XX XXX XXX", "invalid": "Format invalide" },
+        "telephoneSecondaire": { "label": "Téléphone secondaire", "placeholder": "+237 6XX XXX XXX" },
+        "email": { "label": "Email", "placeholder": "exemple@email.com", "invalid": "Email invalide" },
+        "numeroCNI": { "label": "Numéro CNI", "placeholder": "N° carte nationale d'identité" },
+        "dateDelivranceCNI": { "label": "Date délivrance CNI" },
+        "numeroMinfi": { "label": "N° MINFI / solde", "placeholder": "Matricule MINFI" }
+      },
+      "categories": {
+        "title": "Catégorie(s) d'ASC",
+        "hint": "(§9 champs 19-20 — cumulables)",
+        "yearStartPlaceholder": "Année début",
+        "yearEndPlaceholder": "Année fin (si terminé)"
+      }
+    },
+    "localisation": {
+      "rattachement": {
+        "title": "Rattachement géographique",
+        "hint": "(§9 champs 22 à 27 — référentiel officiel)"
+      },
+      "quartier": { "label": "Quartier / Village de domicile (libellé)", "placeholder": "Nom du quartier ou village" },
+      "fosa": {
+        "label": "FOSA de rattachement",
+        "hint": "(§9 champs 28-32)",
+        "placeholder": "Sélectionner la formation sanitaire tutrice",
+        "empty": "Aucune structure dans le référentiel — import MFL à venir (S16)"
+      },
+      "zone": {
+        "label": "Zone d'intervention",
+        "hint": "(§9 champ 34 — localités couvertes, choix multiples)",
+        "placeholder": "Rechercher une localité couverte",
+        "empty": "Saisir au moins deux caractères pour rechercher"
+      },
+      "latDomicile": { "label": "Latitude domicile", "placeholder": "Ex: 3.848" },
+      "lngDomicile": { "label": "Longitude domicile", "placeholder": "Ex: 11.502" },
+      "footnote": "Les listes proviennent du référentiel géographique (menu « Référentiel géographique »). Les districts et les FOSA sont alimentés par l'import de la Master Facility List."
+    },
+    "background": {
+      "fields": {
+        "niveauScolaire": { "label": "Niveau d'éducation", "placeholder": "Niveau atteint" },
+        "professionPrincipale": { "label": "Profession principale", "placeholder": "Profession exercée" },
+        "lieuTravailPrincipal": { "label": "Lieu de travail principal", "placeholder": "Structure / lieu de travail" },
+        "latTravail": { "label": "Latitude travail" },
+        "lngTravail": { "label": "Longitude travail" },
+        "langueLocalePrincipale": { "label": "Langue locale principale", "placeholder": "Ex: Bamiléké, Bassa, Haoussa…" },
+        "autresLanguesLocales": { "label": "Autres langues locales parlées", "placeholder": "Ex: Ewondo, Douala…" }
+      },
+      "competencesInformatiquesLabel": "Compétences informatiques",
+      "competencesLinguistiquesLabel": "Compétences linguistiques",
+      "competencesInformatiques": [
+        "Traitement de texte", "Tableur", "Présentation", "Messagerie électronique",
+        "Internet", "Application mobile", "Logiciel DHIS2"
+      ],
+      "competencesLinguistiques": [
+        "Lire le français", "Écrire le français", "Lire l'anglais", "Écrire l'anglais", "Parler la langue locale"
+      ]
+    },
+    "formation": {
+      "anneeEnrolement": { "label": "Année d'enrôlement", "placeholder": "Ex: 2022" },
+      "modules": {
+        "title": "Modules de formation reçus",
+        "hint": "(cocher chaque module validé, préciser l'année)",
+        "yearPlaceholder": "Année de validation",
+        "loading": "Chargement du catalogue de modules…"
+      },
+      "ressources": {
+        "equipement": "Équipements fournis (§9 champ 48)",
+        "intrant": "Intrants et médicaments de base (§9 champ 49)"
+      },
+      "renforcement": {
+        "title": "Besoins en renforcement de capacités",
+        "hint": "(§9 champs 56-57)",
+        "placeholder": "Non renseigné",
+        "yes": "Oui",
+        "no": "Non",
+        "modulesSouhaitesLabel": "Modules souhaités"
+      }
+    },
+    "suivi": {
+      "statut": { "label": "Statut fonctionnel", "placeholder": "Statut" },
+      "dateEffet": { "label": "Date d'effet du statut" },
+      "supervision": {
+        "title": "Supervision",
+        "frequence": { "label": "Fréquence de supervision", "placeholder": "Fréquence" },
+        "dateDerniere": { "label": "Date dernière supervision" },
+        "entite": { "label": "Entité superviseuse", "placeholder": "Commune, District, OSCD, Aire de santé…" }
+      },
+      "contrat": {
+        "title": "Motivation financière & contractualisation",
+        "motivationFinanciere": { "label": "Motivation financière", "checkbox": "L'agent perçoit une rémunération" },
+        "montantMensuel": { "label": "Montant mensuel (XAF)" },
+        "contractualise": { "label": "Contractualisé", "checkbox": "Un contrat existe" },
+        "organisation": { "label": "Organisation signataire" },
+        "type": { "label": "Type de contrat", "placeholder": "Type" },
+        "debut": { "label": "Début prise en charge" },
+        "fin": { "label": "Fin du contrat" }
+      },
+      "activites": {
+        "title": "Activités menées",
+        "curative": {
+          "label": "Activités curatives",
+          "items": [
+            "Prise en charge communautaire du paludisme", "Diarrhée",
+            "Prise en charge des maladies respiratoires", "Autres (à préciser)"
+          ]
+        },
+        "preventive": {
+          "label": "Activités préventives",
+          "items": [
+            "Lutte contre la tuberculose en communauté", "Lutte contre le VIH en communauté", "Lutte contre les IST en communauté",
+            "Santé du nouveau-né", "Nutrition", "Santé de l'enfant et vaccination",
+            "Violences basées sur le genre et violences sur les enfants, prévention du harcèlement, exploitation et abus sexuels",
+            "Prévention de la Covid-19", "Dépistage des maladies chroniques en communauté, hypertension et diabète", "Autres (à préciser)"
+          ]
+        },
+        "promotionnelle": {
+          "label": "Activités promotionnelles",
+          "items": ["Communication pour le changement social et comportemental", "Autres (à préciser)"]
+        },
+        "rehabilitation": {
+          "label": "Activités de réhabilitation",
+          "items": [
+            "WASH", "Soins mère kangourou en communauté", "Égalité de genre et droits humains",
+            "Réinsertion des anciens malades atteints de TB", "Autres (à préciser)"
+          ]
+        },
+        "rapportage": {
+          "label": "Activités de rapportage",
+          "items": [
+            "Enregistrement des naissances", "Surveillance des décès maternels, périnatals et ripostes en communauté",
+            "Surveillance à base communautaire", "Gestion des approvisionnements de stocks des médicaments et intrants", "Autres (à préciser)"
+          ]
+        },
+        "reference": {
+          "label": "Activités de référence",
+          "items": ["Référence des cas présentant des signes de gravité", "Autres"]
+        }
+      },
+      "difficultes": {
+        "title": "Difficultés particulières rencontrées",
+        "items": [
+          "Motivation insuffisante", "Insuffisance de matériel", "Rupture des stocks", "Manque de moyen de locomotion",
+          "Barrière linguistique", "Rejet de la communauté", "Faible taux de couverture par rapport aux objectifs", "Autres (à préciser)"
+        ]
+      }
+    },
+    "frequenceSupervision": ["Trimestrielle", "Semestrielle", "Annuelle"]
+  },
+
+  "detail": {
+    "back": "Retour",
+    "actions": { "validate": "Valider", "reject": "Rejeter", "edit": "Modifier" },
+    "confirmValidate": {
+      "title": "Valider cette fiche ASCp ?",
+      "description": "La fiche passera du statut Brouillon à Validée.",
+      "okText": "Valider",
+      "cancelText": "Annuler"
+    },
+    "confirmReject": {
+      "title": "Rejeter cette fiche ?",
+      "description": "La fiche repassera en Brouillon.",
+      "okText": "Rejeter",
+      "cancelText": "Annuler"
+    },
+    "messages": { "validated": "Fiche validée", "rejected": "Fiche repassée en brouillon" },
+    "meta": { "createdAt": "Créé le {{date}}", "updatedAt": "Modifié le {{date}}" },
+    "recordTag": { "validated": "✓ Validée", "draft": "Brouillon" },
+    "tabs": {
+      "identification": { "full": "Identification", "short": "ID" },
+      "background": { "full": "Background", "short": "BG" },
+      "formation": { "full": "Formation", "short": "Formation" },
+      "suivi": { "full": "Suivi & Financement", "short": "Suivi" },
+      "historique": { "full": "Historique", "short": "Histo." }
+    },
+    "sections": {
+      "identificationPersonnelle": {
+        "title": "Identification personnelle",
+        "fields": {
+          "nomComplet": "Nom complet",
+          "prenomUsuel": "Prénom usuel",
+          "petitNomLocal": "Petit nom local",
+          "sexe": "Sexe",
+          "dateNaissance": "Date de naissance",
+          "villeNaissance": "Ville de naissance",
+          "regionNaissance": "Région de naissance",
+          "nomMere": "Nom de la mère",
+          "regionOrigineDuPere": "Région d'origine du père",
+          "statutMatrimonial": "Statut matrimonial",
+          "nombreEnfants": "Nombre d'enfants",
+          "conditionPhysique": "Condition physique"
+        }
+      },
+      "contactsDocuments": {
+        "title": "Contacts & documents",
+        "fields": {
+          "telephonePrincipal": "Téléphone principal",
+          "telephoneSecondaire": "Téléphone secondaire",
+          "email": "Email",
+          "numeroCNI": "Numéro CNI",
+          "dateDelivranceCNI": "Date délivrance CNI",
+          "numeroMinfi": "N° MINFI / solde"
+        }
+      },
+      "localisationGeo": {
+        "title": "Localisation géographique",
+        "fields": { "regionResidence": "Région de résidence", "quartierDomicile": "Quartier de domicile" }
+      },
+      "statutFosa": {
+        "title": "Statut fonctionnel & FOSA",
+        "fields": {
+          "statut": "Statut",
+          "dateEffet": "Date d'effet",
+          "fosaNom": "FOSA — Nom",
+          "fosaCode": "FOSA — Code MFL",
+          "fosaNiveau": "FOSA — Niveau",
+          "fosaStatut": "FOSA — Statut"
+        }
+      },
+      "backgroundPro": {
+        "title": "Background professionnel",
+        "fields": {
+          "niveauEducation": "Niveau d'éducation",
+          "professionPrincipale": "Profession principale",
+          "lieuTravailPrincipal": "Lieu de travail principal",
+          "langueLocalePrincipale": "Langue locale principale"
+        },
+        "competencesInformatiquesLabel": "Compétences informatiques"
+      },
+      "categoriesAscp": {
+        "title": "Catégories ASCp",
+        "columns": { "categorie": "Catégorie", "debut": "Début", "fin": "Fin" },
+        "enCours": "En cours",
+        "empty": "Aucune catégorie enregistrée"
+      },
+      "formationParcours": {
+        "title": "Parcours de formation",
+        "anneeEnrolement": "Année d'enrôlement",
+        "columns": { "module": "Module", "categorie": "Catégorie", "anneeValidation": "Année validation", "statut": "Statut" },
+        "emptyModules": "Aucun module validé",
+        "emptyParcours": "Parcours de formation non renseigné"
+      },
+      "activitesMenees": {
+        "title": "Activités menées",
+        "columns": { "type": "Type", "libelle": "Libellé", "periode": "Période" },
+        "empty": "Aucune activité enregistrée"
+      },
+      "supervisions": {
+        "title": "Supervisions",
+        "columns": { "frequence": "Fréquence", "entite": "Entité superviseuse", "profil": "Profil superviseur", "derniereSupervision": "Dernière supervision" },
+        "empty": "Aucune supervision enregistrée"
+      },
+      "financement": {
+        "title": "Financement & Contrats",
+        "columns": {
+          "motivation": "Motivation financière",
+          "montant": "Montant mensuel",
+          "contractualise": "Contractualisé",
+          "organisation": "Organisation",
+          "typeContrat": "Type contrat",
+          "debut": "Début prise en charge",
+          "fin": "Fin contrat"
+        },
+        "oui": "Oui",
+        "non": "Non",
+        "enCours": "En cours",
+        "empty": "Aucun contrat enregistré"
+      },
+      "difficultes": {
+        "title": "Difficultés rencontrées",
+        "empty": "Aucune difficulté enregistrée"
+      }
+    }
+  },
+
+  "list": {
+    "title": "Registre ASCp",
+    "subtitle": "{{count}} agents enregistrés",
+    "newButton": "Nouvel ASCp",
+    "search": { "placeholder": "Rechercher nom, code ASCp…" },
+    "filters": { "region": "Région", "sexe": "Sexe", "statut": "Statut" },
+    "columns": {
+      "code": "Code ASCp",
+      "fullName": "Nom complet",
+      "region": "Région",
+      "sexe": "Sexe",
+      "statut": "Statut",
+      "fiche": "Fiche",
+      "actions": "Actions"
+    },
+    "recordTag": { "validated": "✓ Validée", "draft": "Brouillon" },
+    "actionsTooltip": { "view": "Voir la fiche", "edit": "Modifier" },
+    "export": {
+      "title": "Registre ASCp",
+      "columns": {
+        "code": "Code ASCp",
+        "fullName": "Nom complet",
+        "telephone": "Téléphone",
+        "region": "Région",
+        "sexe": "Sexe",
+        "statut": "Statut",
+        "ficheValidee": "Fiche validée",
+        "oui": "Oui",
+        "non": "Non"
+      },
+      "filters": {
+        "search": { "label": "Recherche", "placeholder": "Nom, code ASCp…" },
+        "region": { "label": "Région" },
+        "sexe": { "label": "Sexe", "male": "♂ Masculin", "female": "♀ Féminin" },
+        "statut": { "label": "Statut", "actif": "Actif", "inactif": "Inactif", "decede": "Décédé" }
+      }
+    }
+  }
+}

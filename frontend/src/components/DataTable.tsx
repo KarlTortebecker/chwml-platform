@@ -2,6 +2,7 @@ import { Table, Button, Typography } from 'antd';
 import { DownloadOutlined } from '@ant-design/icons';
 import type { TableProps, TablePaginationConfig } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
+import { useTranslation } from 'react-i18next';
 
 export interface ExportColumn<T> {
   label: string;
@@ -32,12 +33,13 @@ export function DataTable<T extends object>({
   onRow,
   rowClassName,
 }: DataTableProps<T>) {
+  const { t } = useTranslation('common');
   return (
     <div>
       {onExportClick && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
           <Button icon={<DownloadOutlined />} size="small" onClick={onExportClick}>
-            <Typography.Text style={{ fontSize: 13 }}>Exporter</Typography.Text>
+            <Typography.Text style={{ fontSize: 13 }}>{t('actions.export')}</Typography.Text>
           </Button>
         </div>
       )}
@@ -54,7 +56,7 @@ export function DataTable<T extends object>({
                 showSizeChanger: true,
                 pageSizeOptions: ['10', '20', '50', '100'],
                 showTotal: (total, range) =>
-                  `${range[0]}–${range[1]} sur ${total}`,
+                  t('table.total', { from: range[0], to: range[1], total }),
                 pageSize: 20,
                 ...pagination,
               }

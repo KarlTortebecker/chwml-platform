@@ -1,0 +1,129 @@
+{
+  "page": {
+    "title": "User management",
+    "subtitle": "Accounts, roles and platform access",
+    "newUser": "New user"
+  },
+  "errors": {
+    "load": "Unable to load users"
+  },
+  "export": {
+    "columns": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "roles": "Role(s)",
+      "status": "Status",
+      "createdAt": "Created on"
+    },
+    "fileName": "users",
+    "printTitle": "User management",
+    "printSubtitle": "Accounts and roles",
+    "modalTitle": "Export users",
+    "downloadExcel": "Download Excel",
+    "printPdf": "Print / PDF",
+    "cancel": "Cancel",
+    "count_one": "{{count}} user will be exported.",
+    "count_other": "{{count}} users will be exported.",
+    "excelOption": "Excel (.xlsx)",
+    "excelDesc": "— ideal for analysis",
+    "printOption": "Print / PDF",
+    "printDesc": "— A4 layout"
+  },
+  "table": {
+    "user": "User",
+    "roles": "Role(s)",
+    "noRoles": "No role",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "createdAt": "Created on"
+  },
+  "tooltips": {
+    "editProfile": "Edit profile",
+    "manageRoles": "Manage roles",
+    "resetPassword": "Reset password",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "revoke": "Revoke"
+  },
+  "popconfirm": {
+    "deactivateTitle": "Deactivate {{name}}?",
+    "deactivateDesc": "The account will no longer be able to sign in.",
+    "deactivateOk": "Deactivate",
+    "reactivateTitle": "Reactivate {{name}}?",
+    "reactivateOk": "Reactivate",
+    "cancel": "Cancel",
+    "revokeTitle": "Revoke this role?",
+    "revokeDesc": "The corresponding access will be removed immediately.",
+    "revokeOk": "Revoke"
+  },
+  "messages": {
+    "createSuccess": "User created successfully",
+    "updateSuccess": "Profile updated",
+    "resetSuccess": "Password reset",
+    "roleAssigned": "Role assigned",
+    "roleRevoked": "Role revoked",
+    "revokeError": "Error revoking role",
+    "deactivateSuccess": "Account deactivated",
+    "reactivateSuccess": "Account reactivated"
+  },
+  "form": {
+    "required": "Required",
+    "firstName": "First name",
+    "firstNamePlaceholder": "e.g. Karlin",
+    "lastName": "Last name",
+    "lastNamePlaceholder": "e.g. TCHOUMI",
+    "email": "Email address",
+    "emailInvalid": "Invalid email",
+    "emailPlaceholder": "firstname.lastname@organization.cm",
+    "minPassword": "Minimum 8 characters"
+  },
+  "modals": {
+    "create": {
+      "title": "New user",
+      "sectionIdentity": "Identity",
+      "sectionAccess": "Access",
+      "passwordLabel": "Temporary password",
+      "passwordPlaceholder": "8 characters minimum",
+      "roleLabel": "Initial role",
+      "rolePlaceholder": "No role — assign after creation",
+      "okText": "Create account"
+    },
+    "edit": {
+      "titlePrefix": "Edit",
+      "okText": "Save"
+    },
+    "reset": {
+      "title": "Reset password",
+      "alertPrefix": "The new password will take effect immediately for",
+      "alertSuffix": "Share it securely.",
+      "newPasswordLabel": "New password",
+      "newPasswordPlaceholder": "8 characters minimum",
+      "confirmLabel": "Confirm password",
+      "confirmPlaceholder": "Repeat the password",
+      "mismatch": "Passwords do not match",
+      "okText": "Reset"
+    }
+  },
+  "drawer": {
+    "title": "Role management",
+    "accountActive": "Active account",
+    "accountInactive": "Inactive account",
+    "activeAssignments": "Active assignments",
+    "noRoleAssigned": "No role assigned",
+    "addAssignment": "Add an assignment",
+    "roleLabel": "Role",
+    "roleRequired": "Select a role",
+    "rolePlaceholder": "Choose a role to assign",
+    "assignButton": "Assign role"
+  },
+  "roleLabels": {
+    "ADMIN_NATIONAL": "National administrator",
+    "POINT_FOCAL_REGIONAL": "Regional focal point",
+    "EQUIPE_CADRE_DISTRICT": "District management team",
+    "RESPONSABLE_FOSA": "Health facility manager",
+    "PARTENAIRE_TECHNIQUE": "Technical partner",
+    "UNITE_SIS_AUDIT": "HIS / Audit unit"
+  }
+}

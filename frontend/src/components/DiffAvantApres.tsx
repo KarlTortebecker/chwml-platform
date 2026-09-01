@@ -1,6 +1,8 @@
 import { Empty, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
+import i18n from '../i18n';
 
 const { Text } = Typography;
 
@@ -9,57 +11,19 @@ const { Text } = Typography;
  * demandes de modification portent des noms de colonnes ; les afficher bruts
  * rendrait l'examen illisible (§10 « Workflow » : fournir les informations
  * nécessaires à l'examen de la demande).
+ *
+ * `libelleChamp` et `formaterValeur` sont des fonctions pures (appelées
+ * depuis des `render` de colonnes, hors d'un composant) : elles passent par
+ * l'instance i18next directement plutôt que par le hook `useTranslation`.
  */
-const LIBELLES_CHAMPS: Record<string, string> = {
-  nomComplet: 'Nom complet',
-  prenom: 'Prénom usuel',
-  petitNomLocal: 'Petit nom local',
-  sexe: 'Sexe',
-  dateNaissance: 'Date de naissance',
-  villeNaissance: 'Ville de naissance',
-  regionNaissance: 'Région de naissance',
-  nomMere: 'Nom de la mère',
-  regionOrigineDuPere: "Région d'origine du père",
-  statutMatrimonial: 'Statut matrimonial',
-  nombreEnfants: "Nombre d'enfants",
-  conditionPhysique: 'Condition physique',
-  telephone: 'Téléphone principal',
-  telephoneSecondaire: 'Téléphone secondaire',
-  email: 'Email',
-  numeroCNI: 'Numéro CNI',
-  dateDelivranceCNI: 'Date de délivrance CNI',
-  numeroMinfi: 'Numéro MINFI',
-  photoUrl: 'Photo',
-  codeAscp: 'Code ASCp',
-  statutFonctionnel: 'Statut fonctionnel',
-  dateEffetStatut: "Date d'effet du statut",
-  valide: 'Fiche validée',
-  besoinRenforcement: 'Besoin en renforcement de capacités',
-  structureRattachementActuelleId: 'FOSA de rattachement',
-  adresse: 'Adresse',
-  'adresse.region': 'Région de résidence',
-  'adresse.quartierDomicile': 'Quartier de domicile',
-  'adresse.quartierId': 'Quartier (référentiel)',
-  backgroundProfessionnel: 'Background professionnel',
-  nom: 'Nom',
-  type: 'Type',
-  codeSource: 'Code source',
-  parentId: 'Parent',
-  validiteDebut: 'Début de validité',
-  validiteFin: 'Fin de validité',
-  createdAt: 'Créé le',
-  updatedAt: 'Modifié le',
-};
-
-/** Repli : `dateEffetStatut` → « Date effet statut ». */
 function libelleChamp(champ: string): string {
-  if (LIBELLES_CHAMPS[champ]) return LIBELLES_CHAMPS[champ];
-  const lisible = champ
+  const repli = champ
     .replace(/([A-Z])/g, ' $1')
     .replace(/[._]/g, ' ')
     .trim()
     .toLowerCase();
-  return lisible.charAt(0).toUpperCase() + lisible.slice(1);
+  const repliCapitalise = repli.charAt(0).toUpperCase() + repli.slice(1);
+  return i18n.t(`audit:fields.${champ}`, repliCapitalise);
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T.*)?$/;
@@ -70,7 +34,11 @@ export function formaterValeur(valeur: unknown): React.ReactNode {
     return <Text type="secondary">—</Text>;
   }
   if (typeof valeur === 'boolean') {
-    return <Tag color={valeur ? 'green' : 'default'}>{valeur ? 'Oui' : 'Non'}</Tag>;
+    return (
+      <Tag color={valeur ? 'green' : 'default'}>
+        {valeur ? i18n.t('common:actions.yes') : i18n.t('common:actions.no')}
+      </Tag>
+    );
   }
   if (typeof valeur === 'number') return String(valeur);
   if (typeof valeur === 'string') {
@@ -83,7 +51,7 @@ export function formaterValeur(valeur: unknown): React.ReactNode {
     return valeur;
   }
   if (Array.isArray(valeur)) {
-    if (valeur.length === 0) return <Text type="secondary">— (liste vide)</Text>;
+    if (valeur.length === 0) return <Text type="secondary">{i18n.t('audit:diff.emptyList')}</Text>;
     return (
       <span>
         {valeur.map((v, i) => (
@@ -164,17 +132,19 @@ export function DiffAvantApres({
   apres,
   champs,
   masquerAvant = false,
-  vide = 'Aucune différence enregistrée',
+  vide,
 }: Props) {
+  const { t } = useTranslation('audit');
   const lignes = construireDiff(avant, apres, champs);
+  const videAffiche = vide ?? t('diff.emptyDefault');
 
   if (lignes.length === 0) {
-    return <Empty description={vide} image={Empty.PRESENTED_IMAGE_SIMPLE} />;
+    return <Empty description={videAffiche} image={Empty.PRESENTED_IMAGE_SIMPLE} />;
   }
 
   const colonnes: ColumnsType<LigneDiff> = [
     {
-      title: 'Champ',
+      title: t('diff.field'),
       dataIndex: 'champ',
       width: 200,
       render: (v: string) => <Text strong style={{ fontSize: 13 }}>{libelleChamp(v)}</Text>,
@@ -183,7 +153,7 @@ export function DiffAvantApres({
       ? []
       : [
           {
-            title: 'Valeur avant',
+            title: t('diff.before'),
             dataIndex: 'avant',
             render: (v: unknown) => (
               <span style={{ fontSize: 13, color: '#991b1b' }}>{formaterValeur(v)}</span>
@@ -191,7 +161,7 @@ export function DiffAvantApres({
           } as ColumnsType<LigneDiff>[number],
         ]),
     {
-      title: masquerAvant ? 'Valeur' : 'Valeur après',
+      title: masquerAvant ? t('diff.value') : t('diff.after'),
       dataIndex: 'apres',
       render: (v: unknown) => (
         <span style={{ fontSize: 13, color: '#065f46' }}>{formaterValeur(v)}</span>

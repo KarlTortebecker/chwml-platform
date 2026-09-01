@@ -1,0 +1,25 @@
+{
+  "title": "Vue d'ensemble",
+  "kpi": {
+    "total": "Total ASCp",
+    "active": "ASCp Actifs",
+    "inactive": "Inactifs / Suspendus",
+    "regions": "Régions couvertes"
+  },
+  "charts": {
+    "byRegion": "Répartition par région",
+    "tooltipTotal": "Total",
+    "activationRate": "Taux d'activation",
+    "active": "Actifs",
+    "inactive": "Inactifs"
+  },
+  "table": {
+    "title": "Derniers ASCp enregistrés",
+    "code": "Code ASCp",
+    "fullName": "Nom complet",
+    "status": "Statut",
+    "record": "Fiche",
+    "validated": "Validée",
+    "draft": "Brouillon"
+  }
+}

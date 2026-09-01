@@ -5,6 +5,7 @@ import {
 } from 'antd';
 import { SearchOutlined, PlusOutlined, EyeOutlined, EditOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import { useTranslation } from 'react-i18next';
 import { useAgentsStore, type Ascp } from '../store/agents.store';
 import { useAuthStore } from '../store/auth.store';
 import { DataTable, type ExportColumn } from '../components/DataTable';
@@ -13,62 +14,60 @@ import { ExportModal, type ExportFilterField } from '../components/ExportModal';
 const { useBreakpoint } = Grid;
 const { Title } = Typography;
 
-const REGIONS = [
-  'Adamaoua', 'Centre', 'Est', 'Extrême-Nord', 'Littoral',
-  'Nord', 'Nord-Ouest', 'Ouest', 'Sud', 'Sud-Ouest',
-];
-
-const EXPORT_COLUMNS: ExportColumn<Ascp>[] = [
-  { label: 'Code ASCp',   value: (r) => r.codeAscp ?? '' },
-  { label: 'Nom complet', value: (r) => r.nomComplet },
-  { label: 'Téléphone',   value: (r) => (r.telephone as string) ?? '' },
-  { label: 'Région',      value: (r) => (r.adresse as { region?: string } | undefined)?.region ?? '' },
-  { label: 'Sexe',        value: (r) => (r.sexe as string) ?? '' },
-  { label: 'Statut',      value: (r) => r.statutFonctionnel },
-  { label: 'Fiche validée', value: (r) => r.valide ? 'Oui' : 'Non' },
-];
-
-const EXPORT_FILTER_FIELDS: ExportFilterField[] = [
-  {
-    key: 'search',
-    label: 'Recherche',
-    type: 'text',
-    placeholder: 'Nom, code ASCp…',
-  },
-  {
-    key: 'region',
-    label: 'Région',
-    type: 'select',
-    options: REGIONS.map((r) => ({ value: r, label: r })),
-  },
-  {
-    key: 'sexe',
-    label: 'Sexe',
-    type: 'select',
-    options: [
-      { value: 'MASCULIN', label: '♂ Masculin' },
-      { value: 'FEMININ', label: '♀ Féminin' },
-    ],
-  },
-  {
-    key: 'statut',
-    label: 'Statut',
-    type: 'select',
-    options: [
-      { value: 'ACTIF', label: 'Actif' },
-      { value: 'INACTIF', label: 'Inactif' },
-      { value: 'DECEDE', label: 'Décédé' },
-    ],
-  },
-];
-
 export function AgentsListPage() {
   const navigate  = useNavigate();
+  const { t }     = useTranslation('ascp');
   const { page, isLoading, fetchAgents } = useAgentsStore();
   const { hasRole } = useAuthStore();
   const canEdit = hasRole('ADMIN_NATIONAL') || hasRole('EQUIPE_CADRE_DISTRICT') || hasRole('ADMIN') || hasRole('AGENT_SAISIE');
   const screens   = useBreakpoint();
   const isMobile  = !screens.md;
+
+  const REGIONS = t('regions', { returnObjects: true }) as string[];
+
+  const EXPORT_COLUMNS: ExportColumn<Ascp>[] = [
+    { label: t('list.export.columns.code'),   value: (r) => r.codeAscp ?? '' },
+    { label: t('list.export.columns.fullName'), value: (r) => r.nomComplet },
+    { label: t('list.export.columns.telephone'),   value: (r) => (r.telephone as string) ?? '' },
+    { label: t('list.export.columns.region'),      value: (r) => (r.adresse as { region?: string } | undefined)?.region ?? '' },
+    { label: t('list.export.columns.sexe'),        value: (r) => (r.sexe as string) ?? '' },
+    { label: t('list.export.columns.statut'),      value: (r) => r.statutFonctionnel },
+    { label: t('list.export.columns.ficheValidee'), value: (r) => r.valide ? t('list.export.columns.oui') : t('list.export.columns.non') },
+  ];
+
+  const EXPORT_FILTER_FIELDS: ExportFilterField[] = [
+    {
+      key: 'search',
+      label: t('list.export.filters.search.label'),
+      type: 'text',
+      placeholder: t('list.export.filters.search.placeholder'),
+    },
+    {
+      key: 'region',
+      label: t('list.export.filters.region.label'),
+      type: 'select',
+      options: REGIONS.map((r) => ({ value: r, label: r })),
+    },
+    {
+      key: 'sexe',
+      label: t('list.export.filters.sexe.label'),
+      type: 'select',
+      options: [
+        { value: 'MASCULIN', label: t('list.export.filters.sexe.male') },
+        { value: 'FEMININ', label: t('list.export.filters.sexe.female') },
+      ],
+    },
+    {
+      key: 'statut',
+      label: t('list.export.filters.statut.label'),
+      type: 'select',
+      options: [
+        { value: 'ACTIF', label: t('list.export.filters.statut.actif') },
+        { value: 'INACTIF', label: t('list.export.filters.statut.inactif') },
+        { value: 'DECEDE', label: t('list.export.filters.statut.decede') },
+      ],
+    },
+  ];
 
   const [filters, setFilters]         = useState<Record<string, string>>({});
   const [searchText, setSearchText]   = useState('');
@@ -103,7 +102,7 @@ export function AgentsListPage() {
 
   const columns: ColumnsType<Ascp> = [
     {
-      title: 'Code ASCp',
+      title: t('list.columns.code'),
       dataIndex: 'codeAscp',
       width: 150,
       render: (v) => v
@@ -111,7 +110,7 @@ export function AgentsListPage() {
         : <span style={{ color: '#d1d5db' }}>—</span>,
     },
     {
-      title: 'Nom complet',
+      title: t('list.columns.fullName'),
       render: (_, r) => (
         <div>
           <div style={{ fontWeight: 600, color: '#111827' }}>{r.nomComplet ?? r.prenom}</div>
@@ -122,7 +121,7 @@ export function AgentsListPage() {
       ),
     },
     {
-      title: 'Région',
+      title: t('list.columns.region'),
       key: 'region',
       width: 130,
       render: (_, r) => {
@@ -133,7 +132,7 @@ export function AgentsListPage() {
       },
     },
     {
-      title: 'Sexe',
+      title: t('list.columns.sexe'),
       dataIndex: 'sexe',
       width: 90,
       render: (v) => v
@@ -141,7 +140,7 @@ export function AgentsListPage() {
         : <span style={{ color: '#d1d5db' }}>—</span>,
     },
     {
-      title: 'Statut',
+      title: t('list.columns.statut'),
       dataIndex: 'statutFonctionnel',
       width: 100,
       render: (v) => (
@@ -154,28 +153,28 @@ export function AgentsListPage() {
       ),
     },
     {
-      title: 'Fiche',
+      title: t('list.columns.fiche'),
       dataIndex: 'valide',
       width: 90,
       render: (v) => (
         <Tag color={v ? 'green' : 'default'} style={{ borderRadius: 20 }}>
-          {v ? '✓ Validée' : 'Brouillon'}
+          {v ? t('list.recordTag.validated') : t('list.recordTag.draft')}
         </Tag>
       ),
     },
     {
-      title: 'Actions',
+      title: t('list.columns.actions'),
       width: 80,
       render: (_, r) => (
         <Space size={4}>
-          <Tooltip title="Voir la fiche">
+          <Tooltip title={t('list.actionsTooltip.view')}>
             <Button
               size="small" type="text" icon={<EyeOutlined />}
               onClick={(e) => { e.stopPropagation(); navigate(`/agents/${r.id}`); }}
             />
           </Tooltip>
           {canEdit && (
-            <Tooltip title="Modifier">
+            <Tooltip title={t('list.actionsTooltip.edit')}>
               <Button
                 size="small" type="text" icon={<EditOutlined />}
                 onClick={(e) => { e.stopPropagation(); navigate(`/agents/${r.id}/edit`); }}
@@ -195,10 +194,10 @@ export function AgentsListPage() {
       }}>
         <div>
           <Title level={isMobile ? 4 : 3} style={{ margin: 0, color: '#111827' }}>
-            Registre ASCp
+            {t('list.title')}
           </Title>
           <span style={{ color: '#6b7280', fontSize: 13 }}>
-            {page?.total?.toLocaleString('fr-FR') ?? '—'} agents enregistrés
+            {t('list.subtitle', { count: page?.total?.toLocaleString('fr-FR') ?? '—' })}
           </span>
         </div>
         {canEdit && (
@@ -207,7 +206,7 @@ export function AgentsListPage() {
             onClick={() => navigate('/agents/new')}
             style={{ background: '#0d4f3c', borderColor: '#0d4f3c', borderRadius: 8, flexShrink: 0 }}
           >
-            {isMobile ? null : 'Nouvel ASCp'}
+            {isMobile ? null : t('list.newButton')}
           </Button>
         )}
       </div>
@@ -216,7 +215,7 @@ export function AgentsListPage() {
         <Row gutter={[10, 10]}>
           <Col xs={24} sm={8} lg={6}>
             <Input
-              placeholder="Rechercher nom, code ASCp…"
+              placeholder={t('list.search.placeholder')}
               prefix={<SearchOutlined style={{ color: '#9ca3af' }} />}
               allowClear
               style={{ borderRadius: 8 }}
@@ -226,28 +225,28 @@ export function AgentsListPage() {
           </Col>
           <Col xs={12} sm={6} lg={4}>
             <Select
-              placeholder="Région" allowClear style={{ width: '100%' }}
+              placeholder={t('list.filters.region')} allowClear style={{ width: '100%' }}
               options={REGIONS.map((r) => ({ value: r, label: r }))}
               onChange={(v) => applyFilters({ region: v ?? '' })}
             />
           </Col>
           <Col xs={12} sm={6} lg={4}>
             <Select
-              placeholder="Sexe" allowClear style={{ width: '100%' }}
+              placeholder={t('list.filters.sexe')} allowClear style={{ width: '100%' }}
               options={[
-                { value: 'MASCULIN', label: '♂ Masculin' },
-                { value: 'FEMININ', label: '♀ Féminin' },
+                { value: 'MASCULIN', label: t('list.export.filters.sexe.male') },
+                { value: 'FEMININ', label: t('list.export.filters.sexe.female') },
               ]}
               onChange={(v) => applyFilters({ sexe: v ?? '' })}
             />
           </Col>
           <Col xs={12} sm={6} lg={4}>
             <Select
-              placeholder="Statut" allowClear style={{ width: '100%' }}
+              placeholder={t('list.filters.statut')} allowClear style={{ width: '100%' }}
               options={[
-                { value: 'ACTIF', label: 'Actif' },
-                { value: 'INACTIF', label: 'Inactif' },
-                { value: 'DECEDE', label: 'Décédé' },
+                { value: 'ACTIF', label: t('list.export.filters.statut.actif') },
+                { value: 'INACTIF', label: t('list.export.filters.statut.inactif') },
+                { value: 'DECEDE', label: t('list.export.filters.statut.decede') },
               ]}
               onChange={(v) => applyFilters({ statut: v ?? '' })}
             />
@@ -278,7 +277,7 @@ export function AgentsListPage() {
       <ExportModal<Ascp>
         open={exportOpen}
         onClose={() => setExportOpen(false)}
-        title="Registre ASCp"
+        title={t('list.export.title')}
         filename="registre-ascp"
         endpoint="/ascp"
         exportColumns={EXPORT_COLUMNS}

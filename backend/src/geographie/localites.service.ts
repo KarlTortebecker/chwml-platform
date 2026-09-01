@@ -11,6 +11,7 @@ import {
   Repository,
   SelectQueryBuilder,
 } from 'typeorm';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 import { randomUUID } from 'crypto';
 import { Localite, TypeLocalite } from './entities/localite.entity';
 import { CreateLocaliteDto, PointGeoDto } from './dto/create-localite.dto';
@@ -43,6 +44,7 @@ export class LocalitesService {
     private readonly repo: Repository<Localite>,
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    private readonly i18n: I18nService,
   ) {}
 
   // ── Lecture ───────────────────────────────────────────────────────────────
@@ -88,7 +90,12 @@ export class LocalitesService {
       where: { id },
       relations: ['parent'],
     });
-    if (!localite) throw new NotFoundException('Localité introuvable');
+    if (!localite) {
+      const lang = I18nContext.current()?.lang;
+      throw new NotFoundException(
+        this.i18n.t('geographie.localiteIntrouvable', { lang }),
+      );
+    }
     return localite;
   }
 
@@ -114,11 +121,15 @@ export class LocalitesService {
     parentId: string | null | undefined,
   ): Promise<Localite | null> {
     const typeAttendu = typeParentAttendu(type);
+    const lang = I18nContext.current()?.lang;
 
     if (!parentId) {
       if (typeAttendu) {
         throw new BadRequestException(
-          `Une localité de type ${type} doit être rattachée à un parent de type ${typeAttendu}`,
+          this.i18n.t('geographie.parentTypeRequis', {
+            lang,
+            args: { type, typeAttendu },
+          }),
         );
       }
       return null;
@@ -126,15 +137,21 @@ export class LocalitesService {
 
     if (!typeAttendu) {
       throw new BadRequestException(
-        'Une REGION est un nœud racine : elle ne peut pas avoir de parent',
+        this.i18n.t('geographie.regionSansParent', { lang }),
       );
     }
 
     const parent = await manager.findOne(Localite, { where: { id: parentId } });
-    if (!parent) throw new BadRequestException('Localité parente introuvable');
+    if (!parent)
+      throw new BadRequestException(
+        this.i18n.t('geographie.localiteParenteIntrouvable', { lang }),
+      );
     if (parent.type !== typeAttendu) {
       throw new BadRequestException(
-        `Incohérence hiérarchique : le parent d'une localité de type ${type} doit être de type ${typeAttendu} (parent fourni : ${parent.type})`,
+        this.i18n.t('geographie.incoherenceHierarchique', {
+          lang,
+          args: { type, typeAttendu, parentType: parent.type },
+        }),
       );
     }
     return parent;
@@ -154,13 +171,17 @@ export class LocalitesService {
 
   async create(dto: CreateLocaliteDto): Promise<Localite> {
     return this.dataSource.transaction(async (manager) => {
+      const lang = I18nContext.current()?.lang;
       if (dto.codeSource) {
         const doublon = await manager.findOne(Localite, {
           where: { codeSource: dto.codeSource },
         });
         if (doublon) {
           throw new ConflictException(
-            `Une localité porte déjà le code source "${dto.codeSource}"`,
+            this.i18n.t('geographie.codeSourceDejaUtilise', {
+              lang,
+              args: { codeSource: dto.codeSource },
+            }),
           );
         }
       }
@@ -190,8 +211,12 @@ export class LocalitesService {
 
   async update(id: string, dto: UpdateLocaliteDto): Promise<Localite> {
     return this.dataSource.transaction(async (manager) => {
+      const lang = I18nContext.current()?.lang;
       const localite = await manager.findOne(Localite, { where: { id } });
-      if (!localite) throw new NotFoundException('Localité introuvable');
+      if (!localite)
+        throw new NotFoundException(
+          this.i18n.t('geographie.localiteIntrouvable', { lang }),
+        );
 
       if (dto.codeSource && dto.codeSource !== localite.codeSource) {
         const doublon = await manager.findOne(Localite, {
@@ -199,7 +224,10 @@ export class LocalitesService {
         });
         if (doublon && doublon.id !== id) {
           throw new ConflictException(
-            `Une localité porte déjà le code source "${dto.codeSource}"`,
+            this.i18n.t('geographie.codeSourceDejaUtilise', {
+              lang,
+              args: { codeSource: dto.codeSource },
+            }),
           );
         }
       }
@@ -213,7 +241,7 @@ export class LocalitesService {
         const parentId = changeParent ? dto.parentId : localite.parentId;
         if (parentId === id) {
           throw new BadRequestException(
-            'Une localité ne peut pas être son propre parent',
+            this.i18n.t('geographie.parentSoiMeme', { lang }),
           );
         }
         const parent = await this.resoudreParent(manager, typeCible, parentId);
@@ -226,7 +254,7 @@ export class LocalitesService {
           )
         ) {
           throw new BadRequestException(
-            'Rattachement impossible : le parent visé est un descendant de cette localité',
+            this.i18n.t('geographie.rattachementDescendant', { lang }),
           );
         }
         const ancienChemin = localite.cheminHierarchique;
@@ -263,8 +291,12 @@ export class LocalitesService {
    * est versionnée et référencée par les fiches ASCp existantes.
    */
   async desactiver(id: string, dto: DesactiverLocaliteDto): Promise<Localite> {
+    const lang = I18nContext.current()?.lang;
     const localite = await this.repo.findOne({ where: { id } });
-    if (!localite) throw new NotFoundException('Localité introuvable');
+    if (!localite)
+      throw new NotFoundException(
+        this.i18n.t('geographie.localiteIntrouvable', { lang }),
+      );
 
     const date = dto.validiteFin ?? AUJOURDHUI();
 
@@ -276,7 +308,10 @@ export class LocalitesService {
 
     if (enfantsActifs > 0) {
       throw new ConflictException(
-        `Désactivation impossible : ${enfantsActifs} localité(s) enfant(s) encore active(s). Désactivez d'abord les niveaux inférieurs.`,
+        this.i18n.t('geographie.desactivationEnfantsActifs', {
+          lang,
+          args: { enfantsActifs },
+        }),
       );
     }
 
@@ -296,9 +331,10 @@ export class LocalitesService {
     contenu: Buffer,
     mode: ModeImport = ModeImport.UPSERT,
   ): Promise<RapportImport> {
+    const lang = I18nContext.current()?.lang;
     const lignes = lireCsv(contenu.toString('utf8'));
     if (lignes.length === 0) {
-      throw new BadRequestException('Fichier CSV vide');
+      throw new BadRequestException(this.i18n.t('geographie.csvVide', { lang }));
     }
 
     const entete = lignes[0].map((c) => c.trim());
@@ -307,7 +343,13 @@ export class LocalitesService {
     );
     if (manquantes.length > 0) {
       throw new BadRequestException(
-        `Colonnes manquantes dans le CSV : ${manquantes.join(', ')}. Attendu : ${COLONNES_IMPORT.join(',')}`,
+        this.i18n.t('geographie.csvColonnesManquantes', {
+          lang,
+          args: {
+            manquantes: manquantes.join(', '),
+            attendu: COLONNES_IMPORT.join(','),
+          },
+        }),
       );
     }
     const indexDe = (colonne: string) => entete.indexOf(colonne);

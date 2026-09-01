@@ -1,0 +1,16 @@
+{
+  "attributObligatoireVide": "Attribute \"{attribut}\" cannot be cleared (required field)",
+  "valeurBooleenneInvalide": "Invalid boolean value for \"{attribut}\": {valeur}",
+  "valeurNumeriqueInvalide": "Invalid numeric value for \"{attribut}\": {valeur}",
+  "attributInconnu": "Unknown attribute for {entiteType}: \"{attribut}\"",
+  "attributNonScalaire": "Attribute \"{attribut}\" is not scalar: it is not handled by the modification-request workflow",
+  "raisonGouvernanceFiche": "it falls under record governance (validation, national identifier, traceability)",
+  "raisonNonModifiable": "it has been declared non-modifiable in the governance settings",
+  "attributNonModifiable": "Attribute \"{attribut}\" cannot be the subject of a modification request: {raison}",
+  "entiteIntrouvable": "{entiteType} not found: {entiteId}",
+  "demandeIntrouvable": "Request not found",
+  "modificationReserveeAuteur": "Only the request's author can modify it",
+  "demandeDejaExamineeModif": "Request already reviewed (status {statut}): it can no longer be modified",
+  "demandeDejaExaminee": "Request already reviewed (status {statut})",
+  "attributVerrouille": "Attribute \"{attribut}\" falls under record governance (validation, national identifier, traceability): its mode is locked and cannot be configured."
+}

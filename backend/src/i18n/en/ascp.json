@@ -1,0 +1,10 @@
+{
+  "photoManquante": "No file was received",
+  "introuvable": "ASCp not found",
+  "cniDejaEnregistre": "This national ID number is already registered to another ASCp",
+  "collectionsNonSupportees": "Validated record: the modification request workflow only handles scalar attributes. Collections not supported in this request: {collections}.",
+  "geometriesNonSupportees": "Validated record: GPS coordinates are not scalar attributes and cannot go through the modification request workflow.",
+  "attributInconnu": "Unknown attribute on an ASCp record: {chemin}",
+  "attributMultiValue": "Validated record: attribute \"{chemin}\" is multi-valued and is not handled by the modification request workflow.",
+  "referenceInconnue": "Unknown {libelle}: {manquants}"
+}

@@ -92,33 +92,66 @@
 
 ---
 
+### S9 — Saisie complète multi-étapes ✅
+- Formulaire en 5 étapes (sections I–V du §9), **création et édition** : les sections IV et V n'étaient saisissables qu'à la création, une erreur de module ou de contrat restait donc définitive
+- `CreateAscpDto` / `UpdateAscpDto` couvrant les champs 34 (zone d'intervention), 48-49 (équipements et intrants, via le catalogue `Ressource` seedé aux listes exactes du CdC), 56-57 (besoins en renforcement, entité `BesoinRenforcement`)
+- Upload de photo ASCp, identifiant national généré dans la transaction de création
+- **Sécurité** : `PATCH /ascp/:id` était typé `Partial<CreateAscpDto>` — un type utilitaire TS n'étant pas une classe à l'exécution, la `ValidationPipe` globale ne s'appliquait pas et `valide` / `codeAscp` / `creeParId` étaient injectables. Corrigé par `UpdateAscpDto extends PartialType(...)`
+- `update()` : géométries PostGIS extraites comme en création, `valideParId` n'est plus écrasé par l'éditeur, collections liées réellement mises à jour
+
+### S10 — Workflow DemandeModification ✅
+- Service + contrôleur + DTOs : `POST/GET/PATCH /gouvernance/demandes`, `/en-attente/count`, `/approuver`, `/refuser`
+- Toute modification d'une fiche validée crée une demande **par attribut** (statut `SOUMISE`) au lieu de s'appliquer ; le PATCH répond `{ demandeCreee, demandes, nombreAttributs }`
+- Modification d'une demande possible tant qu'elle n'a pas été examinée ; `commentaireExamen` restitué au demandeur (obligatoire au refus)
+- Liste blanche d'attributs : `valide`, `codeAscp`, `id`, `creeParId`, `valideParId` et les horodatages ne peuvent pas faire l'objet d'une demande — sans quoi un porteur de `DEMANDE_CREATE` + `DEMANDE_REVIEW` validerait une fiche sans `ASCP_VALIDATE`
+- Frontend `/demandes` : liste filtrable, drawer d'examen avec diff avant/après, badge des demandes en attente
+- ⚠️ **Réserve** : l'approbation n'est pas encore bornée par périmètre géographique (dépend de `perimetreLocaliteId`) — un point focal régional peut approuver hors de sa région
+
+### S11 — Référentiel géographique ✅
+- CRUD `Localite` sur les 6 niveaux (région → département → district → arrondissement → aire de santé → quartier), cohérence hiérarchique contrôlée, `cheminHierarchique` propagé aux descendants
+- Désactivation par `validiteFin` plutôt que suppression physique (§10 « ajouter, modifier, désactiver »)
+- Import CSV idempotent par `codeSource`, modes `CREATION` / `MISE_A_JOUR` / `UPSERT`, rapport `{crees, misAJour, ignores, rejets}`, point de sauvegarde SQL par ligne pour qu'une ligne fautive n'annule pas l'import
+- Endpoints structures sanitaires (FOSA) + seed des 10 régions et 58 départements
+- Frontend `/admin/localites` ; le formulaire ASCp consomme la cascade à la place de la liste de régions codée en dur
+
+### S12 — Journal d'audit ✅
+- `GET /ascp/:id/historique` : `AscpAuditLog` était alimentée mais **aucun endpoint ne la lisait**
+- Actions `VALIDATION` / `REJET` / `CHANGEMENT_STATUT` distinctes de `MODIFICATION`, via surcharge d'action dans l'`AsyncLocalStorage` d'audit
+- Entités liées auditées (catégories, contrat, activités, dotations…), rattachées à l'ASCp via `entiteSource`
+- Fin du double journal à la création (`codeAscp` généré dans la transaction)
+- Frontend : onglet « Historique » sur la fiche + page `/audit` avec diff avant/après lisible
+- Menu latéral piloté par `GET /acces/menu` (dette S2 soldée) — le catalogue est volontairement plat, une entrée porteuse d'enfants deviendrait un sous-menu non cliquable
+
+---
+
 ## À faire — Backlog priorisé
 
-### S9 — Saisie complète multi-étapes
-- Formulaire création en 5 étapes (sections I–V du cahier des charges §9)
-- Enrichissement de `CreateAscpDto` avec tous les champs requis
-- Upload de photo ASCp (Multer déjà en dépendance backend)
+### S12.1 — Paramétrage du régime de gouvernance ✅
+- Entité `ParametreGouvernance` : `(entiteType, attribut) → DIRECT | APPROBATION | INTERDIT`, table d'exceptions (un attribut absent suit le régime par défaut `APPROBATION`)
+- `GouvernanceParametresService.modeDe()` avec cache mémoire invalidé à l'écriture ; consommé par `DemandesModificationService.resoudreColonne()` **et** `AscpService.update()` / `changerStatut()` — une seule règle pour tous les chemins
+- **Garde-fou** : `valide`, `codeAscp`, `id`, `creeParId`, `valideParId` et les horodatages sont verrouillés en dur. Le paramétrage ne peut que durcir la règle, jamais l'assouplir — sinon un administrateur passerait `valide` en `APPROBATION` et validerait des fiches sans `ASCP_VALIDATE`
+- `PATCH /ascp/:id/statut` ne contourne plus le workflow : il consulte le même paramètre que `PATCH /ascp/:id`
+- Un PATCH mixte applique immédiatement les attributs en `DIRECT` et soumet les autres ; la réponse porte `attributsAppliques` en plus de `demandes`
+- `GET/PUT/DELETE /gouvernance/parametres` sous `ROLE_MANAGE` + écran `/admin/gouvernance`
 
-### S10 — Workflow DemandeModification
-- Entité `DemandeModification` déjà définie (`gouvernance/entities/`)
-- Toute modification d'une fiche validée crée une demande (statut PENDING)
-- Approbation par POINT_FOCAL_REGIONAL ou EQUIPE_CADRE_DISTRICT selon le périmètre
-- Notifications in-app (badge)
+### S13 — Internationalisation (i18n) fr/en ✅
+- Frontend : `react-i18next` + `i18next-browser-languagedetector` (langue persistée dans `localStorage`, clé `chwml_lang`) ; locale AntD (`fr_FR`/`en_US`) commutée dynamiquement dans `App.tsx`
+- Ressources organisées par domaine (`common`, `layout`, `auth`, `dashboard`, `ascp`, `users`, `roles`, `demandes`, `gouvernance`, `localites`, `audit`) plutôt qu'un fichier unique — toutes les pages et composants partagés sont couverts
+- `LanguageSwitcher` dans le header (`AppLayout.tsx`) ; le libellé du menu (servi en français par `GET /acces/menu`) est traduit côté client par code de menu, avec repli sur le libellé serveur pour un code non encore traduit
+- Backend : `nestjs-i18n`, résolution de langue par `?lang=`, en-tête `X-Lang` (envoyé automatiquement par `lib/api.ts`), ou `Accept-Language`, repli français — voir `backend/src/i18n/`
+- Toutes les exceptions métier (`NotFoundException`/`BadRequestException`/`ConflictException`/`ForbiddenException`) des modules acces, users, ascp, geographie, gouvernance et auth localisées via `I18nService.t()`
+- Messages de validation `class-validator` localisés via `i18nValidationMessage()` sur l'essentiel des DTO (dictionnaire générique partagé `backend/src/i18n/*/validation.json`)
+- ⚠️ **Réserve** : la page de connexion (avant authentification) n'a pas de sélecteur de langue — seul le header de l'app authentifiée en a un, conformément au périmètre du sprint. Quelques décorateurs de validation sans clé générique correspondante (ex. `@ValidateNested`) gardent le message par défaut de `class-validator` (anglais)
 
-### S11 — Référentiel géographique (admin)
-- CRUD localités (`Localite` : région → district → aire de santé → FOSA)
-- Import CSV des localités officielles Cameroun
-- Utilisé dans : périmètre des rôles (perimetreLocaliteId reporté depuis S5.1), localisation ASCp, filtres
-
-### S12 — Journal d'audit
-- Entité `AscpAuditLog` déjà présente (`ascp/entities/`)
-- Backend : alimentation automatique sur CREATE / UPDATE / VALIDATE / REJECT
-- Frontend : onglet "Historique" sur la fiche détail + page admin `/audit`
-
-### S13 — Internationalisation (i18n) fr/en
-- Rendre la plateforme bilingue français/anglais
-- react-i18next côté frontend, messages d'erreur NestJS localisés
-- Switcher de langue dans le header
+### Reliquats S9–S12 (correctifs de suivi)
+- Périmètre géographique sur l'approbation des demandes (dépend de `perimetreLocaliteId`, S5.1)
+- Champ 61 (profil des superviseurs) présent dans le DTO mais absent du formulaire
+- Champs 19-20 (catégories d'ASC) encore limités à la création dans le formulaire
+- Champs 23-26 sélectionnés dans la cascade mais non persistés individuellement (récupérables via `cheminHierarchique`)
+- Champ 36 (profession) en texte libre au lieu de la nomenclature INS ; champ 39 (compétences informatiques) liste non conforme au CdC
+- Pas de réactivation d'une localité ou d'une structure désactivée par erreur
+- Migration de référence (baseline) manquante : la chaîne de migrations n'est pas rejouable sur une base vierge, prérequis à tout déploiement avec `synchronize=false`
+- `codeSource` (clé d'idempotence de l'import) sans contrainte d'unicité en base
 
 ### S14 — PWA offline (agents terrain)
 - Service Worker Workbox pour mise en cache des pages
@@ -131,17 +164,63 @@
 - Channel OpenHIM pour les systèmes DHIS2 / OpenMRS
 - Mapping DTO → FHIR R4 Practitioner
 
+### S16 — Intégration MFL & bootstrap du registre existant
+- Nettoyage / dédoublonnage du jeu de données existant (~31 887 agents) avant import
+- Import massif vers le registre ASCp (mapping champs sources → `CreateAscpDto` / entité `ASCp`)
+- Synchronisation avec le Master Facility List (référentiel FOSA officiel MINSANTE) pour le rattachement géographique
+- Dépend du référentiel géographique (S11)
+- Rapport de migration (comptage, rejets, anomalies)
+
+### S17 — Tableaux de bord analytiques (dashboards de pilotage)
+- Vues agrégées par région / district / catégorie ASCp / statut
+- Indicateurs attendus par CHAI/DOSTS (couverture, statut de validation, ancienneté des agents)
+- Composants graphiques (recharts déjà en dépendance frontend)
+- Réutilisation des filtres du datatable actif, export des indicateurs (cf. `ExportModal.tsx`)
+
+### S18 — Intégration DHIS2 / IASO-Superset / ISS
+- Spécification des échanges avec DHIS2 (tracker/agrégats) et le Système d'Information Sanitaire (ISS)
+- Connexion à IASO/Superset (même infrastructure d'hébergement MINSANTE que la plateforme CHWML)
+- Channel OpenHIM dédié, en extension de S15
+- Dépendance externe : accès et spécifications techniques à confirmer par CHAI
+
+---
+
+## Amendement CdC — questions ouvertes et décisions (2026-09-01)
+
+Le cahier des charges (`docs/Cahier des Charges CHWML 20022026 - Annote.docx`)
+porte 24 commentaires non résolus : 10 du relecteur CHAI/DOSTS (Aubin Javis
+Kacyem Feudjo), 14 générés par une session IA antérieure (non client). Décisions
+prises à date :
+
+- **Volumétrie** : la cible pourrait atteindre 40 000 à 50 000 agents
+  communautaires (pas seulement les ASCp) — à garder en tête pour le
+  dimensionnement (§7 Évolutivité), pas de changement de code requis
+  immédiatement.
+- **MFA** : à mettre en place, prévu dans la suite des travaux (pas encore
+  planifié sur un sprint précis).
+- **Mode hors connexion** : confirmé via le PWA (S14, déjà backlogué).
+- **`QUARTIER DU DOMICILE`** : demande de champ libre — déjà le cas
+  (`<Input>` dans `AgentFormPage.tsx`), rien à faire.
+
+Questions encore sans réponse (génération de l'ID unique ASCp, MUI terrain,
+ARRONDISSEMENT/commune/MFL, année d'enrôlement, timing du recyclage, année des
+activités, seuil de renforcement de capacités, déroulement terrain des
+supervisions, liste des organisations contractuelles, logique conditionnelle
+des champs contrat) restent ouvertes — à trancher avec CHAI ou en interne.
+
 ---
 
 ## Points techniques ouverts
 
 | # | Sujet | Priorité | Description |
 |---|-------|----------|-------------|
-| T1 | WSL IP fragile | Moyenne | `172.25.203.95` dans `vite.config.ts` change au redémarrage WSL. Utiliser `hostname -I` dans un script de démarrage ou passer par `host.docker.internal`. |
+| T1 | ~~WSL IP fragile~~ ✅ | — | Résolu : `vite.config.ts` lit `VITE_API_PROXY_TARGET` (défaut `http://localhost:3000`) au lieu d'une IP codée en dur. |
+| T5 | Migrations non rejouables | **Haute** | Vérifié le 25/08/2026 sur base vierge : `CreateAuditTables` échoue sur `relation "users" does not exist`. Le schéma a toujours été créé par `synchronize`. Une migration de référence (baseline) est un prérequis à tout déploiement en production. |
+| T6 | Port PostgreSQL | Basse | Le port hôte est surchargeable par `CHWML_DB_PORT` (`docker/docker-compose.yml`) : une autre instance peut occuper 5432, et CHWML exige PostGIS — elle ne peut pas se greffer sur n'importe quelle instance. En dev local : 5433. |
 | T2 | Docker sans sudo | Basse | `sudo usermod -aG docker $USER && newgrp docker` dans WSL pour éviter sudo à chaque `docker restart`. |
 | T3 | Reload API sans restart | Basse | Le container NestJS ne capte pas les changements depuis Windows (inotify). Envisager `ts-node-dev --watch` avec polling dans le Dockerfile dev. |
 | T4 | Tests S5 | Moyenne | E2E Playwright pour la gestion des utilisateurs (7 scénarios écrits mais non exécutés contre l'API réelle). |
 
 ---
 
-*Dernière mise à jour : 2026-08-17*
+*Dernière mise à jour : 2026-09-01*

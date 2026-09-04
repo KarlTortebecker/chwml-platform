@@ -1,0 +1,7 @@
+{
+  "emailAlreadyUsed": "Email already in use",
+  "userNotFound": "User not found",
+  "cannotResetOwnPassword": "Use the change-password form to update your own password",
+  "currentPasswordIncorrect": "Current password is incorrect",
+  "cannotDeactivateSelf": "You cannot change the status of your own account"
+}

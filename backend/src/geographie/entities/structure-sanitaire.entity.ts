@@ -55,6 +55,9 @@ export class StructureSanitaire {
   })
   geolocalisation: string | null;
 
+  @Column({ type: 'date', nullable: true })
+  validiteFin: string | null; // désactivation sans suppression physique (§10 « ajouter, modifier, désactiver »)
+
   @CreateDateColumn()
   createdAt: Date;
 

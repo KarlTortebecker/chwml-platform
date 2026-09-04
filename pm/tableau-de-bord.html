@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHWML Cameroun — Tableau de Bord PM</title>
+<style>
+/* ─── TOKENS ─── */
+:root {
+  --navy:    #0B3D6B;
+  --teal:    #1A7A5E;
+  --teal-lt: #23A97F;
+  --amber:   #F2A023;
+  --ok:      #22C55E;
+  --warn:    #F59E0B;
+  --crit:    #EF4444;
+  --info:    #3B82F6;
+
+  --bg:      #F4F7FB;
+  --card:    #FFFFFF;
+  --text:    #1A2332;
+  --text2:   #475569;
+  --border:  #DDE3EE;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:    #0E1929;
+    --card:  #172336;
+    --text:  #E2EAF4;
+    --text2: #8FA3BE;
+    --border:#253854;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:    #0E1929;
+  --card:  #172336;
+  --text:  #E2EAF4;
+  --text2: #8FA3BE;
+  --border:#253854;
+}
+
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+  padding-bottom: 56px;
+}
+
+/* ─── HEADER ─── */
+.hdr {
+  background: var(--navy);
+  color: #fff;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hdr-left { display: flex; align-items: center; gap: 14px; }
+.hdr-badge {
+  width: 42px; height: 42px;
+  border-radius: 11px;
+  background: var(--teal);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 21px; flex-shrink: 0;
+}
+.hdr-name { font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
+.hdr-sub  { font-size: 12px; color: rgba(255,255,255,.58); margin-top: 1px; }
+.hdr-right { text-align: right; font-size: 11px; color: rgba(255,255,255,.6); line-height: 1.7; }
+.hdr-right strong { display: block; font-size: 13px; color: rgba(255,255,255,.92); font-weight: 700; }
+
+/* ─── STATUS BAR ─── */
+.sbar {
+  background: var(--teal);
+  padding: 7px 32px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: rgba(255,255,255,.82);
+}
+.sbar-pill {
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  padding: 2px 10px;
+  border-radius: 99px;
+}
+.sbar-sep { opacity: .3; }
+
+/* ─── LAYOUT ─── */
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.section { margin-top: 28px; }
+
+.sec-ttl {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--navy);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec-ttl::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sec-ttl { color: var(--teal-lt); }
+}
+:root[data-theme="dark"] .sec-ttl { color: var(--teal-lt); }
+
+/* ─── CARD ─── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* ─── KPI GRID ─── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px 16px;
+}
+.kpi-lbl  { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--text2); margin-bottom: 8px; }
+.kpi-val  { font-size: 26px; font-weight: 800; letter-spacing: -.5px; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; }
+.kpi-unit { font-size: 13px; font-weight: 600; color: var(--text2); margin-left: 4px; }
+.kpi-note { font-size: 11px; color: var(--text2); margin-top: 7px; }
+.kpi-dot  { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+
+/* ─── GLOBAL PROGRESS ─── */
+.prog-wrap {
+  padding: 18px 22px;
+}
+.prog-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.prog-title { font-size: 13px; font-weight: 600; }
+.prog-pct   { font-size: 22px; font-weight: 800; color: var(--teal); font-variant-numeric: tabular-nums; }
+.prog-track {
+  background: var(--border);
+  border-radius: 99px;
+  height: 9px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--teal) 0%, var(--teal-lt) 100%);
+}
+.prog-axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--text2); margin-top: 7px; }
+.prog-now  { color: var(--amber); font-weight: 700; }
+
+/* ─── GANTT ─── */
+.gantt-scroll { overflow-x: auto; padding: 18px 22px; }
+.gantt        { min-width: 680px; }
+.g-row {
+  display: grid;
+  grid-template-columns: 210px repeat(9, 1fr);
+  gap: 2px;
+  align-items: center;
+  margin-bottom: 3px;
+}
+.g-head { margin-bottom: 6px; }
+.g-mlbl {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--text2);
+  padding: 3px 0;
+  border-radius: 5px;
+}
+.g-mlbl.cur { background: var(--navy); color: #fff; }
+.g-lbl {
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 500;
+  padding-right: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g-cell { height: 22px; border-radius: 4px; }
+.g-empty   { background: transparent; }
+.g-done    { background: var(--ok);   opacity: .9; }
+.g-active  { background: var(--teal); }
+.g-plan    { background: var(--navy); opacity: .22; }
+.g-active.cur-outline,
+.g-plan.cur-outline   { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+.gantt-legend {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 10px;
+}
+.g-leg-dot {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+/* ─── TABLE ─── */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--text2);
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+.tfoot td { font-weight: 700; border-top: 2px solid var(--border); border-bottom: none; }
+.tfoot-total td { font-weight: 800; font-size: 15px; color: var(--navy); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tfoot-total td { color: var(--teal-lt); }
+}
+:root[data-theme="dark"] .tfoot-total td { color: var(--teal-lt); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ─── BADGES ─── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.b-ok   { background: #DCFCE7; color: #14532D; }
+.b-go   { background: #DBEAFE; color: #1E3A8A; }
+.b-wait { background: var(--bg); color: var(--text2); border: 1px solid var(--border); }
+.b-risk { background: #FEF3C7; color: #92400E; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .b-ok   { background: #14532D; color: #86EFAC; }
+  :root:not([data-theme="light"]) .b-go   { background: #1E3A8A; color: #93C5FD; }
+  :root:not([data-theme="light"]) .b-wait { background: var(--bg); color: var(--text2); }
+  :root:not([data-theme="light"]) .b-risk { background: #451A03; color: #FDE68A; }
+}
+:root[data-theme="dark"] .b-ok   { background: #14532D; color: #86EFAC; }
+:root[data-theme="dark"] .b-go   { background: #1E3A8A; color: #93C5FD; }
+:root[data-theme="dark"] .b-wait { background: var(--bg); color: var(--text2); }
+:root[data-theme="dark"] .b-risk { background: #451A03; color: #FDE68A; }
+
+/* ─── TWO COLS ─── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 780px) {
+  .two-col { grid-template-columns: 1fr; }
+}
+
+/* ─── TEAM ─── */
+.team-list { display: flex; flex-direction: column; gap: 10px; }
+.team-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.av {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+  letter-spacing: -.3px;
+}
+.av-1 { background: var(--navy); }
+.av-2 { background: var(--teal); }
+.av-3 { background: #2E6DA4; }
+.av-4 { background: #4A5568; }
+.team-name { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+.team-role { font-size: 11px; color: var(--text2); margin-bottom: 5px; }
+.team-exp  { font-size: 11px; color: var(--text2); background: var(--bg); padding: 2px 8px; border-radius: 6px; display: inline-block; }
+
+/* ─── BUDGET BARS ─── */
+.bgt-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.bgt-lbl { width: 200px; flex-shrink: 0; font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bgt-track { flex: 1; background: var(--border); border-radius: 4px; height: 16px; overflow: hidden; min-width: 0; }
+.bgt-fill  { height: 100%; border-radius: 4px; }
+.bgt-val   { font-size: 12px; font-weight: 700; color: var(--text); min-width: 84px; text-align: right; font-variant-numeric: tabular-nums; }
+.bf-1 { background: var(--navy); }
+.bf-2 { background: var(--teal); }
+.bf-3 { background: var(--info); }
+.bf-4 { background: var(--amber); }
+.bf-5 { background: var(--ok); }
+.bf-6 { background: #64748B; }
+.bgt-sep { border-top: 1px solid var(--border); margin: 10px 0; }
+.bgt-sum { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.bgt-total{ display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; color: var(--navy); padding-top: 2px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bgt-total { color: var(--teal-lt); }
+}
+:root[data-theme="dark"] .bgt-total { color: var(--teal-lt); }
+
+/* ─── RISK LEVELS ─── */
+.r-h { color: var(--crit);  font-weight: 700; }
+.r-m { color: var(--warn);  font-weight: 700; }
+.r-l { color: var(--ok);    font-weight: 700; }
+
+/* ─── STACK ─── */
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 10px;
+}
+.stack-it {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 14px;
+}
+.stack-layer { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; color: var(--teal); margin-bottom: 3px; }
+.stack-tech  { font-size: 13px; font-weight: 700; color: var(--text); }
+.stack-note  { font-size: 11px; color: var(--text2); margin-top: 3px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .stack-layer { color: var(--teal-lt); }
+}
+:root[data-theme="dark"] .stack-layer { color: var(--teal-lt); }
+
+/* ─── FOOTER ─── */
+.foot {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 40px;
+  padding: 18px 24px 0;
+  border-top: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-badge">⚕</div>
+    <div>
+      <div class="hdr-name">Plateforme CHWML Cameroun</div>
+      <div class="hdr-sub">Liste Maîtresse des ASCp — MINSANTE/DOSTS · CHAI Cameroun · SNT Partners</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <strong>Tableau de Bord PM</strong>
+    Juil. 2026 — Mars 2027 &nbsp;·&nbsp; 9 mois<br>
+    Mis à jour : 1er septembre 2026
+  </div>
+</header>
+
+<div class="sbar">
+  <span class="sbar-pill">M2 — En cours</span>
+  <span>Registre ASCp complet livré (saisie 5 étapes, RBAC, workflow de modification, référentiel géo, audit, gouvernance des attributs, interface bilingue fr/en) — reste : mode hors-connexion (PWA)</span>
+  <span class="sbar-sep">|</span>
+  <span>✅ M1 Cadrage livré</span>
+  <span class="sbar-sep">|</span>
+  <span>Prochaine échéance : Livrable (a) Plateforme — Fin sept. 2026</span>
+</div>
+
+<div class="wrap">
+
+  <!-- ─── KPIs ─── -->
+  <div class="section">
+    <div class="sec-ttl">Indicateurs clés du projet</div>
+    <div class="kpi-grid">
+
+      <div class="kpi">
+        <div class="kpi-lbl">Budget total</div>
+        <div><span class="kpi-val">19 998 225</span> <span class="kpi-unit">XAF TTC</span></div>
+        <div class="kpi-note"><span class="kpi-dot" style="background:var(--navy)"></span>HT : 16 770 000 XAF · TVA 19,25 %</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-lbl">Durée du contrat</div>
+        <div><span class="kpi-val">9</span> <span class="kpi-unit">mois</span></div>
+        <div class="kpi-note"><span class="kpi-dot" style="background:var(--teal)"></span>Juil. 2026 – Mars 2027 · 2 236 h-p</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-lbl">Agents à enregistrer</div>
+        <div><span class="kpi-val">31 887</span> <span class="kpi-unit">ASCp</span></div>
+        <div class="kpi-note"><span class="kpi-dot" style="background:var(--amber)"></span>Collecte CHAI/Bluesquare 2025 · cible 2030 : 25 000</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-lbl">Couverture</div>
+        <div><span class="kpi-val">10</span> <span class="kpi-unit">régions</span></div>
+        <div class="kpi-note"><span class="kpi-dot" style="background:var(--info)"></span>Tous les districts de santé du Cameroun</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── AVANCEMENT GLOBAL ─── -->
+  <div class="section">
+    <div class="sec-ttl">Avancement global</div>
+    <div class="card">
+      <div class="prog-wrap">
+        <div class="prog-label">
+          <span class="prog-title">Progression du projet (temps écoulé)</span>
+          <span class="prog-pct">23 %</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:23%"></div></div>
+        <div class="prog-axis">
+          <span>Juil. 2026</span>
+          <span class="prog-now">▼ Aujourd'hui · 1er septembre 2026</span>
+          <span>Mars 2027</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── GANTT ─── -->
+  <div class="section">
+    <div class="sec-ttl">Calendrier de mise en œuvre</div>
+    <div class="card">
+      <div class="gantt-scroll">
+        <div class="gantt">
+
+          <!-- Month headers -->
+          <div class="g-row g-head">
+            <div></div>
+            <div class="g-mlbl">Juil 26</div>
+            <div class="g-mlbl">Aoû 26</div>
+            <div class="g-mlbl cur">Sep 26</div>
+            <div class="g-mlbl">Oct 26</div>
+            <div class="g-mlbl">Nov 26</div>
+            <div class="g-mlbl">Déc 26</div>
+            <div class="g-mlbl">Jan 27</div>
+            <div class="g-mlbl">Fév 27</div>
+            <div class="g-mlbl">Mar 27</div>
+          </div>
+
+          <div class="g-row">
+            <div class="g-lbl">M1 · Cadrage &amp; gouvernance</div>
+            <div class="g-cell g-done"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+          </div>
+
+          <div class="g-row">
+            <div class="g-lbl">a) Plateforme CHWML (noyau)</div>
+            <div class="g-cell g-empty"></div>
+            <div class="g-cell g-done"></div>
+            <div class="g-cell g-active cur-outline"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+          </div>
+
+          <div class="g-row">
+            <div class="g-lbl">b) Interopérabilité (MFL, DHIS2…)</div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-plan"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+          </div>
+
+          <div class="g-row">
+            <div class="g-lbl">c) Manuels &amp; SOP (fr + en)</div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-plan"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+          </div>
+
+          <div class="g-row">
+            <div class="g-lbl">e) Politique de partage données</div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-plan"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+          </div>
+
+          <div class="g-row">
+            <div class="g-lbl">d) Pilote — utilisateurs finaux</div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-plan"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+          </div>
+
+          <div class="g-row">
+            <div class="g-lbl">Déploiement national</div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-plan"></div><div class="g-cell g-plan"></div><div class="g-cell g-plan"></div>
+            <div class="g-cell g-plan"></div><div class="g-cell g-plan"></div><div class="g-cell g-plan"></div>
+          </div>
+
+          <div class="g-row">
+            <div class="g-lbl">f) Maintenance &amp; support</div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-plan"></div><div class="g-cell g-plan"></div>
+            <div class="g-cell g-plan"></div><div class="g-cell g-plan"></div><div class="g-cell g-plan"></div>
+          </div>
+
+          <div class="g-row">
+            <div class="g-lbl">Transfert de compétences</div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-plan"></div><div class="g-cell g-plan"></div><div class="g-cell g-plan"></div>
+            <div class="g-cell g-plan"></div><div class="g-cell g-plan"></div><div class="g-cell g-plan"></div>
+            <div class="g-cell g-plan"></div>
+          </div>
+
+          <div class="g-row">
+            <div class="g-lbl">Rapport de passation final</div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-empty"></div><div class="g-cell g-empty"></div>
+            <div class="g-cell g-plan"></div>
+          </div>
+
+        </div>
+
+        <div class="gantt-legend">
+          <span><span class="g-leg-dot" style="background:var(--ok)"></span> Livré</span>
+          <span><span class="g-leg-dot" style="background:var(--teal)"></span> En cours</span>
+          <span><span class="g-leg-dot" style="background:var(--navy);opacity:.22"></span> Planifié</span>
+          <span><span class="g-leg-dot" style="background:transparent;border:2px solid var(--amber)"></span> Mois courant (Septembre 2026)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── LIVRABLES ─── -->
+  <div class="section">
+    <div class="sec-ttl">Livrables et statut</div>
+    <div class="card" style="padding-bottom:4px;">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Livrable</th>
+              <th>Période</th>
+              <th style="text-align:right;">Budget HT (XAF)</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>—</strong></td>
+              <td>Cadrage, gouvernance &amp; spécifications détaillées · mise en place envir. dev/staging · accès MFL · rédaction SOP</td>
+              <td style="white-space:nowrap;">M1 · Juil. 2026</td>
+              <td class="num" style="text-align:right;">—</td>
+              <td><span class="badge b-ok">✅ Livré</span></td>
+            </tr>
+            <tr>
+              <td><strong>a</strong></td>
+              <td>Plateforme CHWML — formulaire 70 champs, ID unique, RBAC hiérarchique, journal d'audit, recherche 4 critères, export CSV/Excel/PDF, dédoublonnage</td>
+              <td style="white-space:nowrap;">M2–M3 · Aoû–Sep 2026</td>
+              <td class="num" style="text-align:right;">6 705 000</td>
+              <td><span class="badge b-go">🔵 En cours</span></td>
+            </tr>
+            <tr>
+              <td><strong>b</strong></td>
+              <td>Interopérabilité (MFL, DHIS2, IASO/Superset, ISS) via OpenHIM + HL7 FHIR · bootstrap des ~31 887 agents existants</td>
+              <td style="white-space:nowrap;">M3 · Sep 2026</td>
+              <td class="num" style="text-align:right;">3 352 500</td>
+              <td><span class="badge b-wait">⏳ À venir</span></td>
+            </tr>
+            <tr>
+              <td><strong>c</strong></td>
+              <td>Manuels utilisateurs, guide d'administration &amp; SOP complets — bilingues (français / anglais)</td>
+              <td style="white-space:nowrap;">M3 · Sep 2026</td>
+              <td class="num" style="text-align:right;">1 342 500</td>
+              <td><span class="badge b-wait">⏳ À venir</span></td>
+            </tr>
+            <tr>
+              <td><strong>d</strong></td>
+              <td>Phase pilote — échantillon représentatif ECD/FOSA · collecte retours · corrections · sign-off mise en production nationale</td>
+              <td style="white-space:nowrap;">M4 · Oct 2026</td>
+              <td class="num" style="text-align:right;">1 680 000</td>
+              <td><span class="badge b-wait">⏳ À venir</span></td>
+            </tr>
+            <tr>
+              <td><strong>e</strong></td>
+              <td>Politique de partage des données — gouvernance RBAC inter-acteurs, accords de partage, mécanismes de publication</td>
+              <td style="white-space:nowrap;">M3 · Sep 2026</td>
+              <td class="num" style="text-align:right;">840 000</td>
+              <td><span class="badge b-wait">⏳ À venir</span></td>
+            </tr>
+            <tr>
+              <td><strong>f</strong></td>
+              <td>Maintenance &amp; support technique — résolution bugs, monitoring performance, mises à jour, assistance utilisateurs · 6 mois</td>
+              <td style="white-space:nowrap;">M4–M9 · Oct 26–Mar 27</td>
+              <td class="num" style="text-align:right;">2 850 000</td>
+              <td><span class="badge b-wait">⏳ À venir</span></td>
+            </tr>
+            <tr>
+              <td><strong>—</strong></td>
+              <td>Rapport de passation final &amp; transfert de compétences vers l'équipe CI/CIS du MINSANTE</td>
+              <td style="white-space:nowrap;">M9 · Mar 2027</td>
+              <td class="num" style="text-align:right;">—</td>
+              <td><span class="badge b-wait">⏳ À venir</span></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="tfoot">
+              <td colspan="3" style="text-align:right; padding-right:18px;">Total honoraires HT (2 236 h × 7 500 XAF/h)</td>
+              <td class="num" style="text-align:right;">16 770 000</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td colspan="3" style="text-align:right; padding-right:18px; font-size:12px; color:var(--text2);">TVA 19,25 %</td>
+              <td class="num" style="text-align:right; font-size:12px; color:var(--text2);">3 228 225</td>
+              <td></td>
+            </tr>
+            <tr class="tfoot-total">
+              <td colspan="3" style="text-align:right; padding-right:18px;">TOTAL TTC</td>
+              <td class="num" style="text-align:right;">19 998 225</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TEAM + BUDGET ─── -->
+  <div class="section two-col">
+
+    <!-- ÉQUIPE -->
+    <div>
+      <div class="sec-ttl">Équipe SNT Partners</div>
+      <div class="team-list">
+
+        <div class="team-card">
+          <div class="av av-1">KT</div>
+          <div>
+            <div class="team-name">Karlin TCHOUMI</div>
+            <div class="team-role">Chef de projet technique &amp; Développeur Fullstack<br>Coordination projet · développement · interface client</div>
+            <div class="team-exp">Ingénieur ENSPY · 4 ans d'expérience</div>
+          </div>
+        </div>
+
+        <div class="team-card">
+          <div class="av av-2">DN</div>
+          <div>
+            <div class="team-name">Daniel NGANTCHOU</div>
+            <div class="team-role">Architecte logiciel<br>Architecture · sécurité/RBAC · intégrations DHIS2/ISS/Superset</div>
+            <div class="team-exp">Ingénieur IUT Bandjoun · 10 ans d'expérience</div>
+          </div>
+        </div>
+
+        <div class="team-card">
+          <div class="av av-3">FD</div>
+          <div>
+            <div class="team-name">Frantz Dimitri TAPAMO DEMENOU</div>
+            <div class="team-role">Ingénieur DevOps &amp; Sécurité<br>Infrastructure · CI/CD · observabilité · géospatial (PostGIS)</div>
+            <div class="team-exp">Ingénieur ENSPY 2025 · DevOps/Cloud (AWS, Kubernetes)</div>
+          </div>
+        </div>
+
+        <div class="team-card">
+          <div class="av av-4">YW</div>
+          <div>
+            <div class="team-name">Yves Florent WASNYO WASNYO</div>
+            <div class="team-role">Consultant Santé Communautaire<br>Alignement fonctionnel · SOP · appui pilote terrain</div>
+            <div class="team-exp">Médecin · PhD Santé Publique (Univ. Yaoundé I) · 7 ans</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BUDGET BARS -->
+    <div>
+      <div class="sec-ttl">Répartition budgétaire (XAF HT)</div>
+      <div class="card" style="padding:18px 20px;">
+
+        <div class="bgt-row">
+          <div class="bgt-lbl">a) Plateforme CHWML</div>
+          <div class="bgt-track"><div class="bgt-fill bf-1" style="width:40%"></div></div>
+          <div class="bgt-val">6 705 000</div>
+        </div>
+        <div class="bgt-row">
+          <div class="bgt-lbl">b) Interopérabilité</div>
+          <div class="bgt-track"><div class="bgt-fill bf-2" style="width:20%"></div></div>
+          <div class="bgt-val">3 352 500</div>
+        </div>
+        <div class="bgt-row">
+          <div class="bgt-lbl">f) Maintenance 6 mois</div>
+          <div class="bgt-track"><div class="bgt-fill bf-3" style="width:17%"></div></div>
+          <div class="bgt-val">2 850 000</div>
+        </div>
+        <div class="bgt-row">
+          <div class="bgt-lbl">d) Pilote</div>
+          <div class="bgt-track"><div class="bgt-fill bf-4" style="width:10%"></div></div>
+          <div class="bgt-val">1 680 000</div>
+        </div>
+        <div class="bgt-row">
+          <div class="bgt-lbl">c) Manuels &amp; SOP</div>
+          <div class="bgt-track"><div class="bgt-fill bf-5" style="width:8%"></div></div>
+          <div class="bgt-val">1 342 500</div>
+        </div>
+        <div class="bgt-row">
+          <div class="bgt-lbl">e) Politique partage</div>
+          <div class="bgt-track"><div class="bgt-fill bf-6" style="width:5%"></div></div>
+          <div class="bgt-val">840 000</div>
+        </div>
+
+        <div class="bgt-sep"></div>
+        <div class="bgt-sum"><span>Total HT</span><span class="num">16 770 000 XAF</span></div>
+        <div class="bgt-sum"><span>TVA 19,25 %</span><span class="num">3 228 225 XAF</span></div>
+        <div class="bgt-total"><span>TOTAL TTC</span><span class="num">19 998 225 XAF</span></div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── RISQUES ─── -->
+  <div class="section">
+    <div class="sec-ttl">Registre des risques</div>
+    <div class="card" style="padding-bottom:4px;">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Risque identifié</th>
+              <th>Impact</th>
+              <th>Probabilité</th>
+              <th>Niveau</th>
+              <th>Mesure de mitigation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>R1</strong></td>
+              <td>Accès DHIS2 / IASO-Superset / ISS non confirmés par CHAI</td>
+              <td>Retard intégration (M3)</td>
+              <td>Probable</td>
+              <td><span class="r-m">Moyen</span></td>
+              <td>Commencer par MFL (accès confirmé) ; développer connecteurs DHIS2/ISS en mode « contrat d'interface » dès que documentation API disponible</td>
+            </tr>
+            <tr>
+              <td><strong>R2</strong></td>
+              <td>Spécifications infrastructure MINSANTE non communiquées</td>
+              <td>Risque de sous-dimensionnement au déploiement</td>
+              <td>Probable</td>
+              <td><span class="r-m">Moyen</span></td>
+              <td>Demander les specs dès M1 ; architecture Docker portable pour limiter dépendance matérielle</td>
+            </tr>
+            <tr>
+              <td><strong>R3</strong></td>
+              <td>Qualité des données 31 887 agents (doublons, champs incomplets)</td>
+              <td>Retard validation de la liste maîtresse</td>
+              <td>Élevée</td>
+              <td><span class="r-h">Élevé</span></td>
+              <td>Prioriser module de dédoublonnage/validation dès M2, avant le pilote</td>
+            </tr>
+            <tr>
+              <td><strong>R4</strong></td>
+              <td>Délai de mobilisation du personnel clé</td>
+              <td>Retard démarrage (juil. 2026)</td>
+              <td>Faible</td>
+              <td><span class="r-l">Faible</span></td>
+              <td>Équipe déjà constituée et immédiatement disponible (voir §V proposition)</td>
+            </tr>
+            <tr>
+              <td><strong>R5</strong></td>
+              <td>Manque de coordination MINSANTE / CHAI / ONG</td>
+              <td>Ralentit validation données &amp; gouvernance du registre</td>
+              <td>Probable</td>
+              <td><span class="r-m">Moyen</span></td>
+              <td>Instance de gouvernance légère dès M1 ; points de coordination réguliers avec DOSTS et CHAI</td>
+            </tr>
+            <tr>
+              <td><strong>R6</strong></td>
+              <td>Résistance au changement des utilisateurs finaux (ECD, FOSA)</td>
+              <td>Faible adoption après déploiement national</td>
+              <td>Modérée</td>
+              <td><span class="r-m">Moyen</span></td>
+              <td>Phase pilote M4 avec retours structurés avant déploiement ; formation ciblée par profil utilisateur</td>
+            </tr>
+            <tr>
+              <td><strong>R7</strong></td>
+              <td>Dépendance prolongée au prestataire post-contrat (M9)</td>
+              <td>Maintenance difficile pour l'équipe MINSANTE après fin du contrat</td>
+              <td>Modérée</td>
+              <td><span class="r-m">Moyen</span></td>
+              <td>Transfert de compétences continu (pas uniquement en fin de contrat) ; documentation livrée progressivement dès M3</td>
+            </tr>
+            <tr>
+              <td><strong>R8</strong></td>
+              <td>Budget insuffisant pour maintenance post-projet (après M9)</td>
+              <td>Durabilité compromise au-delà du contrat</td>
+              <td>Modérée</td>
+              <td><span class="r-m">Moyen</span></td>
+              <td>Intégrer coûts dans budgets nationaux et plans d'investissement ; financement de transition partenaires (CHAI, FMSTP)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── STACK TECHNIQUE ─── -->
+  <div class="section">
+    <div class="sec-ttl">Stack technique retenue</div>
+    <div class="stack-grid">
+      <div class="stack-it">
+        <div class="stack-layer">Backend / API</div>
+        <div class="stack-tech">Node.js + NestJS</div>
+        <div class="stack-note">TypeScript · API REST documentée · OpenAPI</div>
+      </div>
+      <div class="stack-it">
+        <div class="stack-layer">Base de données</div>
+        <div class="stack-tech">PostgreSQL 15+</div>
+        <div class="stack-note">Extension PostGIS · coordonnées GPS &amp; requêtes géospatiales</div>
+      </div>
+      <div class="stack-it">
+        <div class="stack-layer">Frontend</div>
+        <div class="stack-tech">React + Ant Design</div>
+        <div class="stack-note">TypeScript · Responsive desktop/tablette/mobile · WCAG 2.1 AA</div>
+      </div>
+      <div class="stack-it">
+        <div class="stack-layer">Mode hors-connexion</div>
+        <div class="stack-tech">PWA (IndexedDB)</div>
+        <div class="stack-note">Dexie.js + Workbox · synchronisation automatique</div>
+      </div>
+      <div class="stack-it">
+        <div class="stack-layer">Interopérabilité</div>
+        <div class="stack-tech">OpenHIM + HL7 FHIR</div>
+        <div class="stack-note">MFL · DHIS2 · ISS · IASO/Superset</div>
+      </div>
+      <div class="stack-it">
+        <div class="stack-layer">Visualisation</div>
+        <div class="stack-tech">Recharts + Superset</div>
+        <div class="stack-note">Dashboards natifs + export vers Superset (Carte Sanitaire)</div>
+      </div>
+      <div class="stack-it">
+        <div class="stack-layer">Authentification</div>
+        <div class="stack-tech">JWT + RBAC</div>
+        <div class="stack-note">6 rôles hiérarchiques · masquage champs sensibles · MFA TOTP (option)</div>
+      </div>
+      <div class="stack-it">
+        <div class="stack-layer">CI/CD &amp; déploiement</div>
+        <div class="stack-tech">GitHub Actions</div>
+        <div class="stack-note">Docker Compose · Infrastructure MINSANTE existante</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── PARTIES PRENANTES ─── -->
+  <div class="section">
+    <div class="sec-ttl">Parties prenantes</div>
+    <div class="card" style="padding-bottom:4px;">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Partie prenante</th>
+              <th>Rôle</th>
+              <th>Contribution principale</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>MINSANTE / DOSTS-SD Soins primaires</strong></td>
+              <td>Coordination &amp; gouvernance stratégique</td>
+              <td>Orientation politique, standards ASCp, alignement stratégique</td>
+            </tr>
+            <tr>
+              <td><strong>CHAI Cameroun</strong></td>
+              <td>Financement &amp; partenaire technique</td>
+              <td>Appui technique, investissement, coordination des partenaires</td>
+            </tr>
+            <tr>
+              <td><strong>SNT Partners SARL</strong></td>
+              <td>Prestataire de développement</td>
+              <td>Conception, développement, déploiement, formation &amp; transfert de compétences</td>
+            </tr>
+            <tr>
+              <td><strong>Équipes Cadres de District (ECD)</strong></td>
+              <td>Utilisateurs clés / validateurs</td>
+              <td>Compilation, validation, mise à jour régulière des données ASCp</td>
+            </tr>
+            <tr>
+              <td><strong>Formations sanitaires (FOSA)</strong></td>
+              <td>Utilisateurs opérationnels</td>
+              <td>Données ASCp rattachés, outils distribués, performance terrain</td>
+            </tr>
+            <tr>
+              <td><strong>Unités SIS / CI (CIS, CI) MINSANTE</strong></td>
+              <td>Hébergement &amp; intégration technique</td>
+              <td>Infrastructure, spécifications d'intégration, sécurité, maintenance post-contrat</td>
+            </tr>
+            <tr>
+              <td><strong>ONG &amp; organisations confessionnelles</strong></td>
+              <td>Sources de données</td>
+              <td>Listes ASCp et données programme, partage et intégration</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<footer class="foot wrap">
+  SNT Partners SARL (RC/YAO/2018/B/527) &nbsp;·&nbsp; BP 31626, Yaoundé, Cameroun &nbsp;·&nbsp; (+237) 696 76 44 76
+  &nbsp;·&nbsp; CHAI Cameroun / MINSANTE-DOSTS &nbsp;·&nbsp; Projet CHWML © 2026
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules
+dist
+# Secrets locaux : ne doivent jamais entrer dans une image.
+.env
+.env.local
+uploads
+test

@@ -1,0 +1,10 @@
+{
+  "roleCodeAlreadyExists": "A role with code \"{code}\" already exists",
+  "roleNotFound": "Role not found",
+  "roleStillAssigned": "This role is still assigned to active users and cannot be deleted",
+  "permissionNotFound": "Permission not found",
+  "rolePermissionNotFound": "Role-permission association not found",
+  "roleAlreadyAssigned": "This role is already assigned to this user for this scope",
+  "assignmentNotFound": "Role assignment not found",
+  "insufficientPermissions": "Insufficient permissions for this action"
+}

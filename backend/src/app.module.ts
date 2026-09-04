@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { I18nModule, AcceptLanguageResolver, QueryResolver, HeaderResolver } from 'nestjs-i18n';
+import { join } from 'path';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { AccesModule } from './acces/acces.module';
@@ -8,10 +10,25 @@ import { GeographieModule } from './geographie/geographie.module';
 import { ReferentielsModule } from './referentiels/referentiels.module';
 import { AscpModule } from './ascp/ascp.module';
 import { GouvernanceModule } from './gouvernance/gouvernance.module';
+import { AuditModule } from './audit/audit.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env'] }),
+    // S13 — i18n backend : messages d'erreur NestJS localisés fr/en. Résolution
+    // par ?lang=, en-tête X-Lang, ou Accept-Language (dans cet ordre), repli fr.
+    I18nModule.forRoot({
+      fallbackLanguage: 'fr',
+      loaderOptions: {
+        path: join(__dirname, '/i18n/'),
+        watch: true,
+      },
+      resolvers: [
+        { use: QueryResolver, options: ['lang'] },
+        new HeaderResolver(['x-lang']),
+        AcceptLanguageResolver,
+      ],
+    }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (cfg: ConfigService) => ({
@@ -29,6 +46,7 @@ import { GouvernanceModule } from './gouvernance/gouvernance.module';
     ReferentielsModule,
     AscpModule,
     GouvernanceModule,
+    AuditModule,
   ],
 })
 export class AppModule {}

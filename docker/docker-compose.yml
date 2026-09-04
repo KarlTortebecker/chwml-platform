@@ -10,7 +10,10 @@ services:
       POSTGRES_USER:     chwml
       POSTGRES_PASSWORD: chwml_dev_secret
     ports:
-      - '5432:5432'
+      # Port hôte surchargeable : une autre instance PostgreSQL peut déjà
+      # occuper 5432 sur le poste de développement (CHWML exige PostGIS, elle
+      # ne peut donc pas se greffer sur n'importe quelle instance existante).
+      - '${CHWML_DB_PORT:-5432}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

@@ -1,0 +1,64 @@
+{
+  "title": "Gouvernance des attributs",
+  "subtitle": "Cahier des charges §10 — quels champs se modifient directement, lesquels passent par une demande examinée",
+  "defineRegime": "Définir un régime",
+  "mode": {
+    "DIRECT": {
+      "label": "Direct",
+      "help": "Modifiable sans approbation, même sur une fiche validée"
+    },
+    "APPROBATION": {
+      "label": "Approbation",
+      "help": "Toute modification passe par une demande examinée"
+    },
+    "INTERDIT": {
+      "label": "Interdit",
+      "help": "Ni modification directe, ni demande de modification"
+    }
+  },
+  "entity": {
+    "ASCP": "Fiche ASCp",
+    "LOCALITE": "Localité",
+    "STRUCTURE_SANITAIRE": "Structure sanitaire"
+  },
+  "table": {
+    "attribute": "Attribut",
+    "regime": "Régime",
+    "justification": "Justification",
+    "actions": "Actions",
+    "empty": "Aucune exception — tous les attributs suivent le régime par défaut"
+  },
+  "popconfirm": {
+    "title": "Revenir au régime par défaut ?",
+    "description": "« {{field}} » repassera en {{mode}}."
+  },
+  "lockedCard": {
+    "title": "Attributs verrouillés",
+    "description": "Ces attributs ne sont modifiables ni directement ni par demande, et leur régime ne peut pas être changé ici. Les rendre modifiables permettrait de valider une fiche ou de réécrire l'identifiant national sans détenir la permission correspondante."
+  },
+  "defaultRegimeAlert": {
+    "message": "Régime par défaut : {{mode}}",
+    "description": "Un attribut absent de cette liste suit le régime par défaut. Cette page ne contient donc que les exceptions décidées par le MINSANTE."
+  },
+  "modal": {
+    "title": "Définir le régime d'un attribut",
+    "entityType": "Type d'entité",
+    "entityTypeRequired": "Le type d'entité est requis",
+    "attribute": "Attribut (nom technique)",
+    "attributeExtra": "Chemin de propriété, ex. statutFonctionnel ou adresse.region",
+    "attributeRequired": "L'attribut est requis",
+    "attributePlaceholder": "statutFonctionnel",
+    "regime": "Régime",
+    "regimeRequired": "Le régime est requis",
+    "justification": "Justification",
+    "justificationExtra": "Tracée pour l'audit : pourquoi ce champ échappe au régime par défaut"
+  },
+  "errors": {
+    "load": "Impossible de charger le paramétrage de gouvernance",
+    "delete": "Suppression impossible"
+  },
+  "messages": {
+    "saved": "Régime enregistré",
+    "reverted": "« {{field}} » revient au régime par défaut"
+  }
+}

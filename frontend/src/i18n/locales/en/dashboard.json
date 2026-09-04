@@ -1,0 +1,25 @@
+{
+  "title": "Overview",
+  "kpi": {
+    "total": "Total CHWs",
+    "active": "Active CHWs",
+    "inactive": "Inactive / Suspended",
+    "regions": "Regions covered"
+  },
+  "charts": {
+    "byRegion": "Breakdown by region",
+    "tooltipTotal": "Total",
+    "activationRate": "Activation rate",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "table": {
+    "title": "Most recently registered CHWs",
+    "code": "CHW code",
+    "fullName": "Full name",
+    "status": "Status",
+    "record": "Record",
+    "validated": "Validated",
+    "draft": "Draft"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "attributObligatoireVide": "L'attribut « {attribut} » ne peut pas être vidé (colonne obligatoire)",
+  "valeurBooleenneInvalide": "Valeur booléenne invalide pour « {attribut} » : {valeur}",
+  "valeurNumeriqueInvalide": "Valeur numérique invalide pour « {attribut} » : {valeur}",
+  "attributInconnu": "Attribut inconnu pour {entiteType} : « {attribut} »",
+  "attributNonScalaire": "L'attribut « {attribut} » n'est pas un scalaire : il n'est pas géré par le workflow de demande de modification",
+  "raisonGouvernanceFiche": "il relève de la gouvernance de la fiche (validation, identifiant national, traçabilité)",
+  "raisonNonModifiable": "il a été déclaré non modifiable dans le paramétrage de gouvernance",
+  "attributNonModifiable": "L'attribut « {attribut} » ne peut pas faire l'objet d'une demande de modification : {raison}",
+  "entiteIntrouvable": "{entiteType} introuvable : {entiteId}",
+  "demandeIntrouvable": "Demande introuvable",
+  "modificationReserveeAuteur": "Seul l’auteur d’une demande peut la modifier",
+  "demandeDejaExamineeModif": "Demande déjà examinée (statut {statut}) : elle n’est plus modifiable",
+  "demandeDejaExaminee": "Demande déjà examinée (statut {statut})",
+  "attributVerrouille": "L'attribut « {attribut} » relève de la gouvernance de la fiche (validation, identifiant national, traçabilité) : son régime est verrouillé et ne peut pas être paramétré."
+}

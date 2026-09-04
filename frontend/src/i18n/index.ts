@@ -1,0 +1,77 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import LanguageDetector from 'i18next-browser-languagedetector';
+
+import commonFr from './locales/fr/common.json';
+import layoutFr from './locales/fr/layout.json';
+import authFr from './locales/fr/auth.json';
+import dashboardFr from './locales/fr/dashboard.json';
+import ascpFr from './locales/fr/ascp.json';
+import usersFr from './locales/fr/users.json';
+import rolesFr from './locales/fr/roles.json';
+import demandesFr from './locales/fr/demandes.json';
+import gouvernanceFr from './locales/fr/gouvernance.json';
+import localitesFr from './locales/fr/localites.json';
+import auditFr from './locales/fr/audit.json';
+
+import commonEn from './locales/en/common.json';
+import layoutEn from './locales/en/layout.json';
+import authEn from './locales/en/auth.json';
+import dashboardEn from './locales/en/dashboard.json';
+import ascpEn from './locales/en/ascp.json';
+import usersEn from './locales/en/users.json';
+import rolesEn from './locales/en/roles.json';
+import demandesEn from './locales/en/demandes.json';
+import gouvernanceEn from './locales/en/gouvernance.json';
+import localitesEn from './locales/en/localites.json';
+import auditEn from './locales/en/audit.json';
+
+// Espace de noms par domaine fonctionnel plutôt qu'un seul fichier géant,
+// pour que chaque page ne charge/édite que ce qui la concerne.
+export const defaultNS = 'common';
+export const resources = {
+  fr: {
+    common: commonFr,
+    layout: layoutFr,
+    auth: authFr,
+    dashboard: dashboardFr,
+    ascp: ascpFr,
+    users: usersFr,
+    roles: rolesFr,
+    demandes: demandesFr,
+    gouvernance: gouvernanceFr,
+    localites: localitesFr,
+    audit: auditFr,
+  },
+  en: {
+    common: commonEn,
+    layout: layoutEn,
+    auth: authEn,
+    dashboard: dashboardEn,
+    ascp: ascpEn,
+    users: usersEn,
+    roles: rolesEn,
+    demandes: demandesEn,
+    gouvernance: gouvernanceEn,
+    localites: localitesEn,
+    audit: auditEn,
+  },
+} as const;
+
+i18n
+  .use(LanguageDetector)
+  .use(initReactI18next)
+  .init({
+    resources,
+    defaultNS,
+    fallbackLng: 'fr',
+    supportedLngs: ['fr', 'en'],
+    detection: {
+      order: ['localStorage', 'navigator'],
+      caches: ['localStorage'],
+      lookupLocalStorage: 'chwml_lang',
+    },
+    interpolation: { escapeValue: false },
+  });
+
+export default i18n;

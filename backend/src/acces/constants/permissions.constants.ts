@@ -23,6 +23,11 @@ export const PERMISSIONS = {
   AUDIT_READ: 'AUDIT_READ',
   REFERENTIEL_MANAGE: 'REFERENTIEL_MANAGE',
   ROLE_MANAGE: 'ROLE_MANAGE',
+  GEO_READ: 'GEO_READ',
+  DEMANDE_CREATE: 'DEMANDE_CREATE',
+  DEMANDE_READ: 'DEMANDE_READ',
+  DEMANDE_UPDATE: 'DEMANDE_UPDATE',
+  DEMANDE_REVIEW: 'DEMANDE_REVIEW',
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -79,7 +84,8 @@ export const PERMISSION_CATALOGUE: {
     code: PERMISSIONS.USER_UPDATE,
     ressource: 'UTILISATEUR',
     action: TypeAction.UPDATE,
-    description: 'Modifier un compte utilisateur et réinitialiser son mot de passe',
+    description:
+      'Modifier un compte utilisateur et réinitialiser son mot de passe',
   },
   {
     code: PERMISSIONS.USER_DEACTIVATE,
@@ -113,6 +119,41 @@ export const PERMISSION_CATALOGUE: {
     action: TypeAction.ADMINISTER,
     description:
       'Créer, modifier et supprimer des rôles applicatifs, et gérer leurs permissions',
+  },
+  {
+    code: PERMISSIONS.GEO_READ,
+    ressource: 'GEOGRAPHIE',
+    action: TypeAction.READ,
+    description:
+      'Consulter le référentiel géographique (localités, structures sanitaires) — nécessaire à la saisie §9 section II',
+  },
+  {
+    code: PERMISSIONS.DEMANDE_CREATE,
+    ressource: 'DEMANDE',
+    action: TypeAction.CREATE,
+    description:
+      'Soumettre une demande de modification sur une fiche validée (§10 — Workflow)',
+  },
+  {
+    code: PERMISSIONS.DEMANDE_READ,
+    ressource: 'DEMANDE',
+    action: TypeAction.READ,
+    description:
+      'Consulter et suivre les demandes de modification soumises (§10 — Workflow, obligatoire)',
+  },
+  {
+    code: PERMISSIONS.DEMANDE_UPDATE,
+    ressource: 'DEMANDE',
+    action: TypeAction.UPDATE,
+    description:
+      "Modifier sa propre demande tant qu'elle n'a pas été examinée (§10 — Workflow)",
+  },
+  {
+    code: PERMISSIONS.DEMANDE_REVIEW,
+    ressource: 'DEMANDE',
+    action: TypeAction.ADMINISTER,
+    description:
+      'Examiner, accepter ou refuser une demande de modification, au niveau attribut (§10 — Workflow, obligatoire)',
   },
 ];
 
@@ -188,22 +229,43 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.AUDIT_READ,
     PERMISSIONS.REFERENTIEL_MANAGE,
     PERMISSIONS.ROLE_MANAGE,
+    PERMISSIONS.GEO_READ,
+    PERMISSIONS.DEMANDE_CREATE,
+    PERMISSIONS.DEMANDE_READ,
+    PERMISSIONS.DEMANDE_UPDATE,
+    PERMISSIONS.DEMANDE_REVIEW,
   ],
   [RoleCode.POINT_FOCAL_REGIONAL]: [
     PERMISSIONS.ASCP_READ,
     PERMISSIONS.ASCP_VALIDATE,
     PERMISSIONS.ASCP_STATS_READ,
+    PERMISSIONS.GEO_READ,
+    PERMISSIONS.DEMANDE_READ,
+    PERMISSIONS.DEMANDE_REVIEW,
   ],
   [RoleCode.EQUIPE_CADRE_DISTRICT]: [
     PERMISSIONS.ASCP_CREATE,
     PERMISSIONS.ASCP_READ,
     PERMISSIONS.ASCP_UPDATE,
+    PERMISSIONS.GEO_READ,
+    PERMISSIONS.DEMANDE_CREATE,
+    PERMISSIONS.DEMANDE_READ,
+    PERMISSIONS.DEMANDE_UPDATE,
+    PERMISSIONS.DEMANDE_REVIEW,
   ],
-  [RoleCode.RESPONSABLE_FOSA]: [PERMISSIONS.ASCP_READ, PERMISSIONS.ASCP_UPDATE],
+  [RoleCode.RESPONSABLE_FOSA]: [
+    PERMISSIONS.ASCP_READ,
+    PERMISSIONS.ASCP_UPDATE,
+    PERMISSIONS.GEO_READ,
+    PERMISSIONS.DEMANDE_CREATE,
+    PERMISSIONS.DEMANDE_READ,
+    PERMISSIONS.DEMANDE_UPDATE,
+  ],
   [RoleCode.PARTENAIRE_TECHNIQUE]: [PERMISSIONS.ASCP_STATS_READ],
   [RoleCode.UNITE_SIS_AUDIT]: [
     PERMISSIONS.AUDIT_READ,
     PERMISSIONS.ASCP_STATS_READ,
+    PERMISSIONS.DEMANDE_READ,
   ],
 };
 
@@ -225,48 +287,73 @@ export const MENU_CATALOGUE: {
     parentCode: null,
     permissionCode: PERMISSIONS.ASCP_STATS_READ,
   },
+  // Les routes ci-dessous sont celles du routeur React (frontend/src/App.tsx),
+  // qui consomme ce catalogue depuis GET /acces/menu : toute divergence rend
+  // l'entrée de menu muette (redirection vers /dashboard par la route `*`).
   {
     code: 'ASCP',
     libelle: 'Registre ASCp',
     icone: 'team',
-    route: '/ascp',
+    route: '/agents',
     ordre: 2,
     parentCode: null,
     permissionCode: PERMISSIONS.ASCP_READ,
   },
+  // Catalogue volontairement plat : une entrée porteuse d'enfants devient un
+  // sous-menu déroulant dans Ant Design et cesse d'être cliquable — « Registre
+  // ASCp » ne serait plus navigable. La création d'une fiche reste accessible
+  // par le bouton de la page de liste.
   {
-    code: 'ASCP_NOUVEAU',
-    libelle: 'Nouvel ASCp',
-    icone: 'user-add',
-    route: '/ascp/nouveau',
-    ordre: 1,
-    parentCode: 'ASCP',
-    permissionCode: PERMISSIONS.ASCP_CREATE,
+    code: 'UTILISATEURS',
+    libelle: 'Utilisateurs',
+    icone: 'user',
+    route: '/utilisateurs',
+    ordre: 3,
+    parentCode: null,
+    permissionCode: PERMISSIONS.USER_READ,
   },
   {
-    code: 'REFERENTIELS',
-    libelle: 'Référentiels',
-    icone: 'apartment',
-    route: '/referentiels',
-    ordre: 3,
+    code: 'ROLES',
+    libelle: 'Rôles & Permissions',
+    icone: 'safety-certificate',
+    route: '/admin/roles',
+    ordre: 4,
+    parentCode: null,
+    permissionCode: PERMISSIONS.ROLE_MANAGE,
+  },
+  {
+    code: 'DEMANDES',
+    libelle: 'Demandes de modification',
+    icone: 'file-sync',
+    route: '/demandes',
+    ordre: 5,
+    parentCode: null,
+    permissionCode: PERMISSIONS.DEMANDE_READ,
+  },
+  {
+    code: 'LOCALITES',
+    libelle: 'Référentiel géographique',
+    icone: 'environment',
+    route: '/admin/localites',
+    ordre: 6,
     parentCode: null,
     permissionCode: PERMISSIONS.REFERENTIEL_MANAGE,
   },
   {
-    code: 'UTILISATEURS',
-    libelle: 'Utilisateurs & rôles',
-    icone: 'safety-certificate',
-    route: '/utilisateurs',
-    ordre: 4,
+    code: 'GOUVERNANCE',
+    libelle: 'Gouvernance des attributs',
+    icone: 'audit',
+    route: '/admin/gouvernance',
+    ordre: 6,
     parentCode: null,
-    permissionCode: PERMISSIONS.USER_READ,
+    permissionCode: PERMISSIONS.ROLE_MANAGE,
   },
   {
     code: 'AUDIT',
     libelle: "Journal d'audit",
     icone: 'file-search',
     route: '/audit',
-    ordre: 5,
+    ordre: 7,
     parentCode: null,
     permissionCode: PERMISSIONS.AUDIT_READ,
   },

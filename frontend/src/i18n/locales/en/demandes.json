@@ -1,0 +1,86 @@
+{
+  "title": "Change requests",
+  "subtitle": "Specifications §10 — any change to an already-validated record goes through a request reviewed at the attribute level",
+  "status": {
+    "SOUMISE": "Submitted",
+    "EN_REVUE": "Under review",
+    "ACCEPTEE": "Accepted",
+    "REFUSEE": "Rejected"
+  },
+  "entity": {
+    "ASCP": "CHW record",
+    "LOCALITE": "Locality",
+    "STRUCTURE_SANITAIRE": "Health facility"
+  },
+  "table": {
+    "attribute": "Target attribute",
+    "requestedValue": "Requested value",
+    "status": "Status",
+    "submittedBy": "Submitted by",
+    "actions": "Actions"
+  },
+  "actions": {
+    "review": "Review",
+    "editRequest": "Edit request"
+  },
+  "filters": {
+    "searchPlaceholder": "Search (attribute, reason, value)",
+    "status": "Status",
+    "entityType": "Entity type"
+  },
+  "empty": "No requests match these criteria",
+  "errors": {
+    "load": "Unable to load change requests",
+    "rejectReasonRequired": "A rejection must include a reason — the requester needs it",
+    "reviewFailed": "Failed to review the request"
+  },
+  "messages": {
+    "approved": "Request approved — the value has been applied to the record",
+    "rejected": "Request rejected, the reason has been returned to the requester",
+    "updated": "Request updated"
+  },
+  "drawer": {
+    "title": "Request review",
+    "entity": "Entity",
+    "attribute": "Attribute",
+    "status": "Status",
+    "reason": "Stated reason",
+    "temporalValidity": "Temporal validity",
+    "temporalValidityUnspecified": "not specified",
+    "submittedBy": "Submitted by",
+    "reviewedBy": "Reviewed by",
+    "reviewComment": "Review comment",
+    "requestedChange": "Requested change"
+  },
+  "form": {
+    "requestedValue": "Requested value",
+    "requestedValueRequired": "The value is required",
+    "reason": "Reason for the request",
+    "editableNotice": "A request can only be edited before it has been reviewed.",
+    "reviewComment": "Comment (required when rejecting)",
+    "reviewCommentMin": "At least 3 characters",
+    "reviewCommentPlaceholder": "Reason returned to the requester"
+  },
+  "permissions": {
+    "cannotReview": "You do not have permission to review change requests.",
+    "alreadyReviewed": "This request has already been reviewed."
+  },
+  "export": {
+    "title": "Export — {{title}}",
+    "filters": "Filters",
+    "allOption": "All ({{label}})",
+    "estimating": "Estimating…",
+    "matchCount_one": "{{count}} record matches the filters",
+    "matchCount_other": "{{count}} records match the filters",
+    "format": "Format",
+    "excelLabel": "Excel (.xlsx)",
+    "excelDescription": "All the data, ideal for analysis",
+    "printLabel": "Print / PDF",
+    "printDescription": "A4 landscape layout, via the browser",
+    "downloadExcel": "Download Excel",
+    "printOrSavePdf": "Print / Save PDF",
+    "exporting": "Exporting…",
+    "recordsFetched": "{{fetched}} / {{total}} records fetched",
+    "exportError": "Error during export"
+  }
+}

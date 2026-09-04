@@ -1,0 +1,64 @@
+{
+  "appName": "CHWML — Registre des ASCp",
+  "actions": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "reset": "Réinitialiser",
+    "confirm": "Confirmer",
+    "close": "Fermer",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "submit": "Soumettre",
+    "add": "Ajouter",
+    "export": "Exporter",
+    "import": "Importer",
+    "download": "Télécharger",
+    "upload": "Téléverser",
+    "view": "Consulter",
+    "activate": "Activer",
+    "deactivate": "Désactiver",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "yes": "Oui",
+    "no": "Non",
+    "refresh": "Actualiser",
+    "clear": "Effacer"
+  },
+  "status": {
+    "loading": "Chargement…",
+    "saving": "Enregistrement…",
+    "noData": "Aucune donnée",
+    "success": "Opération réussie",
+    "error": "Une erreur est survenue"
+  },
+  "table": {
+    "page": "Page",
+    "of": "sur",
+    "rowsPerPage": "Lignes par page",
+    "total": "{{from}}–{{to}} sur {{total}}"
+  },
+  "confirmDelete": {
+    "title": "Confirmer la suppression",
+    "content": "Cette action est irréversible. Continuer ?"
+  },
+  "validation": {
+    "required": "Ce champ est obligatoire"
+  },
+  "language": {
+    "label": "Langue",
+    "fr": "Français",
+    "en": "Anglais"
+  },
+  "exportFile": {
+    "sheetName": "Données",
+    "recordsCount_one": "{{count}} enregistrement",
+    "recordsCount_other": "{{count}} enregistrements",
+    "exportedOn": "Exporté le {{date}}",
+    "footer": "Plateforme CHWML"
+  }
+}

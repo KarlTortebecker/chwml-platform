@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 import { MoreThanOrEqual, IsNull, Repository } from 'typeorm';
 import { Role, RoleCode } from './entities/role.entity';
 import { Permission } from './entities/permission.entity';
@@ -34,6 +35,7 @@ export class AccesService {
     @InjectRepository(Menu) private readonly menuRepo: Repository<Menu>,
     @InjectRepository(UserRoleAssignment)
     private readonly assignmentRepo: Repository<UserRoleAssignment>,
+    private readonly i18n: I18nService,
   ) {}
 
   async listerRoles(): Promise<Role[]> {
@@ -47,52 +49,69 @@ export class AccesService {
   }
 
   async creerRole(dto: CreateRoleDto): Promise<Role> {
+    const lang = I18nContext.current()?.lang;
     const doublon = await this.roleRepo.findOne({ where: { code: dto.code } });
     if (doublon)
-      throw new ConflictException(`Un rôle avec le code "${dto.code}" existe déjà`);
+      throw new ConflictException(
+        this.i18n.t('acces.roleCodeAlreadyExists', {
+          lang,
+          args: { code: dto.code },
+        }),
+      );
     const role = this.roleRepo.create(dto);
     return this.roleRepo.save(role);
   }
 
   async modifierRole(id: string, dto: UpdateRoleDto): Promise<Role> {
+    const lang = I18nContext.current()?.lang;
     const role = await this.roleRepo.findOne({ where: { id } });
-    if (!role) throw new NotFoundException('Rôle introuvable');
+    if (!role) throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
     Object.assign(role, dto);
     return this.roleRepo.save(role);
   }
 
   async supprimerRole(id: string): Promise<void> {
+    const lang = I18nContext.current()?.lang;
     const role = await this.roleRepo.findOne({ where: { id } });
-    if (!role) throw new NotFoundException('Rôle introuvable');
+    if (!role) throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
     const affectationsActives = await this.assignmentRepo.count({
       where: [
         { roleId: id, dateFin: IsNull() },
-        { roleId: id, dateFin: MoreThanOrEqual(new Date().toISOString().slice(0, 10)) },
+        {
+          roleId: id,
+          dateFin: MoreThanOrEqual(new Date().toISOString().slice(0, 10)),
+        },
       ],
     });
     if (affectationsActives > 0)
       throw new ConflictException(
-        'Ce rôle est encore affecté à des utilisateurs actifs et ne peut pas être supprimé',
+        this.i18n.t('acces.roleStillAssigned', { lang }),
       );
     await this.roleRepo.remove(role);
   }
 
   async getPermissionsRole(roleId: string): Promise<RolePermission[]> {
+    const lang = I18nContext.current()?.lang;
     const role = await this.roleRepo.findOne({
       where: { id: roleId },
       relations: { rolePermissions: { permission: true } },
     });
-    if (!role) throw new NotFoundException('Rôle introuvable');
+    if (!role) throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
     return role.rolePermissions ?? [];
   }
 
-  async assignerPermission(roleId: string, permissionId: string): Promise<RolePermission> {
+  async assignerPermission(
+    roleId: string,
+    permissionId: string,
+  ): Promise<RolePermission> {
+    const lang = I18nContext.current()?.lang;
     const [role, permission] = await Promise.all([
       this.roleRepo.findOne({ where: { id: roleId } }),
       this.permissionRepo.findOne({ where: { id: permissionId } }),
     ]);
-    if (!role) throw new NotFoundException('Rôle introuvable');
-    if (!permission) throw new NotFoundException('Permission introuvable');
+    if (!role) throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
+    if (!permission)
+      throw new NotFoundException(this.i18n.t('acces.permissionNotFound', { lang }));
 
     const existante = await this.rolePermissionRepo.findOne({
       where: { roleId, permissionId },
@@ -103,11 +122,18 @@ export class AccesService {
     return this.rolePermissionRepo.save(rp);
   }
 
-  async revoquerPermission(roleId: string, permissionId: string): Promise<void> {
+  async revoquerPermission(
+    roleId: string,
+    permissionId: string,
+  ): Promise<void> {
+    const lang = I18nContext.current()?.lang;
     const rp = await this.rolePermissionRepo.findOne({
       where: { roleId, permissionId },
     });
-    if (!rp) throw new NotFoundException('Association rôle-permission introuvable');
+    if (!rp)
+      throw new NotFoundException(
+        this.i18n.t('acces.rolePermissionNotFound', { lang }),
+      );
     await this.rolePermissionRepo.remove(rp);
   }
 
@@ -141,8 +167,9 @@ export class AccesService {
   }
 
   async assignerRole(dto: AssignerRoleDto): Promise<UserRoleAssignment> {
+    const lang = I18nContext.current()?.lang;
     const role = await this.roleRepo.findOne({ where: { id: dto.roleId } });
-    if (!role) throw new NotFoundException('Rôle introuvable');
+    if (!role) throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
 
     const doublon = await this.assignmentRepo.findOne({
       where: {
@@ -154,7 +181,7 @@ export class AccesService {
     });
     if (doublon)
       throw new ConflictException(
-        'Ce rôle est déjà affecté à cet utilisateur sur ce périmètre',
+        this.i18n.t('acces.roleAlreadyAssigned', { lang }),
       );
 
     const assignment = this.assignmentRepo.create({
@@ -168,11 +195,14 @@ export class AccesService {
 
   /** Révocation douce : ferme l'affectation à la date du jour plutôt que de la supprimer, pour conserver l'historique. */
   async revokerRole(assignmentId: string): Promise<void> {
+    const lang = I18nContext.current()?.lang;
     const assignment = await this.assignmentRepo.findOne({
       where: { id: assignmentId },
     });
     if (!assignment)
-      throw new NotFoundException('Affectation de rôle introuvable');
+      throw new NotFoundException(
+        this.i18n.t('acces.assignmentNotFound', { lang }),
+      );
     assignment.dateFin = new Date().toISOString().slice(0, 10);
     await this.assignmentRepo.save(assignment);
   }

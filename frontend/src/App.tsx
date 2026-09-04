@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import frFR from 'antd/locale/fr_FR';
+import enUS from 'antd/locale/en_US';
+import { useTranslation } from 'react-i18next';
 import { AppLayout } from './layouts/AppLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
@@ -11,6 +13,10 @@ import { AgentFormPage } from './pages/AgentFormPage';
 import { UsersListPage } from './pages/UsersListPage';
 import { RolesAdminPage } from './pages/RolesAdminPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
+import { AuditPage } from './pages/AuditPage';
+import { DemandesPage } from './pages/DemandesPage';
+import { LocalitesAdminPage } from './pages/LocalitesAdminPage';
+import { GouvernanceAdminPage } from './pages/GouvernanceAdminPage';
 
 const theme = {
   token: {
@@ -28,8 +34,11 @@ const theme = {
 };
 
 export default function App() {
+  const { i18n } = useTranslation();
+  const antdLocale = i18n.language?.startsWith('en') ? enUS : frFR;
+
   return (
-    <ConfigProvider theme={theme} locale={frFR}>
+    <ConfigProvider theme={theme} locale={antdLocale}>
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -50,6 +59,10 @@ export default function App() {
             <Route path="agents/:id" element={<AgentDetailPage />} />
             <Route path="utilisateurs" element={<UsersListPage />} />
             <Route path="admin/roles" element={<RolesAdminPage />} />
+            <Route path="admin/localites" element={<LocalitesAdminPage />} />
+            <Route path="admin/gouvernance" element={<GouvernanceAdminPage />} />
+            <Route path="demandes" element={<DemandesPage />} />
+            <Route path="audit" element={<AuditPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

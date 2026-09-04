@@ -1,0 +1,91 @@
+{
+  "levels": {
+    "REGION": "Région",
+    "DEPARTEMENT": "Département",
+    "DISTRICT": "District de santé",
+    "ARRONDISSEMENT": "Arrondissement",
+    "AIRE_DE_SANTE": "Aire de santé",
+    "QUARTIER": "Quartier / village"
+  },
+  "cascade": {
+    "selectFirst": "Sélectionner d'abord : {{level}}",
+    "selectPlaceholder": "Sélectionner {{level}}",
+    "empty": "Aucune entrée dans le référentiel à ce niveau"
+  },
+  "title": "Référentiel géographique",
+  "subtitle": "Pyramide administrative et sanitaire — cahier des charges §9 section II",
+  "root": "Régions",
+  "importCsv": "Importer un CSV",
+  "newLevel": "Nouvelle {{level}}",
+  "table": {
+    "name": "Nom",
+    "level": "Niveau",
+    "sourceCode": "Code source",
+    "validity": "Validité",
+    "actions": "Actions",
+    "inProgress": "en cours",
+    "inactiveTag": "Désactivée"
+  },
+  "actions": {
+    "lowerLevel": "Niveau inférieur",
+    "deactivate": "Désactiver"
+  },
+  "popconfirm": {
+    "deactivateTitle": "Désactiver cette localité ?",
+    "deactivateDescription": "Elle est fermée à la date du jour, sans suppression. Refusé s'il reste des enfants actifs."
+  },
+  "search": {
+    "placeholder": "Rechercher un nom ou un code source (tous niveaux)",
+    "activeOnly": "Localités actives seulement",
+    "includeInactive": "Inclure les désactivées",
+    "resultsNotice": "Résultats de recherche sur l'ensemble de la hiérarchie — effacez la recherche pour revenir à la navigation par niveau."
+  },
+  "modal": {
+    "editTitle": "Modifier « {{name}} »",
+    "createTitle": "Nouvelle {{level}}",
+    "createTitleWithParent": "Nouvelle {{level}} dans {{parent}}",
+    "create": "Créer",
+    "name": "Nom",
+    "nameRequired": "Le nom est requis",
+    "namePlaceholder": "Ex : Mfoundi",
+    "level": "Niveau hiérarchique",
+    "levelRequired": "Le niveau est requis",
+    "levelTooltip": "Le parent doit être du niveau immédiatement supérieur ; le backend rejette toute incohérence.",
+    "sourceCode": "Code source (INS / MFL)",
+    "sourceCodeTooltip": "Clé de rapprochement des imports : deux localités ne peuvent pas partager le même code.",
+    "sourceCodePlaceholder": "Ex : CM-CE-MFOUNDI",
+    "validityStart": "Début de validité",
+    "validityStartPlaceholder": "JJ/MM/AAAA",
+    "rootAlert": "Création au niveau racine : cette localité sera enregistrée comme une région, sans parent."
+  },
+  "import": {
+    "drawerTitle": "Importer des localités (CSV)",
+    "formatAlertTitle": "Format attendu",
+    "formatColumnsPrefix": "Colonnes :",
+    "formatDescriptionBefore": "Le rapprochement se fait sur",
+    "formatDescriptionAfter": ": rejouer le même fichier ne crée pas de doublon. Les lignes sont traitées des niveaux supérieurs vers les inférieurs, une ligne invalide n'interrompt pas le fichier.",
+    "modeLabel": "Type d'importation",
+    "modeCreation": "Nouvelles seulement",
+    "modeUpdate": "Mise à jour seulement",
+    "modeUpsert": "Les deux",
+    "chooseFile": "Choisir un fichier CSV",
+    "created": "{{count}} créée(s)",
+    "updated": "{{count}} mise(s) à jour",
+    "ignored": "{{count}} ignorée(s)",
+    "rejected": "{{count}} rejet(s)",
+    "rejectedRows": "Lignes rejetées",
+    "rowLabel": "ligne {{line}}"
+  },
+  "errors": {
+    "load": "Impossible de charger le référentiel géographique",
+    "save": "Enregistrement impossible",
+    "deactivate": "Désactivation impossible",
+    "importFailed": "Échec de l'import CSV"
+  },
+  "messages": {
+    "updated": "Localité modifiée",
+    "created": "Localité créée",
+    "deactivated": "« {{name}} » désactivée",
+    "importDone": "Import terminé : {{crees}} créée(s), {{misAJour}} mise(s) à jour, {{rejets}} rejet(s)"
+  }
+}

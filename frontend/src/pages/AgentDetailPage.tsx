@@ -7,10 +7,12 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import {
   ArrowLeftOutlined, EditOutlined, CheckCircleOutlined, CloseCircleOutlined,
-  UserOutlined, BookOutlined, BarChartOutlined, TeamOutlined,
+  UserOutlined, BookOutlined, BarChartOutlined, TeamOutlined, HistoryOutlined,
 } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import { useAgentsStore, type Ascp } from '../store/agents.store';
 import { useAuthStore } from '../store/auth.store';
+import { HistoriqueAscp } from '../components/HistoriqueAscp';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
@@ -22,27 +24,6 @@ const fmtYear = (d?: string | null) => (d ? dayjs(d).format('YYYY') : dash);
 
 const STATUT_COLORS: Record<string, string> = {
   ACTIF: 'green', INACTIF: 'orange', DECEDE: 'red',
-};
-
-const STATUT_MATRIMONIAL_LABELS: Record<string, string> = {
-  CELIBATAIRE: 'Célibataire', MARIE: 'Marié(e)', MARIAGE_COUTUMIER: 'Mariage coutumier',
-  UNION_LIBRE: 'Union libre', DIVORCE: 'Divorcé(e)', SEPARE: 'Séparé(e)', VEUF: 'Veuf/Veuve',
-};
-
-const NIVEAU_LABELS: Record<string, string> = {
-  NON_SCOLARISE: 'Non scolarisé', CEPE: 'CEPE', BEPC: 'BEPC', PROBATOIRE: 'Probatoire',
-  BACCALAUREAT: 'Baccalauréat', BTS: 'BTS', LICENCE: 'Licence', MAITRISE: 'Maîtrise',
-  DOCTORAT: 'Doctorat',
-};
-
-const CATEGORIE_LABELS: Record<string, string> = {
-  ASCP: 'ASCp', ACCRA: 'ACCRA', APS: 'APS', PERE_EDUCATEUR: 'Père éducateur',
-  MERE_NAVIGATEUR: 'Mère navigateur', RELAIS_COMMUNAUTAIRE: 'Relais communautaire', AUTRE: 'Autre',
-};
-
-const ACTIVITE_LABELS: Record<string, string> = {
-  CURATIVE: 'Curative', PREVENTIVE: 'Préventive', PROMOTIONNELLE: 'Promotionnelle',
-  REHABILITATION: 'Réhabilitation', RAPPORTAGE: 'Rapportage', REFERENCE: 'Référence',
 };
 
 const descProps = {
@@ -75,68 +56,73 @@ function SectionCard({ title, children }: { title: string; children: React.React
 // TAB I — Identification & Localisation
 // ─────────────────────────────────────────────────────────────────────────────
 function TabIdentification({ a }: { a: ReturnType<typeof castDetail> }) {
+  const { t } = useTranslation('ascp');
   const adresse = a.adresse ?? {};
   const fosa = a.structureRattachementActuelle;
+  const f = t('detail.sections.identificationPersonnelle.fields', { returnObjects: true }) as Record<string, string>;
+  const c = t('detail.sections.contactsDocuments.fields', { returnObjects: true }) as Record<string, string>;
+  const g = t('detail.sections.localisationGeo.fields', { returnObjects: true }) as Record<string, string>;
+  const s = t('detail.sections.statutFosa.fields', { returnObjects: true }) as Record<string, string>;
 
   return (
     <>
-      <SectionCard title="Identification personnelle">
+      <SectionCard title={t('detail.sections.identificationPersonnelle.title')}>
         <Descriptions {...descProps}>
-          <Descriptions.Item label="Nom complet" span={2}>{a.nomComplet}</Descriptions.Item>
-          <Descriptions.Item label="Prénom usuel">{a.prenom ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Petit nom local">{a.petitNomLocal ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Sexe">
-            {a.sexe === 'MASCULIN' ? 'Masculin' : a.sexe === 'FEMININ' ? 'Féminin' : dash}
+          <Descriptions.Item label={f.nomComplet} span={2}>{a.nomComplet}</Descriptions.Item>
+          <Descriptions.Item label={f.prenomUsuel}>{a.prenom ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={f.petitNomLocal}>{a.petitNomLocal ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={f.sexe}>
+            {a.sexe ? t(`options.sexe.${a.sexe}`, a.sexe as string) : dash}
           </Descriptions.Item>
-          <Descriptions.Item label="Date de naissance">{fmt(a.dateNaissance)}</Descriptions.Item>
-          <Descriptions.Item label="Ville de naissance">{a.villeNaissance ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Région de naissance">{a.regionNaissance ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Nom de la mère">{a.nomMere ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Région d'origine du père">{a.regionOrigineDuPere ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Statut matrimonial">
-            {a.statutMatrimonial ? (STATUT_MATRIMONIAL_LABELS[a.statutMatrimonial] ?? a.statutMatrimonial) : dash}
+          <Descriptions.Item label={f.dateNaissance}>{fmt(a.dateNaissance)}</Descriptions.Item>
+          <Descriptions.Item label={f.villeNaissance}>{a.villeNaissance ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={f.regionNaissance}>{a.regionNaissance ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={f.nomMere}>{a.nomMere ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={f.regionOrigineDuPere}>{a.regionOrigineDuPere ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={f.statutMatrimonial}>
+            {a.statutMatrimonial ? t(`options.statutMatrimonial.${a.statutMatrimonial}`, a.statutMatrimonial as string) : dash}
           </Descriptions.Item>
-          <Descriptions.Item label="Nombre d'enfants">
+          <Descriptions.Item label={f.nombreEnfants}>
             {a.nombreEnfants != null ? a.nombreEnfants : dash}
           </Descriptions.Item>
-          <Descriptions.Item label="Condition physique">
-            {a.conditionPhysique === 'HANDICAPE' ? 'Handicapé(e)' : a.conditionPhysique === 'NORMAL' ? 'Normal' : dash}
+          <Descriptions.Item label={f.conditionPhysique}>
+            {a.conditionPhysique ? t(`options.conditionPhysique.${a.conditionPhysique}`, a.conditionPhysique as string) : dash}
           </Descriptions.Item>
         </Descriptions>
       </SectionCard>
 
-      <SectionCard title="Contacts & documents">
+      <SectionCard title={t('detail.sections.contactsDocuments.title')}>
         <Descriptions {...descProps}>
-          <Descriptions.Item label="Téléphone principal">{a.telephone ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Téléphone secondaire">{a.telephoneSecondaire ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Email" span={2}>{a.email ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Numéro CNI">{a.numeroCNI ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Date délivrance CNI">{fmt(a.dateDelivranceCNI)}</Descriptions.Item>
-          <Descriptions.Item label="N° MINFI / solde">{a.numeroMinfi ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={c.telephonePrincipal}>{a.telephone ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={c.telephoneSecondaire}>{a.telephoneSecondaire ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={c.email} span={2}>{a.email ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={c.numeroCNI}>{a.numeroCNI ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={c.dateDelivranceCNI}>{fmt(a.dateDelivranceCNI)}</Descriptions.Item>
+          <Descriptions.Item label={c.numeroMinfi}>{a.numeroMinfi ?? dash}</Descriptions.Item>
         </Descriptions>
       </SectionCard>
 
-      <SectionCard title="Localisation géographique">
+      <SectionCard title={t('detail.sections.localisationGeo.title')}>
         <Descriptions {...descProps}>
-          <Descriptions.Item label="Région de résidence">{adresse.region ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Quartier de domicile">{adresse.quartierDomicile ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={g.regionResidence}>{adresse.region ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={g.quartierDomicile}>{adresse.quartierDomicile ?? dash}</Descriptions.Item>
         </Descriptions>
       </SectionCard>
 
-      <SectionCard title="Statut fonctionnel & FOSA">
+      <SectionCard title={t('detail.sections.statutFosa.title')}>
         <Descriptions {...descProps}>
-          <Descriptions.Item label="Statut">
+          <Descriptions.Item label={s.statut}>
             <Tag color={STATUT_COLORS[a.statutFonctionnel] ?? 'default'}>
               {a.statutFonctionnel}
             </Tag>
           </Descriptions.Item>
-          <Descriptions.Item label="Date d'effet">{fmt(a.dateEffetStatut)}</Descriptions.Item>
+          <Descriptions.Item label={s.dateEffet}>{fmt(a.dateEffetStatut)}</Descriptions.Item>
           {fosa && (
             <>
-              <Descriptions.Item label="FOSA — Nom">{fosa.nom ?? dash}</Descriptions.Item>
-              <Descriptions.Item label="FOSA — Code MFL">{fosa.codeMfl ?? dash}</Descriptions.Item>
-              <Descriptions.Item label="FOSA — Niveau">{fosa.niveau ?? dash}</Descriptions.Item>
-              <Descriptions.Item label="FOSA — Statut">{fosa.statut ?? dash}</Descriptions.Item>
+              <Descriptions.Item label={s.fosaNom}>{fosa.nom ?? dash}</Descriptions.Item>
+              <Descriptions.Item label={s.fosaCode}>{fosa.codeMfl ?? dash}</Descriptions.Item>
+              <Descriptions.Item label={s.fosaNiveau}>{fosa.niveau ?? dash}</Descriptions.Item>
+              <Descriptions.Item label={s.fosaStatut}>{fosa.statut ?? dash}</Descriptions.Item>
             </>
           )}
         </Descriptions>
@@ -149,46 +135,49 @@ function TabIdentification({ a }: { a: ReturnType<typeof castDetail> }) {
 // TAB II — Background professionnel & Catégories
 // ─────────────────────────────────────────────────────────────────────────────
 function TabBackground({ a }: { a: ReturnType<typeof castDetail> }) {
+  const { t } = useTranslation('ascp');
   const bg = a.backgroundProfessionnel ?? {};
+  const bgFields = t('detail.sections.backgroundPro.fields', { returnObjects: true }) as Record<string, string>;
+  const catCol = t('detail.sections.categoriesAscp.columns', { returnObjects: true }) as Record<string, string>;
 
   const catCols: ColumnsType<AscpCategorie> = [
     {
-      title: 'Catégorie',
+      title: catCol.categorie,
       dataIndex: 'type',
-      render: (v: string) => CATEGORIE_LABELS[v] ?? v,
+      render: (v: string) => t(`options.categoriesAsc.${v}`, v),
     },
     {
-      title: 'Début',
+      title: catCol.debut,
       dataIndex: 'anneeDebut',
       width: 110,
       render: (v: string) => fmtYear(v),
     },
     {
-      title: 'Fin',
+      title: catCol.fin,
       dataIndex: 'anneeFin',
       width: 110,
-      render: (v: string) => (v ? fmtYear(v) : <Text type="secondary">En cours</Text>),
+      render: (v: string) => (v ? fmtYear(v) : <Text type="secondary">{t('detail.sections.categoriesAscp.enCours')}</Text>),
     },
   ];
 
   return (
     <>
-      <SectionCard title="Background professionnel">
+      <SectionCard title={t('detail.sections.backgroundPro.title')}>
         <Descriptions {...descProps}>
-          <Descriptions.Item label="Niveau d'éducation">
-            {bg.niveauScolaire ? (NIVEAU_LABELS[bg.niveauScolaire] ?? bg.niveauScolaire) : dash}
+          <Descriptions.Item label={bgFields.niveauEducation}>
+            {bg.niveauScolaire ? t(`options.niveauScolaire.${bg.niveauScolaire}`, bg.niveauScolaire as string) : dash}
           </Descriptions.Item>
-          <Descriptions.Item label="Profession principale">{bg.professionPrincipale ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Lieu de travail principal">{bg.lieuTravailPrincipal ?? dash}</Descriptions.Item>
-          <Descriptions.Item label="Langue locale principale">{bg.langueLocalePrincipale ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={bgFields.professionPrincipale}>{bg.professionPrincipale ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={bgFields.lieuTravailPrincipal}>{bg.lieuTravailPrincipal ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={bgFields.langueLocalePrincipale}>{bg.langueLocalePrincipale ?? dash}</Descriptions.Item>
         </Descriptions>
         {bg.competencesInformatiques?.length > 0 && (
           <div style={{ marginTop: 12 }}>
-            <Text style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>Compétences informatiques</Text>
+            <Text style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>{t('detail.sections.backgroundPro.competencesInformatiquesLabel')}</Text>
             <div style={{ marginTop: 6 }}>
               <Space size={4} wrap>
-                {(bg.competencesInformatiques as string[]).map((c: string) => (
-                  <Tag key={c} color="blue" style={{ fontSize: 11 }}>{c}</Tag>
+                {(bg.competencesInformatiques as string[]).map((comp: string) => (
+                  <Tag key={comp} color="blue" style={{ fontSize: 11 }}>{comp}</Tag>
                 ))}
               </Space>
             </div>
@@ -196,7 +185,7 @@ function TabBackground({ a }: { a: ReturnType<typeof castDetail> }) {
         )}
       </SectionCard>
 
-      <SectionCard title="Catégories ASCp">
+      <SectionCard title={t('detail.sections.categoriesAscp.title')}>
         {a.categories?.length > 0 ? (
           <Table<AscpCategorie>
             dataSource={a.categories}
@@ -206,7 +195,7 @@ function TabBackground({ a }: { a: ReturnType<typeof castDetail> }) {
             pagination={false}
           />
         ) : (
-          <Empty description="Aucune catégorie enregistrée" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          <Empty description={t('detail.sections.categoriesAscp.empty')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
         )}
       </SectionCard>
     </>
@@ -217,28 +206,30 @@ function TabBackground({ a }: { a: ReturnType<typeof castDetail> }) {
 // TAB III — Parcours de formation
 // ─────────────────────────────────────────────────────────────────────────────
 function TabFormation({ a }: { a: ReturnType<typeof castDetail> }) {
+  const { t } = useTranslation('ascp');
   const parcours = a.parcoursFormation;
+  const col = t('detail.sections.formationParcours.columns', { returnObjects: true }) as Record<string, string>;
 
   const cols: ColumnsType<AscpValidationModule> = [
     {
-      title: 'Module',
+      title: col.module,
       key: 'module',
       render: (_, r) => r.moduleFormation?.libelle ?? dash,
     },
     {
-      title: 'Catégorie',
+      title: col.categorie,
       key: 'categorie',
       width: 160,
       render: (_, r) => r.moduleFormation?.categorie ?? <Text type="secondary">—</Text>,
     },
     {
-      title: 'Année validation',
+      title: col.anneeValidation,
       dataIndex: 'anneeValidation',
       width: 130,
       render: (v: number | null) => (v ?? dash),
     },
     {
-      title: 'Statut',
+      title: col.statut,
       dataIndex: 'statutCompletion',
       width: 130,
       render: (v: string) => v
@@ -248,11 +239,11 @@ function TabFormation({ a }: { a: ReturnType<typeof castDetail> }) {
   ];
 
   return (
-    <SectionCard title="Parcours de formation">
+    <SectionCard title={t('detail.sections.formationParcours.title')}>
       {parcours ? (
         <>
           <Descriptions {...descProps1} style={{ marginBottom: 16 }}>
-            <Descriptions.Item label="Année d'enrôlement">
+            <Descriptions.Item label={t('detail.sections.formationParcours.anneeEnrolement')}>
               {parcours.anneeEnrolement ?? dash}
             </Descriptions.Item>
           </Descriptions>
@@ -266,11 +257,11 @@ function TabFormation({ a }: { a: ReturnType<typeof castDetail> }) {
               scroll={{ x: 'max-content' }}
             />
           ) : (
-            <Empty description="Aucun module validé" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            <Empty description={t('detail.sections.formationParcours.emptyModules')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
           )}
         </>
       ) : (
-        <Empty description="Parcours de formation non renseigné" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        <Empty description={t('detail.sections.formationParcours.emptyParcours')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
       )}
     </SectionCard>
   );
@@ -280,18 +271,26 @@ function TabFormation({ a }: { a: ReturnType<typeof castDetail> }) {
 // TAB IV — Suivi, supervision & financement
 // ─────────────────────────────────────────────────────────────────────────────
 function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
+  const { t } = useTranslation('ascp');
+  const actCol = t('detail.sections.activitesMenees.columns', { returnObjects: true }) as Record<string, string>;
+  const supCol = t('detail.sections.supervisions.columns', { returnObjects: true }) as Record<string, string>;
+  const finCol = t('detail.sections.financement.columns', { returnObjects: true }) as Record<string, string>;
+  const oui = t('detail.sections.financement.oui');
+  const non = t('detail.sections.financement.non');
+  const enCours = t('detail.sections.financement.enCours');
+
   const activiteCols: ColumnsType<AscpActivite> = [
     {
-      title: 'Type',
+      title: actCol.type,
       dataIndex: 'type',
       width: 150,
       render: (v: string) => (
-        <Tag color="geekblue" style={{ fontSize: 11 }}>{ACTIVITE_LABELS[v] ?? v}</Tag>
+        <Tag color="geekblue" style={{ fontSize: 11 }}>{t(`options.activiteType.${v}`, v)}</Tag>
       ),
     },
-    { title: 'Libellé', dataIndex: 'libelle' },
+    { title: actCol.libelle, dataIndex: 'libelle' },
     {
-      title: 'Période',
+      title: actCol.periode,
       dataIndex: 'periode',
       width: 120,
       render: (v: string) => fmt(v),
@@ -299,11 +298,11 @@ function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
   ];
 
   const supervisionCols: ColumnsType<AscpSupervision> = [
-    { title: 'Fréquence', dataIndex: 'frequence', render: (v: string) => v ?? dash },
-    { title: 'Entité superviseuse', dataIndex: 'entiteSuperviseuse', render: (v: string) => v ?? dash },
-    { title: 'Profil superviseur', dataIndex: 'profilSuperviseur', render: (v: string) => v ?? dash },
+    { title: supCol.frequence, dataIndex: 'frequence', render: (v: string) => v ?? dash },
+    { title: supCol.entite, dataIndex: 'entiteSuperviseuse', render: (v: string) => v ?? dash },
+    { title: supCol.profil, dataIndex: 'profilSuperviseur', render: (v: string) => v ?? dash },
     {
-      title: 'Dernière supervision',
+      title: supCol.derniereSupervision,
       dataIndex: 'dateDerniereSupervision',
       width: 160,
       render: (v: string) => fmt(v),
@@ -312,48 +311,48 @@ function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
 
   const contratCols: ColumnsType<AscpContrat> = [
     {
-      title: 'Motivation financière',
+      title: finCol.motivation,
       dataIndex: 'motivationFinanciere',
       width: 170,
-      render: (v: boolean) => <Tag color={v ? 'green' : 'default'}>{v ? 'Oui' : 'Non'}</Tag>,
+      render: (v: boolean) => <Tag color={v ? 'green' : 'default'}>{v ? oui : non}</Tag>,
     },
     {
-      title: 'Montant mensuel',
+      title: finCol.montant,
       dataIndex: 'montantMensuel',
       width: 140,
       render: (v: string | null) =>
         v ? <span style={{ fontWeight: 600 }}>{Number(v).toLocaleString('fr-FR')} XAF</span> : dash,
     },
     {
-      title: 'Contractualisé',
+      title: finCol.contractualise,
       dataIndex: 'contractualise',
       width: 130,
-      render: (v: boolean) => <Tag color={v ? 'green' : 'default'}>{v ? 'Oui' : 'Non'}</Tag>,
+      render: (v: boolean) => <Tag color={v ? 'green' : 'default'}>{v ? oui : non}</Tag>,
     },
-    { title: 'Organisation', dataIndex: 'organisationContractuelle', render: (v: string) => v ?? dash },
+    { title: finCol.organisation, dataIndex: 'organisationContractuelle', render: (v: string) => v ?? dash },
     {
-      title: 'Type contrat',
+      title: finCol.typeContrat,
       dataIndex: 'typeContrat',
       width: 120,
       render: (v: string) => v ?? dash,
     },
     {
-      title: 'Début prise en charge',
+      title: finCol.debut,
       dataIndex: 'debutPriseEnCharge',
       width: 160,
       render: (v: string) => fmt(v),
     },
     {
-      title: 'Fin contrat',
+      title: finCol.fin,
       dataIndex: 'finContrat',
       width: 120,
-      render: (v: string) => (v ? fmt(v) : <Text type="secondary">En cours</Text>),
+      render: (v: string) => (v ? fmt(v) : <Text type="secondary">{enCours}</Text>),
     },
   ];
 
   return (
     <>
-      <SectionCard title="Activités menées">
+      <SectionCard title={t('detail.sections.activitesMenees.title')}>
         {a.activites?.length > 0 ? (
           <Table<AscpActivite>
             dataSource={a.activites}
@@ -364,11 +363,11 @@ function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
             scroll={{ x: 'max-content' }}
           />
         ) : (
-          <Empty description="Aucune activité enregistrée" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          <Empty description={t('detail.sections.activitesMenees.empty')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
         )}
       </SectionCard>
 
-      <SectionCard title="Supervisions">
+      <SectionCard title={t('detail.sections.supervisions.title')}>
         {a.supervisions?.length > 0 ? (
           <Table<AscpSupervision>
             dataSource={a.supervisions}
@@ -379,11 +378,11 @@ function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
             scroll={{ x: 'max-content' }}
           />
         ) : (
-          <Empty description="Aucune supervision enregistrée" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          <Empty description={t('detail.sections.supervisions.empty')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
         )}
       </SectionCard>
 
-      <SectionCard title="Financement & Contrats">
+      <SectionCard title={t('detail.sections.financement.title')}>
         {a.contrats?.length > 0 ? (
           <Table<AscpContrat>
             dataSource={a.contrats}
@@ -394,11 +393,11 @@ function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
             scroll={{ x: 'max-content' }}
           />
         ) : (
-          <Empty description="Aucun contrat enregistré" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          <Empty description={t('detail.sections.financement.empty')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
         )}
       </SectionCard>
 
-      <SectionCard title="Difficultés rencontrées">
+      <SectionCard title={t('detail.sections.difficultes.title')}>
         {a.difficultes?.length > 0 ? (
           <Space direction="vertical" style={{ width: '100%' }} size={8}>
             {a.difficultes.map((d) => (
@@ -414,7 +413,7 @@ function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
             ))}
           </Space>
         ) : (
-          <Empty description="Aucune difficulté enregistrée" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          <Empty description={t('detail.sections.difficultes.empty')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
         )}
       </SectionCard>
     </>
@@ -477,6 +476,7 @@ function castDetail(raw: unknown): AscpDetail {
 export function AgentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { t } = useTranslation('ascp');
   const { selected, isLoading, fetchOne, validerAgent, rejeterAgent } = useAgentsStore();
   const { hasRole } = useAuthStore();
   const screens = useBreakpoint();
@@ -491,7 +491,7 @@ export function AgentDetailPage() {
     return (
       <div style={{ paddingBottom: 40 }}>
         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/agents')} style={{ marginBottom: 20 }}>
-          Retour
+          {t('detail.back')}
         </Button>
         <Skeleton active paragraph={{ rows: 10 }} />
       </div>
@@ -506,7 +506,7 @@ export function AgentDetailPage() {
       label: (
         <span>
           <UserOutlined style={{ marginRight: 6 }} />
-          {isMobile ? 'ID' : 'Identification'}
+          {isMobile ? t('detail.tabs.identification.short') : t('detail.tabs.identification.full')}
         </span>
       ),
       children: <TabIdentification a={a} />,
@@ -516,7 +516,7 @@ export function AgentDetailPage() {
       label: (
         <span>
           <TeamOutlined style={{ marginRight: 6 }} />
-          {isMobile ? 'BG' : 'Background'}
+          {isMobile ? t('detail.tabs.background.short') : t('detail.tabs.background.full')}
         </span>
       ),
       children: <TabBackground a={a} />,
@@ -526,7 +526,7 @@ export function AgentDetailPage() {
       label: (
         <span>
           <BookOutlined style={{ marginRight: 6 }} />
-          {isMobile ? 'Formation' : 'Formation'}
+          {isMobile ? t('detail.tabs.formation.short') : t('detail.tabs.formation.full')}
         </span>
       ),
       children: <TabFormation a={a} />,
@@ -536,10 +536,20 @@ export function AgentDetailPage() {
       label: (
         <span>
           <BarChartOutlined style={{ marginRight: 6 }} />
-          {isMobile ? 'Suivi' : 'Suivi & Financement'}
+          {isMobile ? t('detail.tabs.suivi.short') : t('detail.tabs.suivi.full')}
         </span>
       ),
       children: <TabSuivi a={a} />,
+    },
+    {
+      key: 'historique',
+      label: (
+        <span>
+          <HistoryOutlined style={{ marginRight: 6 }} />
+          {isMobile ? t('detail.tabs.historique.short') : t('detail.tabs.historique.full')}
+        </span>
+      ),
+      children: <HistoriqueAscp ascpId={a.id as string} />,
     },
   ];
 
@@ -565,8 +575,8 @@ export function AgentDetailPage() {
                 {a.statutFonctionnel}
               </Tag>
               {a.valide
-                ? <Tag color="green" style={{ margin: 0 }}>✓ Validée</Tag>
-                : <Tag color="default" style={{ margin: 0 }}>Brouillon</Tag>
+                ? <Tag color="green" style={{ margin: 0 }}>{t('detail.recordTag.validated')}</Tag>
+                : <Tag color="default" style={{ margin: 0 }}>{t('detail.recordTag.draft')}</Tag>
               }
             </Space>
           </div>
@@ -575,34 +585,34 @@ export function AgentDetailPage() {
         <Space wrap style={{ flexShrink: 0 }}>
           {canValidate && !a.valide && (
             <Popconfirm
-              title="Valider cette fiche ASCp ?"
-              description="La fiche passera du statut Brouillon à Validée."
-              okText="Valider" cancelText="Annuler"
+              title={t('detail.confirmValidate.title')}
+              description={t('detail.confirmValidate.description')}
+              okText={t('detail.confirmValidate.okText')} cancelText={t('detail.confirmValidate.cancelText')}
               onConfirm={async () => {
                 await validerAgent(a.id);
-                message.success('Fiche validée');
+                message.success(t('detail.messages.validated'));
               }}
             >
               <Button
                 icon={<CheckCircleOutlined />}
                 style={{ borderRadius: 8, borderColor: '#0d4f3c', color: '#0d4f3c' }}
               >
-                {isMobile ? null : 'Valider'}
+                {isMobile ? null : t('detail.actions.validate')}
               </Button>
             </Popconfirm>
           )}
           {canValidate && a.valide && (
             <Popconfirm
-              title="Rejeter cette fiche ?"
-              description="La fiche repassera en Brouillon."
-              okText="Rejeter" cancelText="Annuler" okButtonProps={{ danger: true }}
+              title={t('detail.confirmReject.title')}
+              description={t('detail.confirmReject.description')}
+              okText={t('detail.confirmReject.okText')} cancelText={t('detail.confirmReject.cancelText')} okButtonProps={{ danger: true }}
               onConfirm={async () => {
                 await rejeterAgent(a.id);
-                message.warning('Fiche repassée en brouillon');
+                message.warning(t('detail.messages.rejected'));
               }}
             >
               <Button icon={<CloseCircleOutlined />} danger style={{ borderRadius: 8 }}>
-                {isMobile ? null : 'Rejeter'}
+                {isMobile ? null : t('detail.actions.reject')}
               </Button>
             </Popconfirm>
           )}
@@ -612,7 +622,7 @@ export function AgentDetailPage() {
               onClick={() => navigate(`/agents/${a.id}/edit`)}
               style={{ background: '#0d4f3c', borderColor: '#0d4f3c', borderRadius: 8 }}
             >
-              {isMobile ? null : 'Modifier'}
+              {isMobile ? null : t('detail.actions.edit')}
             </Button>
           )}
         </Space>
@@ -623,9 +633,9 @@ export function AgentDetailPage() {
         display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap',
         fontSize: 12, color: '#6b7280',
       }}>
-        <span>Créé le {a.createdAt ? dayjs(a.createdAt as Date).format('DD/MM/YYYY HH:mm') : dash}</span>
+        <span>{t('detail.meta.createdAt', { date: a.createdAt ? dayjs(a.createdAt).format('DD/MM/YYYY HH:mm') : dash })}</span>
         <span>·</span>
-        <span>Modifié le {a.updatedAt ? dayjs(a.updatedAt as Date).format('DD/MM/YYYY HH:mm') : dash}</span>
+        <span>{t('detail.meta.updatedAt', { date: a.updatedAt ? dayjs(a.updatedAt).format('DD/MM/YYYY HH:mm') : dash })}</span>
       </div>
 
       {/* ── Onglets ── */}

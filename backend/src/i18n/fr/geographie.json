@@ -1,0 +1,20 @@
+{
+  "fichierRequis": "Aucun fichier reçu (champ « fichier »)",
+  "localiteIntrouvable": "Localité introuvable",
+  "parentTypeRequis": "Une localité de type {type} doit être rattachée à un parent de type {typeAttendu}",
+  "regionSansParent": "Une REGION est un nœud racine : elle ne peut pas avoir de parent",
+  "localiteParenteIntrouvable": "Localité parente introuvable",
+  "incoherenceHierarchique": "Incohérence hiérarchique : le parent d'une localité de type {type} doit être de type {typeAttendu} (parent fourni : {parentType})",
+  "codeSourceDejaUtilise": "Une localité porte déjà le code source « {codeSource} »",
+  "parentSoiMeme": "Une localité ne peut pas être son propre parent",
+  "rattachementDescendant": "Rattachement impossible : le parent visé est un descendant de cette localité",
+  "desactivationEnfantsActifs": "Désactivation impossible : {enfantsActifs} localité(s) enfant(s) encore active(s). Désactivez d'abord les niveaux inférieurs.",
+  "csvVide": "Fichier CSV vide",
+  "csvColonnesManquantes": "Colonnes manquantes dans le CSV : {manquantes}. Attendu : {attendu}",
+  "typeDistrict": "District",
+  "typeAireSante": "Aire de santé",
+  "racineIntrouvable": "{type} introuvable",
+  "structureIntrouvable": "Structure sanitaire introuvable",
+  "codeMflDejaUtilise": "Une structure porte déjà le code MFL « {codeMfl} »",
+  "localiteRattachementIntrouvable": "Localité de rattachement introuvable"
+}

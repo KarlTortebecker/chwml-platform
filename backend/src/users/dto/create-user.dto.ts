@@ -6,23 +6,24 @@ import {
   IsOptional,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { i18nValidationMessage } from 'nestjs-i18n';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'karlin@sntpartners.cm' })
-  @IsEmail()
+  @IsEmail({}, { message: i18nValidationMessage('validation.isEmail') })
   email: string;
 
   @ApiProperty({ minLength: 8 })
-  @IsString()
-  @MinLength(8)
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  @MinLength(8, { message: i18nValidationMessage('validation.minLength') })
   password: string;
 
   @ApiProperty({ example: 'TCHOUMI' })
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   nom: string;
 
   @ApiProperty({ example: 'Karlin' })
-  @IsString()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   prenom: string;
 
   // Affectation de rôle initiale optionnelle, en une seule requête. Le
@@ -33,8 +34,11 @@ export class CreateUserDto {
     description: 'Rôle à affecter immédiatement au compte créé',
   })
   @IsOptional()
-  @IsUUID()
+  @IsUUID(undefined, { message: i18nValidationMessage('validation.isUuid') })
   roleId?: string;
 
-  @ApiPropertyOptional() @IsOptional() @IsUUID() perimetreLocaliteId?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID(undefined, { message: i18nValidationMessage('validation.isUuid') })
+  perimetreLocaliteId?: string;
 }

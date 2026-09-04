@@ -1,0 +1,91 @@
+{
+  "levels": {
+    "REGION": "Region",
+    "DEPARTEMENT": "Department",
+    "DISTRICT": "Health district",
+    "ARRONDISSEMENT": "Subdivision",
+    "AIRE_DE_SANTE": "Health area",
+    "QUARTIER": "Neighborhood / village"
+  },
+  "cascade": {
+    "selectFirst": "Select first: {{level}}",
+    "selectPlaceholder": "Select {{level}}",
+    "empty": "No entry in the reference data at this level"
+  },
+  "title": "Geographic reference data",
+  "subtitle": "Administrative and health pyramid — specifications §9 section II",
+  "root": "Regions",
+  "importCsv": "Import a CSV",
+  "newLevel": "New {{level}}",
+  "table": {
+    "name": "Name",
+    "level": "Level",
+    "sourceCode": "Source code",
+    "validity": "Validity",
+    "actions": "Actions",
+    "inProgress": "ongoing",
+    "inactiveTag": "Deactivated"
+  },
+  "actions": {
+    "lowerLevel": "Lower level",
+    "deactivate": "Deactivate"
+  },
+  "popconfirm": {
+    "deactivateTitle": "Deactivate this locality?",
+    "deactivateDescription": "It is closed as of today, without being deleted. Refused if it still has active children."
+  },
+  "search": {
+    "placeholder": "Search a name or source code (all levels)",
+    "activeOnly": "Active localities only",
+    "includeInactive": "Include deactivated",
+    "resultsNotice": "Search results across the whole hierarchy — clear the search to go back to level-by-level navigation."
+  },
+  "modal": {
+    "editTitle": "Edit \"{{name}}\"",
+    "createTitle": "New {{level}}",
+    "createTitleWithParent": "New {{level}} in {{parent}}",
+    "create": "Create",
+    "name": "Name",
+    "nameRequired": "The name is required",
+    "namePlaceholder": "e.g. Mfoundi",
+    "level": "Hierarchical level",
+    "levelRequired": "The level is required",
+    "levelTooltip": "The parent must be at the level immediately above; the backend rejects any inconsistency.",
+    "sourceCode": "Source code (INS / MFL)",
+    "sourceCodeTooltip": "Matching key for imports: two localities cannot share the same code.",
+    "sourceCodePlaceholder": "e.g. CM-CE-MFOUNDI",
+    "validityStart": "Start of validity",
+    "validityStartPlaceholder": "DD/MM/YYYY",
+    "rootAlert": "Creating at the root level: this locality will be saved as a region, with no parent."
+  },
+  "import": {
+    "drawerTitle": "Import localities (CSV)",
+    "formatAlertTitle": "Expected format",
+    "formatColumnsPrefix": "Columns:",
+    "formatDescriptionBefore": "Matching is done on",
+    "formatDescriptionAfter": ": replaying the same file does not create a duplicate. Rows are processed from higher to lower levels; an invalid row does not stop the file.",
+    "modeLabel": "Import type",
+    "modeCreation": "New records only",
+    "modeUpdate": "Updates only",
+    "modeUpsert": "Both",
+    "chooseFile": "Choose a CSV file",
+    "created": "{{count}} created",
+    "updated": "{{count}} updated",
+    "ignored": "{{count}} ignored",
+    "rejected": "{{count}} rejected",
+    "rejectedRows": "Rejected rows",
+    "rowLabel": "row {{line}}"
+  },
+  "errors": {
+    "load": "Unable to load the geographic reference data",
+    "save": "Unable to save",
+    "deactivate": "Unable to deactivate",
+    "importFailed": "CSV import failed"
+  },
+  "messages": {
+    "updated": "Locality updated",
+    "created": "Locality created",
+    "deactivated": "\"{{name}}\" deactivated",
+    "importDone": "Import complete: {{crees}} created, {{misAJour}} updated, {{rejets}} rejected"
+  }
+}

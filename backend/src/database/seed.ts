@@ -10,6 +10,11 @@ import { Menu } from '../acces/entities/menu.entity';
 import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entity';
 import { Localite } from '../geographie/entities/localite.entity';
 import { AccordPartage } from '../gouvernance/entities/accord-partage.entity';
+import { ModuleFormation } from '../referentiels/entities/module-formation.entity';
+import {
+  Ressource,
+  CategorieRessource,
+} from '../referentiels/entities/ressource.entity';
 import {
   PERMISSION_CATALOGUE,
   ROLE_CATALOGUE,
@@ -22,7 +27,18 @@ dotenv.config();
 const ds = new DataSource({
   type: 'postgres',
   url: process.env.DATABASE_URL,
-  entities: [User, Role, Permission, RolePermission, Menu, UserRoleAssignment, Localite, AccordPartage],
+  entities: [
+    User,
+    Role,
+    Permission,
+    RolePermission,
+    Menu,
+    UserRoleAssignment,
+    Localite,
+    AccordPartage,
+    ModuleFormation,
+    Ressource,
+  ],
   synchronize: true,
 });
 
@@ -85,25 +101,42 @@ async function seedMenu(permissions: Map<string, Permission>) {
   const parCode = new Map<string, Menu>();
   for (const item of MENU_CATALOGUE) {
     let menu = await repo.findOne({ where: { code: item.code } });
+    const valeurs = {
+      libelle: item.libelle,
+      icone: item.icone,
+      route: item.route,
+      ordre: item.ordre,
+      parentId: item.parentCode
+        ? (parCode.get(item.parentCode)?.id ?? null)
+        : null,
+      permissionRequiseId: item.permissionCode
+        ? (permissions.get(item.permissionCode)?.id ?? null)
+        : null,
+    };
     if (!menu) {
-      menu = await repo.save(
-        repo.create({
-          code: item.code,
-          libelle: item.libelle,
-          icone: item.icone,
-          route: item.route,
-          ordre: item.ordre,
-          parentId: item.parentCode
-            ? (parCode.get(item.parentCode)?.id ?? null)
-            : null,
-          permissionRequiseId: item.permissionCode
-            ? (permissions.get(item.permissionCode)?.id ?? null)
-            : null,
-        }),
-      );
+      menu = await repo.save(repo.create({ code: item.code, ...valeurs }));
       console.log(`✓  menu ${item.code} créé`);
+    } else {
+      // Ré-appliqué à chaque seed : sans ça, une entrée déjà en base garde sa
+      // route d'origine même si MENU_CATALOGUE change, et un item de menu
+      // pointant vers une route qui n'existe plus fait boucler AppLayout
+      // (redirection silencieuse par la route `*`, voir commentaire plus haut).
+      await repo.update(menu.id, valeurs);
+      Object.assign(menu, valeurs);
     }
     parCode.set(item.code, menu);
+  }
+  // Retire du menu les codes qui n'existent plus dans MENU_CATALOGUE (ex.
+  // ancienne structure REFERENTIELS/ASCP_NOUVEAU) — sinon ils restent
+  // navigables vers une route morte.
+  const codesActuels = new Set(MENU_CATALOGUE.map((m) => m.code));
+  const tousLesMenus = await repo.find();
+  const obsoletes = tousLesMenus.filter((m) => !codesActuels.has(m.code));
+  if (obsoletes.length) {
+    await repo.remove(obsoletes);
+    console.log(
+      `✓  menu obsolète supprimé : ${obsoletes.map((m) => m.code).join(', ')}`,
+    );
   }
 }
 
@@ -196,9 +229,120 @@ async function seedUsers(roles: Map<RoleCode, Role>) {
   }
 }
 
+// Cahier des charges §9, note sous la question 44 — « Liste de base des
+// modules pour Q44 à Q47 », reprise telle quelle (référentiel fixe, pas de
+// CRUD admin prévu contrairement à Localite/StructureSanitaire qui dépendent
+// de la synchronisation MFL — voir S11/S16).
+const MODULES_FORMATION_BASE: string[] = [
+  'Généralités sur les interventions sous directives communautaires',
+  'Communication pour le changement social et comportemental',
+  'Prise en charge communautaire du paludisme',
+  'Diarrhée',
+  'Wash',
+  'Prise en charge des maladies respiratoires',
+  'Lutte contre la tuberculose, le VIH et les IST en communauté',
+  "Santé de l'enfant et vaccination",
+  'Santé de la mère et planning familial',
+  'Santé du nouveau-né et enregistrement des naissances',
+  'Nutrition',
+  'Violences basées sur le genre et violences sur les enfants, prévention du harcèlement, exploitation et abus sexuels',
+  'Prévention de la Covid-19',
+  'Dépistage des maladies chroniques en communauté, hypertension et diabète',
+  'Surveillance des décès maternels, périnatals et ripostes en communauté',
+  'Surveillance à base communautaire',
+  'Gestion des approvisionnements de stocks des médicaments et intrants',
+  'Soins mère kangourou en communauté',
+  'Égalité de genre et droits humains',
+  'RMAC',
+  'Autres (à préciser)',
+];
+
+async function seedModulesFormation() {
+  const repo = ds.getRepository(ModuleFormation);
+  for (const libelle of MODULES_FORMATION_BASE) {
+    const exists = await repo.findOne({ where: { libelle } });
+    if (!exists) {
+      await repo.save(repo.create({ libelle }));
+      console.log(`✓  module de formation "${libelle}" créé`);
+    }
+  }
+}
+
+// Cahier des charges §9, champ 48 « EQUIPEMENTS » — liste de cases à cocher
+// reprise telle quelle (page 14 du CdC).
+const EQUIPEMENTS_BASE: string[] = [
+  'Sac',
+  'Thermomètre',
+  'Kit de lavage des mains (1 kit tous les 2 mois : savon, stérilisant, mouchoirs)',
+  'Caisse de conservation des médicaments',
+  'Registres et fiches',
+  "Boîte à images intégrée de l'ASC polyvalent",
+  'Mégaphone',
+  'Piles alcalines (paires de piles)',
+  'Téléphone',
+  'Puce téléphonique',
+  'Supports de collecte de données et de gestion des intrants',
+  'Bics bleus',
+  'Bic rouge',
+  'Crayon de papier',
+  'Taille-crayon',
+  'Gomme',
+  "Gilet d'identification (chasuble)",
+  "Badge d'identification",
+  'Botte',
+  'Aides-mémoires',
+  'Calendrier vaccinal',
+  'Boîte de sécurité',
+  'Manteau imperméable',
+  'Lampe solaire',
+  'Tensiomètre électronique',
+  'Glucomètre',
+  'Pèse-personne',
+  'Minuteur',
+  'MUAC',
+  'Poche kangourou',
+  'Tablette',
+  'Autres (à préciser)',
+];
+
+// §9, champ 49 « INTRANTS ET MEDICAMENTS DE BASE FOURNIS A L'ASC ».
+const INTRANTS_BASE: string[] = [
+  'SRO',
+  'Zinc',
+  'Fer + Acide folique',
+  'Vitamine A',
+  'Amoxicilline',
+  'Mébendazole',
+  'Préservatifs féminins',
+  'Pilules injectables',
+  'TDR Palu',
+  'ASAQ/AL',
+  'Artésunate 100 mg suppositoire',
+  'Paracétamol',
+];
+
+async function seedRessources() {
+  const repo = ds.getRepository(Ressource);
+  const listes: [CategorieRessource, string[]][] = [
+    [CategorieRessource.EQUIPEMENT, EQUIPEMENTS_BASE],
+    [CategorieRessource.INTRANT, INTRANTS_BASE],
+  ];
+  for (const [categorie, noms] of listes) {
+    for (const nom of noms) {
+      const exists = await repo.findOne({ where: { nom } });
+      if (!exists) {
+        await repo.save(repo.create({ nom, categorie }));
+        console.log(`✓  ressource ${categorie} "${nom}" créée`);
+      }
+    }
+  }
+}
+
 async function ensureDbPrerequisites() {
-  await ds.query("CREATE EXTENSION IF NOT EXISTS postgis");
-  await ds.query("CREATE SEQUENCE IF NOT EXISTS ascp_code_seq START 1 INCREMENT 1");
+  await ds.query('CREATE EXTENSION IF NOT EXISTS postgis');
+  await ds.query(
+    'CREATE SEQUENCE IF NOT EXISTS ascp_code_seq START 1 INCREMENT 1',
+  );
 }
 
 async function seed() {
@@ -210,6 +354,8 @@ async function seed() {
   await seedRolePermissions(roles, permissions);
   await seedMenu(permissions);
   await seedUsers(roles);
+  await seedModulesFormation();
+  await seedRessources();
 
   await ds.destroy();
   console.log('\n✅ Seed terminé');

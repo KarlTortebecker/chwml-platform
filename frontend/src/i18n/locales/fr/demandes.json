@@ -1,0 +1,86 @@
+{
+  "title": "Demandes de modification",
+  "subtitle": "Cahier des charges §10 — toute modification d'une fiche déjà validée passe par une demande examinée au niveau de l'attribut",
+  "status": {
+    "SOUMISE": "Soumise",
+    "EN_REVUE": "En revue",
+    "ACCEPTEE": "Acceptée",
+    "REFUSEE": "Refusée"
+  },
+  "entity": {
+    "ASCP": "Fiche ASCp",
+    "LOCALITE": "Localité",
+    "STRUCTURE_SANITAIRE": "Structure sanitaire"
+  },
+  "table": {
+    "attribute": "Attribut visé",
+    "requestedValue": "Valeur demandée",
+    "status": "Statut",
+    "submittedBy": "Soumise par",
+    "actions": "Actions"
+  },
+  "actions": {
+    "review": "Examiner",
+    "editRequest": "Modifier la demande"
+  },
+  "filters": {
+    "searchPlaceholder": "Rechercher (attribut, motif, valeur)",
+    "status": "Statut",
+    "entityType": "Type d'entité"
+  },
+  "empty": "Aucune demande pour ces critères",
+  "errors": {
+    "load": "Impossible de charger les demandes de modification",
+    "rejectReasonRequired": "Un refus doit être motivé — le demandeur en a besoin",
+    "reviewFailed": "Échec de l'examen de la demande"
+  },
+  "messages": {
+    "approved": "Demande approuvée — la valeur a été appliquée à la fiche",
+    "rejected": "Demande refusée, le motif est restitué au demandeur",
+    "updated": "Demande mise à jour"
+  },
+  "drawer": {
+    "title": "Examen de la demande",
+    "entity": "Entité",
+    "attribute": "Attribut",
+    "status": "Statut",
+    "reason": "Motif invoqué",
+    "temporalValidity": "Validité temporelle",
+    "temporalValidityUnspecified": "non précisée",
+    "submittedBy": "Soumise par",
+    "reviewedBy": "Examinée par",
+    "reviewComment": "Commentaire d'examen",
+    "requestedChange": "Modification demandée"
+  },
+  "form": {
+    "requestedValue": "Valeur demandée",
+    "requestedValueRequired": "La valeur est requise",
+    "reason": "Motif de la demande",
+    "editableNotice": "Une demande n'est modifiable que tant qu'elle n'a pas été examinée.",
+    "reviewComment": "Commentaire (obligatoire en cas de refus)",
+    "reviewCommentMin": "Au moins 3 caractères",
+    "reviewCommentPlaceholder": "Motif restitué au demandeur"
+  },
+  "permissions": {
+    "cannotReview": "Vous n'avez pas le droit d'examiner les demandes de modification.",
+    "alreadyReviewed": "Cette demande a déjà été examinée."
+  },
+  "export": {
+    "title": "Exporter — {{title}}",
+    "filters": "Filtres",
+    "allOption": "Tous ({{label}})",
+    "estimating": "Estimation en cours…",
+    "matchCount_one": "{{count}} enregistrement correspond aux filtres",
+    "matchCount_other": "{{count}} enregistrements correspondent aux filtres",
+    "format": "Format",
+    "excelLabel": "Excel (.xlsx)",
+    "excelDescription": "Toutes les données, idéal pour l'analyse",
+    "printLabel": "Imprimer / PDF",
+    "printDescription": "Mise en page A4 paysage, via le navigateur",
+    "downloadExcel": "Télécharger Excel",
+    "printOrSavePdf": "Imprimer / Enregistrer PDF",
+    "exporting": "Export en cours…",
+    "recordsFetched": "{{fetched}} / {{total}} enregistrements récupérés",
+    "exportError": "Erreur lors de l'export"
+  }
+}

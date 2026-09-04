@@ -1,0 +1,10 @@
+{
+  "roleCodeAlreadyExists": "Un rôle avec le code \"{code}\" existe déjà",
+  "roleNotFound": "Rôle introuvable",
+  "roleStillAssigned": "Ce rôle est encore affecté à des utilisateurs actifs et ne peut pas être supprimé",
+  "permissionNotFound": "Permission introuvable",
+  "rolePermissionNotFound": "Association rôle-permission introuvable",
+  "roleAlreadyAssigned": "Ce rôle est déjà affecté à cet utilisateur sur ce périmètre",
+  "assignmentNotFound": "Affectation de rôle introuvable",
+  "insufficientPermissions": "Permissions insuffisantes pour cette action"
+}

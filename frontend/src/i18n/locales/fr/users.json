@@ -1,0 +1,129 @@
+{
+  "page": {
+    "title": "Gestion des utilisateurs",
+    "subtitle": "Comptes, rôles et accès à la plateforme",
+    "newUser": "Nouvel utilisateur"
+  },
+  "errors": {
+    "load": "Impossible de charger les utilisateurs"
+  },
+  "export": {
+    "columns": {
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "Email",
+      "roles": "Rôle(s)",
+      "status": "Statut",
+      "createdAt": "Créé le"
+    },
+    "fileName": "utilisateurs",
+    "printTitle": "Gestion des utilisateurs",
+    "printSubtitle": "Comptes et rôles",
+    "modalTitle": "Exporter les utilisateurs",
+    "downloadExcel": "Télécharger Excel",
+    "printPdf": "Imprimer / PDF",
+    "cancel": "Annuler",
+    "count_one": "{{count}} utilisateur sera exporté.",
+    "count_other": "{{count}} utilisateurs seront exportés.",
+    "excelOption": "Excel (.xlsx)",
+    "excelDesc": "— idéal pour l'analyse",
+    "printOption": "Imprimer / PDF",
+    "printDesc": "— mise en page A4"
+  },
+  "table": {
+    "user": "Utilisateur",
+    "roles": "Rôle(s)",
+    "noRoles": "Aucun rôle",
+    "status": "Statut",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "createdAt": "Créé le"
+  },
+  "tooltips": {
+    "editProfile": "Modifier le profil",
+    "manageRoles": "Gérer les rôles",
+    "resetPassword": "Réinitialiser le mot de passe",
+    "deactivate": "Désactiver",
+    "reactivate": "Réactiver",
+    "revoke": "Révoquer"
+  },
+  "popconfirm": {
+    "deactivateTitle": "Désactiver {{name}} ?",
+    "deactivateDesc": "Le compte ne pourra plus se connecter.",
+    "deactivateOk": "Désactiver",
+    "reactivateTitle": "Réactiver {{name}} ?",
+    "reactivateOk": "Réactiver",
+    "cancel": "Annuler",
+    "revokeTitle": "Révoquer ce rôle ?",
+    "revokeDesc": "L'accès correspondant sera retiré immédiatement.",
+    "revokeOk": "Révoquer"
+  },
+  "messages": {
+    "createSuccess": "Utilisateur créé avec succès",
+    "updateSuccess": "Profil mis à jour",
+    "resetSuccess": "Mot de passe réinitialisé",
+    "roleAssigned": "Rôle assigné",
+    "roleRevoked": "Rôle révoqué",
+    "revokeError": "Erreur lors de la révocation",
+    "deactivateSuccess": "Compte désactivé",
+    "reactivateSuccess": "Compte réactivé"
+  },
+  "form": {
+    "required": "Requis",
+    "firstName": "Prénom",
+    "firstNamePlaceholder": "ex. Karlin",
+    "lastName": "Nom",
+    "lastNamePlaceholder": "ex. TCHOUMI",
+    "email": "Adresse email",
+    "emailInvalid": "Email invalide",
+    "emailPlaceholder": "prenom.nom@organisation.cm",
+    "minPassword": "Minimum 8 caractères"
+  },
+  "modals": {
+    "create": {
+      "title": "Nouvel utilisateur",
+      "sectionIdentity": "Identité",
+      "sectionAccess": "Accès",
+      "passwordLabel": "Mot de passe temporaire",
+      "passwordPlaceholder": "8 caractères minimum",
+      "roleLabel": "Rôle initial",
+      "rolePlaceholder": "Aucun rôle — à assigner après la création",
+      "okText": "Créer le compte"
+    },
+    "edit": {
+      "titlePrefix": "Modifier",
+      "okText": "Enregistrer"
+    },
+    "reset": {
+      "title": "Réinitialiser le mot de passe",
+      "alertPrefix": "Le nouveau mot de passe sera immédiatement actif pour",
+      "alertSuffix": "Transmettez-le de façon sécurisée.",
+      "newPasswordLabel": "Nouveau mot de passe",
+      "newPasswordPlaceholder": "8 caractères minimum",
+      "confirmLabel": "Confirmer le mot de passe",
+      "confirmPlaceholder": "Répéter le mot de passe",
+      "mismatch": "Les mots de passe ne correspondent pas",
+      "okText": "Réinitialiser"
+    }
+  },
+  "drawer": {
+    "title": "Gestion des rôles",
+    "accountActive": "Compte actif",
+    "accountInactive": "Compte inactif",
+    "activeAssignments": "Affectations actives",
+    "noRoleAssigned": "Aucun rôle affecté",
+    "addAssignment": "Ajouter une affectation",
+    "roleLabel": "Rôle",
+    "roleRequired": "Sélectionner un rôle",
+    "rolePlaceholder": "Choisir un rôle à assigner",
+    "assignButton": "Assigner le rôle"
+  },
+  "roleLabels": {
+    "ADMIN_NATIONAL": "Administrateur national",
+    "POINT_FOCAL_REGIONAL": "Point focal régional",
+    "EQUIPE_CADRE_DISTRICT": "Équipe cadre de district",
+    "RESPONSABLE_FOSA": "Responsable FOSA",
+    "PARTENAIRE_TECHNIQUE": "Partenaire technique",
+    "UNITE_SIS_AUDIT": "Unité SIS / Audit"
+  }
+}

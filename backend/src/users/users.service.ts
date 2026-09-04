@@ -6,7 +6,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, MoreThanOrEqual, Repository } from 'typeorm';
+import { I18nService, I18nContext } from 'nestjs-i18n';
+import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -20,11 +21,14 @@ export class UsersService {
     @InjectRepository(User)
     private readonly repo: Repository<User>,
     private readonly accesService: AccesService,
+    private readonly i18n: I18nService,
   ) {}
 
   async create(dto: CreateUserDto): Promise<Omit<User, 'passwordHash'>> {
+    const lang = I18nContext.current()?.lang;
     const exists = await this.repo.findOne({ where: { email: dto.email } });
-    if (exists) throw new ConflictException('Email déjà utilisé');
+    if (exists)
+      throw new ConflictException(this.i18n.t('users.emailAlreadyUsed', { lang }));
 
     const passwordHash = await bcrypt.hash(dto.password, 12);
     const user = this.repo.create({
@@ -52,8 +56,9 @@ export class UsersService {
   }
 
   async findById(id: string): Promise<User> {
+    const lang = I18nContext.current()?.lang;
     const user = await this.repo.findOne({ where: { id } });
-    if (!user) throw new NotFoundException('Utilisateur introuvable');
+    if (!user) throw new NotFoundException(this.i18n.t('users.userNotFound', { lang }));
     return user;
   }
 
@@ -75,19 +80,26 @@ export class UsersService {
     return users.map(({ passwordHash: _h, roleAssignments, ...u }) => ({
       ...u,
       roles: (roleAssignments ?? [])
-        .filter(
-          (a) => a.dateFin === null || a.dateFin >= today,
-        )
-        .map((a) => ({ assignmentId: a.id, code: a.role.code, libelle: a.role.libelle })),
+        .filter((a) => a.dateFin === null || a.dateFin >= today)
+        .map((a) => ({
+          assignmentId: a.id,
+          code: a.role.code,
+          libelle: a.role.libelle,
+        })),
     }));
   }
 
-  async update(id: string, dto: UpdateUserDto): Promise<Omit<User, 'passwordHash'>> {
+  async update(
+    id: string,
+    dto: UpdateUserDto,
+  ): Promise<Omit<User, 'passwordHash'>> {
+    const lang = I18nContext.current()?.lang;
     const user = await this.findById(id);
 
     if (dto.email && dto.email !== user.email) {
       const conflict = await this.repo.findOne({ where: { email: dto.email } });
-      if (conflict) throw new ConflictException('Email déjà utilisé');
+      if (conflict)
+        throw new ConflictException(this.i18n.t('users.emailAlreadyUsed', { lang }));
       user.email = dto.email;
     }
     if (dto.nom !== undefined) user.nom = dto.nom;
@@ -98,10 +110,15 @@ export class UsersService {
     return result;
   }
 
-  async resetPassword(id: string, dto: ResetPasswordDto, requesterId: string): Promise<void> {
+  async resetPassword(
+    id: string,
+    dto: ResetPasswordDto,
+    requesterId: string,
+  ): Promise<void> {
+    const lang = I18nContext.current()?.lang;
     if (id === requesterId) {
       throw new BadRequestException(
-        'Utilisez le formulaire de changement de mot de passe pour modifier votre propre mot de passe',
+        this.i18n.t('users.cannotResetOwnPassword', { lang }),
       );
     }
     const user = await this.findById(id);
@@ -110,18 +127,33 @@ export class UsersService {
     await this.repo.save(user);
   }
 
-  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void> {
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<void> {
+    const lang = I18nContext.current()?.lang;
     const user = await this.findById(userId);
     const valid = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!valid) throw new UnauthorizedException('Mot de passe actuel incorrect');
+    if (!valid)
+      throw new UnauthorizedException(
+        this.i18n.t('users.currentPasswordIncorrect', { lang }),
+      );
     user.passwordHash = await bcrypt.hash(newPassword, 12);
     user.mustChangePassword = false;
     await this.repo.save(user);
   }
 
-  async setActif(id: string, actif: boolean, requesterId: string): Promise<Omit<User, 'passwordHash'>> {
+  async setActif(
+    id: string,
+    actif: boolean,
+    requesterId: string,
+  ): Promise<Omit<User, 'passwordHash'>> {
+    const lang = I18nContext.current()?.lang;
     if (id === requesterId) {
-      throw new BadRequestException('Impossible de modifier le statut de son propre compte');
+      throw new BadRequestException(
+        this.i18n.t('users.cannotDeactivateSelf', { lang }),
+      );
     }
     const user = await this.findById(id);
     user.actif = actif;

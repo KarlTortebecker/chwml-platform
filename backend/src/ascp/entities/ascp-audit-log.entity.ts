@@ -14,6 +14,14 @@ export enum TypeActionAudit {
   CREATION = 'CREATION',
   MODIFICATION = 'MODIFICATION',
   SUPPRESSION_LOGIQUE = 'SUPPRESSION_LOGIQUE',
+  // §6.3 (vérification/validation des données) : sans ces trois valeurs, une
+  // validation, un rejet et un changement de statut sont journalisés comme de
+  // simples MODIFICATION et deviennent indiscernables à la relecture de
+  // l'historique. Le service les qualifie via audit/audit-context.ts
+  // (executerAvecAction), le subscriber reste automatique.
+  VALIDATION = 'VALIDATION',
+  REJET = 'REJET',
+  CHANGEMENT_STATUT = 'CHANGEMENT_STATUT',
 }
 
 /**
@@ -45,6 +53,17 @@ export class AscpAuditLog {
 
   @Column({ type: 'enum', enum: TypeActionAudit })
   action: TypeActionAudit;
+
+  /**
+   * Nom de l'entité réellement mutée (« Ascp », « Contrat », « Activite »…).
+   * L'historique d'une fiche agrège désormais les collections liées
+   * (catégories, contrat, activités, modules validés… — voir
+   * audit/entites-auditees.ts) : sans cette colonne, une ligne portant
+   * `{ montantMensuel: … }` serait illisible puisque rattachée à l'ascpId et
+   * non à la table d'origine.
+   */
+  @Column({ type: 'varchar', length: 100, default: 'Ascp' })
+  entiteSource: string;
 
   @Column({ type: 'uuid', nullable: true })
   utilisateurId: string | null;

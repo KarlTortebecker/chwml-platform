@@ -1,0 +1,64 @@
+{
+  "title": "Attribute governance",
+  "subtitle": "Specifications §10 — which fields can be changed directly, and which go through a reviewed request",
+  "defineRegime": "Define a regime",
+  "mode": {
+    "DIRECT": {
+      "label": "Direct",
+      "help": "Editable without approval, even on a validated record"
+    },
+    "APPROBATION": {
+      "label": "Approval",
+      "help": "Any change goes through a reviewed request"
+    },
+    "INTERDIT": {
+      "label": "Forbidden",
+      "help": "Neither direct edits nor change requests are allowed"
+    }
+  },
+  "entity": {
+    "ASCP": "CHW record",
+    "LOCALITE": "Locality",
+    "STRUCTURE_SANITAIRE": "Health facility"
+  },
+  "table": {
+    "attribute": "Attribute",
+    "regime": "Regime",
+    "justification": "Justification",
+    "actions": "Actions",
+    "empty": "No exceptions — all attributes follow the default regime"
+  },
+  "popconfirm": {
+    "title": "Revert to the default regime?",
+    "description": "\"{{field}}\" will revert to {{mode}}."
+  },
+  "lockedCard": {
+    "title": "Locked attributes",
+    "description": "These attributes cannot be edited directly or by request, and their regime cannot be changed here. Making them editable would allow validating a record or rewriting the national ID without holding the corresponding permission."
+  },
+  "defaultRegimeAlert": {
+    "message": "Default regime: {{mode}}",
+    "description": "An attribute absent from this list follows the default regime. This page therefore only contains the exceptions decided by MINSANTE."
+  },
+  "modal": {
+    "title": "Define an attribute's regime",
+    "entityType": "Entity type",
+    "entityTypeRequired": "The entity type is required",
+    "attribute": "Attribute (technical name)",
+    "attributeExtra": "Property path, e.g. statutFonctionnel or adresse.region",
+    "attributeRequired": "The attribute is required",
+    "attributePlaceholder": "statutFonctionnel",
+    "regime": "Regime",
+    "regimeRequired": "The regime is required",
+    "justification": "Justification",
+    "justificationExtra": "Logged for audit: why this field departs from the default regime"
+  },
+  "errors": {
+    "load": "Unable to load the governance configuration",
+    "delete": "Unable to delete"
+  },
+  "messages": {
+    "saved": "Regime saved",
+    "reverted": "\"{{field}}\" reverts to the default regime"
+  }
+}

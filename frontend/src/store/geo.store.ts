@@ -1,0 +1,137 @@
+import { create } from 'zustand';
+import { api } from '../lib/api';
+
+/** Niveaux de la pyramide administrative/sanitaire (§9 section II, champs 22-27). */
+export const NIVEAUX_LOCALITE = [
+  'REGION',
+  'DEPARTEMENT',
+  'DISTRICT',
+  'ARRONDISSEMENT',
+  'AIRE_DE_SANTE',
+  'QUARTIER',
+] as const;
+
+export type TypeLocalite = (typeof NIVEAUX_LOCALITE)[number];
+
+export const LIBELLE_NIVEAU: Record<TypeLocalite, string> = {
+  REGION: 'Région',
+  DEPARTEMENT: 'Département',
+  DISTRICT: 'District de santé',
+  ARRONDISSEMENT: 'Arrondissement',
+  AIRE_DE_SANTE: 'Aire de santé',
+  QUARTIER: 'Quartier / village',
+};
+
+export interface Localite {
+  id: string;
+  nom: string;
+  type: TypeLocalite;
+  codeSource: string | null;
+  parentId: string | null;
+  parent?: Localite | null;
+  cheminHierarchique: string | null;
+  validiteDebut: string | null;
+  validiteFin: string | null;
+}
+
+export interface StructureSanitaire {
+  id: string;
+  nom: string;
+  codeMfl: string | null;
+  niveau: string | null;
+  categorie: 'PUBLIC' | 'PRIVEE' | null;
+  statut: string | null;
+  localiteId: string | null;
+  localite?: Localite | null;
+  validiteFin: string | null;
+}
+
+export interface PageLocalites {
+  data: Localite[];
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+}
+
+/** Clé de cache : racine pour les régions, sinon l'identifiant du parent. */
+const cleCache = (type: TypeLocalite, parentId?: string | null) =>
+  `${type}::${parentId ?? 'RACINE'}`;
+
+interface GeoState {
+  /** Options déjà chargées, indexées par niveau+parent — évite de rejouer la même requête à chaque rendu. */
+  cache: Record<string, Localite[]>;
+  chargements: Record<string, boolean>;
+  chargerNiveau: (type: TypeLocalite, parentId?: string | null) => Promise<Localite[]>;
+  optionsDe: (type: TypeLocalite, parentId?: string | null) => Localite[];
+  estEnChargement: (type: TypeLocalite, parentId?: string | null) => boolean;
+  /**
+   * Reconstitue la chaîne d'ancêtres d'une localité (région → … → feuille) à
+   * partir de son chemin matérialisé, pour pré-remplir les selects en cascade
+   * en mode édition.
+   */
+  chargerChaine: (localiteId: string) => Promise<Localite[]>;
+  viderCache: () => void;
+}
+
+export const useGeoStore = create<GeoState>((set, get) => ({
+  cache: {},
+  chargements: {},
+
+  optionsDe: (type, parentId) => get().cache[cleCache(type, parentId)] ?? [],
+
+  estEnChargement: (type, parentId) =>
+    get().chargements[cleCache(type, parentId)] ?? false,
+
+  chargerNiveau: async (type, parentId) => {
+    const cle = cleCache(type, parentId);
+    const dejaCharge = get().cache[cle];
+    if (dejaCharge) return dejaCharge;
+
+    // Un niveau non racine sans parent sélectionné n'a rien à charger.
+    if (type !== 'REGION' && !parentId) return [];
+
+    set((s) => ({ chargements: { ...s.chargements, [cle]: true } }));
+    try {
+      const { data } = await api.get<PageLocalites>('/geographie/localites', {
+        params: { type, parentId: parentId ?? undefined, limit: 500 },
+      });
+      set((s) => ({
+        cache: { ...s.cache, [cle]: data.data },
+        chargements: { ...s.chargements, [cle]: false },
+      }));
+      return data.data;
+    } catch {
+      // Le référentiel peut être vide ou l'API indisponible : on n'affiche pas
+      // d'erreur bloquante, le select reste simplement vide.
+      set((s) => ({
+        cache: { ...s.cache, [cle]: [] },
+        chargements: { ...s.chargements, [cle]: false },
+      }));
+      return [];
+    }
+  },
+
+  chargerChaine: async (localiteId) => {
+    try {
+      const { data: feuille } = await api.get<Localite>(
+        `/geographie/localites/${localiteId}`,
+      );
+      const ids = (feuille.cheminHierarchique ?? feuille.id).split('.');
+      const chaine: Localite[] = [];
+      for (const id of ids) {
+        if (id === feuille.id) {
+          chaine.push(feuille);
+          continue;
+        }
+        const { data } = await api.get<Localite>(`/geographie/localites/${id}`);
+        chaine.push(data);
+      }
+      return chaine;
+    } catch {
+      return [];
+    }
+  },
+
+  viderCache: () => set({ cache: {}, chargements: {} }),
+}));

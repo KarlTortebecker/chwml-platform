@@ -11,17 +11,25 @@ import { Supervision } from './entities/supervision.entity';
 import { Contrat } from './entities/contrat.entity';
 import { DifficulteRencontree } from './entities/difficulte-rencontree.entity';
 import { DotationRessource } from './entities/dotation-ressource.entity';
+import { BesoinRenforcement } from './entities/besoin-renforcement.entity';
 import { DoublonCandidat } from './entities/doublon-candidat.entity';
 import { AscpAuditLog } from './entities/ascp-audit-log.entity';
+import { Role } from '../acces/entities/role.entity';
+import { GouvernanceModule } from '../gouvernance/gouvernance.module';
 import { AscpService } from './ascp.service';
 import { AscpController } from './ascp.controller';
 
 /**
- * Agrégat ASCp (§9 sections I, III, IV, V du cahier des charges) —
- * remplace l'ancien module `agents/` (entité plate). Seul `Ascp` a un
- * service/contrôleur pour l'instant ; les entités liées (catégories,
- * formation, activités, dotations…) sont enregistrées pour la génération du
- * schéma, leurs endpoints dédiés viendront avec les écrans correspondants.
+ * Agrégat ASCp (§9 sections I à V du cahier des charges) — remplace l'ancien
+ * module `agents/` (entité plate). Seul `Ascp` a un contrôleur ; les entités
+ * liées (catégories, formation, activités, dotations…) sont saisies et mises
+ * à jour au travers de la fiche, pas par des endpoints dédiés (voir le
+ * contrat de remplacement documenté sur AscpService.update).
+ *
+ * `Role` est enregistré ici en lecture seule pour l'indicateur
+ * `masquageChampsSensibles` appliqué à l'historique (§10 — masquage des
+ * champs sensibles). GouvernanceModule fournit le workflow de demande de
+ * modification déclenché par un PATCH sur une fiche validée.
  */
 @Module({
   imports: [
@@ -37,9 +45,12 @@ import { AscpController } from './ascp.controller';
       Contrat,
       DifficulteRencontree,
       DotationRessource,
+      BesoinRenforcement,
       DoublonCandidat,
       AscpAuditLog,
+      Role,
     ]),
+    GouvernanceModule,
   ],
   providers: [AscpService],
   controllers: [AscpController],

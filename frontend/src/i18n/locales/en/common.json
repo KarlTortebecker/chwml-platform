@@ -1,0 +1,64 @@
+{
+  "appName": "CHWML — CHW Registry",
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "search": "Search",
+    "filter": "Filter",
+    "reset": "Reset",
+    "confirm": "Confirm",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "submit": "Submit",
+    "add": "Add",
+    "export": "Export",
+    "import": "Import",
+    "download": "Download",
+    "upload": "Upload",
+    "view": "View",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "approve": "Approve",
+    "reject": "Reject",
+    "yes": "Yes",
+    "no": "No",
+    "refresh": "Refresh",
+    "clear": "Clear"
+  },
+  "status": {
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "noData": "No data",
+    "success": "Operation successful",
+    "error": "An error occurred"
+  },
+  "table": {
+    "page": "Page",
+    "of": "of",
+    "rowsPerPage": "Rows per page",
+    "total": "{{from}}–{{to}} of {{total}}"
+  },
+  "confirmDelete": {
+    "title": "Confirm deletion",
+    "content": "This action cannot be undone. Continue?"
+  },
+  "validation": {
+    "required": "This field is required"
+  },
+  "language": {
+    "label": "Language",
+    "fr": "French",
+    "en": "English"
+  },
+  "exportFile": {
+    "sheetName": "Data",
+    "recordsCount_one": "{{count}} record",
+    "recordsCount_other": "{{count}} records",
+    "exportedOn": "Exported on {{date}}",
+    "footer": "CHWML Platform"
+  }
+}

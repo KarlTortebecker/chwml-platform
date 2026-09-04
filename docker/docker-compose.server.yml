@@ -1,0 +1,87 @@
+# Pile CHWML pour serveur de développement partagé.
+#
+# Différences volontaires avec docker-compose.yml (poste local) :
+#  - aucun port de base de données ni d'API publié sur l'hôte : seul nginx
+#    est joignable de l'extérieur. Une instance PostgreSQL exposée sur une IP
+#    publique est trouvée et exploitée par balayage automatique en quelques
+#    heures, a fortiori avec le mot de passe du dépôt.
+#  - pas de montage du code source : l'image contient le code, le serveur
+#    n'a pas de copie modifiable à chaud.
+#  - nom de projet explicite, le serveur héberge d'autres piles Docker.
+#
+# Les secrets viennent d'un fichier .env non versionné, à côté de ce fichier.
+name: chwml
+
+services:
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: chwml_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DATABASE_USER} -d ${DATABASE_NAME}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: chwml_redis
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../backend
+      target: development
+    container_name: chwml_api
+    restart: unless-stopped
+    environment:
+      # AppModule lit DATABASE_URL (getOrThrow) et non les variables séparées :
+      # c'est la seule forme qui fasse démarrer l'application.
+      DATABASE_URL: postgresql://${DATABASE_USER}:${DATABASE_PASSWORD}@postgres:5432/${DATABASE_NAME}
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRY: 15m
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET}
+      REFRESH_TOKEN_EXPIRY: 7d
+      # `development` maintient synchronize=true : le schéma est créé depuis
+      # les entités. La chaîne de migrations ne rejoue pas encore sur une base
+      # vierge (voir SUIVI-DEV.md, point T5) — prérequis avant toute
+      # bascule en production.
+      NODE_ENV: development
+      PORT: 3000
+      API_PREFIX: api/v1
+      CORS_ORIGINS: ${CORS_ORIGINS}
+    volumes:
+      # Photos ASCp : hors de l'image, pour survivre aux reconstructions.
+      - uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: npm run start
+
+  web:
+    build:
+      context: ../frontend
+    container_name: chwml_web
+    restart: unless-stopped
+    ports:
+      - '${CHWML_WEB_PORT:-8080}:80'
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  uploads:

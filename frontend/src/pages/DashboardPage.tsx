@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Row, Col, Card, Statistic, Table, Tag, Typography, Skeleton } from 'antd';
 import { TeamOutlined, CheckCircleOutlined, StopOutlined, GlobalOutlined } from '@ant-design/icons';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { useTranslation } from 'react-i18next';
 import { useAgentsStore } from '../store/agents.store';
 
 const { Title } = Typography;
@@ -12,6 +13,7 @@ const REGION_COLORS = [
 ];
 
 export function DashboardPage() {
+  const { t } = useTranslation('dashboard');
   const { stats, page, fetchStats, fetchAgents, isLoading } = useAgentsStore();
 
   useEffect(() => {
@@ -21,17 +23,17 @@ export function DashboardPage() {
 
   const columns = [
     {
-      title: 'Code ASCp',
+      title: t('table.code'),
       dataIndex: 'codeAscp',
       render: (v: string) => v ?? <span style={{ color: '#9ca3af' }}>—</span>,
     },
     {
-      title: 'Nom complet',
+      title: t('table.fullName'),
       render: (_: unknown, r: { prenom: string; nomComplet: string }) =>
         r.nomComplet ?? r.prenom ?? '—',
     },
     {
-      title: 'Statut',
+      title: t('table.status'),
       dataIndex: 'statutFonctionnel',
       render: (v: string) => (
         <Tag color={v === 'ACTIF' ? 'green' : v === 'DECEDE' ? 'red' : 'orange'}>
@@ -40,44 +42,44 @@ export function DashboardPage() {
       ),
     },
     {
-      title: 'Fiche',
+      title: t('table.record'),
       dataIndex: 'valide',
-      render: (v: boolean) => <Tag color={v ? 'green' : 'default'}>{v ? 'Validée' : 'Brouillon'}</Tag>,
+      render: (v: boolean) => <Tag color={v ? 'green' : 'default'}>{v ? t('table.validated') : t('table.draft')}</Tag>,
     },
   ];
 
   return (
     <div style={{ padding: '0 0 40px' }}>
       <Title level={3} style={{ color: '#111827', marginBottom: 24 }}>
-        Vue d'ensemble
+        {t('title')}
       </Title>
 
       {/* KPI cards */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         {[
           {
-            title: 'Total ASCp',
+            title: t('kpi.total'),
             value: stats?.total ?? 0,
             icon: <TeamOutlined />,
             color: '#0d4f3c',
             bg: '#f0faf6',
           },
           {
-            title: 'ASCp Actifs',
+            title: t('kpi.active'),
             value: stats?.actifs ?? 0,
             icon: <CheckCircleOutlined />,
             color: '#059669',
             bg: '#ecfdf5',
           },
           {
-            title: 'Inactifs / Suspendus',
+            title: t('kpi.inactive'),
             value: stats?.inactifs ?? 0,
             icon: <StopOutlined />,
             color: '#dc2626',
             bg: '#fef2f2',
           },
           {
-            title: 'Régions couvertes',
+            title: t('kpi.regions'),
             value: stats?.parRegion?.length ?? 0,
             icon: <GlobalOutlined />,
             color: '#7c3aed',
@@ -117,7 +119,7 @@ export function DashboardPage() {
         {/* Bar chart — par région */}
         <Col xs={24} lg={14}>
           <Card
-            title={<span style={{ fontWeight: 600 }}>Répartition par région</span>}
+            title={<span style={{ fontWeight: 600 }}>{t('charts.byRegion')}</span>}
             style={{ borderRadius: 12, border: '1px solid #f3f4f6' }}
           >
             {stats?.parRegion && stats.parRegion.length > 0 ? (
@@ -126,7 +128,7 @@ export function DashboardPage() {
                   <XAxis dataKey="region" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip
-                    formatter={(v) => [`${v} ASCp`, 'Total']}
+                    formatter={(v) => [`${v} ASCp`, t('charts.tooltipTotal')]}
                     contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb' }}
                   />
                   <Bar dataKey="count" radius={[4, 4, 0, 0]}>
@@ -145,14 +147,14 @@ export function DashboardPage() {
         {/* Taux activation */}
         <Col xs={24} lg={10}>
           <Card
-            title={<span style={{ fontWeight: 600 }}>Taux d'activation</span>}
+            title={<span style={{ fontWeight: 600 }}>{t('charts.activationRate')}</span>}
             style={{ borderRadius: 12, border: '1px solid #f3f4f6', height: '100%' }}
           >
             {stats ? (
               <div style={{ padding: '8px 0' }}>
                 {[
-                  { label: 'Actifs', value: stats.actifs, total: stats.total, color: '#059669' },
-                  { label: 'Inactifs', value: stats.inactifs, total: stats.total, color: '#dc2626' },
+                  { label: t('charts.active'), value: stats.actifs, total: stats.total, color: '#059669' },
+                  { label: t('charts.inactive'), value: stats.inactifs, total: stats.total, color: '#dc2626' },
                 ].map((item) => {
                   const pct = stats.total > 0 ? Math.round((item.value / stats.total) * 100) : 0;
                   return (
@@ -183,7 +185,7 @@ export function DashboardPage() {
 
       {/* Recent agents */}
       <Card
-        title={<span style={{ fontWeight: 600 }}>Derniers ASCp enregistrés</span>}
+        title={<span style={{ fontWeight: 600 }}>{t('table.title')}</span>}
         style={{ borderRadius: 12, border: '1px solid #f3f4f6' }}
       >
         <Table

@@ -11,14 +11,66 @@ export type Role =
   // legacy (Sprint S1 — garde la compatibilité avec les anciens tokens stockés)
   | 'ADMIN' | 'SUPERVISEUR' | 'AGENT_SAISIE' | 'LECTEUR';
 
+/**
+ * Codes de permission du catalogue RBAC backend
+ * (acces/constants/permissions.constants.ts). Typés ici pour que les gardes
+ * d'affichage (`hasPermission`) ne reposent pas sur des chaînes libres.
+ */
+export type PermissionCode =
+  | 'ASCP_CREATE' | 'ASCP_READ' | 'ASCP_UPDATE' | 'ASCP_VALIDATE' | 'ASCP_STATS_READ'
+  | 'USER_CREATE' | 'USER_READ' | 'USER_UPDATE' | 'USER_DEACTIVATE'
+  | 'ACCES_ROLE_ASSIGN' | 'AUDIT_READ' | 'REFERENTIEL_MANAGE' | 'ROLE_MANAGE' | 'GEO_READ'
+  | 'DEMANDE_CREATE' | 'DEMANDE_READ' | 'DEMANDE_UPDATE' | 'DEMANDE_REVIEW';
+
 export interface AuthUser {
   id: string;
   email: string;
   nom: string;
   prenom: string;
   roles: Role[];
+  /**
+   * Permissions effectives renvoyées par POST /auth/login. Absentes des
+   * sessions ouvertes avant l'ajout du champ : `hasPermission` retombe alors
+   * sur les rôles (voir PERMISSIONS_PAR_ROLE_REPLI).
+   */
+  permissions?: PermissionCode[];
   mustChangePassword: boolean;
 }
+
+/**
+ * Repli quand `user.permissions` est absent (token stocké avant que l'API ne
+ * renvoie les permissions). Reproduit ROLE_PERMISSIONS_MATRIX côté backend
+ * pour les seuls rôles susceptibles d'agir sur les demandes et référentiels.
+ */
+const PERMISSIONS_PAR_ROLE_REPLI: Partial<Record<Role, PermissionCode[]>> = {
+  ADMIN_NATIONAL: [
+    'ASCP_CREATE', 'ASCP_READ', 'ASCP_UPDATE', 'ASCP_VALIDATE', 'ASCP_STATS_READ',
+    'USER_CREATE', 'USER_READ', 'USER_UPDATE', 'USER_DEACTIVATE', 'ACCES_ROLE_ASSIGN',
+    'AUDIT_READ', 'REFERENTIEL_MANAGE', 'ROLE_MANAGE', 'GEO_READ',
+    'DEMANDE_CREATE', 'DEMANDE_READ', 'DEMANDE_UPDATE', 'DEMANDE_REVIEW',
+  ],
+  POINT_FOCAL_REGIONAL: [
+    'ASCP_READ', 'ASCP_VALIDATE', 'ASCP_STATS_READ', 'GEO_READ',
+    'DEMANDE_READ', 'DEMANDE_REVIEW',
+  ],
+  EQUIPE_CADRE_DISTRICT: [
+    'ASCP_CREATE', 'ASCP_READ', 'ASCP_UPDATE', 'GEO_READ',
+    'DEMANDE_CREATE', 'DEMANDE_READ', 'DEMANDE_UPDATE', 'DEMANDE_REVIEW',
+  ],
+  RESPONSABLE_FOSA: [
+    'ASCP_READ', 'ASCP_UPDATE', 'GEO_READ',
+    'DEMANDE_CREATE', 'DEMANDE_READ', 'DEMANDE_UPDATE',
+  ],
+  PARTENAIRE_TECHNIQUE: ['ASCP_STATS_READ'],
+  UNITE_SIS_AUDIT: ['AUDIT_READ', 'ASCP_STATS_READ', 'DEMANDE_READ'],
+  // Rôles hérités du sprint 1 : traités comme administrateurs.
+  ADMIN: [
+    'ASCP_CREATE', 'ASCP_READ', 'ASCP_UPDATE', 'ASCP_VALIDATE', 'ASCP_STATS_READ',
+    'USER_CREATE', 'USER_READ', 'USER_UPDATE', 'USER_DEACTIVATE', 'ACCES_ROLE_ASSIGN',
+    'AUDIT_READ', 'REFERENTIEL_MANAGE', 'ROLE_MANAGE', 'GEO_READ',
+    'DEMANDE_CREATE', 'DEMANDE_READ', 'DEMANDE_UPDATE', 'DEMANDE_REVIEW',
+  ],
+};
 
 interface AuthState {
   user: AuthUser | null;
@@ -27,6 +79,7 @@ interface AuthState {
   login: (email: string, password: string) => Promise<{ mustChangePassword: boolean }>;
   logout: () => void;
   hasRole: (role: Role) => boolean;
+  hasPermission: (permission: PermissionCode) => boolean;
   clearMustChangePassword: () => void;
 }
 
@@ -58,6 +111,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   hasRole: (role) => get().user?.roles.includes(role) ?? false,
+
+  hasPermission: (permission) => {
+    const user = get().user;
+    if (!user) return false;
+    if (user.permissions?.length) return user.permissions.includes(permission);
+    // Session ouverte avant que /auth/login ne renvoie les permissions.
+    return user.roles.some((r) =>
+      (PERMISSIONS_PAR_ROLE_REPLI[r] ?? []).includes(permission),
+    );
+  },
 
   clearMustChangePassword: () => {
     const user = get().user;

@@ -1,0 +1,10 @@
+{
+  "photoManquante": "Aucun fichier reçu",
+  "introuvable": "ASCp introuvable",
+  "cniDejaEnregistre": "Numéro de CNI déjà enregistré pour un autre ASCp",
+  "collectionsNonSupportees": "Fiche validée : le workflow de demande de modification ne gère que les attributs scalaires. Collections non prises en charge dans cette demande : {collections}.",
+  "geometriesNonSupportees": "Fiche validée : les coordonnées GPS ne sont pas des attributs scalaires et ne peuvent pas passer par le workflow de demande de modification.",
+  "attributInconnu": "Attribut inconnu sur une fiche ASCp : {chemin}",
+  "attributMultiValue": "Fiche validée : l'attribut « {chemin} » est multi-valué et n'est pas géré par le workflow de demande de modification.",
+  "referenceInconnue": "{libelle} inconnu(e)(s) : {manquants}"
+}

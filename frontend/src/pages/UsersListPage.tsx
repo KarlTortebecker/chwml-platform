@@ -5,6 +5,7 @@ import {
   List, Divider, Empty, Row, Col, Alert, Avatar, Tooltip, Grid, Radio,
 } from 'antd';
 import { FileExcelOutlined, PrinterOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import { exportToExcel, printTable } from '../utils/exportHelpers';
 import type { ExportColumn } from '../components/DataTable';
 
@@ -47,6 +48,7 @@ function initials(prenom: string, nom: string) {
 interface RoleOption { id: string; code: string; libelle: string; }
 
 export function UsersListPage() {
+  const { t } = useTranslation('users');
   const {
     users, isLoading, fetchUsers, createUser, updateUser,
     resetPassword, desactiverUser, activerUser, assignerRole, revoquerRole,
@@ -58,20 +60,26 @@ export function UsersListPage() {
   const [exportOpen, setExportOpen] = useState(false);
   const [exportFormat, setExportFormat] = useState<'excel' | 'print'>('excel');
 
+  // Le libellé d'un rôle vient du backend (seedé en français) : on préfère la
+  // traduction locale par code quand elle existe, et on retombe sur le
+  // libellé serveur pour un code pas encore traduit (même pattern qu'AppLayout).
+  const roleLabel = (role: { code: string; libelle: string }) =>
+    t(`roleLabels.${role.code}`, role.libelle);
+
   const USER_EXPORT_COLUMNS: ExportColumn<ManagedUser>[] = [
-    { label: 'Prénom',   value: (r) => r.prenom },
-    { label: 'Nom',      value: (r) => r.nom },
-    { label: 'Email',    value: (r) => r.email },
-    { label: 'Rôle(s)', value: (r) => (r.roles ?? []).map((ro) => ro.libelle).join(', ') },
-    { label: 'Statut',   value: (r) => r.actif ? 'Actif' : 'Inactif' },
-    { label: 'Créé le',  value: (r) => new Date(r.createdAt).toLocaleDateString('fr-FR') },
+    { label: t('export.columns.firstName'), value: (r) => r.prenom },
+    { label: t('export.columns.lastName'),  value: (r) => r.nom },
+    { label: t('export.columns.email'),     value: (r) => r.email },
+    { label: t('export.columns.roles'),     value: (r) => (r.roles ?? []).map((ro) => roleLabel(ro)).join(', ') },
+    { label: t('export.columns.status'),    value: (r) => r.actif ? t('table.active') : t('table.inactive') },
+    { label: t('export.columns.createdAt'), value: (r) => new Date(r.createdAt).toLocaleDateString('fr-FR') },
   ];
 
   const handleUserExport = () => {
     if (exportFormat === 'excel') {
-      exportToExcel(users, USER_EXPORT_COLUMNS, 'utilisateurs');
+      exportToExcel(users, USER_EXPORT_COLUMNS, t('export.fileName'));
     } else {
-      printTable(users, USER_EXPORT_COLUMNS, 'Gestion des utilisateurs', 'Comptes et rôles');
+      printTable(users, USER_EXPORT_COLUMNS, t('export.printTitle'), t('export.printSubtitle'));
     }
     setExportOpen(false);
   };
@@ -102,7 +110,7 @@ export function UsersListPage() {
       const values = await createForm.validateFields();
       setSubmitting(true);
       await createUser(values);
-      message.success('Utilisateur créé avec succès');
+      message.success(t('messages.createSuccess'));
       setCreateOpen(false);
       createForm.resetFields();
       fetchUsers();
@@ -120,7 +128,7 @@ export function UsersListPage() {
       const values = await editForm.validateFields();
       setSubmitting(true);
       await updateUser(editTarget.id, values);
-      message.success('Profil mis à jour');
+      message.success(t('messages.updateSuccess'));
       setEditTarget(null);
     } catch (e: unknown) {
       const err = e as { response?: { data?: { message?: string } } };
@@ -136,7 +144,7 @@ export function UsersListPage() {
       const values = await resetForm.validateFields();
       setSubmitting(true);
       await resetPassword(resetTarget.id, values.newPassword);
-      message.success('Mot de passe réinitialisé');
+      message.success(t('messages.resetSuccess'));
       setResetTarget(null);
       resetForm.resetFields();
     } catch (e: unknown) {
@@ -153,7 +161,7 @@ export function UsersListPage() {
       const values = await addRoleForm.validateFields();
       setAddRoleSubmitting(true);
       await assignerRole({ userId: rolesTargetLive.id, ...values });
-      message.success('Rôle assigné');
+      message.success(t('messages.roleAssigned'));
       addRoleForm.resetFields();
     } catch (e: unknown) {
       const err = e as { response?: { data?: { message?: string } } };
@@ -166,15 +174,15 @@ export function UsersListPage() {
   const handleRevoquerRole = async (assignmentId: string, userId: string) => {
     try {
       await revoquerRole(assignmentId, userId);
-      message.success('Rôle révoqué');
+      message.success(t('messages.roleRevoked'));
     } catch {
-      message.error('Erreur lors de la révocation');
+      message.error(t('messages.revokeError'));
     }
   };
 
   const columns: ColumnsType<ManagedUser> = [
     {
-      title: 'Utilisateur',
+      title: t('table.user'),
       key: 'utilisateur',
       width: 240,
       render: (_, r) => (
@@ -198,11 +206,11 @@ export function UsersListPage() {
       sorter: (a, b) => a.nom.localeCompare(b.nom),
     },
     {
-      title: 'Rôle(s)',
+      title: t('table.roles'),
       key: 'roles',
       render: (_, r) => {
         const roles = r.roles ?? [];
-        if (roles.length === 0) return <Text type="secondary" style={{ fontSize: 12 }}>Aucun rôle</Text>;
+        if (roles.length === 0) return <Text type="secondary" style={{ fontSize: 12 }}>{t('table.noRoles')}</Text>;
         return (
           <Space size={4} wrap>
             {roles.map((role) => (
@@ -211,7 +219,7 @@ export function UsersListPage() {
                 color={ROLE_COLORS[role.code] ?? 'default'}
                 style={{ fontSize: 11, lineHeight: '20px', margin: 0 }}
               >
-                {role.libelle}
+                {roleLabel(role)}
               </Tag>
             ))}
           </Space>
@@ -219,18 +227,18 @@ export function UsersListPage() {
       },
     },
     {
-      title: 'Statut',
+      title: t('table.status'),
       key: 'actif',
       width: 100,
       render: (_, r) =>
         r.actif
-          ? <Badge status="success" text={<span style={{ fontSize: 13 }}>Actif</span>} />
-          : <Badge status="default" text={<span style={{ fontSize: 13, color: '#aaa' }}>Inactif</span>} />,
-      filters: [{ text: 'Actif', value: true }, { text: 'Inactif', value: false }],
+          ? <Badge status="success" text={<span style={{ fontSize: 13 }}>{t('table.active')}</span>} />
+          : <Badge status="default" text={<span style={{ fontSize: 13, color: '#aaa' }}>{t('table.inactive')}</span>} />,
+      filters: [{ text: t('table.active'), value: true }, { text: t('table.inactive'), value: false }],
       onFilter: (value, r) => r.actif === value,
     },
     {
-      title: 'Créé le',
+      title: t('table.createdAt'),
       dataIndex: 'createdAt',
       width: 110,
       render: (v) => (
@@ -247,9 +255,10 @@ export function UsersListPage() {
       render: (_, r) => {
         const isSelf = r.id === currentUser?.id;
         if (!canWrite) return null;
+        const fullName = `${r.prenom} ${r.nom}`;
         return (
           <Space size={4}>
-            <Tooltip title="Modifier le profil">
+            <Tooltip title={t('tooltips.editProfile')}>
               <Button
                 size="small"
                 type="text"
@@ -260,7 +269,7 @@ export function UsersListPage() {
                 }}
               />
             </Tooltip>
-            <Tooltip title="Gérer les rôles">
+            <Tooltip title={t('tooltips.manageRoles')}>
               <Button
                 size="small"
                 type="text"
@@ -269,7 +278,7 @@ export function UsersListPage() {
               />
             </Tooltip>
             {!isSelf && (
-              <Tooltip title="Réinitialiser le mot de passe">
+              <Tooltip title={t('tooltips.resetPassword')}>
                 <Button
                   size="small"
                   type="text"
@@ -281,25 +290,25 @@ export function UsersListPage() {
             {!isSelf && (
               r.actif ? (
                 <Popconfirm
-                  title={`Désactiver ${r.prenom} ${r.nom} ?`}
-                  description="Le compte ne pourra plus se connecter."
-                  okText="Désactiver"
-                  cancelText="Annuler"
+                  title={t('popconfirm.deactivateTitle', { name: fullName })}
+                  description={t('popconfirm.deactivateDesc')}
+                  okText={t('popconfirm.deactivateOk')}
+                  cancelText={t('popconfirm.cancel')}
                   okButtonProps={{ danger: true }}
-                  onConfirm={() => desactiverUser(r.id).then(() => message.success('Compte désactivé'))}
+                  onConfirm={() => desactiverUser(r.id).then(() => message.success(t('messages.deactivateSuccess')))}
                 >
-                  <Tooltip title="Désactiver">
+                  <Tooltip title={t('tooltips.deactivate')}>
                     <Button size="small" type="text" danger icon={<StopOutlined />} />
                   </Tooltip>
                 </Popconfirm>
               ) : (
                 <Popconfirm
-                  title={`Réactiver ${r.prenom} ${r.nom} ?`}
-                  okText="Réactiver"
-                  cancelText="Annuler"
-                  onConfirm={() => activerUser(r.id).then(() => message.success('Compte réactivé'))}
+                  title={t('popconfirm.reactivateTitle', { name: fullName })}
+                  okText={t('popconfirm.reactivateOk')}
+                  cancelText={t('popconfirm.cancel')}
+                  onConfirm={() => activerUser(r.id).then(() => message.success(t('messages.reactivateSuccess')))}
                 >
-                  <Tooltip title="Réactiver">
+                  <Tooltip title={t('tooltips.reactivate')}>
                     <Button
                       size="small"
                       type="text"
@@ -320,17 +329,17 @@ export function UsersListPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: isMobile ? 12 : 24, gap: 8 }}>
         <div>
-          <Title level={isMobile ? 4 : 3} style={{ margin: 0 }}>Gestion des utilisateurs</Title>
+          <Title level={isMobile ? 4 : 3} style={{ margin: 0 }}>{t('page.title')}</Title>
           {!isMobile && (
             <Text type="secondary" style={{ fontSize: 13 }}>
-              Comptes, rôles et accès à la plateforme
+              {t('page.subtitle')}
             </Text>
           )}
         </div>
         {canWrite && (
           <Button type="primary" icon={<UserAddOutlined />} onClick={() => setCreateOpen(true)}
             style={{ flexShrink: 0 }}>
-            {isMobile ? null : 'Nouvel utilisateur'}
+            {isMobile ? null : t('page.newUser')}
           </Button>
         )}
       </div>
@@ -349,16 +358,16 @@ export function UsersListPage() {
       <Modal
         open={exportOpen}
         onCancel={() => setExportOpen(false)}
-        title="Exporter les utilisateurs"
+        title={t('export.modalTitle')}
         onOk={handleUserExport}
-        okText={exportFormat === 'excel' ? 'Télécharger Excel' : 'Imprimer / PDF'}
+        okText={exportFormat === 'excel' ? t('export.downloadExcel') : t('export.printPdf')}
         okButtonProps={{ style: { background: '#0d4f3c', borderColor: '#0d4f3c' } }}
-        cancelText="Annuler"
+        cancelText={t('export.cancel')}
         width={isMobile ? '94vw' : 420}
       >
         <div style={{ padding: '12px 0' }}>
           <p style={{ color: '#6b7280', fontSize: 13, marginBottom: 16 }}>
-            {users.length.toLocaleString('fr-FR')} utilisateur{users.length > 1 ? 's' : ''} seront exportés.
+            {t('export.count', { count: users.length })}
           </p>
           <Radio.Group
             value={exportFormat}
@@ -368,13 +377,13 @@ export function UsersListPage() {
               <Radio value="excel">
                 <Space>
                   <FileExcelOutlined style={{ color: '#217346' }} />
-                  <span><strong>Excel (.xlsx)</strong> — idéal pour l'analyse</span>
+                  <span><strong>{t('export.excelOption')}</strong> {t('export.excelDesc')}</span>
                 </Space>
               </Radio>
               <Radio value="print">
                 <Space>
                   <PrinterOutlined style={{ color: '#0d4f3c' }} />
-                  <span><strong>Imprimer / PDF</strong> — mise en page A4</span>
+                  <span><strong>{t('export.printOption')}</strong> {t('export.printDesc')}</span>
                 </Space>
               </Radio>
             </Space>
@@ -387,51 +396,51 @@ export function UsersListPage() {
         title={
           <Space>
             <Avatar size={32} icon={<UserOutlined />} style={{ backgroundColor: '#534AB7' }} />
-            <span>Nouvel utilisateur</span>
+            <span>{t('modals.create.title')}</span>
           </Space>
         }
         open={createOpen}
         onOk={handleCreate}
         onCancel={() => { setCreateOpen(false); createForm.resetFields(); }}
-        okText="Créer le compte"
-        cancelText="Annuler"
+        okText={t('modals.create.okText')}
+        cancelText={t('export.cancel')}
         confirmLoading={submitting}
         width={isMobile ? '94vw' : 520}
       >
         <Form form={createForm} layout="vertical" style={{ marginTop: 20 }}>
           <div style={{ background: '#fafafa', borderRadius: 8, padding: '16px 16px 4px', marginBottom: 16, border: '1px solid #f0f0f0' }}>
             <Text type="secondary" style={{ fontSize: 12, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Identité
+              {t('modals.create.sectionIdentity')}
             </Text>
             <Row gutter={12} style={{ marginTop: 12 }}>
               <Col span={12}>
-                <Form.Item name="prenom" label="Prénom" rules={[{ required: true, message: 'Requis' }]} style={{ marginBottom: 12 }}>
-                  <Input prefix={<UserOutlined style={{ color: '#ccc' }} />} placeholder="ex. Karlin" />
+                <Form.Item name="prenom" label={t('form.firstName')} rules={[{ required: true, message: t('form.required') }]} style={{ marginBottom: 12 }}>
+                  <Input prefix={<UserOutlined style={{ color: '#ccc' }} />} placeholder={t('form.firstNamePlaceholder')} />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item name="nom" label="Nom" rules={[{ required: true, message: 'Requis' }]} style={{ marginBottom: 12 }}>
-                  <Input placeholder="ex. TCHOUMI" />
+                <Form.Item name="nom" label={t('form.lastName')} rules={[{ required: true, message: t('form.required') }]} style={{ marginBottom: 12 }}>
+                  <Input placeholder={t('form.lastNamePlaceholder')} />
                 </Form.Item>
               </Col>
             </Row>
-            <Form.Item name="email" label="Adresse email" rules={[{ required: true, type: 'email', message: 'Email invalide' }]} style={{ marginBottom: 12 }}>
-              <Input prefix={<MailOutlined style={{ color: '#ccc' }} />} placeholder="prenom.nom@organisation.cm" />
+            <Form.Item name="email" label={t('form.email')} rules={[{ required: true, type: 'email', message: t('form.emailInvalid') }]} style={{ marginBottom: 12 }}>
+              <Input prefix={<MailOutlined style={{ color: '#ccc' }} />} placeholder={t('form.emailPlaceholder')} />
             </Form.Item>
           </div>
 
           <div style={{ background: '#fafafa', borderRadius: 8, padding: '16px 16px 4px', border: '1px solid #f0f0f0' }}>
             <Text type="secondary" style={{ fontSize: 12, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Accès
+              {t('modals.create.sectionAccess')}
             </Text>
-            <Form.Item name="password" label="Mot de passe temporaire" rules={[{ required: true, min: 8, message: 'Minimum 8 caractères' }]} style={{ marginTop: 12, marginBottom: 12 }}>
-              <Input.Password prefix={<KeyOutlined style={{ color: '#ccc' }} />} placeholder="8 caractères minimum" />
+            <Form.Item name="password" label={t('modals.create.passwordLabel')} rules={[{ required: true, min: 8, message: t('form.minPassword') }]} style={{ marginTop: 12, marginBottom: 12 }}>
+              <Input.Password prefix={<KeyOutlined style={{ color: '#ccc' }} />} placeholder={t('modals.create.passwordPlaceholder')} />
             </Form.Item>
-            <Form.Item name="roleId" label="Rôle initial" style={{ marginBottom: 12 }}>
+            <Form.Item name="roleId" label={t('modals.create.roleLabel')} style={{ marginBottom: 12 }}>
               <Select
-                placeholder="Aucun rôle — à assigner après la création"
+                placeholder={t('modals.create.rolePlaceholder')}
                 allowClear
-                options={roleOptions.map((r) => ({ value: r.id, label: r.libelle }))}
+                options={roleOptions.map((r) => ({ value: r.id, label: roleLabel(r) }))}
               />
             </Form.Item>
           </div>
@@ -449,32 +458,32 @@ export function UsersListPage() {
               >
                 {initials(editTarget.prenom, editTarget.nom)}
               </Avatar>
-              <span>Modifier {editTarget.prenom} {editTarget.nom}</span>
+              <span>{t('modals.edit.titlePrefix')} {editTarget.prenom} {editTarget.nom}</span>
             </Space>
           ) : ''
         }
         open={!!editTarget}
         onOk={handleEdit}
         onCancel={() => setEditTarget(null)}
-        okText="Enregistrer"
-        cancelText="Annuler"
+        okText={t('modals.edit.okText')}
+        cancelText={t('export.cancel')}
         confirmLoading={submitting}
         width={isMobile ? '94vw' : 460}
       >
         <Form form={editForm} layout="vertical" style={{ marginTop: 20 }}>
           <Row gutter={12}>
             <Col span={12}>
-              <Form.Item name="prenom" label="Prénom" rules={[{ required: true }]}>
+              <Form.Item name="prenom" label={t('form.firstName')} rules={[{ required: true }]}>
                 <Input />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="nom" label="Nom" rules={[{ required: true }]}>
+              <Form.Item name="nom" label={t('form.lastName')} rules={[{ required: true }]}>
                 <Input />
               </Form.Item>
             </Col>
           </Row>
-          <Form.Item name="email" label="Adresse email" rules={[{ required: true, type: 'email' }]}>
+          <Form.Item name="email" label={t('form.email')} rules={[{ required: true, type: 'email' }]}>
             <Input prefix={<MailOutlined style={{ color: '#ccc' }} />} />
           </Form.Item>
         </Form>
@@ -485,15 +494,15 @@ export function UsersListPage() {
         title={
           <Space>
             <Avatar size={32} icon={<LockOutlined />} style={{ backgroundColor: '#d46b08' }} />
-            <span>Réinitialiser le mot de passe</span>
+            <span>{t('modals.reset.title')}</span>
           </Space>
         }
         open={!!resetTarget}
         onOk={handleReset}
         onCancel={() => { setResetTarget(null); resetForm.resetFields(); }}
-        okText="Réinitialiser"
+        okText={t('modals.reset.okText')}
         okButtonProps={{ danger: true }}
-        cancelText="Annuler"
+        cancelText={t('export.cancel')}
         confirmLoading={submitting}
         width={isMobile ? '94vw' : 460}
       >
@@ -505,35 +514,35 @@ export function UsersListPage() {
               showIcon
               message={
                 <span>
-                  Le nouveau mot de passe sera immédiatement actif pour{' '}
+                  {t('modals.reset.alertPrefix')}{' '}
                   <strong>{resetTarget.prenom} {resetTarget.nom}</strong>.
-                  Transmettez-le de façon sécurisée.
+                  {' '}{t('modals.reset.alertSuffix')}
                 </span>
               }
             />
             <Form form={resetForm} layout="vertical">
               <Form.Item
                 name="newPassword"
-                label="Nouveau mot de passe"
-                rules={[{ required: true, min: 8, message: 'Minimum 8 caractères' }]}
+                label={t('modals.reset.newPasswordLabel')}
+                rules={[{ required: true, min: 8, message: t('form.minPassword') }]}
               >
-                <Input.Password placeholder="8 caractères minimum" />
+                <Input.Password placeholder={t('modals.reset.newPasswordPlaceholder')} />
               </Form.Item>
               <Form.Item
                 name="confirm"
-                label="Confirmer le mot de passe"
+                label={t('modals.reset.confirmLabel')}
                 dependencies={['newPassword']}
                 rules={[
-                  { required: true, message: 'Requis' },
+                  { required: true, message: t('form.required') },
                   ({ getFieldValue }) => ({
                     validator(_, value) {
                       if (!value || getFieldValue('newPassword') === value) return Promise.resolve();
-                      return Promise.reject(new Error('Les mots de passe ne correspondent pas'));
+                      return Promise.reject(new Error(t('modals.reset.mismatch')));
                     },
                   }),
                 ]}
               >
-                <Input.Password placeholder="Répéter le mot de passe" />
+                <Input.Password placeholder={t('modals.reset.confirmPlaceholder')} />
               </Form.Item>
             </Form>
           </>
@@ -542,7 +551,7 @@ export function UsersListPage() {
 
       {/* ── Drawer gestion des rôles ── */}
       <Drawer
-        title="Gestion des rôles"
+        title={t('drawer.title')}
         open={!!rolesTarget}
         onClose={() => { setRolesTarget(null); addRoleForm.resetFields(); }}
         width={isMobile ? '94vw' : 460}
@@ -568,17 +577,17 @@ export function UsersListPage() {
                 <div style={{ fontSize: 13, color: '#888', marginTop: 2 }}>{rolesTargetLive.email}</div>
                 <div style={{ marginTop: 6 }}>
                   {rolesTargetLive.actif
-                    ? <Badge status="success" text={<span style={{ fontSize: 12 }}>Compte actif</span>} />
-                    : <Badge status="default" text={<span style={{ fontSize: 12, color: '#aaa' }}>Compte inactif</span>} />}
+                    ? <Badge status="success" text={<span style={{ fontSize: 12 }}>{t('drawer.accountActive')}</span>} />
+                    : <Badge status="default" text={<span style={{ fontSize: 12, color: '#aaa' }}>{t('drawer.accountInactive')}</span>} />}
                 </div>
               </div>
             </div>
 
             {/* Affectations actives */}
-            <Text strong style={{ fontSize: 13 }}>Affectations actives</Text>
+            <Text strong style={{ fontSize: 13 }}>{t('drawer.activeAssignments')}</Text>
             {(rolesTargetLive.roles ?? []).length === 0 ? (
               <Empty
-                description={<span style={{ fontSize: 13 }}>Aucun rôle affecté</span>}
+                description={<span style={{ fontSize: 13 }}>{t('drawer.noRoleAssigned')}</span>}
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
                 style={{ margin: '16px 0' }}
               />
@@ -592,14 +601,14 @@ export function UsersListPage() {
                     actions={[
                       <Popconfirm
                         key="rev"
-                        title="Révoquer ce rôle ?"
-                        description="L'accès correspondant sera retiré immédiatement."
-                        okText="Révoquer"
-                        cancelText="Annuler"
+                        title={t('popconfirm.revokeTitle')}
+                        description={t('popconfirm.revokeDesc')}
+                        okText={t('popconfirm.revokeOk')}
+                        cancelText={t('popconfirm.cancel')}
                         okButtonProps={{ danger: true }}
                         onConfirm={() => handleRevoquerRole(role.assignmentId, rolesTargetLive.id)}
                       >
-                        <Tooltip title="Révoquer">
+                        <Tooltip title={t('tooltips.revoke')}>
                           <Button size="small" type="text" danger icon={<DeleteOutlined />} />
                         </Tooltip>
                       </Popconfirm>,
@@ -612,7 +621,7 @@ export function UsersListPage() {
                       >
                         {role.code}
                       </Tag>
-                      <Text style={{ fontSize: 13 }}>{role.libelle}</Text>
+                      <Text style={{ fontSize: 13 }}>{roleLabel(role)}</Text>
                     </Space>
                   </List.Item>
                 )}
@@ -624,20 +633,20 @@ export function UsersListPage() {
             {/* Ajout d'un rôle */}
             <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 12 }}>
               <PlusOutlined style={{ marginRight: 6 }} />
-              Ajouter une affectation
+              {t('drawer.addAssignment')}
             </Text>
             <Form form={addRoleForm} layout="vertical">
               <Form.Item
                 name="roleId"
-                label="Rôle"
-                rules={[{ required: true, message: 'Sélectionner un rôle' }]}
+                label={t('drawer.roleLabel')}
+                rules={[{ required: true, message: t('drawer.roleRequired') }]}
                 style={{ marginBottom: 12 }}
               >
                 <Select
-                  placeholder="Choisir un rôle à assigner"
+                  placeholder={t('drawer.rolePlaceholder')}
                   options={roleOptions
                     .filter((ro) => !(rolesTargetLive.roles ?? []).some((r) => r.code === ro.code))
-                    .map((ro) => ({ value: ro.id, label: ro.libelle }))}
+                    .map((ro) => ({ value: ro.id, label: roleLabel(ro) }))}
                 />
               </Form.Item>
               <Button
@@ -647,7 +656,7 @@ export function UsersListPage() {
                 onClick={handleAddRole}
                 block
               >
-                Assigner le rôle
+                {t('drawer.assignButton')}
               </Button>
             </Form>
           </>

@@ -4,7 +4,15 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { MoreThanOrEqual, IsNull, Repository } from 'typeorm';
+import { MoreThan, IsNull, Repository } from 'typeorm';
+
+/**
+ * `UserRoleAssignment.dateFin` est la date d'**effet de la fin**, exclusive :
+ * une affectation est active tant que `dateFin` est nulle ou strictement
+ * postérieure à aujourd'hui. Une révocation la pose à la date du jour et coupe
+ * donc l'accès sur-le-champ.
+ */
+const AUJOURDHUI = (): string => new Date().toISOString().slice(0, 10);
 import { Role, RoleCode } from './entities/role.entity';
 import { Permission } from './entities/permission.entity';
 import { RolePermission } from './entities/role-permission.entity';
@@ -69,10 +77,7 @@ export class AccesService {
     const affectationsActives = await this.assignmentRepo.count({
       where: [
         { roleId: id, dateFin: IsNull() },
-        {
-          roleId: id,
-          dateFin: MoreThanOrEqual(new Date().toISOString().slice(0, 10)),
-        },
+        { roleId: id, dateFin: MoreThan(AUJOURDHUI()) },
       ],
     });
     if (affectationsActives > 0)
@@ -131,11 +136,10 @@ export class AccesService {
   async getPermissionsForUser(
     userId: string,
   ): Promise<{ roleCodes: RoleCode[]; permissionCodes: PermissionCode[] }> {
-    const today = new Date().toISOString().slice(0, 10);
     const assignments = await this.assignmentRepo.find({
       where: [
         { userId, dateFin: IsNull() },
-        { userId, dateFin: MoreThanOrEqual(today) },
+        { userId, dateFin: MoreThan(AUJOURDHUI()) },
       ],
       relations: { role: { rolePermissions: { permission: true } } },
     });
@@ -185,7 +189,12 @@ export class AccesService {
     });
     if (!assignment)
       throw new NotFoundException('Affectation de rôle introuvable');
-    assignment.dateFin = new Date().toISOString().slice(0, 10);
+    // `dateFin` est la date d'effet de la fin, exclusive : la poser à
+    // aujourd'hui coupe l'accès immédiatement. Avec une comparaison
+    // « >= aujourd'hui », une révocation ne prenait effet qu'au lendemain —
+    // un compte dont on retirait le rôle d'administrateur le conservait
+    // jusqu'à minuit.
+    assignment.dateFin = AUJOURDHUI();
     await this.assignmentRepo.save(assignment);
   }
 

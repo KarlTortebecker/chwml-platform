@@ -75,7 +75,7 @@ export class UsersService {
     return users.map(({ passwordHash: _h, roleAssignments, ...u }) => ({
       ...u,
       roles: (roleAssignments ?? [])
-        .filter((a) => a.dateFin === null || a.dateFin >= today)
+        .filter((a) => a.dateFin === null || a.dateFin > today)
         .map((a) => ({
           assignmentId: a.id,
           code: a.role.code,

@@ -1,23 +1,26 @@
 name: Déploiement serveur de développement
 
-# Déclenchement manuel uniquement pour l'instant. Le passage en automatique
-# sur `main` est prévu (bloc `push` commenté plus bas) mais demande d'abord de
-# valider le comportement à la main : ce workflow reconstruit et redémarre une
-# pile partagée avec un autre projet sur le même serveur.
+# `dev` est la branche du serveur de développement : toute fusion vers `dev`
+# est deployée automatiquement. `main` reste la branche de référence et n'est
+# pas déployée ici — l'environnement de production relèvera d'un workflow
+# distinct, avec ses propres approbations.
+#
+# Le déclenchement manuel reste possible pour rejouer un déploiement ou pousser
+# une branche de feature sur le serveur le temps d'une démonstration.
 on:
+  push:
+    branches: [dev]
   workflow_dispatch:
     inputs:
       branche:
         description: 'Branche à déployer'
         required: true
-        default: main
+        default: dev
       seed:
         description: 'Rejouer les seeds (RBAC, référentiels) après le déploiement'
         type: boolean
         required: false
         default: false
-  # push:
-  #   branches: [main]
 
 concurrency:
   group: deploy-dev
@@ -60,9 +63,10 @@ jobs:
             set -e
             cd ~/chwml-platform
             git fetch --prune origin
-            git checkout ${{ inputs.branche }}
-            git pull --ff-only origin ${{ inputs.branche }}
-            echo "Déployé : $(git rev-parse --short HEAD) sur ${{ inputs.branche }}"
+            BRANCHE="${{ inputs.branche || 'dev' }}"
+            git checkout "$BRANCHE"
+            git pull --ff-only origin "$BRANCHE"
+            echo "Déployé : $(git rev-parse --short HEAD) sur $BRANCHE"
             cd docker
             docker compose -f docker-compose.server.yml up -d --build
 

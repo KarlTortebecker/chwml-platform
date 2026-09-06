@@ -3,16 +3,9 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { MoreThan, IsNull, Repository } from 'typeorm';
+import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
+import { MoreThan, IsNull, Repository, DataSource } from 'typeorm';
 
-/**
- * `UserRoleAssignment.dateFin` est la date d'**effet de la fin**, exclusive :
- * une affectation est active tant que `dateFin` est nulle ou strictement
- * postérieure à aujourd'hui. Une révocation la pose à la date du jour et coupe
- * donc l'accès sur-le-champ.
- */
-const AUJOURDHUI = (): string => new Date().toISOString().slice(0, 10);
 import { Role, RoleCode } from './entities/role.entity';
 import { Permission } from './entities/permission.entity';
 import { RolePermission } from './entities/role-permission.entity';
@@ -22,6 +15,14 @@ import { AssignerRoleDto } from './dto/assigner-role.dto';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { PermissionCode } from './constants/permissions.constants';
+
+/**
+ * `UserRoleAssignment.dateFin` est la date d'**effet de la fin**, exclusive :
+ * une affectation est active tant que `dateFin` est nulle ou strictement
+ * postérieure à aujourd'hui. Une révocation la pose à la date du jour et coupe
+ * donc l'accès sur-le-champ.
+ */
+const AUJOURDHUI = (): string => new Date().toISOString().slice(0, 10);
 
 export interface MenuNode {
   code: string;
@@ -42,6 +43,8 @@ export class AccesService {
     @InjectRepository(Menu) private readonly menuRepo: Repository<Menu>,
     @InjectRepository(UserRoleAssignment)
     private readonly assignmentRepo: Repository<UserRoleAssignment>,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
   async listerRoles(): Promise<Role[]> {
@@ -84,7 +87,27 @@ export class AccesService {
       throw new ConflictException(
         'Ce rôle est encore affecté à des utilisateurs actifs et ne peut pas être supprimé',
       );
-    await this.roleRepo.remove(role);
+
+    // Les affectations expirées et les permissions du rôle référencent encore
+    // sa clé : sans ce nettoyage, la suppression échouait en violation de clé
+    // étrangère (erreur 500) alors que le contrôle métier venait de passer.
+    // Elles sont retirées via `remove()` et non par un DELETE en masse, pour
+    // que le subscriber d'audit journalise leur disparition — la traçabilité
+    // de qui portait ce rôle survit donc au rôle lui-même.
+    await this.dataSource.transaction(async (manager) => {
+      const affectationsExpirees = await manager.find(UserRoleAssignment, {
+        where: { roleId: id },
+      });
+      if (affectationsExpirees.length)
+        await manager.remove(affectationsExpirees);
+
+      const permissions = await manager.find(RolePermission, {
+        where: { roleId: id },
+      });
+      if (permissions.length) await manager.remove(permissions);
+
+      await manager.remove(role);
+    });
   }
 
   async getPermissionsRole(roleId: string): Promise<RolePermission[]> {

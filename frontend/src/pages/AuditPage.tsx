@@ -46,6 +46,8 @@ interface LigneAudit {
 
 interface PageAudit {
   data: LigneAudit[];
+  /** Traduction des identifiants référencés dans les instantanés. */
+  libelles: Record<string, string>;
   total: number;
   page: number;
   limit: number;
@@ -126,6 +128,7 @@ export function AuditPage() {
   const isMobile = !screens.md;
 
   const [lignes, setLignes] = useState<LigneAudit[]>([]);
+  const [libelles, setLibelles] = useState<Record<string, string>>({});
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
@@ -172,10 +175,12 @@ export function AuditPage() {
         },
       });
       setLignes(data.data);
+      setLibelles(data.libelles ?? {});
       setTotal(data.total);
     } catch {
       message.error("Impossible de charger le journal d'audit");
       setLignes([]);
+      setLibelles({});
       setTotal(0);
     } finally {
       setChargement(false);
@@ -444,6 +449,7 @@ export function AuditPage() {
                   avant={detail.avant}
                   apres={detail.apres}
                   champs={detail.champsModifies}
+                  libelles={libelles}
                   masquerAvant={estCreation(detail.action)}
                   vide="Aucun champ n'a changé de valeur"
                 />

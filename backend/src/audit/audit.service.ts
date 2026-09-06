@@ -57,6 +57,75 @@ const CHAMPS_IDENTIFIANTS = [
   'attribut',
 ];
 
+/**
+ * Colonnes de clé étrangère rencontrées dans les instantanés, et façon d'en
+ * tirer un libellé.
+ *
+ * Une ligne d'audit sur une entité de liaison (affectation de rôle, permission
+ * de rôle) ne contient que des UUID : « Role id : dce0b989-… ». Résoudre ces
+ * références à la lecture — et non à l'écriture — présente deux avantages :
+ * le journal déjà enregistré devient lisible rétroactivement, et la table
+ * d'audit n'est pas alourdie de libellés dupliqués à chaque opération.
+ */
+const REFERENCES: Record<string, { table: string; libelle: string }> = {
+  userId: {
+    table: 'users',
+    libelle: `TRIM(COALESCE(prenom,'')||' '||COALESCE(nom,''))`,
+  },
+  utilisateurId: {
+    table: 'users',
+    libelle: `TRIM(COALESCE(prenom,'')||' '||COALESCE(nom,''))`,
+  },
+  creeParId: {
+    table: 'users',
+    libelle: `TRIM(COALESCE(prenom,'')||' '||COALESCE(nom,''))`,
+  },
+  valideParId: {
+    table: 'users',
+    libelle: `TRIM(COALESCE(prenom,'')||' '||COALESCE(nom,''))`,
+  },
+  soumisParId: {
+    table: 'users',
+    libelle: `TRIM(COALESCE(prenom,'')||' '||COALESCE(nom,''))`,
+  },
+  examineParId: {
+    table: 'users',
+    libelle: `TRIM(COALESCE(prenom,'')||' '||COALESCE(nom,''))`,
+  },
+  modifieParId: {
+    table: 'users',
+    libelle: `TRIM(COALESCE(prenom,'')||' '||COALESCE(nom,''))`,
+  },
+  roleId: { table: 'roles', libelle: 'libelle' },
+  permissionId: { table: 'permissions', libelle: 'code' },
+  ascpId: {
+    table: 'ascp',
+    libelle: `TRIM(COALESCE("codeAscp",'')||' '||COALESCE("nomComplet",''))`,
+  },
+  moduleFormationId: { table: 'modules_formation', libelle: 'libelle' },
+  ressourceId: { table: 'ressources', libelle: 'nom' },
+  localiteId: { table: 'localites', libelle: 'nom' },
+  quartierId: { table: 'localites', libelle: 'nom' },
+  structureRattachementActuelleId: {
+    table: 'structures_sanitaires',
+    libelle: 'nom',
+  },
+  structureSanitaireId: { table: 'structures_sanitaires', libelle: 'nom' },
+};
+
+/** Entités dont la désignation se construit à partir de leurs références. */
+const ENTITES_DE_LIAISON: Record<string, string[]> = {
+  UserRoleAssignment: ['userId', 'roleId'],
+  RolePermission: ['roleId', 'permissionId'],
+  ValidationModule: ['moduleFormationId'],
+  DotationRessource: ['ressourceId'],
+  BesoinRenforcement: ['moduleFormationId'],
+  ZoneIntervention: ['localiteId'],
+};
+
+const EST_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 interface LigneBrute {
   id: string;
   source: 'ascp' | 'generique';
@@ -151,8 +220,13 @@ export class AuditService {
       [...params, taille, (numero - 1) * taille],
     );
 
+    const libelles = await this.resoudreReferences(lignes);
+
     return {
-      data: lignes.map((l) => this.presenter(l)),
+      data: lignes.map((l) => this.presenter(l, libelles)),
+      // Dictionnaire partagé par toute la page : le frontend y traduit les
+      // identifiants affichés dans le comparatif avant/après.
+      libelles: Object.fromEntries(libelles),
       total: Number(total),
       page: numero,
       limit: taille,
@@ -161,12 +235,56 @@ export class AuditService {
   }
 
   /**
+   * Traduit en une poignée de requêtes tous les identifiants référencés par la
+   * page : les UUID sont d'abord regroupés par table cible, puis résolus par
+   * un `IN` unique. Résoudre ligne par ligne multiplierait les allers-retours
+   * sans rien apporter.
+   */
+  private async resoudreReferences(
+    lignes: LigneBrute[],
+  ): Promise<Map<string, string>> {
+    const parTable = new Map<string, Set<string>>();
+
+    for (const ligne of lignes) {
+      for (const instantane of [ligne.avant, ligne.apres]) {
+        for (const [champ, valeur] of Object.entries(instantane ?? {})) {
+          const reference = REFERENCES[champ];
+          if (
+            !reference ||
+            typeof valeur !== 'string' ||
+            !EST_UUID.test(valeur)
+          )
+            continue;
+          const cle = `${reference.table}|${reference.libelle}`;
+          if (!parTable.has(cle)) parTable.set(cle, new Set());
+          parTable.get(cle)!.add(valeur);
+        }
+      }
+    }
+
+    const libelles = new Map<string, string>();
+    for (const [cle, ids] of parTable) {
+      const [table, expression] = cle.split('|');
+      const lignesResolues = await this.dataSource.query<
+        { id: string; libelle: string | null }[]
+      >(
+        `SELECT id::text AS id, ${expression} AS libelle FROM "${table}" WHERE id = ANY($1::uuid[])`,
+        [[...ids]],
+      );
+      for (const r of lignesResolues) {
+        if (r.libelle?.trim()) libelles.set(r.id, r.libelle.trim());
+      }
+    }
+    return libelles;
+  }
+
+  /**
    * Complète la ligne brute de tout ce qui la rend lisible sans avoir à
    * consulter une autre page : libellés d'entité et d'action, désignation de
    * la cible, identité de l'auteur. Le journal n'affichait jusqu'ici que des
    * UUID, inexploitables pour un auditeur.
    */
-  private presenter(l: LigneBrute) {
+  private presenter(l: LigneBrute, libelles: Map<string, string>) {
     return {
       id: l.id,
       source: l.source,
@@ -176,7 +294,7 @@ export class AuditService {
       ascpId: l.ascpId,
       action: l.action,
       actionLibelle: LIBELLE_ACTION[l.action] ?? l.action,
-      cible: this.designerCible(l),
+      cible: this.designerCible(l, libelles),
       horodatage: l.horodatage,
       utilisateurId: l.utilisateurId,
       utilisateur: l.utilisateurId
@@ -203,8 +321,25 @@ export class AuditService {
    * là où un UUID ne l'est pas, et reste juste même si la fiche a changé de
    * nom depuis l'opération.
    */
-  private designerCible(l: LigneBrute): string {
+  private designerCible(l: LigneBrute, libelles: Map<string, string>): string {
     const source = l.apres ?? l.avant ?? {};
+
+    // Entité de liaison : elle n'a pas de nom propre, elle se désigne par ce
+    // qu'elle relie — « Karlin TCHOUMI → Point focal régional » plutôt qu'un
+    // UUID qui n'apprend rien à l'auditeur.
+    const champsLiaison = ENTITES_DE_LIAISON[l.entite];
+    if (champsLiaison) {
+      const parties = champsLiaison
+        .map((champ) => {
+          const valeur = source[champ];
+          return typeof valeur === 'string'
+            ? (libelles.get(valeur) ?? null)
+            : null;
+        })
+        .filter(Boolean);
+      if (parties.length) return parties.join(' → ');
+    }
+
     const morceaux: string[] = [];
     for (const champ of CHAMPS_IDENTIFIANTS) {
       const valeur = source[champ];
@@ -213,8 +348,6 @@ export class AuditService {
       }
     }
     if (morceaux.length) return morceaux.join(' — ');
-    // Aucun champ parlant (table de liaison, par exemple) : identifiant
-    // tronqué, plus lisible qu'un UUID complet.
     return `${LIBELLE_ENTITE[l.entite] ?? l.entite} ${l.entiteId.slice(0, 8)}…`;
   }
 

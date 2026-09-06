@@ -63,11 +63,34 @@ function libelleChamp(champ: string): string {
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T.*)?$/;
+const EST_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Rend une valeur brute lisible : booléens, dates ISO, listes, objets imbriqués. */
-export function formaterValeur(valeur: unknown): React.ReactNode {
+/**
+ * Rend une valeur brute lisible : booléens, dates ISO, listes, objets
+ * imbriqués — et identifiants traduits quand le backend a fourni le libellé
+ * correspondant (`libelles`), sans quoi une clé étrangère s'affiche en UUID et
+ * n'apprend rien à l'auditeur.
+ */
+export function formaterValeur(
+  valeur: unknown,
+  libelles?: Record<string, string>,
+): React.ReactNode {
   if (valeur === null || valeur === undefined || valeur === '') {
     return <Text type="secondary">—</Text>;
+  }
+  if (typeof valeur === 'string' && EST_UUID.test(valeur)) {
+    const libelle = libelles?.[valeur];
+    return libelle ? (
+      <span>
+        {libelle}{' '}
+        <Text type="secondary" style={{ fontSize: 10 }}>
+          {valeur.slice(0, 8)}…
+        </Text>
+      </span>
+    ) : (
+      <Text code style={{ fontSize: 11 }}>{valeur}</Text>
+    );
   }
   if (typeof valeur === 'boolean') {
     return <Tag color={valeur ? 'green' : 'default'}>{valeur ? 'Oui' : 'Non'}</Tag>;
@@ -152,6 +175,8 @@ interface Props {
   champs?: string[];
   /** Masque la colonne « avant » — utile pour une création (INSERT). */
   masquerAvant?: boolean;
+  /** Traduction des identifiants référencés, fournie par le journal d'audit. */
+  libelles?: Record<string, string>;
   vide?: string;
 }
 
@@ -164,6 +189,7 @@ export function DiffAvantApres({
   apres,
   champs,
   masquerAvant = false,
+  libelles,
   vide = 'Aucune différence enregistrée',
 }: Props) {
   const lignes = construireDiff(avant, apres, champs);
@@ -186,7 +212,9 @@ export function DiffAvantApres({
             title: 'Valeur avant',
             dataIndex: 'avant',
             render: (v: unknown) => (
-              <span style={{ fontSize: 13, color: '#991b1b' }}>{formaterValeur(v)}</span>
+              <span style={{ fontSize: 13, color: '#991b1b' }}>
+                {formaterValeur(v, libelles)}
+              </span>
             ),
           } as ColumnsType<LigneDiff>[number],
         ]),
@@ -194,7 +222,9 @@ export function DiffAvantApres({
       title: masquerAvant ? 'Valeur' : 'Valeur après',
       dataIndex: 'apres',
       render: (v: unknown) => (
-        <span style={{ fontSize: 13, color: '#065f46' }}>{formaterValeur(v)}</span>
+        <span style={{ fontSize: 13, color: '#065f46' }}>
+          {formaterValeur(v, libelles)}
+        </span>
       ),
     },
   ];

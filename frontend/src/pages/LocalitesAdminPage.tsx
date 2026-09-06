@@ -40,6 +40,8 @@ import { useAuthStore } from '../store/auth.store';
 import {
   LIBELLE_NIVEAU,
   NIVEAUX_LOCALITE,
+  ENFANTS_DU_NIVEAU,
+  ARTICLE_NIVEAU,
   useGeoStore,
   type Localite,
   type PageLocalites,
@@ -113,8 +115,21 @@ export function LocalitesAdminPage() {
   const [inclureInactives, setInclureInactives] = useState(false);
 
   const parent = chemin.length > 0 ? chemin[chemin.length - 1] : null;
-  const niveauCourant: TypeLocalite = NIVEAUX_LOCALITE[chemin.length] ?? 'QUARTIER';
-  const peutDescendre = chemin.length < NIVEAUX_LOCALITE.length - 1;
+
+  /**
+   * Niveaux créables ici, déduits du type du parent et non de la profondeur
+   * dans l'arbre : les deux branches (administrative et sanitaire) n'ont pas
+   * la même longueur, si bien qu'un district de santé et un arrondissement
+   * se trouvent au même rang sans accepter les mêmes enfants.
+   */
+  const niveauxCreables: TypeLocalite[] = parent
+    ? ENFANTS_DU_NIVEAU[parent.type]
+    : ['REGION'];
+  const [niveauChoisi, setNiveauChoisi] = useState<TypeLocalite | null>(null);
+  const niveauCourant: TypeLocalite =
+    niveauChoisi && niveauxCreables.includes(niveauChoisi)
+      ? niveauChoisi
+      : (niveauxCreables[0] ?? 'QUARTIER');
 
   // Modal création / édition
   const [modalOuvert, setModalOuvert] = useState(false);
@@ -136,7 +151,10 @@ export function LocalitesAdminPage() {
       const { data } = await api.get<PageLocalites>('/geographie/localites', {
         params: {
           // En recherche libre, on interroge tous les niveaux à la fois.
-          type: rechercheActive ? undefined : niveauCourant,
+          // Sous un parent, on liste tous ses enfants sans filtrer par type :
+          // un département a des arrondissements ET des districts de santé,
+          // n'en montrer qu'un des deux masquerait la moitié de l'arbre.
+          type: rechercheActive || parent ? undefined : 'REGION',
           parentId: rechercheActive ? undefined : (parent?.id ?? undefined),
           search: rechercheActive || undefined,
           inclureInactives: inclureInactives || undefined,
@@ -323,7 +341,10 @@ export function LocalitesAdminPage() {
       width: 280,
       render: (_: unknown, l) => (
         <Space size="small" wrap>
-          {peutDescendre && !rechercheActive && (
+          {/* Décidé ligne par ligne : sous un département cohabitent des
+              arrondissements et des districts de santé, et un quartier ne
+              se descend pas. */}
+          {ENFANTS_DU_NIVEAU[l.type].length > 0 && !rechercheActive && (
             <Button size="small" icon={<ArrowRightOutlined />} onClick={() => descendre(l)}>
               {isMobile ? '' : 'Niveau inférieur'}
             </Button>
@@ -400,14 +421,28 @@ export function LocalitesAdminPage() {
               Importer un CSV
             </Button>
           )}
-          {peutEcrire && (
+          {/* Un département ouvre deux branches : il faut dire laquelle on
+              alimente, sinon l'écran choisirait à la place de l'utilisateur. */}
+          {peutEcrire && niveauxCreables.length > 1 && (
+            <Select
+              value={niveauCourant}
+              onChange={setNiveauChoisi}
+              style={{ minWidth: 190 }}
+              options={niveauxCreables.map((t) => ({
+                value: t,
+                label: LIBELLE_NIVEAU[t],
+              }))}
+            />
+          )}
+          {peutEcrire && niveauxCreables.length > 0 && (
             <Button
               type="primary"
               icon={<PlusOutlined />}
               onClick={ouvrirCreation}
               style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}
             >
-              Nouvelle {LIBELLE_NIVEAU[niveauCourant].toLowerCase()}
+              Ajouter {ARTICLE_NIVEAU[niveauCourant]}{' '}
+              {LIBELLE_NIVEAU[niveauCourant].toLowerCase()}
             </Button>
           )}
         </Space>
@@ -484,9 +519,9 @@ export function LocalitesAdminPage() {
         title={
           enEdition
             ? `Modifier « ${enEdition.nom} »`
-            : `Nouvelle ${LIBELLE_NIVEAU[niveauCourant].toLowerCase()}${
-                parent ? ` dans ${parent.nom}` : ''
-              }`
+            : `Ajouter ${ARTICLE_NIVEAU[niveauCourant]} ${LIBELLE_NIVEAU[
+                niveauCourant
+              ].toLowerCase()}${parent ? ` dans ${parent.nom}` : ''}`
         }
         open={modalOuvert}
         onCancel={() => setModalOuvert(false)}
@@ -510,11 +545,11 @@ export function LocalitesAdminPage() {
             name="type"
             label="Niveau hiérarchique"
             rules={[{ required: true, message: 'Le niveau est requis' }]}
-            tooltip="Le parent doit être du niveau immédiatement supérieur ; le backend rejette toute incohérence."
+            tooltip="Les niveaux proposés sont ceux que le parent accepte ; le backend rejette toute incohérence hiérarchique."
           >
             <Select
               disabled={!enEdition}
-              options={NIVEAUX_LOCALITE.map((t) => ({
+              options={(enEdition ? NIVEAUX_LOCALITE : niveauxCreables).map((t) => ({
                 value: t,
                 label: LIBELLE_NIVEAU[t],
               }))}

@@ -28,7 +28,9 @@ export class UsersService {
     const lang = I18nContext.current()?.lang;
     const exists = await this.repo.findOne({ where: { email: dto.email } });
     if (exists)
-      throw new ConflictException(this.i18n.t('users.emailAlreadyUsed', { lang }));
+      throw new ConflictException(
+        this.i18n.t('users.emailAlreadyUsed', { lang }),
+      );
 
     const passwordHash = await bcrypt.hash(dto.password, 12);
     const user = this.repo.create({
@@ -58,7 +60,8 @@ export class UsersService {
   async findById(id: string): Promise<User> {
     const lang = I18nContext.current()?.lang;
     const user = await this.repo.findOne({ where: { id } });
-    if (!user) throw new NotFoundException(this.i18n.t('users.userNotFound', { lang }));
+    if (!user)
+      throw new NotFoundException(this.i18n.t('users.userNotFound', { lang }));
     return user;
   }
 
@@ -80,7 +83,7 @@ export class UsersService {
     return users.map(({ passwordHash: _h, roleAssignments, ...u }) => ({
       ...u,
       roles: (roleAssignments ?? [])
-        .filter((a) => a.dateFin === null || a.dateFin >= today)
+        .filter((a) => a.dateFin === null || a.dateFin > today)
         .map((a) => ({
           assignmentId: a.id,
           code: a.role.code,
@@ -99,7 +102,9 @@ export class UsersService {
     if (dto.email && dto.email !== user.email) {
       const conflict = await this.repo.findOne({ where: { email: dto.email } });
       if (conflict)
-        throw new ConflictException(this.i18n.t('users.emailAlreadyUsed', { lang }));
+        throw new ConflictException(
+          this.i18n.t('users.emailAlreadyUsed', { lang }),
+        );
       user.email = dto.email;
     }
     if (dto.nom !== undefined) user.nom = dto.nom;

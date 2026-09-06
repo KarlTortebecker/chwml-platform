@@ -10,7 +10,8 @@
   "cascade": {
     "selectFirst": "Select first: {{level}}",
     "selectPlaceholder": "Select {{level}}",
-    "empty": "No entry in the reference data at this level"
+    "empty": "No entry in the reference data at this level",
+    "emptyGuide": "No entry at this level. {{level}}s are loaded from “Geographic reference data” (CSV import or single entry)."
   },
   "title": "Geographic reference data",
   "subtitle": "Administrative and health pyramid — specifications §9 section II",

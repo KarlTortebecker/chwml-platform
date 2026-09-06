@@ -3,9 +3,10 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { I18nService, I18nContext } from 'nestjs-i18n';
-import { MoreThanOrEqual, IsNull, Repository } from 'typeorm';
+import { MoreThan, IsNull, Repository, DataSource } from 'typeorm';
+
 import { Role, RoleCode } from './entities/role.entity';
 import { Permission } from './entities/permission.entity';
 import { RolePermission } from './entities/role-permission.entity';
@@ -15,6 +16,14 @@ import { AssignerRoleDto } from './dto/assigner-role.dto';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { PermissionCode } from './constants/permissions.constants';
+
+/**
+ * `UserRoleAssignment.dateFin` est la date d'**effet de la fin**, exclusive :
+ * une affectation est active tant que `dateFin` est nulle ou strictement
+ * postérieure à aujourd'hui. Une révocation la pose à la date du jour et coupe
+ * donc l'accès sur-le-champ.
+ */
+const AUJOURDHUI = (): string => new Date().toISOString().slice(0, 10);
 
 export interface MenuNode {
   code: string;
@@ -36,6 +45,8 @@ export class AccesService {
     @InjectRepository(UserRoleAssignment)
     private readonly assignmentRepo: Repository<UserRoleAssignment>,
     private readonly i18n: I18nService,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
   async listerRoles(): Promise<Role[]> {
@@ -65,7 +76,8 @@ export class AccesService {
   async modifierRole(id: string, dto: UpdateRoleDto): Promise<Role> {
     const lang = I18nContext.current()?.lang;
     const role = await this.roleRepo.findOne({ where: { id } });
-    if (!role) throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
+    if (!role)
+      throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
     Object.assign(role, dto);
     return this.roleRepo.save(role);
   }
@@ -73,21 +85,39 @@ export class AccesService {
   async supprimerRole(id: string): Promise<void> {
     const lang = I18nContext.current()?.lang;
     const role = await this.roleRepo.findOne({ where: { id } });
-    if (!role) throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
+    if (!role)
+      throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
     const affectationsActives = await this.assignmentRepo.count({
       where: [
         { roleId: id, dateFin: IsNull() },
-        {
-          roleId: id,
-          dateFin: MoreThanOrEqual(new Date().toISOString().slice(0, 10)),
-        },
+        { roleId: id, dateFin: MoreThan(AUJOURDHUI()) },
       ],
     });
     if (affectationsActives > 0)
       throw new ConflictException(
         this.i18n.t('acces.roleStillAssigned', { lang }),
       );
-    await this.roleRepo.remove(role);
+
+    // Les affectations expirées et les permissions du rôle référencent encore
+    // sa clé : sans ce nettoyage, la suppression échouait en violation de clé
+    // étrangère (erreur 500) alors que le contrôle métier venait de passer.
+    // Elles sont retirées via `remove()` et non par un DELETE en masse, pour
+    // que le subscriber d'audit journalise leur disparition — la traçabilité
+    // de qui portait ce rôle survit donc au rôle lui-même.
+    await this.dataSource.transaction(async (manager) => {
+      const affectationsExpirees = await manager.find(UserRoleAssignment, {
+        where: { roleId: id },
+      });
+      if (affectationsExpirees.length)
+        await manager.remove(affectationsExpirees);
+
+      const permissions = await manager.find(RolePermission, {
+        where: { roleId: id },
+      });
+      if (permissions.length) await manager.remove(permissions);
+
+      await manager.remove(role);
+    });
   }
 
   async getPermissionsRole(roleId: string): Promise<RolePermission[]> {
@@ -96,7 +126,8 @@ export class AccesService {
       where: { id: roleId },
       relations: { rolePermissions: { permission: true } },
     });
-    if (!role) throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
+    if (!role)
+      throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
     return role.rolePermissions ?? [];
   }
 
@@ -109,9 +140,12 @@ export class AccesService {
       this.roleRepo.findOne({ where: { id: roleId } }),
       this.permissionRepo.findOne({ where: { id: permissionId } }),
     ]);
-    if (!role) throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
+    if (!role)
+      throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
     if (!permission)
-      throw new NotFoundException(this.i18n.t('acces.permissionNotFound', { lang }));
+      throw new NotFoundException(
+        this.i18n.t('acces.permissionNotFound', { lang }),
+      );
 
     const existante = await this.rolePermissionRepo.findOne({
       where: { roleId, permissionId },
@@ -145,11 +179,10 @@ export class AccesService {
   async getPermissionsForUser(
     userId: string,
   ): Promise<{ roleCodes: RoleCode[]; permissionCodes: PermissionCode[] }> {
-    const today = new Date().toISOString().slice(0, 10);
     const assignments = await this.assignmentRepo.find({
       where: [
         { userId, dateFin: IsNull() },
-        { userId, dateFin: MoreThanOrEqual(today) },
+        { userId, dateFin: MoreThan(AUJOURDHUI()) },
       ],
       relations: { role: { rolePermissions: { permission: true } } },
     });
@@ -169,7 +202,8 @@ export class AccesService {
   async assignerRole(dto: AssignerRoleDto): Promise<UserRoleAssignment> {
     const lang = I18nContext.current()?.lang;
     const role = await this.roleRepo.findOne({ where: { id: dto.roleId } });
-    if (!role) throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
+    if (!role)
+      throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
 
     const doublon = await this.assignmentRepo.findOne({
       where: {
@@ -203,7 +237,12 @@ export class AccesService {
       throw new NotFoundException(
         this.i18n.t('acces.assignmentNotFound', { lang }),
       );
-    assignment.dateFin = new Date().toISOString().slice(0, 10);
+    // `dateFin` est la date d'effet de la fin, exclusive : la poser à
+    // aujourd'hui coupe l'accès immédiatement. Avec une comparaison
+    // « >= aujourd'hui », une révocation ne prenait effet qu'au lendemain —
+    // un compte dont on retirait le rôle d'administrateur le conservait
+    // jusqu'à minuit.
+    assignment.dateFin = AUJOURDHUI();
     await this.assignmentRepo.save(assignment);
   }
 

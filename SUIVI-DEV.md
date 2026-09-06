@@ -143,6 +143,12 @@
 - Messages de validation `class-validator` localisés via `i18nValidationMessage()` sur l'essentiel des DTO (dictionnaire générique partagé `backend/src/i18n/*/validation.json`)
 - ⚠️ **Réserve** : la page de connexion (avant authentification) n'a pas de sélecteur de langue — seul le header de l'app authentifiée en a un, conformément au périmètre du sprint. Quelques décorateurs de validation sans clé générique correspondante (ex. `@ValidateNested`) gardent le message par défaut de `class-validator` (anglais)
 
+### CI/CD ✅
+- `.github/workflows/ci.yml` — typage, lint, build et images Docker pour les deux applications, sur PR et sur push (`main`, `dev`, `feature/**`). Aucun secret requis
+- Un job **migrations sur base vierge** en `continue-on-error` : il échoue sciemment tant que la migration de référence n'existe pas (T5), pour que le sujet reste visible à chaque exécution
+- `.github/workflows/deploy.yml` — déclenchement manuel, SSH par clé, vérification que l'API répond avant de déclarer la mise en ligne. **En attente des secrets** `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (création réservée aux administrateurs du dépôt)
+- Note : la branche `pipeline-ci` porte ce nom mais ne contient aucun workflow — ses commits sont ceux de S13, déjà fusionnés dans `main`
+
 ### Reliquats S9–S12 (correctifs de suivi)
 - Périmètre géographique sur l'approbation des demandes (dépend de `perimetreLocaliteId`, S5.1)
 - Champ 61 (profil des superviseurs) présent dans le DTO mais absent du formulaire

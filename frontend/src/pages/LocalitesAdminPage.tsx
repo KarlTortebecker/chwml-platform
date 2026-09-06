@@ -34,13 +34,14 @@ import {
   StopOutlined,
   UploadOutlined,
 } from '@ant-design/icons';
-import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { api } from '../lib/api';
 import { useAuthStore } from '../store/auth.store';
 import {
   LIBELLE_NIVEAU,
   NIVEAUX_LOCALITE,
+  ENFANTS_DU_NIVEAU,
+  ARTICLE_NIVEAU,
   useGeoStore,
   type Localite,
   type PageLocalites,
@@ -96,7 +97,6 @@ const estActive = (l: Localite) =>
  * plusieurs dizaines de milliers de nœuds.
  */
 export function LocalitesAdminPage() {
-  const { t } = useTranslation('localites');
   const screens = useBreakpoint();
   const isMobile = !screens.md;
   const { hasPermission } = useAuthStore();
@@ -115,8 +115,21 @@ export function LocalitesAdminPage() {
   const [inclureInactives, setInclureInactives] = useState(false);
 
   const parent = chemin.length > 0 ? chemin[chemin.length - 1] : null;
-  const niveauCourant: TypeLocalite = NIVEAUX_LOCALITE[chemin.length] ?? 'QUARTIER';
-  const peutDescendre = chemin.length < NIVEAUX_LOCALITE.length - 1;
+
+  /**
+   * Niveaux créables ici, déduits du type du parent et non de la profondeur
+   * dans l'arbre : les deux branches (administrative et sanitaire) n'ont pas
+   * la même longueur, si bien qu'un district de santé et un arrondissement
+   * se trouvent au même rang sans accepter les mêmes enfants.
+   */
+  const niveauxCreables: TypeLocalite[] = parent
+    ? ENFANTS_DU_NIVEAU[parent.type]
+    : ['REGION'];
+  const [niveauChoisi, setNiveauChoisi] = useState<TypeLocalite | null>(null);
+  const niveauCourant: TypeLocalite =
+    niveauChoisi && niveauxCreables.includes(niveauChoisi)
+      ? niveauChoisi
+      : (niveauxCreables[0] ?? 'QUARTIER');
 
   // Modal création / édition
   const [modalOuvert, setModalOuvert] = useState(false);
@@ -138,7 +151,10 @@ export function LocalitesAdminPage() {
       const { data } = await api.get<PageLocalites>('/geographie/localites', {
         params: {
           // En recherche libre, on interroge tous les niveaux à la fois.
-          type: rechercheActive ? undefined : niveauCourant,
+          // Sous un parent, on liste tous ses enfants sans filtrer par type :
+          // un département a des arrondissements ET des districts de santé,
+          // n'en montrer qu'un des deux masquerait la moitié de l'arbre.
+          type: rechercheActive || parent ? undefined : 'REGION',
           parentId: rechercheActive ? undefined : (parent?.id ?? undefined),
           search: rechercheActive || undefined,
           inclureInactives: inclureInactives || undefined,
@@ -149,7 +165,7 @@ export function LocalitesAdminPage() {
       setLignes(data.data);
       setTotal(data.total);
     } catch (err) {
-      message.error(messageErreur(err, t('errors.load')));
+      message.error(messageErreur(err, 'Impossible de charger le référentiel géographique'));
       setLignes([]);
       setTotal(0);
     } finally {
@@ -217,16 +233,16 @@ export function LocalitesAdminPage() {
       };
       if (enEdition) {
         await api.patch(`/geographie/localites/${enEdition.id}`, corps);
-        message.success(t('messages.updated'));
+        message.success('Localité modifiée');
       } else {
         await api.post('/geographie/localites', corps);
-        message.success(t('messages.created'));
+        message.success('Localité créée');
       }
       setModalOuvert(false);
       viderCacheGeo();
       charger();
     } catch (err) {
-      message.error(messageErreur(err, t('errors.save')));
+      message.error(messageErreur(err, 'Enregistrement impossible'));
     } finally {
       setModalChargement(false);
     }
@@ -235,12 +251,12 @@ export function LocalitesAdminPage() {
   async function desactiver(localite: Localite) {
     try {
       await api.patch(`/geographie/localites/${localite.id}/desactiver`, {});
-      message.success(t('messages.deactivated', { name: localite.nom }));
+      message.success(`« ${localite.nom} » désactivée`);
       viderCacheGeo();
       charger();
     } catch (err) {
       message.error(
-        messageErreur(err, t('errors.deactivate')),
+        messageErreur(err, 'Désactivation impossible'),
       );
     }
   }
@@ -266,15 +282,11 @@ export function LocalitesAdminPage() {
         viderCacheGeo();
         charger();
         message.success(
-          t('messages.importDone', {
-            crees: data.crees,
-            misAJour: data.misAJour,
-            rejets: data.rejets.length,
-          }),
+          `Import terminé : ${data.crees} créée(s), ${data.misAJour} mise(s) à jour, ${data.rejets.length} rejet(s)`,
         );
       } catch (err) {
         onError?.(err as Error);
-        message.error(messageErreur(err, t('errors.importFailed')));
+        message.error(messageErreur(err, "Échec de l'import CSV"));
       } finally {
         setImportEnCours(false);
       }
@@ -285,25 +297,25 @@ export function LocalitesAdminPage() {
 
   const colonnes: ColumnsType<Localite> = [
     {
-      title: t('table.name'),
+      title: 'Nom',
       dataIndex: 'nom',
       render: (v: string, l) => (
         <Space size={6}>
           <Text strong>{v}</Text>
-          {!estActive(l) && <Tag color="red">{t('table.inactiveTag')}</Tag>}
+          {!estActive(l) && <Tag color="red">Désactivée</Tag>}
         </Space>
       ),
     },
     {
-      title: t('table.level'),
+      title: 'Niveau',
       dataIndex: 'type',
       width: 160,
       render: (v: TypeLocalite) => (
-        <Tag color={COULEUR_NIVEAU[v]}>{t(`levels.${v}`, LIBELLE_NIVEAU[v] ?? v)}</Tag>
+        <Tag color={COULEUR_NIVEAU[v]}>{LIBELLE_NIVEAU[v] ?? v}</Tag>
       ),
     },
     {
-      title: t('table.sourceCode'),
+      title: 'Code source',
       dataIndex: 'codeSource',
       width: 190,
       responsive: ['md'] as ('md')[],
@@ -311,7 +323,7 @@ export function LocalitesAdminPage() {
         v ? <Text code style={{ fontSize: 12 }}>{v}</Text> : <Text type="secondary">—</Text>,
     },
     {
-      title: t('table.validity'),
+      title: 'Validité',
       key: 'validite',
       width: 200,
       responsive: ['lg'] as ('lg')[],
@@ -319,37 +331,40 @@ export function LocalitesAdminPage() {
         <Text type="secondary" style={{ fontSize: 12 }}>
           {l.validiteDebut ? dayjs(l.validiteDebut).format('DD/MM/YYYY') : '—'}
           {' → '}
-          {l.validiteFin ? dayjs(l.validiteFin).format('DD/MM/YYYY') : t('table.inProgress')}
+          {l.validiteFin ? dayjs(l.validiteFin).format('DD/MM/YYYY') : 'en cours'}
         </Text>
       ),
     },
     {
-      title: t('table.actions'),
+      title: 'Actions',
       key: 'actions',
       width: 280,
       render: (_: unknown, l) => (
         <Space size="small" wrap>
-          {peutDescendre && !rechercheActive && (
+          {/* Décidé ligne par ligne : sous un département cohabitent des
+              arrondissements et des districts de santé, et un quartier ne
+              se descend pas. */}
+          {ENFANTS_DU_NIVEAU[l.type].length > 0 && !rechercheActive && (
             <Button size="small" icon={<ArrowRightOutlined />} onClick={() => descendre(l)}>
-              {isMobile ? '' : t('actions.lowerLevel')}
+              {isMobile ? '' : 'Niveau inférieur'}
             </Button>
           )}
           {peutEcrire && (
             <Button size="small" icon={<EditOutlined />} onClick={() => ouvrirEdition(l)}>
-              {isMobile ? '' : t('common:actions.edit')}
+              {isMobile ? '' : 'Modifier'}
             </Button>
           )}
           {peutEcrire && estActive(l) && (
             <Popconfirm
-              title={t('popconfirm.deactivateTitle')}
-              description={t('popconfirm.deactivateDescription')}
-              okText={t('common:actions.deactivate')}
+              title="Désactiver cette localité ?"
+              description="Elle est fermée à la date du jour, sans suppression. Refusé s'il reste des enfants actifs."
+              okText="Désactiver"
               okButtonProps={{ danger: true }}
-              cancelText={t('common:actions.cancel')}
+              cancelText="Annuler"
               onConfirm={() => desactiver(l)}
             >
               <Button size="small" danger icon={<StopOutlined />}>
-                {isMobile ? '' : t('actions.deactivate')}
+                {isMobile ? '' : 'Désactiver'}
               </Button>
             </Popconfirm>
           )}
@@ -362,7 +377,7 @@ export function LocalitesAdminPage() {
     {
       title: (
         <a onClick={() => remonterA(0)}>
-          <HomeOutlined /> {t('root')}
+          <HomeOutlined /> Régions
         </a>
       ),
     },
@@ -391,29 +406,43 @@ export function LocalitesAdminPage() {
         <div>
           <Title level={4} style={{ margin: 0, color: '#0d4f3c' }}>
             <ApartmentOutlined style={{ marginRight: 8 }} />
-            {t('title')}
+            Référentiel géographique
           </Title>
           <Text type="secondary" style={{ fontSize: 13 }}>
-            {t('subtitle')}
+            Pyramide administrative et sanitaire — cahier des charges §9 section II
           </Text>
         </div>
         <Space wrap>
           <Button icon={<ReloadOutlined />} onClick={charger}>
-            {isMobile ? '' : t('common:actions.refresh')}
+            {isMobile ? '' : 'Actualiser'}
           </Button>
           {peutEcrire && (
             <Button icon={<UploadOutlined />} onClick={() => setImportOuvert(true)}>
-              {t('importCsv')}
+              Importer un CSV
             </Button>
           )}
-          {peutEcrire && (
+          {/* Un département ouvre deux branches : il faut dire laquelle on
+              alimente, sinon l'écran choisirait à la place de l'utilisateur. */}
+          {peutEcrire && niveauxCreables.length > 1 && (
+            <Select
+              value={niveauCourant}
+              onChange={setNiveauChoisi}
+              style={{ minWidth: 190 }}
+              options={niveauxCreables.map((t) => ({
+                value: t,
+                label: LIBELLE_NIVEAU[t],
+              }))}
+            />
+          )}
+          {peutEcrire && niveauxCreables.length > 0 && (
             <Button
               type="primary"
               icon={<PlusOutlined />}
               onClick={ouvrirCreation}
               style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}
             >
-              {t('newLevel', { level: t(`levels.${niveauCourant}`, LIBELLE_NIVEAU[niveauCourant]).toLowerCase() })}
+              Ajouter {ARTICLE_NIVEAU[niveauCourant]}{' '}
+              {LIBELLE_NIVEAU[niveauCourant].toLowerCase()}
             </Button>
           )}
         </Space>
@@ -428,7 +457,7 @@ export function LocalitesAdminPage() {
           <Space wrap style={{ width: '100%' }}>
             <Input
               allowClear
-              placeholder={t('search.placeholder')}
+              placeholder="Rechercher un nom ou un code source (tous niveaux)"
               prefix={<SearchOutlined />}
               value={recherche}
               onChange={(e) => {
@@ -441,7 +470,7 @@ export function LocalitesAdminPage() {
               onPressEnter={lancerRecherche}
               style={{ width: isMobile ? '100%' : 360 }}
             />
-            <Button onClick={lancerRecherche}>{t('common:actions.search')}</Button>
+            <Button onClick={lancerRecherche}>Rechercher</Button>
             <Select
               value={inclureInactives ? 'toutes' : 'actives'}
               onChange={(v) => {
@@ -450,14 +479,15 @@ export function LocalitesAdminPage() {
               }}
               style={{ width: 220 }}
               options={[
-                { value: 'actives', label: t('search.activeOnly') },
-                { value: 'toutes', label: t('search.includeInactive') },
+                { value: 'actives', label: 'Localités actives seulement' },
+                { value: 'toutes', label: 'Inclure les désactivées' },
               ]}
             />
           </Space>
           {rechercheActive && (
             <Text type="secondary" style={{ fontSize: 12 }}>
-              {t('search.resultsNotice')}
+              Résultats de recherche sur l'ensemble de la hiérarchie — effacez la recherche
+              pour revenir à la navigation par niveau.
             </Text>
           )}
         </Space>
@@ -476,7 +506,7 @@ export function LocalitesAdminPage() {
           total,
           showSizeChanger: true,
           pageSizeOptions: ['10', '20', '50', '100'],
-          showTotal: (tot, r) => t('common:table.total', { from: r[0], to: r[1], total: tot }),
+          showTotal: (t, r) => `${r[0]}–${r[1]} sur ${t}`,
           onChange: (p, l) => {
             setPage(p);
             setLimit(l);
@@ -488,19 +518,16 @@ export function LocalitesAdminPage() {
       <Modal
         title={
           enEdition
-            ? t('modal.editTitle', { name: enEdition.nom })
-            : parent
-              ? t('modal.createTitleWithParent', {
-                  level: t(`levels.${niveauCourant}`, LIBELLE_NIVEAU[niveauCourant]).toLowerCase(),
-                  parent: parent.nom,
-                })
-              : t('modal.createTitle', { level: t(`levels.${niveauCourant}`, LIBELLE_NIVEAU[niveauCourant]).toLowerCase() })
+            ? `Modifier « ${enEdition.nom} »`
+            : `Ajouter ${ARTICLE_NIVEAU[niveauCourant]} ${LIBELLE_NIVEAU[
+                niveauCourant
+              ].toLowerCase()}${parent ? ` dans ${parent.nom}` : ''}`
         }
         open={modalOuvert}
         onCancel={() => setModalOuvert(false)}
         onOk={soumettre}
-        okText={enEdition ? t('common:actions.save') : t('modal.create')}
-        cancelText={t('common:actions.cancel')}
+        okText={enEdition ? 'Enregistrer' : 'Créer'}
+        cancelText="Annuler"
         confirmLoading={modalChargement}
         okButtonProps={{ style: { background: '#0d4f3c', borderColor: '#0d4f3c' } }}
         destroyOnHidden
@@ -508,44 +535,44 @@ export function LocalitesAdminPage() {
         <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
           <Form.Item
             name="nom"
-            label={t('modal.name')}
-            rules={[{ required: true, message: t('modal.nameRequired') }]}
+            label="Nom"
+            rules={[{ required: true, message: 'Le nom est requis' }]}
           >
-            <Input maxLength={200} placeholder={t('modal.namePlaceholder')} />
+            <Input maxLength={200} placeholder="Ex : Mfoundi" />
           </Form.Item>
 
           <Form.Item
             name="type"
-            label={t('modal.level')}
-            rules={[{ required: true, message: t('modal.levelRequired') }]}
-            tooltip={t('modal.levelTooltip')}
+            label="Niveau hiérarchique"
+            rules={[{ required: true, message: 'Le niveau est requis' }]}
+            tooltip="Les niveaux proposés sont ceux que le parent accepte ; le backend rejette toute incohérence hiérarchique."
           >
             <Select
               disabled={!enEdition}
-              options={NIVEAUX_LOCALITE.map((niveau) => ({
-                value: niveau,
-                label: t(`levels.${niveau}`, LIBELLE_NIVEAU[niveau]),
+              options={(enEdition ? NIVEAUX_LOCALITE : niveauxCreables).map((t) => ({
+                value: t,
+                label: LIBELLE_NIVEAU[t],
               }))}
             />
           </Form.Item>
 
           <Form.Item
             name="codeSource"
-            label={t('modal.sourceCode')}
-            tooltip={t('modal.sourceCodeTooltip')}
+            label="Code source (INS / MFL)"
+            tooltip="Clé de rapprochement des imports : deux localités ne peuvent pas partager le même code."
           >
-            <Input maxLength={100} placeholder={t('modal.sourceCodePlaceholder')} style={{ fontFamily: 'monospace' }} />
+            <Input maxLength={100} placeholder="Ex : CM-CE-MFOUNDI" style={{ fontFamily: 'monospace' }} />
           </Form.Item>
 
-          <Form.Item name="validiteDebut" label={t('modal.validityStart')}>
-            <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" placeholder={t('modal.validityStartPlaceholder')} />
+          <Form.Item name="validiteDebut" label="Début de validité">
+            <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" placeholder="JJ/MM/AAAA" />
           </Form.Item>
 
           {!enEdition && !parent && (
             <Alert
               type="info"
               showIcon
-              message={t('modal.rootAlert')}
+              message="Création au niveau racine : cette localité sera enregistrée comme une région, sans parent."
             />
           )}
         </Form>
@@ -553,7 +580,7 @@ export function LocalitesAdminPage() {
 
       {/* ── Drawer import CSV ── */}
       <Drawer
-        title={t('import.drawerTitle')}
+        title="Importer des localités (CSV)"
         open={importOuvert}
         onClose={() => setImportOuvert(false)}
         width={isMobile ? '100%' : 620}
@@ -562,21 +589,23 @@ export function LocalitesAdminPage() {
           <Alert
             type="info"
             showIcon
-            message={t('import.formatAlertTitle')}
+            message="Format attendu"
             description={
               <div style={{ fontSize: 12 }}>
-                {t('import.formatColumnsPrefix')}{' '}
+                Colonnes :{' '}
                 <Text code>type,nom,codeSource,parentCodeSource,validiteDebut</Text>
                 <br />
-                {t('import.formatDescriptionBefore')} <Text code>codeSource</Text>{' '}
-                {t('import.formatDescriptionAfter')}
+                Le rapprochement se fait sur <Text code>codeSource</Text> : rejouer le même
+                fichier ne crée pas de doublon. Les lignes sont traitées des niveaux
+                supérieurs vers les inférieurs, une ligne invalide n'interrompt pas le
+                fichier.
               </div>
             }
           />
 
           <div>
             <Text strong style={{ fontSize: 13 }}>
-              {t('import.modeLabel')}
+              Type d'importation
             </Text>
             <div style={{ marginTop: 8 }}>
               <Radio.Group
@@ -585,9 +614,9 @@ export function LocalitesAdminPage() {
                 optionType="button"
                 buttonStyle="solid"
               >
-                <Radio.Button value="CREATION">{t('import.modeCreation')}</Radio.Button>
-                <Radio.Button value="MISE_A_JOUR">{t('import.modeUpdate')}</Radio.Button>
-                <Radio.Button value="UPSERT">{t('import.modeUpsert')}</Radio.Button>
+                <Radio.Button value="CREATION">Nouvelles seulement</Radio.Button>
+                <Radio.Button value="MISE_A_JOUR">Mise à jour seulement</Radio.Button>
+                <Radio.Button value="UPSERT">Les deux</Radio.Button>
               </Radio.Group>
             </div>
           </div>
@@ -595,18 +624,18 @@ export function LocalitesAdminPage() {
           <Upload {...proprietesUpload}>
             <Button type="primary" icon={<UploadOutlined />} loading={importEnCours}
               style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}>
-              {t('import.chooseFile')}
+              Choisir un fichier CSV
             </Button>
           </Upload>
 
           {rapport && (
             <>
               <Space size={8} wrap>
-                <Tag color="green">{t('import.created', { count: rapport.crees })}</Tag>
-                <Tag color="blue">{t('import.updated', { count: rapport.misAJour })}</Tag>
-                <Tag>{t('import.ignored', { count: rapport.ignores })}</Tag>
+                <Tag color="green">{rapport.crees} créée(s)</Tag>
+                <Tag color="blue">{rapport.misAJour} mise(s) à jour</Tag>
+                <Tag>{rapport.ignores} ignorée(s)</Tag>
                 <Tag color={rapport.rejets.length > 0 ? 'red' : 'default'}>
-                  {t('import.rejected', { count: rapport.rejets.length })}
+                  {rapport.rejets.length} rejet(s)
                 </Tag>
               </Space>
 
@@ -615,7 +644,7 @@ export function LocalitesAdminPage() {
                   size="small"
                   header={
                     <Text strong style={{ fontSize: 13 }}>
-                      {t('import.rejectedRows')}
+                      Lignes rejetées
                     </Text>
                   }
                   bordered
@@ -623,7 +652,7 @@ export function LocalitesAdminPage() {
                   renderItem={(r) => (
                     <List.Item>
                       <Text code style={{ fontSize: 12, marginRight: 8 }}>
-                        {t('import.rowLabel', { line: r.ligne })}
+                        ligne {r.ligne}
                       </Text>
                       <Text style={{ fontSize: 12 }}>{r.motif}</Text>
                     </List.Item>

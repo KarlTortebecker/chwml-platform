@@ -18,6 +18,8 @@ import { Role } from '../acces/entities/role.entity';
 import { GouvernanceModule } from '../gouvernance/gouvernance.module';
 import { AscpService } from './ascp.service';
 import { AscpController } from './ascp.controller';
+import { DoublonsService } from './doublons.service';
+import { DoublonsController } from './doublons.controller';
 
 /**
  * Agrégat ASCp (§9 sections I à V du cahier des charges) — remplace l'ancien
@@ -52,8 +54,8 @@ import { AscpController } from './ascp.controller';
     ]),
     GouvernanceModule,
   ],
-  providers: [AscpService],
-  controllers: [AscpController],
+  providers: [AscpService, DoublonsService],
+  controllers: [DoublonsController, AscpController],
   exports: [TypeOrmModule],
 })
 export class AscpModule {}

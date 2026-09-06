@@ -56,14 +56,19 @@ export class AscpController {
   uploadPhoto(@UploadedFile() file: Express.Multer.File) {
     const lang = I18nContext.current()?.lang;
     if (!file)
-      throw new BadRequestException(this.i18n.t('ascp.photoManquante', { lang }));
+      throw new BadRequestException(
+        this.i18n.t('ascp.photoManquante', { lang }),
+      );
     return { url: `/uploads/ascp-photos/${file.filename}` };
   }
 
   @Get()
   @RequirePermissions(PERMISSIONS.ASCP_READ)
-  findAll(@Query() query: QueryAscpDto) {
-    return this.ascpService.findAll(query);
+  findAll(
+    @Query() query: QueryAscpDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.ascpService.findAll(query, user);
   }
 
   @Get('stats')
@@ -74,8 +79,8 @@ export class AscpController {
 
   @Get(':id')
   @RequirePermissions(PERMISSIONS.ASCP_READ)
-  findOne(@Param('id') id: string) {
-    return this.ascpService.findOneDetail(id);
+  findOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.ascpService.findOneDetail(id, user);
   }
 
   /**

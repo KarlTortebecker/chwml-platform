@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Button,
   Card,
@@ -16,8 +16,8 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FileSearchOutlined, ReloadOutlined } from '@ant-design/icons';
-import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { DiffAvantApres } from '../components/DiffAvantApres';
 
@@ -25,14 +25,21 @@ const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
 const { RangePicker } = DatePicker;
 
-type Operation = 'INSERT' | 'UPDATE' | 'REMOVE';
-
 interface LigneAudit {
   id: string;
+  /** Table d'origine : le journal réunit le RBAC et la gestion des ASCp. */
+  source: 'ascp' | 'generique';
   entite: string;
+  entiteLibelle: string;
   entiteId: string;
-  operation: Operation;
+  ascpId: string | null;
+  action: string;
+  actionLibelle: string;
+  /** Désignation métier de l'objet touché, calculée par le backend. */
+  cible: string;
   utilisateurId: string | null;
+  utilisateur: UtilisateurAudit | null;
+  champsModifies: string[];
   horodatage: string;
   avant: Record<string, unknown> | null;
   apres: Record<string, unknown> | null;
@@ -40,6 +47,8 @@ interface LigneAudit {
 
 interface PageAudit {
   data: LigneAudit[];
+  /** Traduction des identifiants référencés dans les instantanés. */
+  libelles: Record<string, string>;
   total: number;
   page: number;
   limit: number;
@@ -49,24 +58,47 @@ interface PageAudit {
 interface UtilisateurAudit {
   id: string;
   email: string;
-  nom: string;
-  prenom: string;
+  nom: string | null;
+  prenom: string | null;
+  nomComplet: string;
 }
 
-const COULEUR_OPERATION: Record<Operation, string> = {
+/**
+ * Le journal réunit deux vocabulaires : les opérations SQL du journal
+ * générique (RBAC) et les actions métier du journal ASCp. Les libellés sont
+ * calculés par le backend ; seules les couleurs restent ici.
+ */
+const COULEUR_ACTION: Record<string, string> = {
   INSERT: 'green',
+  CREATION: 'green',
   UPDATE: 'blue',
+  MODIFICATION: 'blue',
+  VALIDATION: 'cyan',
+  REJET: 'red',
+  CHANGEMENT_STATUT: 'purple',
   REMOVE: 'red',
+  SUPPRESSION_LOGIQUE: 'default',
 };
 
-const ORDRE_OPERATIONS: Operation[] = ['INSERT', 'UPDATE', 'REMOVE'];
+/** Les deux journaux nomment différemment une création. */
+const estCreation = (action: string) =>
+  action === 'INSERT' || action === 'CREATION';
+
+const CODES_ACTION = [
+  'CREATION', 'MODIFICATION', 'VALIDATION', 'REJET', 'CHANGEMENT_STATUT',
+  'INSERT', 'UPDATE', 'REMOVE',
+];
 
 /**
- * Entités effectivement tracées par le journal générique
- * (backend/src/audit/entites-auditees.ts, sink « generique »). L'agrégat ASCp
- * a sa propre chronologie, consultable depuis l'onglet Historique de la fiche.
+ * Entités tracées, tous journaux confondus : la gestion des ASCp (agrégat et
+ * collections liées) et le RBAC.
  */
-const VALEURS_ENTITES = ['User', 'Role', 'Permission', 'RolePermission', 'UserRoleAssignment', 'Menu'];
+const CODES_ENTITE = [
+  'Ascp', 'CategorieAscp', 'ParcoursFormation', 'ValidationModule', 'Activite',
+  'Supervision', 'Contrat', 'DifficulteRencontree', 'ZoneIntervention',
+  'DotationRessource', 'BesoinRenforcement',
+  'User', 'Role', 'Permission', 'RolePermission', 'UserRoleAssignment', 'Menu',
+];
 
 /**
  * Journal d'audit applicatif (§6.5 : « enregistrer toutes les opérations dans
@@ -74,19 +106,23 @@ const VALEURS_ENTITES = ['User', 'Role', 'Permission', 'RolePermission', 'UserRo
  * valeurs »).
  */
 export function AuditPage() {
-  const { t } = useTranslation('audit');
   const screens = useBreakpoint();
   const isMobile = !screens.md;
+  const { t } = useTranslation('audit');
 
-  const LIBELLE_OPERATION = Object.fromEntries(
-    ORDRE_OPERATIONS.map((value) => [value, t(`operation.${value}`)]),
-  ) as Record<Operation, string>;
-  const ENTITES = VALEURS_ENTITES.map((value) => ({
+  // Les libellés d'action et d'entité viennent des traductions : le backend
+  // renvoie aussi les siens, mais ils sont figés en français côté serveur.
+  const ACTIONS = CODES_ACTION.map((value) => ({
+    value,
+    label: t(`operation.${value}`),
+  }));
+  const ENTITES = CODES_ENTITE.map((value) => ({
     value,
     label: t(`entities.${value}`),
   }));
 
   const [lignes, setLignes] = useState<LigneAudit[]>([]);
+  const [libelles, setLibelles] = useState<Record<string, string>>({});
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
@@ -95,7 +131,7 @@ export function AuditPage() {
 
   // Filtres
   const [entite, setEntite] = useState<string | undefined>();
-  const [operation, setOperation] = useState<Operation | undefined>();
+  const [operation, setOperation] = useState<string | undefined>();
   const [utilisateurId, setUtilisateurId] = useState<string | undefined>();
   const [entiteId, setEntiteId] = useState('');
   const [periode, setPeriode] = useState<
@@ -113,11 +149,9 @@ export function AuditPage() {
       .catch(() => setUtilisateurs([]));
   }, []);
 
-  const nomsUtilisateurs = useMemo(() => {
-    const m = new Map<string, string>();
-    utilisateurs.forEach((u) => m.set(u.id, `${u.prenom} ${u.nom}`.trim() || u.email));
-    return m;
-  }, [utilisateurs]);
+  // La liste des utilisateurs ne sert plus qu'au filtre « Auteur » : le nom de
+  // l'auteur de chaque ligne est désormais résolu côté backend, dans la même
+  // requête que le journal.
 
   const charger = useCallback(async () => {
     setChargement(true);
@@ -135,10 +169,12 @@ export function AuditPage() {
         },
       });
       setLignes(data.data);
+      setLibelles(data.libelles ?? {});
       setTotal(data.total);
     } catch {
-      message.error(t('errors.load'));
+      message.error("Impossible de charger le journal d'audit");
       setLignes([]);
+      setLibelles({});
       setTotal(0);
     } finally {
       setChargement(false);
@@ -168,40 +204,43 @@ export function AuditPage() {
       ),
     },
     {
-      title: t('table.operation'),
-      dataIndex: 'operation',
-      width: 130,
-      render: (v: Operation) => (
-        <Tag color={COULEUR_OPERATION[v]}>{LIBELLE_OPERATION[v] ?? v}</Tag>
+      title: t('table.action'),
+      dataIndex: 'action',
+      width: 150,
+      render: (_: string, l) => (
+        <Tag color={COULEUR_ACTION[l.action] ?? 'default'}>
+          {t(`operation.${l.action}`, { defaultValue: l.actionLibelle })}
+        </Tag>
       ),
     },
     {
-      title: t('table.entity'),
-      dataIndex: 'entite',
-      width: 170,
-      render: (v: string) => (
-        <Text strong style={{ fontSize: 13 }}>
-          {ENTITES.find((e) => e.value === v)?.label ?? v}
-        </Text>
-      ),
-    },
-    {
-      title: t('table.objectId'),
-      dataIndex: 'entiteId',
-      width: 200,
-      responsive: ['lg'] as ('lg')[],
-      render: (v: string) => (
-        <Text code style={{ fontSize: 11 }}>
-          {v}
-        </Text>
+      // Ce qui a été touché, désigné par son nom métier plutôt que par son
+      // UUID : « ASCP-2026-000012 — ESSOMBA Jean » est exploitable, pas
+      // « 7f3a91e0-… ».
+      title: t('table.target'),
+      dataIndex: 'cible',
+      render: (v: string, l) => (
+        <div>
+          <Text strong style={{ fontSize: 13 }}>{v}</Text>
+          <div style={{ fontSize: 12, color: '#6b7280' }}>
+            {t(`entities.${l.entite}`, { defaultValue: l.entiteLibelle })}
+            {l.champsModifies?.length > 0 && (
+              <> · {l.champsModifies.length} champ{l.champsModifies.length > 1 ? 's' : ''}</>
+            )}
+          </div>
+        </div>
       ),
     },
     {
       title: t('table.author'),
-      dataIndex: 'utilisateurId',
-      render: (v: string | null) =>
-        v ? (
-          <Text style={{ fontSize: 13 }}>{nomsUtilisateurs.get(v) ?? v}</Text>
+      dataIndex: 'utilisateur',
+      width: 190,
+      render: (u: UtilisateurAudit | null) =>
+        u ? (
+          <div>
+            <Text style={{ fontSize: 13 }}>{u.nomComplet}</Text>
+            <div style={{ fontSize: 11, color: '#9ca3af' }}>{u.email}</div>
+          </div>
         ) : (
           <Text type="secondary" style={{ fontSize: 12 }}>
             {t('system')}
@@ -214,7 +253,7 @@ export function AuditPage() {
       width: 110,
       render: (_: unknown, l) => (
         <Button size="small" onClick={() => setDetail(l)}>
-          {t('common:actions.view')}
+          Voir
         </Button>
       ),
     },
@@ -235,14 +274,14 @@ export function AuditPage() {
         <div>
           <Title level={4} style={{ margin: 0, color: '#0d4f3c' }}>
             <FileSearchOutlined style={{ marginRight: 8 }} />
-            {t('title')}
+            Journal d'audit
           </Title>
           <Text type="secondary" style={{ fontSize: 13 }}>
-            {t('subtitle')}
+            Traçabilité des opérations — cahier des charges §6.5
           </Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={charger}>
-          {t('common:actions.refresh')}
+          Actualiser
         </Button>
       </div>
 
@@ -253,7 +292,7 @@ export function AuditPage() {
         <Space wrap size={12} style={{ width: '100%' }}>
           <Select
             allowClear
-            placeholder={t('filters.entity')}
+            placeholder="Entité"
             style={{ width: 200 }}
             value={entite}
             onChange={(v) => {
@@ -265,23 +304,20 @@ export function AuditPage() {
           <Select
             allowClear
             placeholder={t('filters.operation')}
-            style={{ width: 170 }}
+            style={{ width: 200 }}
             value={operation}
             onChange={(v) => {
               setOperation(v);
               setPage(1);
             }}
-            options={(Object.keys(LIBELLE_OPERATION) as Operation[]).map((o) => ({
-              value: o,
-              label: LIBELLE_OPERATION[o],
-            }))}
+            options={ACTIONS}
           />
           {utilisateurs.length > 0 ? (
             <Select
               allowClear
               showSearch
               optionFilterProp="label"
-              placeholder={t('filters.user')}
+              placeholder="Utilisateur"
               style={{ width: 240 }}
               value={utilisateurId}
               onChange={(v) => {
@@ -296,7 +332,7 @@ export function AuditPage() {
           ) : (
             <Input
               allowClear
-              placeholder={t('filters.userId')}
+              placeholder="Identifiant utilisateur"
               style={{ width: 240 }}
               value={utilisateurId ?? ''}
               onChange={(e) => {
@@ -307,7 +343,7 @@ export function AuditPage() {
           )}
           <Input
             allowClear
-            placeholder={t('filters.objectId')}
+            placeholder="Identifiant de l'objet"
             style={{ width: 240 }}
             value={entiteId}
             onChange={(e) => {
@@ -322,9 +358,9 @@ export function AuditPage() {
               setPeriode(v as typeof periode);
               setPage(1);
             }}
-            placeholder={[t('filters.periodStart'), t('filters.periodEnd')]}
+            placeholder={['Du', 'Au']}
           />
-          <Button onClick={reinitialiser}>{t('common:actions.reset')}</Button>
+          <Button onClick={reinitialiser}>Réinitialiser</Button>
         </Space>
       </Card>
 
@@ -341,7 +377,7 @@ export function AuditPage() {
           total,
           showSizeChanger: true,
           pageSizeOptions: ['10', '20', '50', '100'],
-          showTotal: (tot, r) => t('common:table.total', { from: r[0], to: r[1], total: tot }),
+          showTotal: (t, r) => `${r[0]}–${r[1]} sur ${t}`,
           onChange: (p, l) => {
             setPage(p);
             setLimit(l);
@@ -350,7 +386,7 @@ export function AuditPage() {
       />
 
       <Drawer
-        title={t('detail.drawerTitle')}
+        title="Détail de l'opération"
         open={!!detail}
         onClose={() => setDetail(null)}
         width={isMobile ? '100%' : 720}
@@ -363,43 +399,55 @@ export function AuditPage() {
               labelStyle={{ color: '#6b7280', fontWeight: 500, fontSize: 12 }}
               contentStyle={{ fontSize: 13 }}
             >
-              <Descriptions.Item label={t('table.timestamp')}>
+              <Descriptions.Item label="Horodatage">
                 {dayjs(detail.horodatage).format('DD/MM/YYYY HH:mm:ss')}
               </Descriptions.Item>
-              <Descriptions.Item label={t('table.operation')}>
-                <Tag color={COULEUR_OPERATION[detail.operation]}>
-                  {LIBELLE_OPERATION[detail.operation] ?? detail.operation}
+              <Descriptions.Item label="Action">
+                <Tag color={COULEUR_ACTION[detail.action] ?? 'default'}>
+                  {detail.actionLibelle}
                 </Tag>
               </Descriptions.Item>
-              <Descriptions.Item label={t('table.entity')}>
-                {ENTITES.find((e) => e.value === detail.entite)?.label ?? detail.entite}
+              <Descriptions.Item label="Objet concerné">
+                <Text strong>{detail.cible}</Text>
+                <div style={{ fontSize: 12, color: '#6b7280' }}>
+                  {detail.entiteLibelle}
+                </div>
               </Descriptions.Item>
-              <Descriptions.Item label={t('detail.objectId')}>
-                <Text code style={{ fontSize: 12 }}>
+              <Descriptions.Item label="Auteur">
+                {detail.utilisateur ? (
+                  <>
+                    {detail.utilisateur.nomComplet}
+                    <div style={{ fontSize: 12, color: '#9ca3af' }}>
+                      {detail.utilisateur.email}
+                    </div>
+                  </>
+                ) : (
+                  'Système'
+                )}
+              </Descriptions.Item>
+              <Descriptions.Item label="Référence technique">
+                <Text code style={{ fontSize: 11 }}>
                   {detail.entiteId}
                 </Text>
-              </Descriptions.Item>
-              <Descriptions.Item label={t('table.author')}>
-                {detail.utilisateurId
-                  ? (nomsUtilisateurs.get(detail.utilisateurId) ?? detail.utilisateurId)
-                  : t('system')}
               </Descriptions.Item>
             </Descriptions>
 
             <div>
               <Text strong style={{ fontSize: 13 }}>
-                {detail.operation === 'INSERT'
-                  ? t('detail.recordedValues')
-                  : detail.operation === 'REMOVE'
-                    ? t('detail.deletedValues')
-                    : t('detail.changedFields')}
+                {estCreation(detail.action)
+                  ? 'Valeurs enregistrées'
+                  : detail.action === 'REMOVE'
+                    ? 'Valeurs supprimées'
+                    : 'Champs modifiés'}
               </Text>
               <div style={{ marginTop: 8 }}>
                 <DiffAvantApres
                   avant={detail.avant}
                   apres={detail.apres}
-                  masquerAvant={detail.operation === 'INSERT'}
-                  vide={t('detail.noChange')}
+                  champs={detail.champsModifies}
+                  libelles={libelles}
+                  masquerAvant={estCreation(detail.action)}
+                  vide="Aucun champ n'a changé de valeur"
                 />
               </div>
             </div>

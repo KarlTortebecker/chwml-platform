@@ -9,6 +9,7 @@ import {
   Repository,
   ILike,
   In,
+  IsNull,
   DataSource,
   EntityManager,
   FindOptionsWhere,
@@ -72,6 +73,8 @@ const CLES_WORKFLOW = ['motif', 'dateValiditeTemporelle'] as const;
  * les données personnelles ASC par contrôle d'accès fin, masquage de champs
  * sensibles »).
  */
+const MASQUE = '••••••';
+
 const CHAMPS_SENSIBLES = new Set([
   'numeroCNI',
   'numeroMinfi',
@@ -192,7 +195,7 @@ export class AscpService {
   // Lecture
   // ---------------------------------------------------------------------
 
-  async findAll(query: QueryAscpDto) {
+  async findAll(query: QueryAscpDto, utilisateur?: AuthenticatedUser) {
     const {
       search,
       structureRattachementActuelleId,
@@ -204,7 +207,10 @@ export class AscpService {
     } = query;
     const where: any[] = [];
 
-    const base: Record<string, any> = {};
+    // Une fiche absorbée par une fusion de doublons sort du registre courant :
+    // elle reste consultable par son identifiant et dans l'audit, mais ne doit
+    // plus apparaître dans les listes ni être comptée deux fois.
+    const base: Record<string, any> = { fusionneVersId: IsNull() };
     if (structureRattachementActuelleId)
       base.structureRattachementActuelleId = structureRattachementActuelleId;
     if (statut) base.statutFonctionnel = statut;
@@ -226,13 +232,31 @@ export class AscpService {
       take: limit ?? 20,
     });
 
+    const masquer = await this.doitMasquerChampsSensibles(utilisateur);
+
     return {
-      data,
+      data: data.map((a) => this.masquerEntite(a, masquer)),
       total,
       page: page ?? 1,
       limit: limit ?? 20,
       pages: Math.ceil(total / (limit ?? 20)),
     };
+  }
+
+  /**
+   * Applique le masquage à une fiche entière, embedded compris. Sans cela, le
+   * masquage ne protégeait que l'historique : la fiche et la liste servaient
+   * les mêmes colonnes en clair, sous la même permission ASCP_READ. Le §10
+   * exige de « protéger les données personnelles ASC par contrôle d'accès fin
+   * et masquage de champs sensibles » — pas seulement dans le journal.
+   */
+  private masquerEntite<T extends object>(entite: T, masquer: boolean): T {
+    if (!masquer) return entite;
+    const copie = { ...entite } as Record<string, unknown>;
+    for (const cle of Object.keys(copie)) {
+      if (CHAMPS_SENSIBLES.has(cle)) copie[cle] = MASQUE;
+    }
+    return copie as T;
   }
 
   async findOne(id: string): Promise<Ascp> {
@@ -246,7 +270,10 @@ export class AscpService {
     return ascp;
   }
 
-  async findOneDetail(id: string): Promise<Record<string, unknown>> {
+  async findOneDetail(
+    id: string,
+    utilisateur?: AuthenticatedUser,
+  ): Promise<Record<string, unknown>> {
     const lang = I18nContext.current()?.lang;
     const ascp = await this.repo.findOne({
       where: { id },
@@ -300,7 +327,7 @@ export class AscpService {
       }),
     ]);
 
-    return {
+    const detail = {
       ...ascp,
       categories,
       parcoursFormation,
@@ -312,6 +339,11 @@ export class AscpService {
       dotations,
       besoinsRenforcement,
     };
+
+    return this.masquerEntite(
+      detail,
+      await this.doitMasquerChampsSensibles(utilisateur),
+    );
   }
 
   /**
@@ -399,7 +431,7 @@ export class AscpService {
     if (!valeurs || !masquer) return valeurs;
     const filtre: Record<string, unknown> = {};
     for (const [cle, valeur] of Object.entries(valeurs)) {
-      filtre[cle] = CHAMPS_SENSIBLES.has(cle) ? '••••••' : valeur;
+      filtre[cle] = CHAMPS_SENSIBLES.has(cle) ? MASQUE : valeur;
     }
     return filtre;
   }
@@ -412,7 +444,7 @@ export class AscpService {
    * masquage ne s'applique que si *tous* ses rôles le demandent.
    */
   private async doitMasquerChampsSensibles(
-    utilisateur: AuthenticatedUser,
+    utilisateur?: AuthenticatedUser,
   ): Promise<boolean> {
     const codes = utilisateur?.roleCodes ?? [];
     if (!codes.length) return true;
@@ -711,9 +743,13 @@ export class AscpService {
   }
 
   async stats() {
-    const total = await this.repo.count();
+    // Mêmes exclusions que findAll : une fiche absorbée ne doit pas gonfler
+    // les effectifs, sinon le dédoublonnage n'aurait aucun effet visible.
+    const total = await this.repo.count({
+      where: { fusionneVersId: IsNull() },
+    });
     const actifs = await this.repo.count({
-      where: { statutFonctionnel: StatutASC.ACTIF },
+      where: { statutFonctionnel: StatutASC.ACTIF, fusionneVersId: IsNull() },
     });
 
     const parRegionRaw = await this.repo
@@ -721,6 +757,7 @@ export class AscpService {
       .select('a.adresse_region', 'region')
       .addSelect('COUNT(*)', 'count')
       .where('a.adresse_region IS NOT NULL')
+      .andWhere('a."fusionneVersId" IS NULL')
       .groupBy('a.adresse_region')
       .orderBy('count', 'DESC')
       .getRawMany<{ region: string; count: string }>();

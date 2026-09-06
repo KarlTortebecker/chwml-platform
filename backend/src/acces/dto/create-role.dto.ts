@@ -27,7 +27,9 @@ export class CreateRoleDto {
   libelle: string;
 
   @ApiProperty({ enum: TypePerimetre })
-  @IsEnum(TypePerimetre, { message: i18nValidationMessage('validation.isEnum') })
+  @IsEnum(TypePerimetre, {
+    message: i18nValidationMessage('validation.isEnum'),
+  })
   typePerimetre: TypePerimetre;
 
   @ApiPropertyOptional()

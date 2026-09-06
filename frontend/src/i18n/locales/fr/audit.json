@@ -3,9 +3,15 @@
   "subtitle": "Traçabilité des opérations — cahier des charges §6.5",
   "system": "Système",
   "operation": {
-    "INSERT": "Création",
-    "UPDATE": "Modification",
-    "REMOVE": "Suppression"
+    "INSERT": "Création (RBAC)",
+    "UPDATE": "Modification (RBAC)",
+    "REMOVE": "Suppression (RBAC)",
+    "CREATION": "Création (ASCp)",
+    "MODIFICATION": "Modification (ASCp)",
+    "VALIDATION": "Validation",
+    "REJET": "Rejet",
+    "CHANGEMENT_STATUT": "Changement de statut",
+    "SUPPRESSION_LOGIQUE": "Désactivation"
   },
   "entities": {
     "User": "Utilisateur",
@@ -13,7 +19,18 @@
     "Permission": "Permission",
     "RolePermission": "Permission de rôle",
     "UserRoleAssignment": "Affectation de rôle",
-    "Menu": "Entrée de menu"
+    "Menu": "Entrée de menu",
+    "Ascp": "Fiche ASCp",
+    "CategorieAscp": "Catégorie d'ASC",
+    "ParcoursFormation": "Parcours de formation",
+    "ValidationModule": "Module validé",
+    "Activite": "Activité menée",
+    "Supervision": "Supervision",
+    "Contrat": "Contrat",
+    "DifficulteRencontree": "Difficulté rencontrée",
+    "ZoneIntervention": "Zone d'intervention",
+    "DotationRessource": "Dotation",
+    "BesoinRenforcement": "Besoin en renforcement"
   },
   "filters": {
     "entity": "Entité",
@@ -30,7 +47,10 @@
     "entity": "Entité",
     "objectId": "Identifiant",
     "author": "Auteur",
-    "detail": "Détail"
+    "detail": "Détail",
+    "action": "Action",
+    "target": "Objet concerné",
+    "technicalRef": "Référence technique"
   },
   "detail": {
     "drawerTitle": "Détail de l'opération",

@@ -22,6 +22,51 @@ export const LIBELLE_NIVEAU: Record<TypeLocalite, string> = {
   QUARTIER: 'Quartier / village',
 };
 
+/**
+ * Niveau dont dépend chaque select de la cascade.
+ *
+ * Le découpage n'est pas une chaîne unique : la branche administrative
+ * (département → arrondissement) et la branche sanitaire (district → aire de
+ * santé) partent toutes deux de la région, comme le décrit `hierarchie.ts`
+ * côté backend. Enchaîner les six niveaux à la suite ferait chercher les
+ * arrondissements sous un district de santé, où il n'y en a jamais.
+ */
+export const PARENT_DU_NIVEAU: Record<TypeLocalite, TypeLocalite | null> = {
+  REGION: null,
+  DEPARTEMENT: 'REGION',
+  ARRONDISSEMENT: 'DEPARTEMENT',
+  DISTRICT: 'DEPARTEMENT',
+  AIRE_DE_SANTE: 'DISTRICT',
+  QUARTIER: 'ARRONDISSEMENT',
+};
+
+/**
+ * Niveaux qu'on peut créer sous un type donné — l'inverse de
+ * `PARENTS_AUTORISES` côté backend (`hierarchie.ts`), source de vérité.
+ *
+ * Un département ouvre les deux branches : arrondissement (administrative) et
+ * district de santé (sanitaire). Sous un district, seules des aires de santé ;
+ * un arrondissement n'y a pas sa place.
+ */
+export const ENFANTS_DU_NIVEAU: Record<TypeLocalite, TypeLocalite[]> = {
+  REGION: ['DEPARTEMENT', 'DISTRICT'],
+  DEPARTEMENT: ['ARRONDISSEMENT', 'DISTRICT'],
+  ARRONDISSEMENT: ['QUARTIER'],
+  DISTRICT: ['AIRE_DE_SANTE'],
+  AIRE_DE_SANTE: ['QUARTIER'],
+  QUARTIER: [],
+};
+
+/** Article indéfini, pour des libellés corrects (« un district », « une aire »). */
+export const ARTICLE_NIVEAU: Record<TypeLocalite, string> = {
+  REGION: 'une',
+  DEPARTEMENT: 'un',
+  ARRONDISSEMENT: 'un',
+  DISTRICT: 'un',
+  AIRE_DE_SANTE: 'une',
+  QUARTIER: 'un',
+};
+
 export interface Localite {
   id: string;
   nom: string;

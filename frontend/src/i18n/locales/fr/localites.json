@@ -10,7 +10,8 @@
   "cascade": {
     "selectFirst": "Sélectionner d'abord : {{level}}",
     "selectPlaceholder": "Sélectionner {{level}}",
-    "empty": "Aucune entrée dans le référentiel à ce niveau"
+    "empty": "Aucune entrée dans le référentiel à ce niveau",
+    "emptyGuide": "Aucune entrée à ce niveau. Les {{level}}s se chargent depuis « Référentiel géographique » (import CSV ou création unitaire)."
   },
   "title": "Référentiel géographique",
   "subtitle": "Pyramide administrative et sanitaire — cahier des charges §9 section II",

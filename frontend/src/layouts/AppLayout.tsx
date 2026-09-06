@@ -18,6 +18,7 @@ import {
   EnvironmentOutlined,
   AppstoreOutlined,
   AuditOutlined,
+  UsergroupDeleteOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '../store/auth.store';
 import { api } from '../lib/api';
@@ -56,6 +57,7 @@ const ICONES: Record<string, React.ReactNode> = {
   'file-sync': <FileSyncOutlined />,
   environment: <EnvironmentOutlined />,
   audit: <AuditOutlined />,
+  'usergroup-delete': <UsergroupDeleteOutlined />,
 };
 
 const iconeDe = (code: string | null) =>

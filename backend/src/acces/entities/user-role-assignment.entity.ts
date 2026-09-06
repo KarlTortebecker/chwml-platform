@@ -64,6 +64,13 @@ export class UserRoleAssignment {
   @JoinColumn({ name: 'accordPartageId' })
   accordPartage: AccordPartage | null;
 
+  /**
+   * Date d'effet de la fin de l'affectation, **exclusive** : l'affectation est
+   * active tant que `dateFin` est nulle ou strictement postérieure à
+   * aujourd'hui. Une révocation la pose à la date du jour, ce qui coupe
+   * l'accès immédiatement — avec une comparaison « >= aujourd'hui », retirer
+   * un rôle d'administrateur n'aurait produit son effet qu'à minuit.
+   */
   @Column({ type: 'date', nullable: true })
   dateFin: string | null;
 

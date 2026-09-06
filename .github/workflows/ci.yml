@@ -1,0 +1,147 @@
+name: CI
+
+# Se déclenche sur les branches de travail et sur toute pull request : une
+# régression doit être visible avant la fusion, pas après.
+on:
+  push:
+    branches: [main, dev, 'feature/**']
+  pull_request:
+    branches: [main, dev]
+
+# Une nouvelle poussée annule l'exécution précédente de la même branche :
+# seul le dernier état compte, et cela évite d'empiler des runs inutiles.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend — typage, lint, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+
+      # `tsc --noEmit` d'abord : une erreur de typage est plus rapide à
+      # diagnostiquer qu'un échec de build Nest.
+      - name: Typage
+        run: npx tsc --noEmit -p tsconfig.json
+
+      # Sans `--fix`, contrairement au script local : en intégration continue
+      # on constate l'état du dépôt, on ne le réécrit pas.
+      - name: Lint
+        run: npx eslint "{src,apps,libs,test}/**/*.ts"
+
+      - name: Build
+        run: npm run build
+
+      - name: Tests
+        run: npx jest --passWithNoTests
+
+  frontend:
+    name: Frontend — typage, lint, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # `npm run build` enchaîne `tsc -b` puis `vite build` : le typage et le
+      # bundle sont vérifiés d'un seul tenant.
+      - name: Build
+        run: npm run build
+
+  images:
+    name: Images Docker
+    runs-on: ubuntu-latest
+    # Ne reconstruit les images que si le code compile : inutile de payer un
+    # build Docker pour un dépôt qui ne passe déjà pas le typage.
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # Ces deux constructions ont déjà rattrapé une régression de Dockerfile
+      # et un .dockerignore manquant, invisibles pour le typage.
+      - name: Image API
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          target: development
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Image web
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  migrations:
+    name: Migrations sur base vierge
+    runs-on: ubuntu-latest
+    # Volontairement non bloquant : la chaîne de migrations ne rejoue pas
+    # aujourd'hui sur une base vierge (CreateAuditTables référence la table
+    # `users` qu'aucune migration ne crée — voir SUIVI-DEV.md, point T5). Ce
+    # job échoue donc sciemment : il maintient le sujet visible à chaque
+    # exécution au lieu de le laisser s'oublier, et deviendra bloquant le jour
+    # où la migration de référence sera écrite.
+    continue-on-error: true
+    services:
+      postgres:
+        image: postgis/postgis:15-3.3
+        env:
+          POSTGRES_DB: chwml_test
+          POSTGRES_USER: chwml
+          POSTGRES_PASSWORD: chwml_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U chwml -d chwml_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+
+      - name: Rejouer la chaîne de migrations
+        env:
+          DATABASE_URL: postgresql://chwml:chwml_test@localhost:5432/chwml_test
+          NODE_ENV: test
+        run: npm run migration:run

@@ -3,9 +3,15 @@
   "subtitle": "Operation traceability — specifications §6.5",
   "system": "System",
   "operation": {
-    "INSERT": "Creation",
-    "UPDATE": "Update",
-    "REMOVE": "Deletion"
+    "INSERT": "Created (RBAC)",
+    "UPDATE": "Modified (RBAC)",
+    "REMOVE": "Deleted (RBAC)",
+    "CREATION": "Created (CHW)",
+    "MODIFICATION": "Modified (CHW)",
+    "VALIDATION": "Validated",
+    "REJET": "Rejected",
+    "CHANGEMENT_STATUT": "Status change",
+    "SUPPRESSION_LOGIQUE": "Deactivated"
   },
   "entities": {
     "User": "User",
@@ -13,7 +19,18 @@
     "Permission": "Permission",
     "RolePermission": "Role permission",
     "UserRoleAssignment": "Role assignment",
-    "Menu": "Menu entry"
+    "Menu": "Menu entry",
+    "Ascp": "CHW record",
+    "CategorieAscp": "CHW category",
+    "ParcoursFormation": "Training pathway",
+    "ValidationModule": "Validated module",
+    "Activite": "Activity",
+    "Supervision": "Supervision",
+    "Contrat": "Contract",
+    "DifficulteRencontree": "Reported difficulty",
+    "ZoneIntervention": "Coverage area",
+    "DotationRessource": "Allocation",
+    "BesoinRenforcement": "Training need"
   },
   "filters": {
     "entity": "Entity",
@@ -30,7 +47,10 @@
     "entity": "Entity",
     "objectId": "ID",
     "author": "Author",
-    "detail": "Detail"
+    "detail": "Detail",
+    "action": "Action",
+    "target": "Affected object",
+    "technicalRef": "Technical reference"
   },
   "detail": {
     "drawerTitle": "Operation detail",

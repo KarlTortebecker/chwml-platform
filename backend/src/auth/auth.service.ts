@@ -19,11 +19,15 @@ export class AuthService {
     const lang = I18nContext.current()?.lang;
     const user = await this.usersService.findByEmail(dto.email);
     if (!user || !user.actif)
-      throw new UnauthorizedException(this.i18n.t('auth.invalidCredentials', { lang }));
+      throw new UnauthorizedException(
+        this.i18n.t('auth.invalidCredentials', { lang }),
+      );
 
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!valid)
-      throw new UnauthorizedException(this.i18n.t('auth.invalidCredentials', { lang }));
+      throw new UnauthorizedException(
+        this.i18n.t('auth.invalidCredentials', { lang }),
+      );
 
     // Le JWT ne porte que l'identité (sub/email) — les rôles/permissions
     // sont résolus à chaque requête par JwtStrategy, pas figés ici.

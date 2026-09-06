@@ -24,7 +24,9 @@ export class UpdateRoleDto {
 
   @ApiPropertyOptional({ enum: TypePerimetre })
   @IsOptional()
-  @IsEnum(TypePerimetre, { message: i18nValidationMessage('validation.isEnum') })
+  @IsEnum(TypePerimetre, {
+    message: i18nValidationMessage('validation.isEnum'),
+  })
   typePerimetre?: TypePerimetre;
 
   @ApiPropertyOptional()

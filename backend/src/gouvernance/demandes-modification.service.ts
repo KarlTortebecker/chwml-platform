@@ -420,7 +420,10 @@ export class DemandesModificationService {
         throw new NotFoundException(
           this.i18n.t('gouvernance.entiteIntrouvable', {
             lang,
-            args: { entiteType: demande.entiteType, entiteId: demande.entiteId },
+            args: {
+              entiteType: demande.entiteType,
+              entiteId: demande.entiteId,
+            },
           }),
         );
       }

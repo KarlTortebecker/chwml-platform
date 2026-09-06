@@ -22,7 +22,13 @@ import {
   type RapportImport,
   type RejetImport,
 } from './dto/import-localites.dto';
-import { construireChemin, niveauDe, typeParentAttendu } from './hierarchie';
+import {
+  construireChemin,
+  niveauDe,
+  exigeUnParent,
+  parentAcceptable,
+  parentsAttendus,
+} from './hierarchie';
 import { lireCsv } from './csv.util';
 
 const AUJOURDHUI = (): string => new Date().toISOString().slice(0, 10);
@@ -113,18 +119,16 @@ export class LocalitesService {
     type: TypeLocalite,
     parentId: string | null | undefined,
   ): Promise<Localite | null> {
-    const typeAttendu = typeParentAttendu(type);
-
     if (!parentId) {
-      if (typeAttendu) {
+      if (exigeUnParent(type)) {
         throw new BadRequestException(
-          `Une localité de type ${type} doit être rattachée à un parent de type ${typeAttendu}`,
+          `Une localité de type ${type} doit être rattachée à un parent de type ${parentsAttendus(type)}`,
         );
       }
       return null;
     }
 
-    if (!typeAttendu) {
+    if (!exigeUnParent(type)) {
       throw new BadRequestException(
         'Une REGION est un nœud racine : elle ne peut pas avoir de parent',
       );
@@ -132,9 +136,9 @@ export class LocalitesService {
 
     const parent = await manager.findOne(Localite, { where: { id: parentId } });
     if (!parent) throw new BadRequestException('Localité parente introuvable');
-    if (parent.type !== typeAttendu) {
+    if (!parentAcceptable(type, parent.type)) {
       throw new BadRequestException(
-        `Incohérence hiérarchique : le parent d'une localité de type ${type} doit être de type ${typeAttendu} (parent fourni : ${parent.type})`,
+        `Incohérence hiérarchique : le parent d'une localité de type ${type} doit être de type ${parentsAttendus(type)} (parent fourni : ${parent.type})`,
       );
     }
     return parent;
@@ -357,10 +361,10 @@ export class LocalitesService {
         continue;
       }
       const typeLocalite = type as TypeLocalite;
-      if (typeParentAttendu(typeLocalite) && !parentCodeSource) {
+      if (exigeUnParent(typeLocalite) && !parentCodeSource) {
         rejets.push({
           ligne: numero,
-          motif: `Colonne "parentCodeSource" vide alors qu'une localité de type ${typeLocalite} exige un parent de type ${typeParentAttendu(typeLocalite)}`,
+          motif: `Colonne "parentCodeSource" vide alors qu'une localité de type ${typeLocalite} exige un parent de type ${parentsAttendus(typeLocalite)}`,
         });
         continue;
       }
@@ -418,11 +422,10 @@ export class LocalitesService {
               });
               continue;
             }
-            const typeAttendu = typeParentAttendu(ligne.type);
-            if (parent.type !== typeAttendu) {
+            if (!parentAcceptable(ligne.type, parent.type)) {
               rejets.push({
                 ligne: ligne.ligne,
-                motif: `Incohérence hiérarchique : parent "${ligne.parentCodeSource}" de type ${parent.type}, attendu ${typeAttendu}`,
+                motif: `Incohérence hiérarchique : parent "${ligne.parentCodeSource}" de type ${parent.type}, attendu ${parentsAttendus(ligne.type)}`,
               });
               continue;
             }

@@ -9,7 +9,8 @@ import { lireCsv } from '../geographie/csv.util';
 import {
   construireChemin,
   niveauDe,
-  typeParentAttendu,
+  parentAcceptable,
+  parentsAttendus,
 } from '../geographie/hierarchie';
 
 dotenv.config();
@@ -90,10 +91,9 @@ async function seedLocalites(): Promise<void> {
         );
         continue;
       }
-      const typeAttendu = typeParentAttendu(ligne.type);
-      if (parent.type !== typeAttendu) {
+      if (!parentAcceptable(ligne.type, parent.type)) {
         console.warn(
-          `!  ${ligne.codeSource} ignorée : parent de type ${parent.type}, attendu ${typeAttendu}`,
+          `!  ${ligne.codeSource} ignorée : parent de type ${parent.type}, attendu ${parentsAttendus(ligne.type)}`,
         );
         continue;
       }

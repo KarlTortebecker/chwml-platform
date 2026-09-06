@@ -3,6 +3,7 @@ import { Col, Row, Select, Typography } from 'antd';
 import {
   LIBELLE_NIVEAU,
   NIVEAUX_LOCALITE,
+  PARENT_DU_NIVEAU,
   useGeoStore,
   type Localite,
   type TypeLocalite,
@@ -57,12 +58,20 @@ export function LocalisationCascade({
 }: Props) {
   const { chargerNiveau, optionsDe, estEnChargement } = useGeoStore();
 
-  // Charge chaque niveau dès que son parent est connu.
+  /** Identifiant sélectionné au niveau dont ce type dépend (voir PARENT_DU_NIVEAU). */
+  const parentDe = (type: TypeLocalite): string | null => {
+    const typeParent = PARENT_DU_NIVEAU[type];
+    if (!typeParent) return null;
+    return value.ids[NIVEAUX_LOCALITE.indexOf(typeParent)] ?? null;
+  };
+
+  // Charge chaque niveau dès que le niveau dont il dépend est renseigné.
   useEffect(() => {
-    NIVEAUX_LOCALITE.forEach((type, niveau) => {
-      const parentId = niveau === 0 ? null : value.ids[niveau - 1];
-      if (niveau === 0 || parentId) chargerNiveau(type, parentId);
+    NIVEAUX_LOCALITE.forEach((type) => {
+      const parentId = parentDe(type);
+      if (!PARENT_DU_NIVEAU[type] || parentId) chargerNiveau(type, parentId);
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value.ids, chargerNiveau]);
 
   function selectionner(niveau: number, id: string | undefined, options: Localite[]) {
@@ -70,10 +79,28 @@ export function LocalisationCascade({
     const noms = [...value.noms];
     ids[niveau] = id ?? null;
     noms[niveau] = id ? (options.find((o) => o.id === id)?.nom ?? null) : null;
-    // Un changement à un niveau invalide tous les niveaux inférieurs.
-    for (let i = niveau + 1; i < ids.length; i++) {
-      ids[i] = null;
-      noms[i] = null;
+
+    // Un changement invalide les niveaux qui en dépendent, directement ou non —
+    // et eux seuls : changer d'arrondissement ne doit pas effacer le district
+    // de santé, les deux branches étant parallèles.
+    const aVider = new Set<TypeLocalite>([NIVEAUX_LOCALITE[niveau]]);
+    let ajout = true;
+    while (ajout) {
+      ajout = false;
+      for (const type of NIVEAUX_LOCALITE) {
+        const parent = PARENT_DU_NIVEAU[type];
+        if (parent && aVider.has(parent) && !aVider.has(type)) {
+          aVider.add(type);
+          ajout = true;
+        }
+      }
+    }
+    for (const type of aVider) {
+      const i = NIVEAUX_LOCALITE.indexOf(type);
+      if (i !== niveau) {
+        ids[i] = null;
+        noms[i] = null;
+      }
     }
     onChange({ ids, noms });
   }
@@ -81,9 +108,10 @@ export function LocalisationCascade({
   return (
     <Row gutter={[20, 4]}>
       {NIVEAUX_LOCALITE.map((type: TypeLocalite, niveau) => {
-        const parentId = niveau === 0 ? null : value.ids[niveau - 1];
+        const typeParent = PARENT_DU_NIVEAU[type];
+        const parentId = parentDe(type);
         const options = optionsDe(type, parentId);
-        const bloque = disabled || (niveau > 0 && !parentId);
+        const bloque = disabled || (Boolean(typeParent) && !parentId);
         const requis = regionRequise && niveau === 0;
 
         return (
@@ -104,14 +132,19 @@ export function LocalisationCascade({
                 value={value.ids[niveau] ?? undefined}
                 onChange={(id?: string) => selectionner(niveau, id, options)}
                 placeholder={
-                  bloque
-                    ? `Sélectionner d'abord : ${LIBELLE_NIVEAU[NIVEAUX_LOCALITE[niveau - 1]]}`
+                  bloque && typeParent
+                    ? `Sélectionner d'abord : ${LIBELLE_NIVEAU[typeParent]}`
                     : `Sélectionner ${LIBELLE_NIVEAU[type].toLowerCase()}`
                 }
                 options={options.map((o) => ({ value: o.id, label: o.nom }))}
                 notFoundContent={
+                  // Un niveau vide n'est pas une anomalie mais un référentiel
+                  // pas encore chargé : on dit où le charger plutôt que de
+                  // laisser l'utilisateur devant une liste muette.
                   <Text type="secondary" style={{ fontSize: 12 }}>
-                    Aucune entrée dans le référentiel à ce niveau
+                    Aucune entrée à ce niveau. Les {LIBELLE_NIVEAU[type].toLowerCase()}s
+                    se chargent depuis <b>Référentiel géographique</b> (import CSV
+                    ou création unitaire).
                   </Text>
                 }
               />

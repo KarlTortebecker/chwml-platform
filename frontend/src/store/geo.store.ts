@@ -22,6 +22,24 @@ export const LIBELLE_NIVEAU: Record<TypeLocalite, string> = {
   QUARTIER: 'Quartier / village',
 };
 
+/**
+ * Niveau dont dépend chaque select de la cascade.
+ *
+ * Le découpage n'est pas une chaîne unique : la branche administrative
+ * (département → arrondissement) et la branche sanitaire (district → aire de
+ * santé) partent toutes deux de la région, comme le décrit `hierarchie.ts`
+ * côté backend. Enchaîner les six niveaux à la suite ferait chercher les
+ * arrondissements sous un district de santé, où il n'y en a jamais.
+ */
+export const PARENT_DU_NIVEAU: Record<TypeLocalite, TypeLocalite | null> = {
+  REGION: null,
+  DEPARTEMENT: 'REGION',
+  ARRONDISSEMENT: 'DEPARTEMENT',
+  DISTRICT: 'DEPARTEMENT',
+  AIRE_DE_SANTE: 'DISTRICT',
+  QUARTIER: 'ARRONDISSEMENT',
+};
+
 export interface Localite {
   id: string;
   nom: string;

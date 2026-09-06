@@ -243,7 +243,14 @@ export class AuditService {
   private async resoudreReferences(
     lignes: LigneBrute[],
   ): Promise<Map<string, string>> {
-    const parTable = new Map<string, Set<string>>();
+    // Regroupé par nom de table, et non par une clé composite
+    // « table|expression » : les expressions de libellé contiennent
+    // l'opérateur de concaténation SQL `||`, qu'un découpage sur « | »
+    // tronquerait silencieusement.
+    const parTable = new Map<
+      string,
+      { expression: string; ids: Set<string> }
+    >();
 
     for (const ligne of lignes) {
       for (const instantane of [ligne.avant, ligne.apres]) {
@@ -255,16 +262,18 @@ export class AuditService {
             !EST_UUID.test(valeur)
           )
             continue;
-          const cle = `${reference.table}|${reference.libelle}`;
-          if (!parTable.has(cle)) parTable.set(cle, new Set());
-          parTable.get(cle)!.add(valeur);
+          const entree = parTable.get(reference.table) ?? {
+            expression: reference.libelle,
+            ids: new Set<string>(),
+          };
+          entree.ids.add(valeur);
+          parTable.set(reference.table, entree);
         }
       }
     }
 
     const libelles = new Map<string, string>();
-    for (const [cle, ids] of parTable) {
-      const [table, expression] = cle.split('|');
+    for (const [table, { expression, ids }] of parTable) {
       const lignesResolues = await this.dataSource.query<
         { id: string; libelle: string | null }[]
       >(

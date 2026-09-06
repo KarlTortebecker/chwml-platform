@@ -8,6 +8,7 @@ import {
   Index,
 } from 'typeorm';
 import { Ascp } from './ascp.entity';
+import { User } from '../../users/entities/user.entity';
 
 export enum StatutDoublon {
   DETECTE = 'DETECTE',
@@ -51,6 +52,28 @@ export class DoublonCandidat {
 
   @Column({ type: 'enum', enum: StatutDoublon, default: StatutDoublon.DETECTE })
   statut: StatutDoublon;
+
+  /**
+   * Fiche conservée à l'issue d'une fusion. L'autre reste en base, marquée par
+   * `Ascp.fusionneVersId` : le §10 exige un cycle de vie « sans suppression
+   * physique » et la conservation de l'historique « y compris les fusions ».
+   */
+  @Column({ type: 'uuid', nullable: true })
+  conserveId: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  traiteParId: string | null;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'traiteParId' })
+  traitePar: User | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  dateTraitement: Date | null;
+
+  /** Motif du rejet, ou note de fusion — restitué dans l'écran de traitement. */
+  @Column({ type: 'text', nullable: true })
+  commentaire: string | null;
 
   @CreateDateColumn()
   dateDetection: Date;

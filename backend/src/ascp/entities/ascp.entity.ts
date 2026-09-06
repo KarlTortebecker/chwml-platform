@@ -166,6 +166,16 @@ export class Ascp {
   @JoinColumn({ name: 'creeParId' })
   creePar: User | null;
 
+  /**
+   * Fiche absorbée par une fusion de doublons : renseignée, elle désigne la
+   * fiche conservée. La fiche reste en base — le §10 impose un cycle de vie
+   * « sans suppression physique » et la conservation de l'historique « y
+   * compris les fusions » — mais elle sort du registre courant (voir
+   * AscpService.findAll).
+   */
+  @Column({ type: 'uuid', nullable: true })
+  fusionneVersId: string | null;
+
   @Column({ type: 'boolean', default: false })
   valide: boolean;
 

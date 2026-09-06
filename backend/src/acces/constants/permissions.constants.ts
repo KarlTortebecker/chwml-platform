@@ -28,6 +28,8 @@ export const PERMISSIONS = {
   DEMANDE_READ: 'DEMANDE_READ',
   DEMANDE_UPDATE: 'DEMANDE_UPDATE',
   DEMANDE_REVIEW: 'DEMANDE_REVIEW',
+  DOUBLON_READ: 'DOUBLON_READ',
+  DOUBLON_MERGE: 'DOUBLON_MERGE',
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -119,6 +121,20 @@ export const PERMISSION_CATALOGUE: {
     action: TypeAction.ADMINISTER,
     description:
       'Créer, modifier et supprimer des rôles applicatifs, et gérer leurs permissions',
+  },
+  {
+    code: PERMISSIONS.DOUBLON_READ,
+    ressource: 'DOUBLON',
+    action: TypeAction.READ,
+    description:
+      'Consulter la file des doublons candidats et lancer un balayage (§10 — Gestion des ASC)',
+  },
+  {
+    code: PERMISSIONS.DOUBLON_MERGE,
+    ressource: 'DOUBLON',
+    action: TypeAction.ADMINISTER,
+    description:
+      'Fusionner deux fiches ASCp ou écarter une paire (§10 — Gestion des ASC, obligatoire)',
   },
   {
     code: PERMISSIONS.GEO_READ,
@@ -234,6 +250,8 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.DEMANDE_READ,
     PERMISSIONS.DEMANDE_UPDATE,
     PERMISSIONS.DEMANDE_REVIEW,
+    PERMISSIONS.DOUBLON_READ,
+    PERMISSIONS.DOUBLON_MERGE,
   ],
   [RoleCode.POINT_FOCAL_REGIONAL]: [
     PERMISSIONS.ASCP_READ,
@@ -242,6 +260,7 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.GEO_READ,
     PERMISSIONS.DEMANDE_READ,
     PERMISSIONS.DEMANDE_REVIEW,
+    PERMISSIONS.DOUBLON_READ,
   ],
   [RoleCode.EQUIPE_CADRE_DISTRICT]: [
     PERMISSIONS.ASCP_CREATE,
@@ -252,6 +271,8 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.DEMANDE_READ,
     PERMISSIONS.DEMANDE_UPDATE,
     PERMISSIONS.DEMANDE_REVIEW,
+    PERMISSIONS.DOUBLON_READ,
+    PERMISSIONS.DOUBLON_MERGE,
   ],
   [RoleCode.RESPONSABLE_FOSA]: [
     PERMISSIONS.ASCP_READ,
@@ -338,6 +359,15 @@ export const MENU_CATALOGUE: {
     ordre: 6,
     parentCode: null,
     permissionCode: PERMISSIONS.REFERENTIEL_MANAGE,
+  },
+  {
+    code: 'DOUBLONS',
+    libelle: 'Doublons',
+    icone: 'usergroup-delete',
+    route: '/doublons',
+    ordre: 5,
+    parentCode: null,
+    permissionCode: PERMISSIONS.DOUBLON_READ,
   },
   {
     code: 'GOUVERNANCE',

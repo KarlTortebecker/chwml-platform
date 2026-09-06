@@ -9,6 +9,7 @@ import {
   Repository,
   ILike,
   In,
+  IsNull,
   DataSource,
   EntityManager,
   FindOptionsWhere,
@@ -203,7 +204,10 @@ export class AscpService {
     } = query;
     const where: any[] = [];
 
-    const base: Record<string, any> = {};
+    // Une fiche absorbée par une fusion de doublons sort du registre courant :
+    // elle reste consultable par son identifiant et dans l'audit, mais ne doit
+    // plus apparaître dans les listes ni être comptée deux fois.
+    const base: Record<string, any> = { fusionneVersId: IsNull() };
     if (structureRattachementActuelleId)
       base.structureRattachementActuelleId = structureRattachementActuelleId;
     if (statut) base.statutFonctionnel = statut;
@@ -727,9 +731,13 @@ export class AscpService {
   }
 
   async stats() {
-    const total = await this.repo.count();
+    // Mêmes exclusions que findAll : une fiche absorbée ne doit pas gonfler
+    // les effectifs, sinon le dédoublonnage n'aurait aucun effet visible.
+    const total = await this.repo.count({
+      where: { fusionneVersId: IsNull() },
+    });
     const actifs = await this.repo.count({
-      where: { statutFonctionnel: StatutASC.ACTIF },
+      where: { statutFonctionnel: StatutASC.ACTIF, fusionneVersId: IsNull() },
     });
 
     const parRegionRaw = await this.repo
@@ -737,6 +745,7 @@ export class AscpService {
       .select('a.adresse_region', 'region')
       .addSelect('COUNT(*)', 'count')
       .where('a.adresse_region IS NOT NULL')
+      .andWhere('a."fusionneVersId" IS NULL')
       .groupBy('a.adresse_region')
       .orderBy('count', 'DESC')
       .getRawMany<{ region: string; count: string }>();

@@ -107,12 +107,12 @@ export class DoublonsService {
       SELECT
         "ascpAId",
         "ascpBId",
-        LEAST(1,
-            sim_nom    * $1
-          + sim_prenom * $2
-          + CASE WHEN meme_tel       THEN $3 ELSE 0 END
-          + CASE WHEN meme_naissance THEN $4 ELSE 0 END
-          + CASE WHEN meme_cni       THEN $5 ELSE 0 END
+        LEAST(1::float8,
+            sim_nom    * $1::float8
+          + sim_prenom * $2::float8
+          + CASE WHEN meme_tel       THEN $3::float8 ELSE 0::float8 END
+          + CASE WHEN meme_naissance THEN $4::float8 ELSE 0::float8 END
+          + CASE WHEN meme_cni       THEN $5::float8 ELSE 0::float8 END
         ) AS score,
         ARRAY_TO_STRING(ARRAY_REMOVE(ARRAY[
           CASE WHEN sim_nom    >= 0.4 THEN 'nom'           END,
@@ -122,15 +122,15 @@ export class DoublonsService {
           CASE WHEN meme_cni          THEN 'numeroCNI'     END
         ], NULL), ',') AS criteres
       FROM candidats
-      WHERE LEAST(1,
-            sim_nom    * $1
-          + sim_prenom * $2
-          + CASE WHEN meme_tel       THEN $3 ELSE 0 END
-          + CASE WHEN meme_naissance THEN $4 ELSE 0 END
-          + CASE WHEN meme_cni       THEN $5 ELSE 0 END
-      ) >= $6
+      WHERE LEAST(1::float8,
+            sim_nom    * $1::float8
+          + sim_prenom * $2::float8
+          + CASE WHEN meme_tel       THEN $3::float8 ELSE 0::float8 END
+          + CASE WHEN meme_naissance THEN $4::float8 ELSE 0::float8 END
+          + CASE WHEN meme_cni       THEN $5::float8 ELSE 0::float8 END
+      ) >= $6::float8
       ORDER BY score DESC
-      LIMIT $7
+      LIMIT $7::int
       `,
       [
         POIDS.nom,

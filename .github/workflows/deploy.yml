@@ -1,0 +1,109 @@
+name: Déploiement serveur de développement
+
+# Déclenchement manuel uniquement pour l'instant. Le passage en automatique
+# sur `main` est prévu (bloc `push` commenté plus bas) mais demande d'abord de
+# valider le comportement à la main : ce workflow reconstruit et redémarre une
+# pile partagée avec un autre projet sur le même serveur.
+on:
+  workflow_dispatch:
+    inputs:
+      branche:
+        description: 'Branche à déployer'
+        required: true
+        default: main
+      seed:
+        description: 'Rejouer les seeds (RBAC, référentiels) après le déploiement'
+        type: boolean
+        required: false
+        default: false
+  # push:
+  #   branches: [main]
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false # un déploiement en cours ne doit jamais être coupé
+
+jobs:
+  deployer:
+    name: Déployer sur le VPS
+    runs-on: ubuntu-latest
+    environment: developpement
+    steps:
+      # Les secrets sont portés par le dépôt et créés par un administrateur :
+      #   VPS_HOST     — adresse du serveur
+      #   VPS_USER     — compte SSH (ubuntu)
+      #   VPS_SSH_KEY  — clé privée OpenSSH, sans phrase de passe
+      #   VPS_PORT     — facultatif, 22 par défaut
+      # Une authentification par clé est exigée : un mot de passe en secret
+      # fonctionnerait, mais il ne serait ni révocable individuellement ni
+      # traçable, sur une machine qui héberge aussi un autre projet.
+      - name: Vérifier la présence des secrets
+        run: |
+          manquants=""
+          [ -z "${{ secrets.VPS_HOST }}" ]    && manquants="$manquants VPS_HOST"
+          [ -z "${{ secrets.VPS_USER }}" ]    && manquants="$manquants VPS_USER"
+          [ -z "${{ secrets.VPS_SSH_KEY }}" ] && manquants="$manquants VPS_SSH_KEY"
+          if [ -n "$manquants" ]; then
+            echo "::error::Secrets manquants :$manquants — à créer dans Settings > Secrets and variables > Actions (droits administrateur requis)."
+            exit 1
+          fi
+
+      - name: Déployer et redémarrer la pile
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script_stop: true
+          script: |
+            set -e
+            cd ~/chwml-platform
+            git fetch --prune origin
+            git checkout ${{ inputs.branche }}
+            git pull --ff-only origin ${{ inputs.branche }}
+            echo "Déployé : $(git rev-parse --short HEAD) sur ${{ inputs.branche }}"
+            cd docker
+            docker compose -f docker-compose.server.yml up -d --build
+
+      - name: Rejouer les seeds
+        if: ${{ inputs.seed }}
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script_stop: true
+          # Les seeds sont idempotents (rapprochement par code / codeSource) :
+          # les rejouer n'écrase rien, mais reste une écriture en base, d'où
+          # le choix d'en faire une option et non un automatisme.
+          script: |
+            cd ~/chwml-platform/docker
+            docker compose -f docker-compose.server.yml exec -T api npm run seed
+            docker compose -f docker-compose.server.yml exec -T api npm run seed:geo
+
+      # Un déploiement qui « réussit » sans que l'API réponde n'a aucune valeur :
+      # on attend une réponse authentifiable avant de déclarer la mise en ligne.
+      - name: Vérifier que l'application répond
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script_stop: true
+          script: |
+            for i in $(seq 1 30); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/v1/acces/menu || true)
+              if [ "$code" = "401" ]; then
+                echo "API en ligne (401 attendu sans jeton)"
+                curl -s -o /dev/null -w 'Interface : HTTP %{http_code}\n' http://localhost:8080/
+                exit 0
+              fi
+              sleep 5
+            done
+            echo "::error::L'API n'a pas répondu dans les 150 secondes."
+            cd ~/chwml-platform/docker
+            docker compose -f docker-compose.server.yml logs api --tail 40
+            exit 1

@@ -1,7 +1,7 @@
 import {
   IsOptional,
   IsString,
-  IsEnum,
+  IsIn,
   IsInt,
   IsUUID,
   IsDateString,
@@ -11,6 +11,18 @@ import {
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { TypeOperationAudit } from '../entities/audit-log.entity';
+import { TypeActionAudit } from '../../ascp/entities/ascp-audit-log.entity';
+
+/**
+ * Le journal consultable réunit deux tables aux vocabulaires distincts :
+ * `audit_log` parle en opérations SQL (INSERT/UPDATE/REMOVE), `ascp_audit_log`
+ * en actions métier (CREATION, VALIDATION, REJET…). Le filtre accepte les deux
+ * — l'utilisateur choisit un libellé dans l'interface, pas une table.
+ */
+export const ACTIONS_AUDIT = [
+  ...Object.values(TypeOperationAudit),
+  ...Object.values(TypeActionAudit),
+] as const;
 
 export class QueryAuditDto {
   @ApiPropertyOptional({
@@ -30,10 +42,10 @@ export class QueryAuditDto {
   @IsUUID()
   utilisateurId?: string;
 
-  @ApiPropertyOptional({ enum: TypeOperationAudit })
+  @ApiPropertyOptional({ enum: ACTIONS_AUDIT })
   @IsOptional()
-  @IsEnum(TypeOperationAudit)
-  operation?: TypeOperationAudit;
+  @IsIn(ACTIONS_AUDIT)
+  operation?: string;
 
   @ApiPropertyOptional({ description: 'Horodatage minimum (ISO 8601)' })
   @IsOptional()

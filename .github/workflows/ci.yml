@@ -1,0 +1,259 @@
+name: CI Pipeline & Artifacts Generation
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - pipeline-ci
+    tags:
+      - 'v*.*.*'
+  pull_request:
+    branches:
+      - main
+      - dev
+  workflow_dispatch:
+    inputs:
+      publish_ghcr:
+        description: 'Publier les images Docker sur GitHub Container Registry (GHCR)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  REGISTRY: ghcr.io
+  BACKEND_IMAGE_NAME: ${{ github.repository }}/backend
+  FRONTEND_IMAGE_NAME: ${{ github.repository }}/frontend
+
+jobs:
+  # ── 1. Backend: Qualité, Lint & Tests ────────────────────────────────────────
+  backend-quality:
+    name: Backend Quality & Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Configuration de Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Vérification du code (ESLint)
+        run: npm run lint
+
+      - name: Exécution des tests unitaires et couverture
+        run: npm run test:cov -- --passWithNoTests
+
+      - name: Upload du rapport de couverture de code
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-report
+          path: backend/coverage/
+          retention-days: 14
+
+  # ── 2. Frontend: Qualité, Lint & TypeCheck ───────────────────────────────────
+  frontend-quality:
+    name: Frontend Quality & TypeCheck
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Configuration de Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Linter Frontend (Oxlint)
+        run: npm run lint
+
+      - name: Validation des types TypeScript
+        run: npx tsc -b
+
+  # ── 3. Artefacts Natifs: Backend Dist ─────────────────────────────────────────
+  build-native-backend:
+    name: Build & Package Backend (Natif)
+    needs: backend-quality
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Configuration de Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Compilation du Backend NestJS
+        run: npm run build
+
+      - name: Création du livrable archive (.tar.gz)
+        run: |
+          mkdir -p ../dist-artifacts
+          tar -czvf ../dist-artifacts/chwml-backend-dist.tar.gz dist package.json package-lock.json
+
+      - name: Upload de l'artefact natif Backend
+        uses: actions/upload-artifact@v4
+        with:
+          name: chwml-backend-native-dist
+          path: dist-artifacts/chwml-backend-dist.tar.gz
+          retention-days: 30
+
+  # ── 4. Artefacts Natifs: Frontend Dist ────────────────────────────────────────
+  build-native-frontend:
+    name: Build & Package Frontend (Natif)
+    needs: frontend-quality
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Configuration de Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Compilation du Frontend React / Vite
+        run: npm run build
+
+      - name: Création du livrable archive (.tar.gz)
+        run: |
+          mkdir -p ../dist-artifacts
+          tar -czvf ../dist-artifacts/chwml-frontend-dist.tar.gz dist
+
+      - name: Upload de l'artefact natif Frontend
+        uses: actions/upload-artifact@v4
+        with:
+          name: chwml-frontend-native-dist
+          path: dist-artifacts/chwml-frontend-dist.tar.gz
+          retention-days: 30
+
+  # ── 5. Artefacts Conteneurs: Backend Docker Images ───────────────────────────
+  build-docker-backend:
+    name: Build & Push Backend Docker Image
+    needs: backend-quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Configuration de Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Connexion au GitHub Container Registry (GHCR)
+        if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && inputs.publish_ghcr == true)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.TEMP_USERNAME }}
+          password: ${{ secrets.PAT_TOKEN_DIMITRI }}
+
+      - name: Extraction des métadonnées Docker (Production)
+        id: meta-backend-prod
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}
+          flavor: |
+            latest=auto
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=sha,format=short
+
+      - name: Build & Push Docker Image (Target: production)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          target: production
+          push: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && inputs.publish_ghcr == true) }}
+          tags: ${{ steps.meta-backend-prod.outputs.tags }}
+          labels: ${{ steps.meta-backend-prod.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ── 6. Artefacts Conteneurs: Frontend Docker Image ────────────────────────────
+  build-docker-frontend:
+    name: Build & Push Frontend Docker Image
+    needs: frontend-quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Configuration de Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Connexion au GitHub Container Registry (GHCR)
+        if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && inputs.publish_ghcr == true)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.TEMP_USERNAME }}
+          password: ${{ secrets.PAT_TOKEN_DIMITRI }}
+
+      - name: Extraction des métadonnées Docker (Frontend)
+        id: meta-frontend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}
+          flavor: |
+            latest=auto
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=sha,format=short
+
+      - name: Build & Push Docker Image (Frontend Nginx)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && inputs.publish_ghcr == true) }}
+          tags: ${{ steps.meta-frontend.outputs.tags }}
+          labels: ${{ steps.meta-frontend.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+

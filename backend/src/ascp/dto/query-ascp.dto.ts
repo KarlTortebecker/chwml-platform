@@ -69,7 +69,9 @@ export class QueryAscpDto {
 
   @ApiPropertyOptional({ description: 'Ordre de tri', enum: ['ASC', 'DESC'] })
   @IsOptional()
-  @IsIn(['ASC', 'DESC'], { message: i18nValidationMessage('validation.isEnum') })
+  @IsIn(['ASC', 'DESC'], {
+    message: i18nValidationMessage('validation.isEnum'),
+  })
   sortOrder?: 'ASC' | 'DESC';
 
   @ApiPropertyOptional({ default: 1 })

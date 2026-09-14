@@ -132,7 +132,7 @@ export class GeographieController {
   @RequirePermissions(PERMISSIONS.REFERENTIEL_MANAGE)
   @ApiOperation({
     summary:
-      "Réactiver une localité désactivée en effaçant sa date de fin de validité. Refusé si son parent est encore désactivé.",
+      'Réactiver une localité désactivée en effaçant sa date de fin de validité. Refusé si son parent est encore désactivé.',
   })
   reactiverLocalite(@Param('id', ParseUUIDPipe) id: string) {
     return this.localitesService.reactiver(id);
@@ -184,7 +184,7 @@ export class GeographieController {
   @RequirePermissions(PERMISSIONS.REFERENTIEL_MANAGE)
   @ApiOperation({
     summary:
-      "Réactiver une FOSA désactivée en effaçant sa date de fin de validité. Refusé si sa localité de rattachement est encore désactivée.",
+      'Réactiver une FOSA désactivée en effaçant sa date de fin de validité. Refusé si sa localité de rattachement est encore désactivée.',
   })
   reactiverStructure(@Param('id', ParseUUIDPipe) id: string) {
     return this.structuresService.reactiver(id);

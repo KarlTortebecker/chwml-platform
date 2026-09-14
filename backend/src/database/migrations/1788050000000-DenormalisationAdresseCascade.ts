@@ -9,9 +9,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * MFL complet n'est pas en place (cf. docs/analyse-technique-modele-domaine-
  * ASCp.md §5).
  */
-export class DenormalisationAdresseCascade1788050000000
-  implements MigrationInterface
-{
+export class DenormalisationAdresseCascade1788050000000 implements MigrationInterface {
   name = 'DenormalisationAdresseCascade1788050000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

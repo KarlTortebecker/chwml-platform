@@ -230,12 +230,22 @@ export class AscpService {
     // (aujourd'hui - 20 ans) ; ageMax=30 exclut les nés avant (aujourd'hui - 31 ans).
     if (ageMin != null || ageMax != null) {
       const aujourdhui = new Date();
-      const dateMax = ageMin != null
-        ? new Date(aujourdhui.getFullYear() - ageMin, aujourdhui.getMonth(), aujourdhui.getDate())
-        : undefined;
-      const dateMin = ageMax != null
-        ? new Date(aujourdhui.getFullYear() - ageMax - 1, aujourdhui.getMonth(), aujourdhui.getDate() + 1)
-        : undefined;
+      const dateMax =
+        ageMin != null
+          ? new Date(
+              aujourdhui.getFullYear() - ageMin,
+              aujourdhui.getMonth(),
+              aujourdhui.getDate(),
+            )
+          : undefined;
+      const dateMin =
+        ageMax != null
+          ? new Date(
+              aujourdhui.getFullYear() - ageMax - 1,
+              aujourdhui.getMonth(),
+              aujourdhui.getDate() + 1,
+            )
+          : undefined;
       if (dateMin && dateMax) base.dateNaissance = Between(dateMin, dateMax);
       else if (dateMax) base.dateNaissance = LessThanOrEqual(dateMax);
       else if (dateMin) base.dateNaissance = MoreThanOrEqual(dateMin);

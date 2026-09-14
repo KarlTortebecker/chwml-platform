@@ -29,9 +29,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * Le schéma de `localites` est par ailleurs encore produit par `synchronize`
  * hors production ; cette migration suppose donc l'existence de la table.
  */
-export class UniciteCodeSourceLocalites1788000000000
-  implements MigrationInterface
-{
+export class UniciteCodeSourceLocalites1788000000000 implements MigrationInterface {
   name = 'UniciteCodeSourceLocalites1788000000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -64,8 +62,6 @@ export class UniciteCodeSourceLocalites1788000000000
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(
-      `DROP INDEX IF EXISTS "IDX_localites_codeSource";`,
-    );
+    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_localites_codeSource";`);
   }
 }

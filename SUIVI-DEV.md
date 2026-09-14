@@ -177,11 +177,12 @@
 - Dépend du référentiel géographique (S11)
 - Rapport de migration (comptage, rejets, anomalies)
 
-### S17 — Tableaux de bord analytiques (dashboards de pilotage)
-- Vues agrégées par région / district / catégorie ASCp / statut
-- Indicateurs attendus par CHAI/DOSTS (couverture, statut de validation, ancienneté des agents)
-- Composants graphiques (recharts déjà en dépendance frontend)
-- Réutilisation des filtres du datatable actif, export des indicateurs (cf. `ExportModal.tsx`)
+### S17 — Tableaux de bord analytiques (dashboards de pilotage) ✅ (6/16 indicateurs — 1ère version)
+- Spécifications de reporting reçues le 2026-09-14 (16 indicateurs, voir `docs/gestion-projet/CHWML_Artefacts_PM.xlsx` onglet « Indicateurs Tableau de bord ») — les 6 marqués « à retenir » sont livrés : 1 nouveaux ASCp par période, 2 total ASCp, 3 proportion d'actifs par catégorie, 4 total par catégorie, 6 agents contractualisés, 11 besoin de renforcement par module
+- Backend : endpoint unique `GET /ascp/analytics` (mêmes permissions que `/ascp/stats`), filtres géo (région/département/district/arrondissement/aire de santé), période, type de contrat, catégorie
+- Frontend `/analytique` : `recharts` pour les indicateurs sans géographie (3, 4, 11) ; **vraie carte choroplèthe** (react-leaflet) pour 1, 2, 6 aux niveaux région et département — `frontend/public/geo/{regions,departements}.geojson`, dérivés de fichiers fournis par le client et simplifiés (département→région déduit par confinement spatial, cf. commit)
+- District, arrondissement et aire de santé restent en barres (pas de fond de carte à ces niveaux dans les fichiers reçus)
+- Reste au backlog : les 10 indicateurs non retenus dans la 1ère version (échéance de contrat, motivation financière, complétude des variables clés, formation, équipements/intrants, supervision, activités curatives/préventives) ; export des indicateurs (cf. `ExportModal.tsx`)
 
 ### S18 — Intégration DHIS2 / IASO-Superset / ISS
 - Spécification des échanges avec DHIS2 (tracker/agrégats) et le Système d'Information Sanitaire (ISS)

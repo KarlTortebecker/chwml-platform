@@ -149,15 +149,15 @@
 - `.github/workflows/deploy.yml` — déclenchement manuel, SSH par clé, vérification que l'API répond avant de déclarer la mise en ligne. **En attente des secrets** `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (création réservée aux administrateurs du dépôt)
 - Note : la branche `pipeline-ci` porte ce nom mais ne contient aucun workflow — ses commits sont ceux de S13, déjà fusionnés dans `main`
 
-### Reliquats S9–S12 (correctifs de suivi)
-- Périmètre géographique sur l'approbation des demandes (dépend de `perimetreLocaliteId`, S5.1)
-- Champ 61 (profil des superviseurs) présent dans le DTO mais absent du formulaire
-- Champs 19-20 (catégories d'ASC) encore limités à la création dans le formulaire
-- Champs 23-26 sélectionnés dans la cascade mais non persistés individuellement (récupérables via `cheminHierarchique`)
-- Champ 36 (profession) en texte libre au lieu de la nomenclature INS ; champ 39 (compétences informatiques) liste non conforme au CdC
-- Pas de réactivation d'une localité ou d'une structure désactivée par erreur
-- Migration de référence (baseline) manquante : la chaîne de migrations n'est pas rejouable sur une base vierge, prérequis à tout déploiement avec `synchronize=false`
-- `codeSource` (clé d'idempotence de l'import) sans contrainte d'unicité en base
+### Reliquats S9–S12 (correctifs de suivi) — soldés le 2026-09-14 sauf la baseline
+- ~~Périmètre géographique sur l'approbation des demandes~~ ✅ `DemandesModificationService.verifierPerimetreGeographique()` : une affectation sans `perimetreLocaliteId` (ADMIN_NATIONAL, UNITE_SIS_AUDIT...) vaut périmètre national ; sinon comparaison du `cheminHierarchique` de la cible (résidence ASCp / localité / FOSA) avec celui du périmètre de chaque affectation active de l'examinateur. Cible sans localisation connue → refusé par défaut (`gouvernance.perimetreCibleInconnue`).
+- ~~Champ 61 (profil des superviseurs) absent du formulaire~~ ✅ ajouté à l'étape Suivi & financement
+- ~~Champs 19-20 (catégories d'ASC) limitées à la création~~ ✅ éditables aussi en modification
+- ~~Champs 23-26 non persistés individuellement~~ ✅ dénormalisés sur `Adresse` (`departement`, `district`, `arrondissement`, `aireSante` — libellés, même principe que `region` déjà en place), envoyés par le frontend depuis les `noms` de la cascade géographique
+- ~~Champ 36 (profession) texte libre~~ ✅ `AutoComplete` avec liste de départ + saisie libre — **la vraie nomenclature INS n'existe pas dans ce dépôt**, à remplacer quand CHAI/DOSTS la fournira (ne pas confondre la liste actuelle avec une nomenclature officielle) ; ~~champ 39 (compétences informatiques) non conforme~~ ✅ corrigé aux 2 valeurs exactes du CdC
+- ~~Pas de réactivation d'une localité/structure désactivée~~ ✅ `PATCH /geographie/localites/:id/reactiver` et `/geographie/structures/:id/reactiver` + bouton dans `LocalitesAdminPage.tsx`
+- ~~`codeSource` sans contrainte d'unicité~~ ✅ index unique + migration `UniciteCodeSourceLocalites`
+- **Migration de référence (baseline) — toujours ouvert, volontairement non traité en aveugle.** Cause identifiée avec certitude : `app.module.ts` a `synchronize: NODE_ENV !== 'production'`, donc tout le schéma de dev a toujours été auto-généré depuis les entités, jamais rejoué depuis les migrations. Les 6 migrations existantes ne couvrent que des ajustements ponctuels (extensions, séquences, tables d'audit/workflow/dédoublonnage) — aucune ne crée les tables de base (`users`, `roles`, `ascp`, `localites`...). Rejouer la chaîne sur une base vierge échouera dès `CreateAuditTables` (qui suppose `ascp` déjà là). Correction nécessaire : générer une migration baseline via `migration:generate` contre une base réellement vide, ce qui demande un accès Postgres en direct pour vérifier le résultat — pas fait à l'aveugle sans base pour éviter de livrer une migration cassée qui semblerait fonctionner.
 
 ### S14 — PWA offline (agents terrain)
 - Service Worker Workbox pour mise en cache des pages

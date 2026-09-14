@@ -328,6 +328,45 @@ export class LocalitesService {
     return this.repo.save(localite);
   }
 
+  /**
+   * Réactivation symétrique de `desactiver` : efface `validiteFin`. Contraire-
+   * ment à la désactivation, ce n'est pas la présence d'enfants actifs qui
+   * pose problème (une localité active a le droit d'avoir des enfants
+   * inactifs), mais l'état du *parent* : réactiver un nœud sous un parent
+   * encore désactivé recréerait une branche active sans chemin d'accès actif
+   * jusqu'à la racine. On exige donc que le parent (s'il existe) soit déjà
+   * actif — à défaut, on demande de le réactiver d'abord, du haut vers le bas.
+   */
+  async reactiver(id: string): Promise<Localite> {
+    const lang = I18nContext.current()?.lang;
+    const localite = await this.repo.findOne({ where: { id } });
+    if (!localite)
+      throw new NotFoundException(
+        this.i18n.t('geographie.localiteIntrouvable', { lang }),
+      );
+
+    const aujourdhui = AUJOURDHUI();
+    if (!localite.validiteFin || localite.validiteFin >= aujourdhui) {
+      throw new ConflictException(
+        this.i18n.t('geographie.localiteDejaActive', { lang }),
+      );
+    }
+
+    if (localite.parentId) {
+      const parent = await this.repo.findOne({
+        where: { id: localite.parentId },
+      });
+      if (parent?.validiteFin && parent.validiteFin < aujourdhui) {
+        throw new ConflictException(
+          this.i18n.t('geographie.reactivationParentInactif', { lang }),
+        );
+      }
+    }
+
+    localite.validiteFin = null;
+    return this.repo.save(localite);
+  }
+
   // ── Import CSV (§10 « Importation ») ──────────────────────────────────────
 
   /**

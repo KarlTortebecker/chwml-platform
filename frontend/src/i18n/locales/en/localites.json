@@ -29,11 +29,14 @@
   },
   "actions": {
     "lowerLevel": "Lower level",
-    "deactivate": "Deactivate"
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate"
   },
   "popconfirm": {
     "deactivateTitle": "Deactivate this locality?",
-    "deactivateDescription": "It is closed as of today, without being deleted. Refused if it still has active children."
+    "deactivateDescription": "It is closed as of today, without being deleted. Refused if it still has active children.",
+    "reactivateTitle": "Reactivate this locality?",
+    "reactivateDescription": "Its end-of-validity date is cleared. Refused if its parent is still deactivated."
   },
   "search": {
     "placeholder": "Search a name or source code (all levels)",
@@ -81,12 +84,14 @@
     "load": "Unable to load the geographic reference data",
     "save": "Unable to save",
     "deactivate": "Unable to deactivate",
+    "reactivate": "Unable to reactivate",
     "importFailed": "CSV import failed"
   },
   "messages": {
     "updated": "Locality updated",
     "created": "Locality created",
     "deactivated": "\"{{name}}\" deactivated",
+    "reactivated": "\"{{name}}\" reactivated",
     "importDone": "Import complete: {{crees}} created, {{misAJour}} updated, {{rejets}} rejected"
   }
 }

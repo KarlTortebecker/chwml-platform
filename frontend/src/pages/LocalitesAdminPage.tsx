@@ -32,6 +32,7 @@ import {
   ReloadOutlined,
   SearchOutlined,
   StopOutlined,
+  UndoOutlined,
   UploadOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -261,6 +262,19 @@ export function LocalitesAdminPage() {
     }
   }
 
+  async function reactiver(localite: Localite) {
+    try {
+      await api.patch(`/geographie/localites/${localite.id}/reactiver`, {});
+      message.success(`« ${localite.nom} » réactivée`);
+      viderCacheGeo();
+      charger();
+    } catch (err) {
+      message.error(
+        messageErreur(err, 'Réactivation impossible'),
+      );
+    }
+  }
+
   // ── Import CSV ────────────────────────────────────────────────────────────
 
   const proprietesUpload: UploadProps = {
@@ -365,6 +379,19 @@ export function LocalitesAdminPage() {
             >
               <Button size="small" danger icon={<StopOutlined />}>
                 {isMobile ? '' : 'Désactiver'}
+              </Button>
+            </Popconfirm>
+          )}
+          {peutEcrire && !estActive(l) && (
+            <Popconfirm
+              title="Réactiver cette localité ?"
+              description="Sa date de fin de validité est effacée. Refusé si son parent est encore désactivé."
+              okText="Réactiver"
+              cancelText="Annuler"
+              onConfirm={() => reactiver(l)}
+            >
+              <Button size="small" icon={<UndoOutlined />}>
+                {isMobile ? '' : 'Réactiver'}
               </Button>
             </Popconfirm>
           )}

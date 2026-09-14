@@ -128,6 +128,16 @@ export class GeographieController {
     return this.localitesService.desactiver(id, dto);
   }
 
+  @Patch('localites/:id/reactiver')
+  @RequirePermissions(PERMISSIONS.REFERENTIEL_MANAGE)
+  @ApiOperation({
+    summary:
+      "Réactiver une localité désactivée en effaçant sa date de fin de validité. Refusé si son parent est encore désactivé.",
+  })
+  reactiverLocalite(@Param('id', ParseUUIDPipe) id: string) {
+    return this.localitesService.reactiver(id);
+  }
+
   @Patch('localites/:id')
   @RequirePermissions(PERMISSIONS.REFERENTIEL_MANAGE)
   modifierLocalite(
@@ -168,6 +178,16 @@ export class GeographieController {
     @Body() dto: DesactiverLocaliteDto,
   ) {
     return this.structuresService.desactiver(id, dto);
+  }
+
+  @Patch('structures/:id/reactiver')
+  @RequirePermissions(PERMISSIONS.REFERENTIEL_MANAGE)
+  @ApiOperation({
+    summary:
+      "Réactiver une FOSA désactivée en effaçant sa date de fin de validité. Refusé si sa localité de rattachement est encore désactivée.",
+  })
+  reactiverStructure(@Param('id', ParseUUIDPipe) id: string) {
+    return this.structuresService.reactiver(id);
   }
 
   @Patch('structures/:id')

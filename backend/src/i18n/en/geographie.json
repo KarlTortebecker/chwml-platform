@@ -16,5 +16,9 @@
   "racineIntrouvable": "{type} not found",
   "structureIntrouvable": "Health facility not found",
   "codeMflDejaUtilise": "A health facility already uses the MFL code \"{codeMfl}\"",
-  "localiteRattachementIntrouvable": "Attachment locality not found"
+  "localiteRattachementIntrouvable": "Attachment locality not found",
+  "localiteDejaActive": "This locality is already active",
+  "structureDejaActive": "This health facility is already active",
+  "reactivationParentInactif": "Cannot reactivate: this locality's parent is still deactivated. Reactivate it first.",
+  "reactivationLocaliteInactive": "Cannot reactivate: this facility's attachment locality is still deactivated. Reactivate it first."
 }

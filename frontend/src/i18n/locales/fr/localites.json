@@ -29,11 +29,14 @@
   },
   "actions": {
     "lowerLevel": "Niveau inférieur",
-    "deactivate": "Désactiver"
+    "deactivate": "Désactiver",
+    "reactivate": "Réactiver"
   },
   "popconfirm": {
     "deactivateTitle": "Désactiver cette localité ?",
-    "deactivateDescription": "Elle est fermée à la date du jour, sans suppression. Refusé s'il reste des enfants actifs."
+    "deactivateDescription": "Elle est fermée à la date du jour, sans suppression. Refusé s'il reste des enfants actifs.",
+    "reactivateTitle": "Réactiver cette localité ?",
+    "reactivateDescription": "Sa date de fin de validité est effacée. Refusé si son parent est encore désactivé."
   },
   "search": {
     "placeholder": "Rechercher un nom ou un code source (tous niveaux)",
@@ -81,12 +84,14 @@
     "load": "Impossible de charger le référentiel géographique",
     "save": "Enregistrement impossible",
     "deactivate": "Désactivation impossible",
+    "reactivate": "Réactivation impossible",
     "importFailed": "Échec de l'import CSV"
   },
   "messages": {
     "updated": "Localité modifiée",
     "created": "Localité créée",
     "deactivated": "« {{name}} » désactivée",
+    "reactivated": "« {{name}} » réactivée",
     "importDone": "Import terminé : {{crees}} créée(s), {{misAJour}} mise(s) à jour, {{rejets}} rejet(s)"
   }
 }

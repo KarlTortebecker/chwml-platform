@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Input, Select, Button, Tag, Space, Typography, Card, Row, Col, Tooltip, Grid,
+  Input, InputNumber, Select, Button, Tag, Space, Typography, Card, Row, Col, Tooltip, Grid,
 } from 'antd';
 import { SearchOutlined, PlusOutlined, EyeOutlined, EditOutlined } from '@ant-design/icons';
-import type { ColumnsType } from 'antd/es/table';
+import type { ColumnsType, TableProps } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
 import { useAgentsStore, type Ascp } from '../store/agents.store';
 import { useAuthStore } from '../store/auth.store';
@@ -72,10 +72,13 @@ export function AgentsListPage() {
   const [filters, setFilters]         = useState<Record<string, string>>({});
   const [searchText, setSearchText]   = useState('');
   const [exportOpen, setExportOpen]   = useState(false);
+  const [tri, setTri] = useState<{ sortBy?: string; sortOrder?: 'ASC' | 'DESC' }>({});
   const filtersRef  = useRef(filters);
   const searchRef   = useRef(searchText);
+  const triRef      = useRef(tri);
   useEffect(() => { filtersRef.current = filters; },     [filters]);
   useEffect(() => { searchRef.current  = searchText; },  [searchText]);
+  useEffect(() => { triRef.current     = tri; },         [tri]);
 
   useEffect(() => {
     fetchAgents({ limit: 20, page: 1 });
@@ -83,7 +86,7 @@ export function AgentsListPage() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchAgents({ ...filtersRef.current, search: searchText, limit: 20, page: 1 });
+      fetchAgents({ ...filtersRef.current, ...triRef.current, search: searchText, limit: 20, page: 1 });
     }, 350);
     return () => clearTimeout(timer);
   }, [searchText, fetchAgents]);
@@ -91,7 +94,20 @@ export function AgentsListPage() {
   const applyFilters = (newFilters: Record<string, string>) => {
     const merged = { ...filters, ...newFilters };
     setFilters(merged);
-    fetchAgents({ ...merged, search: searchText, limit: 20, page: 1 });
+    fetchAgents({ ...merged, ...tri, search: searchText, limit: 20, page: 1 });
+  };
+
+  /** Tri serveur déclenché par un clic sur l'en-tête d'une colonne triable. */
+  const handleTableChange: NonNullable<TableProps<Ascp>['onChange']> = (pagination, _f, sorter) => {
+    const s = Array.isArray(sorter) ? sorter[0] : sorter;
+    const nouveauTri = s?.order
+      ? { sortBy: String(s.columnKey ?? s.field), sortOrder: s.order === 'ascend' ? ('ASC' as const) : ('DESC' as const) }
+      : {};
+    setTri(nouveauTri);
+    fetchAgents({
+      ...filters, ...nouveauTri, search: searchText,
+      page: pagination.current ?? 1, limit: pagination.pageSize ?? 20,
+    });
   };
 
   /* Default filters to pre-fill the export modal */
@@ -105,12 +121,15 @@ export function AgentsListPage() {
       title: t('list.columns.code'),
       dataIndex: 'codeAscp',
       width: 150,
+      sorter: true,
       render: (v) => v
         ? <span style={{ fontFamily: 'monospace', color: '#0d4f3c', fontWeight: 600 }}>{v}</span>
         : <span style={{ color: '#d1d5db' }}>—</span>,
     },
     {
       title: t('list.columns.fullName'),
+      key: 'nomComplet',
+      sorter: true,
       render: (_, r) => (
         <div>
           <div style={{ fontWeight: 600, color: '#111827' }}>{r.nomComplet ?? r.prenom}</div>
@@ -124,6 +143,7 @@ export function AgentsListPage() {
       title: t('list.columns.region'),
       key: 'region',
       width: 130,
+      sorter: true,
       render: (_, r) => {
         const region = (r.adresse as { region?: string } | undefined)?.region;
         return region
@@ -251,6 +271,18 @@ export function AgentsListPage() {
               onChange={(v) => applyFilters({ statut: v ?? '' })}
             />
           </Col>
+          <Col xs={12} sm={6} lg={3}>
+            <InputNumber
+              placeholder={t('list.filters.ageMin')} min={0} max={150} style={{ width: '100%' }}
+              onChange={(v) => applyFilters({ ageMin: v != null ? String(v) : '' })}
+            />
+          </Col>
+          <Col xs={12} sm={6} lg={3}>
+            <InputNumber
+              placeholder={t('list.filters.ageMax')} min={0} max={150} style={{ width: '100%' }}
+              onChange={(v) => applyFilters({ ageMax: v != null ? String(v) : '' })}
+            />
+          </Col>
         </Row>
       </Card>
 
@@ -262,6 +294,7 @@ export function AgentsListPage() {
           loading={isLoading}
           onRow={(r) => ({ onClick: () => navigate(`/agents/${r.id}`), style: { cursor: 'pointer' } })}
           onExportClick={() => setExportOpen(true)}
+          onChange={handleTableChange}
           pagination={{
             total: page?.total,
             pageSize: page?.limit ?? 20,

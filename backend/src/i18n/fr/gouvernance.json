@@ -12,5 +12,7 @@
   "modificationReserveeAuteur": "Seul l’auteur d’une demande peut la modifier",
   "demandeDejaExamineeModif": "Demande déjà examinée (statut {statut}) : elle n’est plus modifiable",
   "demandeDejaExaminee": "Demande déjà examinée (statut {statut})",
-  "attributVerrouille": "L'attribut « {attribut} » relève de la gouvernance de la fiche (validation, identifiant national, traçabilité) : son régime est verrouillé et ne peut pas être paramétré."
+  "attributVerrouille": "L'attribut « {attribut} » relève de la gouvernance de la fiche (validation, identifiant national, traçabilité) : son régime est verrouillé et ne peut pas être paramétré.",
+  "perimetreCibleInconnue": "La cible de cette demande n'a pas de localisation connue, son périmètre géographique ne peut pas être vérifié — seul un examinateur à périmètre national peut statuer dessus",
+  "perimetreInsuffisant": "Cette demande sort de votre périmètre géographique"
 }

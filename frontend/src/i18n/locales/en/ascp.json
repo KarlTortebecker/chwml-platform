@@ -152,11 +152,15 @@
       "competencesInformatiquesLabel": "Computer skills",
       "competencesLinguistiquesLabel": "Language skills",
       "competencesInformatiques": [
-        "Word processing", "Spreadsheets", "Presentation software", "Email",
-        "Internet", "Mobile applications", "DHIS2 software"
+        "Using computer tools", "Proficiency with data collection applications"
       ],
       "competencesLinguistiques": [
         "Read French", "Write French", "Read English", "Write English", "Speak the local language"
+      ],
+      "professionsCourantes": [
+        "Teacher", "Farmer", "Trader", "Homemaker",
+        "Livestock breeder", "Craftsperson", "Driver", "Tailor",
+        "Hairdresser", "Nurse", "Student", "Unemployed"
       ]
     },
     "formation": {
@@ -187,7 +191,8 @@
         "title": "Supervision",
         "frequence": { "label": "Supervision frequency", "placeholder": "Frequency" },
         "dateDerniere": { "label": "Date of last supervision" },
-        "entite": { "label": "Supervising entity", "placeholder": "Council, District, CSO, Health area…" }
+        "entite": { "label": "Supervising entity", "placeholder": "Council, District, CSO, Health area…" },
+        "profil": { "label": "Supervisor profile", "placeholder": "Head nurse, RESP-CSI, focal point…" }
       },
       "contrat": {
         "title": "Financial motivation & contracting",
@@ -377,11 +382,14 @@
   },
 
   "list": {
-    "title": "ASCp Registry",
+    "title": "ASCp List",
     "subtitle": "{{count}} agents registered",
     "newButton": "New ASCp",
     "search": { "placeholder": "Search by name, ASCp code…" },
-    "filters": { "region": "Region", "sexe": "Sex", "statut": "Status" },
+    "filters": {
+      "region": "Region", "sexe": "Sex", "statut": "Status",
+      "ageMin": "Min age", "ageMax": "Max age"
+    },
     "columns": {
       "code": "ASCp code",
       "fullName": "Full name",
@@ -394,7 +402,7 @@
     "recordTag": { "validated": "✓ Validated", "draft": "Draft" },
     "actionsTooltip": { "view": "View record", "edit": "Edit" },
     "export": {
-      "title": "ASCp Registry",
+      "title": "ASCp List",
       "columns": {
         "code": "ASCp code",
         "fullName": "Full name",

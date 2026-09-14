@@ -44,7 +44,13 @@ export class Localite {
   @Column({ type: 'enum', enum: TypeLocalite })
   type: TypeLocalite;
 
+  // Unicité partielle de facto : un index unique PostgreSQL classique ignore
+  // déjà les NULL (NULL n'est jamais égal à NULL), donc les localités sans
+  // codeSource — celles non issues d'un import — ne se bloquent jamais entre
+  // elles. Voir la migration UniciteCodeSourceLocalites pour la contrepartie
+  // en base existante.
   @Column({ nullable: true })
+  @Index('IDX_localites_codeSource', { unique: true })
   codeSource: string; // code d'origine MFL/INS, pour rapprochement lors de la synchronisation
 
   @Column({ type: 'uuid', nullable: true })

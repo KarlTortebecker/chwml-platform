@@ -6,7 +6,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
-import { Repository, DataSource, EntityManager, ILike } from 'typeorm';
+import { Repository, DataSource, EntityManager, ILike, IsNull, MoreThan } from 'typeorm';
 import { ColumnMetadata } from 'typeorm/metadata/ColumnMetadata';
 import { I18nService, I18nContext } from 'nestjs-i18n';
 import {
@@ -21,8 +21,12 @@ import { Ascp } from '../ascp/entities/ascp.entity';
 import { ClasseEntite } from '../audit/entites-auditees';
 import { Localite } from '../geographie/entities/localite.entity';
 import { StructureSanitaire } from '../geographie/entities/structure-sanitaire.entity';
+import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entity';
 import { GouvernanceParametresService } from './gouvernance-parametres.service';
 import { ModeGouvernance } from './entities/parametre-gouvernance.entity';
+
+/** Date du jour au format `date` PostgreSQL — voir même helper dans acces.service.ts. */
+const AUJOURDHUI = (): string => new Date().toISOString().slice(0, 10);
 
 /** Un attribut scalaire modifié, tel que détecté par AscpService.update(). */
 export interface ChangementAttribut {
@@ -66,6 +70,10 @@ export class DemandesModificationService {
   constructor(
     @InjectRepository(DemandeModification)
     private readonly repo: Repository<DemandeModification>,
+    @InjectRepository(UserRoleAssignment)
+    private readonly assignmentRepo: Repository<UserRoleAssignment>,
+    @InjectRepository(Localite)
+    private readonly localiteRepo: Repository<Localite>,
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly parametres: GouvernanceParametresService,
@@ -396,14 +404,7 @@ export class DemandesModificationService {
   ): Promise<DemandeModification> {
     const demande = await this.findOne(id);
     this.verifierExaminable(demande);
-
-    // TODO(S11) — Périmètre géographique : le §10 attend un examen filtré par
-    // périmètre (un POINT_FOCAL_REGIONAL ne devrait approuver que les
-    // demandes de sa région, une EQUIPE_CADRE_DISTRICT que celles de son
-    // district). Le filtre s'insère ici, sur le `perimetreLocaliteId` de
-    // l'affectation de rôle de l'examinateur comparé à la localité de
-    // l'entité cible — il dépend du référentiel géographique (S11, en cours).
-    // Jusque-là, le contrôle se limite à la permission DEMANDE_REVIEW.
+    await this.verifierPerimetreGeographique(demande, examineParId);
 
     return this.dataSource.transaction(async (manager) => {
       const colonne = await this.resoudreColonne(
@@ -448,11 +449,98 @@ export class DemandesModificationService {
   ): Promise<DemandeModification> {
     const demande = await this.findOne(id);
     this.verifierExaminable(demande);
+    await this.verifierPerimetreGeographique(demande, examineParId);
 
     demande.statut = StatutDemande.REFUSEE;
     demande.examineParId = examineParId;
     demande.commentaireExamen = commentaire;
     return this.repo.save(demande);
+  }
+
+  /**
+   * §10 : un examinateur ne devrait approuver/refuser que les demandes dans
+   * son périmètre géographique (un POINT_FOCAL_REGIONAL sa région, une
+   * EQUIPE_CADRE_DISTRICT son district) — jusqu'ici seule la permission
+   * DEMANDE_REVIEW était vérifiée, sans tenir compte du `perimetreLocaliteId`
+   * de l'affectation de rôle. Dépendait du référentiel géographique (S11),
+   * livré depuis.
+   *
+   * Une affectation sans `perimetreLocaliteId` (ADMIN_NATIONAL, UNITE_SIS_AUDIT,
+   * PARTENAIRE_TECHNIQUE — voir le commentaire de UserRoleAssignment) vaut
+   * périmètre national : elle autorise tout. Un examinateur qui cumule
+   * plusieurs affectations est autorisé si au moins une couvre la cible.
+   */
+  private async verifierPerimetreGeographique(
+    demande: DemandeModification,
+    examineParId: string,
+  ): Promise<void> {
+    const affectations = await this.assignmentRepo.find({
+      where: [
+        { userId: examineParId, dateFin: IsNull() },
+        { userId: examineParId, dateFin: MoreThan(AUJOURDHUI()) },
+      ],
+      relations: { perimetreLocalite: true },
+    });
+
+    // Périmètre national dès qu'une seule affectation active n'a pas de
+    // perimetreLocaliteId — pas besoin d'aller chercher la localité cible.
+    if (affectations.some((a) => a.perimetreLocaliteId == null)) return;
+
+    const localiteCible = await this.resoudreLocaliteCible(demande);
+    const lang = I18nContext.current()?.lang;
+
+    // Cible sans localisation connue (ex. ASCp sans quartierId renseigné) :
+    // on ne peut pas vérifier le périmètre, donc on refuse par défaut plutôt
+    // que de laisser passer une demande qu'aucun examinateur régional/
+    // district ne pourrait légitimement statuer dessus.
+    if (!localiteCible) {
+      throw new ForbiddenException(
+        this.i18n.t('gouvernance.perimetreCibleInconnue', { lang }),
+      );
+    }
+
+    const dansLePerimetre = affectations.some((a) => {
+      const perimetre = a.perimetreLocalite;
+      if (!perimetre?.cheminHierarchique) return false;
+      // Même construction que localites.service.ts (détection d'ancêtre via
+      // préfixe du chemin matérialisé, point final inclus pour ne pas
+      // confondre "12" avec "123").
+      return `${localiteCible.cheminHierarchique}.`.startsWith(
+        `${perimetre.cheminHierarchique}.`,
+      );
+    });
+
+    if (!dansLePerimetre) {
+      throw new ForbiddenException(
+        this.i18n.t('gouvernance.perimetreInsuffisant', { lang }),
+      );
+    }
+  }
+
+  /** Localité rattachée à la cible d'une demande, selon son type d'entité. */
+  private async resoudreLocaliteCible(
+    demande: DemandeModification,
+  ): Promise<Localite | null> {
+    if (demande.entiteType === EntiteCible.LOCALITE) {
+      return this.localiteRepo.findOne({ where: { id: demande.entiteId } });
+    }
+    if (demande.entiteType === EntiteCible.STRUCTURE_SANITAIRE) {
+      const structure = await this.dataSource.manager.findOne(
+        StructureSanitaire,
+        { where: { id: demande.entiteId } },
+      );
+      if (!structure?.localiteId) return null;
+      return this.localiteRepo.findOne({ where: { id: structure.localiteId } });
+    }
+    // ASCP : la résidence (adresse.quartierId) fait foi pour le périmètre —
+    // c'est aussi ce qu'utilise le filtre région des listes (ascp.service.ts).
+    const ascp = await this.dataSource.manager.findOne(Ascp, {
+      where: { id: demande.entiteId },
+    });
+    if (!ascp?.adresse?.quartierId) return null;
+    return this.localiteRepo.findOne({
+      where: { id: ascp.adresse.quartierId },
+    });
   }
 
   private verifierExaminable(demande: DemandeModification): void {

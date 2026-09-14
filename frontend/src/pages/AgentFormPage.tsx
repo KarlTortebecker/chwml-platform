@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Form, Input, Button, Select, DatePicker, Steps, Card, Alert,
+  Form, Input, Button, Select, AutoComplete, DatePicker, Steps, Card, Alert,
   Row, Col, Typography, Checkbox, InputNumber, message, Space, Skeleton, Grid,
   Upload, Avatar, Divider,
 } from 'antd';
@@ -181,6 +181,21 @@ export function AgentFormPage() {
   ];
   const COMPETENCES_INFORMATIQUES = t('form.background.competencesInformatiques', { returnObjects: true }) as string[];
   const COMPETENCES_LINGUISTIQUES = t('form.background.competencesLinguistiques', { returnObjects: true }) as string[];
+  /**
+   * §9 champ 36 — PROFESSION PRINCIPALE : le cahier des charges impose un
+   * "menu déroulant des métiers" en suivant la "nomenclature INS", mais cette
+   * nomenclature n'est PAS annexée au cahier des charges et n'existe nulle
+   * part dans ce dépôt. La liste ci-dessous est une liste de départ de
+   * professions courantes plausibles pour le contexte camerounais, fournie
+   * uniquement pour ne pas bloquer la saisie — ce n'est PAS la nomenclature
+   * officielle de l'INS (Institut National de la Statistique). Le champ reste
+   * en saisie libre (AutoComplete) pour ne jamais empêcher un agent de terrain
+   * de saisir une profession absente de la liste. À REMPLACER par la vraie
+   * nomenclature INS dès que la CHAI/DOSTS la fournira.
+   */
+  const PROFESSIONS_COURANTES = (
+    t('form.background.professionsCourantes', { returnObjects: true }) as string[]
+  ).map((p) => ({ value: p }));
   const REGIONS = t('regions', { returnObjects: true }) as string[];
 
   // §9 champ 19 — catégories d'ASC cumulables
@@ -447,10 +462,17 @@ export function AgentFormPage() {
     if (travailLat != null && travailLng != null) {
       bg.geolocalisationTravail = { lat: travailLat, lng: travailLng };
     }
-    // §9 champs 22-27 : la cascade fait foi. `region` reste envoyée en clair —
-    // elle porte les filtres et les statistiques du registre — et `quartierId`
-    // rattache la fiche au référentiel géographique.
-    if (localisation.noms[0]) adresse.region = localisation.noms[0];
+    // §9 champs 22-27 : la cascade fait foi. Région (22) à département,
+    // district, arrondissement et aire de santé (23-26) sont dénormalisés en
+    // clair — ils portent les filtres et les statistiques du registre sans
+    // remontée récursive dans le référentiel — et `quartierId` (27) rattache
+    // la fiche au référentiel géographique.
+    const [nomRegion, nomDepartement, nomDistrict, nomArrondissement, nomAireSante] = localisation.noms;
+    if (nomRegion) adresse.region = nomRegion;
+    if (nomDepartement) adresse.departement = nomDepartement;
+    if (nomDistrict) adresse.district = nomDistrict;
+    if (nomArrondissement) adresse.arrondissement = nomArrondissement;
+    if (nomAireSante) adresse.aireSante = nomAireSante;
     const feuille = feuilleDe(localisation);
     if (feuille) adresse.quartierId = feuille;
 
@@ -727,8 +749,12 @@ export function AgentFormPage() {
         </Col>
       </Row>
 
-      {!isEdit && (
-        <>
+      {/* Catégories cumulables (§9 champs 19-20) — éditables en création comme
+          en modification : une fiche existante peut légitimement ajouter ou
+          retirer une catégorie (ex. un ASCP devenant aussi APS), et le
+          pré-remplissage de categorieSelections en édition (cf. useEffect
+          ci-dessus) attend cette section montée pour être visible. */}
+      <>
           <Divider />
           <span style={sectionTitle}>{t('form.identification.categories.title')} <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>{t('form.identification.categories.hint')}</Text></span>
           <Row gutter={[16, 12]}>
@@ -770,8 +796,7 @@ export function AgentFormPage() {
               );
             })}
           </Row>
-        </>
-      )}
+      </>
     </Card>
   );
 
@@ -877,7 +902,17 @@ export function AgentFormPage() {
         </Col>
         <Col xs={24} md={12}>
           <Form.Item name="bg_professionPrincipale" label={<span style={lbl}>{t('form.background.fields.professionPrincipale.label')}</span>}>
-            <Input placeholder={t('form.background.fields.professionPrincipale.placeholder')} size="large" style={{ borderRadius: 8 }} />
+            {/* Liste de départ non officielle (voir PROFESSIONS_COURANTES) + saisie libre,
+                en attendant la nomenclature INS visée par le cahier des charges §9 champ 36. */}
+            <AutoComplete
+              options={PROFESSIONS_COURANTES}
+              filterOption={(input, option) =>
+                (option?.value ?? '').toString().toLowerCase().includes(input.toLowerCase())
+              }
+              placeholder={t('form.background.fields.professionPrincipale.placeholder')}
+              size="large"
+              style={{ width: '100%' }}
+            />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
@@ -1090,6 +1125,14 @@ export function AgentFormPage() {
             <Col xs={24} md={8}>
               <Form.Item name="sup_entiteSuperviseuse" label={<span style={lbl}>{t('form.suivi.supervision.entite.label')}</span>}>
                 <Input placeholder={t('form.suivi.supervision.entite.placeholder')} size="large" style={{ borderRadius: 8 }} />
+              </Form.Item>
+            </Col>
+            {/* §9 champ 61 — profil du superviseur (ex. Infirmier chef de
+                poste, RESP-CSI…) : distinct de l'entité superviseuse (champ
+                60), qui nomme la structure et non la personne/fonction. */}
+            <Col xs={24} md={8}>
+              <Form.Item name="sup_profilSuperviseur" label={<span style={lbl}>{t('form.suivi.supervision.profil.label')}</span>}>
+                <Input placeholder={t('form.suivi.supervision.profil.placeholder')} size="large" style={{ borderRadius: 8 }} />
               </Form.Item>
             </Col>
 

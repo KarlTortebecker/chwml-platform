@@ -15,6 +15,24 @@ export class Adresse {
   @Column({ type: 'varchar', nullable: true, name: 'adresse_region' })
   region: string | null; // dénormalisé pour stats/filtrage avant import MFL complet
 
+  // §9 champs 23-26 — mêmes raisons que `region` (champ 22) : la cascade
+  // (`quartierId`) fait foi, mais dénormaliser département/district/
+  // arrondissement/aire de santé évite une remontée récursive dans
+  // `Localite` pour chaque filtre ou export statistique, tant que l'import
+  // MFL complet (avec ltree, cf. docs/analyse-technique-modele-domaine-ASCp.md
+  // §5) n'est pas en place.
+  @Column({ type: 'varchar', nullable: true, name: 'adresse_departement' })
+  departement: string | null;
+
+  @Column({ type: 'varchar', nullable: true, name: 'adresse_district' })
+  district: string | null;
+
+  @Column({ type: 'varchar', nullable: true, name: 'adresse_arrondissement' })
+  arrondissement: string | null;
+
+  @Column({ type: 'varchar', nullable: true, name: 'adresse_aire_sante' })
+  aireSante: string | null;
+
   @Column({
     type: 'varchar',
     nullable: true,

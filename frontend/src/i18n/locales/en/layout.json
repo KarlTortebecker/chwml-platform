@@ -1,14 +1,14 @@
 {
   "menu": {
     "DASHBOARD": "Dashboard",
-    "ASCP": "CHW Registry",
+    "ASCP": "CHW List",
     "UTILISATEURS": "Users",
     "ROLES": "Roles & Permissions",
     "DEMANDES": "Change requests",
     "LOCALITES": "Geographic reference data",
     "GOUVERNANCE": "Attribute governance",
     "AUDIT": "Audit log",
-    "REGISTRE": "CHW Registry"
+    "REGISTRE": "CHW List"
   },
   "logout": "Log out"
 }

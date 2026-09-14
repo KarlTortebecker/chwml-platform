@@ -10,9 +10,13 @@ import {
   ILike,
   In,
   IsNull,
+  Between,
+  LessThanOrEqual,
+  MoreThanOrEqual,
   DataSource,
   EntityManager,
   FindOptionsWhere,
+  FindOptionsOrder,
 } from 'typeorm';
 import { I18nService, I18nContext } from 'nestjs-i18n';
 import { Ascp, StatutASC } from './entities/ascp.entity';
@@ -202,6 +206,10 @@ export class AscpService {
       statut,
       region,
       sexe,
+      ageMin,
+      ageMax,
+      sortBy,
+      sortOrder,
       page,
       limit,
     } = query;
@@ -217,6 +225,22 @@ export class AscpService {
     if (region) base.adresse = { region };
     if (sexe) base.sexe = sexe;
 
+    // Âge -> plage de dates de naissance (un âge ne se filtre pas directement,
+    // seule la date de naissance est stockée). ageMin=20 exclut les nés après
+    // (aujourd'hui - 20 ans) ; ageMax=30 exclut les nés avant (aujourd'hui - 31 ans).
+    if (ageMin != null || ageMax != null) {
+      const aujourdhui = new Date();
+      const dateMax = ageMin != null
+        ? new Date(aujourdhui.getFullYear() - ageMin, aujourdhui.getMonth(), aujourdhui.getDate())
+        : undefined;
+      const dateMin = ageMax != null
+        ? new Date(aujourdhui.getFullYear() - ageMax - 1, aujourdhui.getMonth(), aujourdhui.getDate() + 1)
+        : undefined;
+      if (dateMin && dateMax) base.dateNaissance = Between(dateMin, dateMax);
+      else if (dateMax) base.dateNaissance = LessThanOrEqual(dateMax);
+      else if (dateMin) base.dateNaissance = MoreThanOrEqual(dateMin);
+    }
+
     if (search) {
       where.push({ ...base, nomComplet: ILike(`%${search}%`) });
       where.push({ ...base, prenom: ILike(`%${search}%`) });
@@ -225,9 +249,18 @@ export class AscpService {
       where.push(base);
     }
 
+    // Liste blanche de colonnes triables : évite d'exposer un tri sur une
+    // colonne arbitraire (injection de nom de colonne via FindOptionsOrder).
+    const ordre: FindOptionsOrder<Ascp> =
+      sortBy === 'region'
+        ? { adresse: { region: sortOrder ?? 'ASC' } }
+        : sortBy
+          ? { [sortBy]: sortOrder ?? 'ASC' }
+          : { createdAt: 'DESC' };
+
     const [data, total] = await this.repo.findAndCount({
       where,
-      order: { createdAt: 'DESC' },
+      order: ordre,
       skip: ((page ?? 1) - 1) * (limit ?? 20),
       take: limit ?? 20,
     });

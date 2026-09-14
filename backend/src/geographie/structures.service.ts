@@ -239,4 +239,42 @@ export class StructuresService {
     structure.validiteFin = dto.validiteFin ?? AUJOURDHUI();
     return this.repo.save(structure);
   }
+
+  /**
+   * Réactivation symétrique de `desactiver`. Une FOSA n'a pas d'enfants dans
+   * la hiérarchie, mais elle est rattachée à une localité (quartier) : si
+   * cette localité est elle-même désactivée, réactiver la FOSA isolément la
+   * laisserait active sans rattachement géographique actif. On exige donc que
+   * la localité de rattachement (si renseignée) soit déjà active.
+   */
+  async reactiver(id: string): Promise<StructureSanitaire> {
+    const lang = I18nContext.current()?.lang;
+    const structure = await this.repo.findOne({ where: { id } });
+    if (!structure) {
+      throw new NotFoundException(
+        this.i18n.t('geographie.structureIntrouvable', { lang }),
+      );
+    }
+
+    const aujourdhui = AUJOURDHUI();
+    if (!structure.validiteFin || structure.validiteFin >= aujourdhui) {
+      throw new ConflictException(
+        this.i18n.t('geographie.structureDejaActive', { lang }),
+      );
+    }
+
+    if (structure.localiteId) {
+      const localite = await this.localiteRepo.findOne({
+        where: { id: structure.localiteId },
+      });
+      if (localite?.validiteFin && localite.validiteFin < aujourdhui) {
+        throw new ConflictException(
+          this.i18n.t('geographie.reactivationLocaliteInactive', { lang }),
+        );
+      }
+    }
+
+    structure.validiteFin = null;
+    return this.repo.save(structure);
+  }
 }

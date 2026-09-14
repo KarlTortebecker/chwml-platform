@@ -3,6 +3,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DemandeModification } from './entities/demande-modification.entity';
 import { AccordPartage } from './entities/accord-partage.entity';
 import { ParametreGouvernance } from './entities/parametre-gouvernance.entity';
+import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entity';
+import { Localite } from '../geographie/entities/localite.entity';
 import { DemandesModificationService } from './demandes-modification.service';
 import { DemandesModificationController } from './demandes-modification.controller';
 import { GouvernanceParametresService } from './gouvernance-parametres.service';
@@ -25,6 +27,8 @@ import { GouvernanceParametresController } from './gouvernance-parametres.contro
       DemandeModification,
       AccordPartage,
       ParametreGouvernance,
+      UserRoleAssignment,
+      Localite,
     ]),
   ],
   providers: [DemandesModificationService, GouvernanceParametresService],

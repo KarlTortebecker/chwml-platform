@@ -16,5 +16,9 @@
   "racineIntrouvable": "{type} introuvable",
   "structureIntrouvable": "Structure sanitaire introuvable",
   "codeMflDejaUtilise": "Une structure porte déjà le code MFL « {codeMfl} »",
-  "localiteRattachementIntrouvable": "Localité de rattachement introuvable"
+  "localiteRattachementIntrouvable": "Localité de rattachement introuvable",
+  "localiteDejaActive": "Cette localité est déjà active",
+  "structureDejaActive": "Cette structure sanitaire est déjà active",
+  "reactivationParentInactif": "Réactivation impossible : le parent de cette localité est encore désactivé. Réactivez-le d'abord.",
+  "reactivationLocaliteInactive": "Réactivation impossible : la localité de rattachement de cette structure est encore désactivée. Réactivez-la d'abord."
 }

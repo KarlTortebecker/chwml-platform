@@ -2,6 +2,7 @@ import {
   IsOptional,
   IsString,
   IsEnum,
+  IsIn,
   IsInt,
   IsUUID,
   Min,
@@ -41,6 +42,35 @@ export class QueryAscpDto {
   @IsOptional()
   @IsString({ message: i18nValidationMessage('validation.isString') })
   region?: string;
+
+  @ApiPropertyOptional({ description: 'Âge minimum (années), inclus' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: i18nValidationMessage('validation.isInt') })
+  @Min(0, { message: i18nValidationMessage('validation.min') })
+  ageMin?: number;
+
+  @ApiPropertyOptional({ description: 'Âge maximum (années), inclus' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: i18nValidationMessage('validation.isInt') })
+  @Max(150, { message: i18nValidationMessage('validation.max') })
+  ageMax?: number;
+
+  @ApiPropertyOptional({
+    description: 'Colonne de tri',
+    enum: ['nomComplet', 'codeAscp', 'region', 'dateNaissance', 'createdAt'],
+  })
+  @IsOptional()
+  @IsIn(['nomComplet', 'codeAscp', 'region', 'dateNaissance', 'createdAt'], {
+    message: i18nValidationMessage('validation.isEnum'),
+  })
+  sortBy?: 'nomComplet' | 'codeAscp' | 'region' | 'dateNaissance' | 'createdAt';
+
+  @ApiPropertyOptional({ description: 'Ordre de tri', enum: ['ASC', 'DESC'] })
+  @IsOptional()
+  @IsIn(['ASC', 'DESC'], { message: i18nValidationMessage('validation.isEnum') })
+  sortOrder?: 'ASC' | 'DESC';
 
   @ApiPropertyOptional({ default: 1 })
   @IsOptional()

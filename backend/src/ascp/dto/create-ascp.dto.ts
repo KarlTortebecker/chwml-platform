@@ -40,11 +40,27 @@ export class AdresseDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString({ message: i18nValidationMessage('validation.isString') })
-  region?: string;
+  region?: string; // §9 champ 22
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  departement?: string; // §9 champ 23
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  district?: string; // §9 champ 24
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  arrondissement?: string; // §9 champ 25
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  aireSante?: string; // §9 champ 26
   @ApiPropertyOptional()
   @IsOptional()
   @IsUUID(undefined, { message: i18nValidationMessage('validation.isUuid') })
-  quartierId?: string;
+  quartierId?: string; // §9 champ 27
   @ApiPropertyOptional()
   @IsOptional()
   @IsString({ message: i18nValidationMessage('validation.isString') })

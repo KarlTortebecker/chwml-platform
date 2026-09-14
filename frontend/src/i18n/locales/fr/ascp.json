@@ -152,11 +152,15 @@
       "competencesInformatiquesLabel": "Compétences informatiques",
       "competencesLinguistiquesLabel": "Compétences linguistiques",
       "competencesInformatiques": [
-        "Traitement de texte", "Tableur", "Présentation", "Messagerie électronique",
-        "Internet", "Application mobile", "Logiciel DHIS2"
+        "Manipuler l'outil informatique", "Maîtrise des applications de collecte des données"
       ],
       "competencesLinguistiques": [
         "Lire le français", "Écrire le français", "Lire l'anglais", "Écrire l'anglais", "Parler la langue locale"
+      ],
+      "professionsCourantes": [
+        "Enseignant(e)", "Cultivateur/Cultivatrice", "Commerçant(e)", "Ménagère",
+        "Éleveur/Éleveuse", "Artisan(e)", "Chauffeur", "Couturier/Couturière",
+        "Coiffeur/Coiffeuse", "Infirmier(ère)", "Étudiant(e)", "Sans emploi"
       ]
     },
     "formation": {
@@ -187,7 +191,8 @@
         "title": "Supervision",
         "frequence": { "label": "Fréquence de supervision", "placeholder": "Fréquence" },
         "dateDerniere": { "label": "Date dernière supervision" },
-        "entite": { "label": "Entité superviseuse", "placeholder": "Commune, District, OSCD, Aire de santé…" }
+        "entite": { "label": "Entité superviseuse", "placeholder": "Commune, District, OSCD, Aire de santé…" },
+        "profil": { "label": "Profil du superviseur", "placeholder": "Infirmier chef de poste, RESP-CSI, point focal…" }
       },
       "contrat": {
         "title": "Motivation financière & contractualisation",
@@ -377,11 +382,14 @@
   },
 
   "list": {
-    "title": "Registre ASCp",
+    "title": "Liste ASCp",
     "subtitle": "{{count}} agents enregistrés",
     "newButton": "Nouvel ASCp",
     "search": { "placeholder": "Rechercher nom, code ASCp…" },
-    "filters": { "region": "Région", "sexe": "Sexe", "statut": "Statut" },
+    "filters": {
+      "region": "Région", "sexe": "Sexe", "statut": "Statut",
+      "ageMin": "Âge min", "ageMax": "Âge max"
+    },
     "columns": {
       "code": "Code ASCp",
       "fullName": "Nom complet",
@@ -394,7 +402,7 @@
     "recordTag": { "validated": "✓ Validée", "draft": "Brouillon" },
     "actionsTooltip": { "view": "Voir la fiche", "edit": "Modifier" },
     "export": {
-      "title": "Registre ASCp",
+      "title": "Liste ASCp",
       "columns": {
         "code": "Code ASCp",
         "fullName": "Nom complet",

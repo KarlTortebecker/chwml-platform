@@ -20,6 +20,8 @@ interface DataTableProps<T extends object> {
   size?: TableProps<T>['size'];
   onRow?: TableProps<T>['onRow'];
   rowClassName?: TableProps<T>['rowClassName'];
+  /** Tri serveur : le parent reçoit le `sorter` AntD et interroge son API. */
+  onChange?: TableProps<T>['onChange'];
 }
 
 export function DataTable<T extends object>({
@@ -32,6 +34,7 @@ export function DataTable<T extends object>({
   size = 'middle',
   onRow,
   rowClassName,
+  onChange,
 }: DataTableProps<T>) {
   const { t } = useTranslation('common');
   return (
@@ -64,6 +67,7 @@ export function DataTable<T extends object>({
         size={size}
         onRow={onRow}
         rowClassName={rowClassName}
+        onChange={onChange}
       />
     </div>
   );

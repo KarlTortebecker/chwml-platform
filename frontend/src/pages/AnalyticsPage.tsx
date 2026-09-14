@@ -249,7 +249,7 @@ export function AnalyticsPage() {
               options={TYPES_CONTRAT.map((v) => ({ value: v, label: t(`ascp:options.typeContrat.${v}`) }))}
             />
           </Col>
-          <Col xs={12} sm={8} lg={5}>
+          <Col xs={12} sm={8} lg={4}>
             <Select
               placeholder={t('filters.categorie')}
               allowClear
@@ -259,7 +259,7 @@ export function AnalyticsPage() {
               options={CATEGORIES.map((v) => ({ value: v, label: t(`ascp:options.categoriesAsc.${v}`) }))}
             />
           </Col>
-          <Col xs={24} sm={8} lg={3}>
+          <Col xs={24} sm={8} lg={4}>
             <Button icon={<ReloadOutlined />} onClick={reinitialiser} style={{ width: '100%' }}>
               {t('filters.reset')}
             </Button>

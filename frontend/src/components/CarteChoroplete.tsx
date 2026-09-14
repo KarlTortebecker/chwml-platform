@@ -118,7 +118,7 @@ export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, 
         attributionControl={false}
       >
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png"
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <GeoJSON
           key={niveauGeo}

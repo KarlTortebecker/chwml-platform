@@ -1,6 +1,7 @@
 {
   "menu": {
     "DASHBOARD": "Dashboard",
+    "ANALYTIQUE": "Analytics dashboards",
     "ASCP": "CHW List",
     "UTILISATEURS": "Users",
     "ROLES": "Roles & Permissions",

@@ -13,6 +13,7 @@ import demandesFr from './locales/fr/demandes.json';
 import gouvernanceFr from './locales/fr/gouvernance.json';
 import localitesFr from './locales/fr/localites.json';
 import auditFr from './locales/fr/audit.json';
+import analyticsFr from './locales/fr/analytics.json';
 
 import commonEn from './locales/en/common.json';
 import layoutEn from './locales/en/layout.json';
@@ -25,6 +26,7 @@ import demandesEn from './locales/en/demandes.json';
 import gouvernanceEn from './locales/en/gouvernance.json';
 import localitesEn from './locales/en/localites.json';
 import auditEn from './locales/en/audit.json';
+import analyticsEn from './locales/en/analytics.json';
 
 // Espace de noms par domaine fonctionnel plutôt qu'un seul fichier géant,
 // pour que chaque page ne charge/édite que ce qui la concerne.
@@ -42,6 +44,7 @@ export const resources = {
     gouvernance: gouvernanceFr,
     localites: localitesFr,
     audit: auditFr,
+    analytics: analyticsFr,
   },
   en: {
     common: commonEn,
@@ -55,6 +58,7 @@ export const resources = {
     gouvernance: gouvernanceEn,
     localites: localitesEn,
     audit: auditEn,
+    analytics: analyticsEn,
   },
 } as const;
 

@@ -1,0 +1,52 @@
+{
+  "title": "Analytics dashboards",
+  "subtitle": "Steering indicators — 1st version (S17), specifications received on 2026-09-14",
+  "mapNotice": "Indicators originally planned as a map are shown as bars + table by geographic level — no Cameroon administrative map data available in this version.",
+  "filters": {
+    "niveauGeo": "Geographic level",
+    "region": "Region",
+    "periode": "Period",
+    "periodeOptions": { "mois": "Current month", "trimestre": "Current quarter", "annee": "Current year" },
+    "niveauOptions": {
+      "region": "Region",
+      "departement": "Department",
+      "district": "Health district",
+      "arrondissement": "Subdivision",
+      "aireSante": "Health area"
+    },
+    "typeContrat": "Contract type",
+    "categorie": "Agent category",
+    "reset": "Reset"
+  },
+  "charts": {
+    "nouveaux": {
+      "title": "Newly registered CHWs",
+      "subtitle": "Indicator 1 — over the selected period, by {{niveau}}"
+    },
+    "total": {
+      "title": "Total registered CHWs",
+      "subtitle": "Indicator 2 — to date, by {{niveau}}"
+    },
+    "actifsParCategorie": {
+      "title": "Share of active agents by category",
+      "subtitle": "Indicator 3 — active / total by category"
+    },
+    "parCategorie": {
+      "title": "Community agents by category",
+      "subtitle": "Indicator 4 — active and inactive combined"
+    },
+    "contractualises": {
+      "title": "Agents under contract",
+      "subtitle": "Indicator 6 — by {{niveau}}"
+    },
+    "besoinRenforcement": {
+      "title": "Capacity-building needs by module",
+      "subtitle": "Indicator 11 — number of requesters out of total CHWs"
+    },
+    "tooltipCount": "agents",
+    "tooltipActifs": "active",
+    "tooltipTotal": "total",
+    "tooltipDemandeurs": "requesters"
+  },
+  "noData": "No data for these filters"
+}

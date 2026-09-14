@@ -1,0 +1,52 @@
+{
+  "title": "Tableaux de bord analytiques",
+  "subtitle": "Indicateurs de pilotage — 1ère version (S17), spécifications reçues le 14/09/2026",
+  "mapNotice": "Les indicateurs prévus en carte sont affichés en barres + tableau par niveau géographique — pas de fond de carte administratif du Cameroun disponible dans cette version.",
+  "filters": {
+    "niveauGeo": "Niveau géographique",
+    "region": "Région",
+    "periode": "Période",
+    "periodeOptions": { "mois": "Mois en cours", "trimestre": "Trimestre en cours", "annee": "Année en cours" },
+    "niveauOptions": {
+      "region": "Région",
+      "departement": "Département",
+      "district": "District de santé",
+      "arrondissement": "Arrondissement",
+      "aireSante": "Aire de santé"
+    },
+    "typeContrat": "Type de contrat",
+    "categorie": "Catégorie d'agent",
+    "reset": "Réinitialiser"
+  },
+  "charts": {
+    "nouveaux": {
+      "title": "Nouveaux ASCp enregistrés",
+      "subtitle": "Indicateur 1 — sur la période sélectionnée, par {{niveau}}"
+    },
+    "total": {
+      "title": "Total ASCp enregistrés",
+      "subtitle": "Indicateur 2 — à date, par {{niveau}}"
+    },
+    "actifsParCategorie": {
+      "title": "Proportion d'agents actifs par catégorie",
+      "subtitle": "Indicateur 3 — actifs / total par catégorie"
+    },
+    "parCategorie": {
+      "title": "Agents communautaires par catégorie",
+      "subtitle": "Indicateur 4 — actifs et inactifs confondus"
+    },
+    "contractualises": {
+      "title": "Agents contractualisés",
+      "subtitle": "Indicateur 6 — par {{niveau}}"
+    },
+    "besoinRenforcement": {
+      "title": "Besoin de renforcement de capacités par module",
+      "subtitle": "Indicateur 11 — nombre de demandeurs sur le total d'ASCp"
+    },
+    "tooltipCount": "agents",
+    "tooltipActifs": "actifs",
+    "tooltipTotal": "total",
+    "tooltipDemandeurs": "demandeurs"
+  },
+  "noData": "Aucune donnée pour ces filtres"
+}

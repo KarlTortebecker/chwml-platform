@@ -18,6 +18,7 @@ import { DemandesPage } from './pages/DemandesPage';
 import { LocalitesAdminPage } from './pages/LocalitesAdminPage';
 import { GouvernanceAdminPage } from './pages/GouvernanceAdminPage';
 import { DoublonsPage } from './pages/DoublonsPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
 
 const theme = {
   token: {
@@ -64,6 +65,7 @@ export default function App() {
             <Route path="admin/gouvernance" element={<GouvernanceAdminPage />} />
             <Route path="demandes" element={<DemandesPage />} />
             <Route path="doublons" element={<DoublonsPage />} />
+            <Route path="analytique" element={<AnalyticsPage />} />
             <Route path="audit" element={<AuditPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

@@ -308,6 +308,18 @@ export const MENU_CATALOGUE: {
     parentCode: null,
     permissionCode: PERMISSIONS.ASCP_STATS_READ,
   },
+  {
+    // S17 — mêmes permissions que /ascp/stats : les indicateurs (dont les
+    // 3 prévus en carte, rendus en barres faute de fond de carte Cameroun)
+    // sont eux aussi de l'agrégat non nominatif.
+    code: 'ANALYTIQUE',
+    libelle: 'Tableaux de bord analytiques',
+    icone: 'bar-chart',
+    route: '/analytique',
+    ordre: 2,
+    parentCode: null,
+    permissionCode: PERMISSIONS.ASCP_STATS_READ,
+  },
   // Les routes ci-dessous sont celles du routeur React (frontend/src/App.tsx),
   // qui consomme ce catalogue depuis GET /acces/menu : toute divergence rend
   // l'entrée de menu muette (redirection vers /dashboard par la route `*`).

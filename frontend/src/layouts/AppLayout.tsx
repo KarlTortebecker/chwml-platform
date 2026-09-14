@@ -19,6 +19,7 @@ import {
   AppstoreOutlined,
   AuditOutlined,
   UsergroupDeleteOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '../store/auth.store';
 import { api } from '../lib/api';
@@ -58,6 +59,7 @@ const ICONES: Record<string, React.ReactNode> = {
   environment: <EnvironmentOutlined />,
   audit: <AuditOutlined />,
   'usergroup-delete': <UsergroupDeleteOutlined />,
+  'bar-chart': <BarChartOutlined />,
 };
 
 const iconeDe = (code: string | null) =>

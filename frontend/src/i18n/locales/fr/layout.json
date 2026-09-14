@@ -1,6 +1,7 @@
 {
   "menu": {
     "DASHBOARD": "Tableau de bord",
+    "ANALYTIQUE": "Tableaux de bord analytiques",
     "ASCP": "Liste ASCp",
     "UTILISATEURS": "Utilisateurs",
     "ROLES": "Rôles & Permissions",

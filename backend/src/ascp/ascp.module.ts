@@ -15,11 +15,14 @@ import { BesoinRenforcement } from './entities/besoin-renforcement.entity';
 import { DoublonCandidat } from './entities/doublon-candidat.entity';
 import { AscpAuditLog } from './entities/ascp-audit-log.entity';
 import { Role } from '../acces/entities/role.entity';
+import { ModuleFormation } from '../referentiels/entities/module-formation.entity';
 import { GouvernanceModule } from '../gouvernance/gouvernance.module';
 import { AscpService } from './ascp.service';
 import { AscpController } from './ascp.controller';
 import { DoublonsService } from './doublons.service';
 import { DoublonsController } from './doublons.controller';
+import { AnalyticsService } from './analytics.service';
+import { AnalyticsController } from './analytics.controller';
 
 /**
  * Agrégat ASCp (§9 sections I à V du cahier des charges) — remplace l'ancien
@@ -51,11 +54,15 @@ import { DoublonsController } from './doublons.controller';
       DoublonCandidat,
       AscpAuditLog,
       Role,
+      ModuleFormation,
     ]),
     GouvernanceModule,
   ],
-  providers: [AscpService, DoublonsService],
-  controllers: [DoublonsController, AscpController],
+  providers: [AscpService, DoublonsService, AnalyticsService],
+  // AnalyticsController AVANT AscpController : sa route /ascp/analytics doit
+  // être résolue avant que /ascp/:id de AscpController ne capture "analytics"
+  // comme identifiant (Nest résout les contrôleurs dans l'ordre déclaré ici).
+  controllers: [DoublonsController, AnalyticsController, AscpController],
   exports: [TypeOrmModule],
 })
 export class AscpModule {}

@@ -1,7 +1,7 @@
 {
   "title": "Analytics dashboards",
   "subtitle": "Steering indicators — 1st version (S17), specifications received on 2026-09-14",
-  "mapNotice": "Indicators originally planned as a map are shown as bars + table by geographic level — no Cameroon administrative map data available in this version.",
+  "mapNotice": "Map available at the region and department levels. Health district, subdivision and health area still show as bars — no map data available at those levels.",
   "filters": {
     "niveauGeo": "Geographic level",
     "region": "Region",

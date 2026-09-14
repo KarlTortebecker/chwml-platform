@@ -6,6 +6,7 @@ import {
 } from 'recharts';
 import { useTranslation } from 'react-i18next';
 import { useAnalyticsStore } from '../store/analytics.store';
+import { CarteChoroplete, carteDisponiblePour } from '../components/CarteChoroplete';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -77,6 +78,91 @@ function BlocGraphique({
         <div style={{ padding: '32px 0', textAlign: 'center', color: '#9ca3af' }}>{t('noData')}</div>
       )}
     </Card>
+  );
+}
+
+/**
+ * Bloc géo (indicateurs 1, 2, 6) : carte choroplèthe quand le fond de carte
+ * existe pour `niveauGeo` (région, département — voir CarteChoroplete),
+ * sinon repli en barres (district/arrondissement/aire de santé, sans
+ * polygones disponibles dans ce dépôt).
+ */
+function BlocGeo({
+  titre, sousTitre, donnees, niveauGeo, isLoading, onSelectionnerRegion,
+}: {
+  titre: string;
+  sousTitre: string;
+  donnees: { label: string; count: number }[] | undefined;
+  niveauGeo: string;
+  isLoading: boolean;
+  onSelectionnerRegion?: (label: string) => void;
+}) {
+  const { t } = useTranslation('analytics');
+  return (
+    <Card
+      title={<span style={{ fontWeight: 600 }}>{titre}</span>}
+      extra={<Text type="secondary" style={{ fontSize: 12 }}>{sousTitre}</Text>}
+      style={{ borderRadius: 12, border: '1px solid #f3f4f6', height: '100%' }}
+    >
+      {carteDisponiblePour(niveauGeo) ? (
+        <CarteChoroplete
+          donnees={donnees}
+          niveauGeo={niveauGeo}
+          isLoading={isLoading}
+          onSelectionner={niveauGeo === 'region' ? onSelectionnerRegion : undefined}
+        />
+      ) : (
+        <BlocGraphiqueContenu donnees={donnees} cleAxeX="label" barres={[{ dataKey: 'count', nom: t('charts.tooltipCount') }]} isLoading={isLoading} />
+      )}
+    </Card>
+  );
+}
+
+/** Contenu seul de BlocGraphique (sans la Card), réutilisé par BlocGeo pour le repli sans fond de carte. */
+function BlocGraphiqueContenu({
+  donnees, cleAxeX, barres, hauteur = 240, vertical = false, isLoading,
+}: {
+  donnees: unknown[] | undefined;
+  cleAxeX: string;
+  barres: { dataKey: string; nom: string; couleur?: string }[];
+  hauteur?: number;
+  vertical?: boolean;
+  isLoading: boolean;
+}) {
+  const { t } = useTranslation('analytics');
+  if (isLoading) return <Skeleton active />;
+  if (!donnees || donnees.length === 0) {
+    return <div style={{ padding: '32px 0', textAlign: 'center', color: '#9ca3af' }}>{t('noData')}</div>;
+  }
+  return (
+    <ResponsiveContainer width="100%" height={hauteur}>
+      <BarChart
+        data={donnees}
+        layout={vertical ? 'vertical' : 'horizontal'}
+        margin={{ top: 0, right: 12, left: vertical ? 80 : -20, bottom: 0 }}
+      >
+        {vertical ? (
+          <>
+            <XAxis type="number" tick={{ fontSize: 11 }} />
+            <YAxis type="category" dataKey={cleAxeX} tick={{ fontSize: 11 }} width={160} />
+          </>
+        ) : (
+          <>
+            <XAxis dataKey={cleAxeX} tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} />
+          </>
+        )}
+        <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 12 }} />
+        {barres.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}
+        {barres.map((b, i) => (
+          <Bar key={b.dataKey} dataKey={b.dataKey} name={b.nom} radius={[4, 4, 0, 0]} fill={b.couleur ?? COULEURS[i]}>
+            {barres.length === 1 && (donnees as Record<string, unknown>[]).map((_, idx) => (
+              <Cell key={idx} fill={COULEURS[idx % COULEURS.length]} />
+            ))}
+          </Bar>
+        ))}
+      </BarChart>
+    </ResponsiveContainer>
   );
 }
 
@@ -183,23 +269,23 @@ export function AnalyticsPage() {
 
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         <Col xs={24} lg={12}>
-          <BlocGraphique
+          <BlocGeo
             titre={t('charts.nouveaux.title')}
             sousTitre={t('charts.nouveaux.subtitle', { niveau: libelleNiveau.toLowerCase() })}
             donnees={indicateurs?.nouveaux}
-            cleAxeX="label"
-            barres={[{ dataKey: 'count', nom: t('charts.tooltipCount') }]}
+            niveauGeo={niveauGeo}
             isLoading={isLoading}
+            onSelectionnerRegion={setRegion}
           />
         </Col>
         <Col xs={24} lg={12}>
-          <BlocGraphique
+          <BlocGeo
             titre={t('charts.total.title')}
             sousTitre={t('charts.total.subtitle', { niveau: libelleNiveau.toLowerCase() })}
             donnees={indicateurs?.totalParGeo}
-            cleAxeX="label"
-            barres={[{ dataKey: 'count', nom: t('charts.tooltipCount') }]}
+            niveauGeo={niveauGeo}
             isLoading={isLoading}
+            onSelectionnerRegion={setRegion}
           />
         </Col>
       </Row>
@@ -232,13 +318,13 @@ export function AnalyticsPage() {
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
-          <BlocGraphique
+          <BlocGeo
             titre={t('charts.contractualises.title')}
             sousTitre={t('charts.contractualises.subtitle', { niveau: libelleNiveau.toLowerCase() })}
             donnees={indicateurs?.contractualisesParGeo}
-            cleAxeX="label"
-            barres={[{ dataKey: 'count', nom: t('charts.tooltipCount') }]}
+            niveauGeo={niveauGeo}
             isLoading={isLoading}
+            onSelectionnerRegion={setRegion}
           />
         </Col>
         <Col xs={24} lg={12}>

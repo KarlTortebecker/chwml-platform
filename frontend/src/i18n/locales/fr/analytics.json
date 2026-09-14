@@ -1,7 +1,7 @@
 {
   "title": "Tableaux de bord analytiques",
   "subtitle": "Indicateurs de pilotage — 1ère version (S17), spécifications reçues le 14/09/2026",
-  "mapNotice": "Les indicateurs prévus en carte sont affichés en barres + tableau par niveau géographique — pas de fond de carte administratif du Cameroun disponible dans cette version.",
+  "mapNotice": "Carte disponible aux niveaux région et département. District, arrondissement et aire de santé restent affichés en barres, faute de fond de carte à ces niveaux.",
   "filters": {
     "niveauGeo": "Niveau géographique",
     "region": "Région",

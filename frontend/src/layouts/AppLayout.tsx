@@ -118,12 +118,18 @@ export function AppLayout() {
     icon: iconeDe(noeud.icone),
     label:
       noeud.route === '/demandes' && demandesEnAttente > 0 ? (
-        <span>
-          {libelleTraduit(noeud)}{' '}
+        // Le libellé français ("Demandes de modification") est plus long que
+        // l'anglais ("Change requests") : sans ce flex, le badge se fait
+        // couper par la troncature CSS du menu (overflow/ellipsis) en même
+        // temps que le texte, au lieu de rester visible après le "…".
+        <span style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
+            {libelleTraduit(noeud)}
+          </span>
           <Badge
             count={demandesEnAttente}
             size="small"
-            style={{ backgroundColor: '#f59e0b', marginLeft: 4 }}
+            style={{ backgroundColor: '#f59e0b', marginLeft: 6, flexShrink: 0 }}
           />
         </span>
       ) : (

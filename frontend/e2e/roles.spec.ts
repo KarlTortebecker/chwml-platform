@@ -55,9 +55,9 @@ test.describe('ADMIN_NATIONAL', () => {
     await expect(page.getByRole('heading', { name: 'Vue d\'ensemble' })).toBeVisible();
   });
 
-  test('accès liste ASCp', async ({ page }) => {
+  test('accès registre ASCp', async ({ page }) => {
     await page.goto('/agents');
-    await expect(page.getByRole('heading', { name: 'Liste ASCp' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Registre ASCp' })).toBeVisible();
   });
 
   test('bouton Nouvel ASCp visible', async ({ page }) => {
@@ -89,9 +89,9 @@ test.describe('POINT_FOCAL_REGIONAL', () => {
     await expect(page.getByRole('heading', { name: 'Vue d\'ensemble' })).toBeVisible();
   });
 
-  test('accès liste ASCp en lecture', async ({ page }) => {
+  test('accès registre ASCp en lecture', async ({ page }) => {
     await page.goto('/agents');
-    await expect(page.getByRole('heading', { name: 'Liste ASCp' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Registre ASCp' })).toBeVisible();
   });
 
   test('bouton Nouvel ASCp ABSENT', async ({ page }) => {
@@ -119,9 +119,9 @@ test.describe('EQUIPE_CADRE_DISTRICT', () => {
     await loginAs(page, 'ecd@chwml.cm', 'ECD@CHWML2026!');
   });
 
-  test('accès liste ASCp', async ({ page }) => {
+  test('accès registre ASCp', async ({ page }) => {
     await page.goto('/agents');
-    await expect(page.getByRole('heading', { name: 'Liste ASCp' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Registre ASCp' })).toBeVisible();
   });
 
   test('bouton Nouvel ASCp visible', async ({ page }) => {

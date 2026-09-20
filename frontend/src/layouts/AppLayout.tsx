@@ -76,7 +76,7 @@ const iconeDe = (code: string | null) =>
  */
 const MENU_REPLI: MenuNode[] = [
   { code: 'DASHBOARD', libelle: 'Tableau de bord', icone: 'dashboard', route: '/dashboard', enfants: [] },
-  { code: 'REGISTRE', libelle: 'Liste ASCp', icone: 'team', route: '/agents', enfants: [] },
+  { code: 'REGISTRE', libelle: 'Registre ASCp', icone: 'team', route: '/agents', enfants: [] },
 ];
 
 export function AppLayout() {

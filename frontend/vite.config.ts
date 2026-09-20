@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
         injectRegister: null, // enregistrement explicite dans main.tsx
         includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
         manifest: {
-          name: 'CHWML — Liste des ASCp',
+          name: 'CHWML — Registre des ASCp',
           short_name: 'CHWML',
           description: 'Plateforme nationale Community Health Worker Master List',
           lang: 'fr',

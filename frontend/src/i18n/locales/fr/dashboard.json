@@ -1,6 +1,6 @@
 {
   "title": "Vue d'ensemble",
-  "subtitle": "Situation de la liste des ASCp à date — cliquez sur un indicateur pour ouvrir la liste correspondante",
+  "subtitle": "Situation du registre à date — cliquez sur un indicateur pour ouvrir la liste correspondante",
   "kpi": {
     "total": "Total ASCp",
     "active": "ASCp Actifs",

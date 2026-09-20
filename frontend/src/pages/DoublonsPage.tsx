@@ -168,7 +168,7 @@ export function DoublonsPage() {
       });
       message.success(
         action === 'fusionner'
-          ? 'Fiches fusionnées — la fiche absorbée quitte la liste courante'
+          ? 'Fiches fusionnées — la fiche absorbée quitte le registre courant'
           : 'Paire écartée : deux personnes différentes',
       );
       setSelection(null);
@@ -293,7 +293,7 @@ export function DoublonsPage() {
           locale={{
             emptyText:
               statut === 'DETECTE'
-                ? 'Aucun doublon en attente. Lancez un balayage pour analyser la liste.'
+                ? 'Aucun doublon en attente. Lancez un balayage pour analyser le registre.'
                 : 'Aucune paire pour ce statut',
           }}
           pagination={{
@@ -392,7 +392,7 @@ export function DoublonsPage() {
                       Modal.confirm({
                         title: 'Fusionner ces deux fiches ?',
                         content:
-                          "La fiche non retenue quittera la liste courante. Elle reste consultable et l'opération est tracée dans le journal d'audit, mais l'action n'est pas annulable depuis l'interface.",
+                          "La fiche non retenue quittera le registre courant. Elle reste consultable et l'opération est tracée dans le journal d'audit, mais l'action n'est pas annulable depuis l'interface.",
                         okText: 'Fusionner',
                         cancelText: 'Annuler',
                         okButtonProps: { danger: true },
@@ -425,7 +425,7 @@ export function DoublonsPage() {
 
       {/* ── Balayage ── */}
       <Modal
-        title="Balayer la liste"
+        title="Balayer le registre"
         open={balayageOuvert}
         onCancel={() => setBalayageOuvert(false)}
         onOk={lancerBalayage}

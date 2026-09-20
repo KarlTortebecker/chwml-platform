@@ -20,7 +20,7 @@
 - Seed des rôles, permissions et matrice d'affectation
 - Endpoint `GET /acces/menu` : menu dynamique selon permissions effectives
 
-### S3 — Liste ASCp (CRUD de base) ✅
+### S3 — Registre ASCp (CRUD de base) ✅
 - Entité `ASCp` avec 20+ champs (identification, localisation, statut, catégorie)
 - CRUD : `POST`, `GET /ascp`, `GET /ascp/:id`, `PATCH /ascp/:id`
 - Workflow de validation : `PATCH /ascp/:id/valider`, `PATCH /ascp/:id/rejeter`

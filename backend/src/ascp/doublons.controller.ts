@@ -46,7 +46,7 @@ export class DoublonsController {
   @Post('detecter')
   @RequirePermissions(PERMISSIONS.DOUBLON_READ)
   @ApiOperation({
-    summary: 'Balayer la liste des ASCp et alimenter la file des candidats',
+    summary: 'Balayer le registre et alimenter la file des candidats',
   })
   detecter(@Body() dto: DetecterDoublonsDto) {
     return this.service.detecter(dto);

@@ -325,7 +325,7 @@ export const MENU_CATALOGUE: {
   // l'entrée de menu muette (redirection vers /dashboard par la route `*`).
   {
     code: 'ASCP',
-    libelle: 'Liste ASCp',
+    libelle: 'Registre ASCp',
     icone: 'team',
     route: '/agents',
     ordre: 2,

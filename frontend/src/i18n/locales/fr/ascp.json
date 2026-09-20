@@ -400,7 +400,7 @@
       "exportUnavailable": "L'export nécessite une connexion.",
       "pendingTag": "À synchroniser"
     },
-    "title": "Liste ASCp",
+    "title": "Registre ASCp",
     "subtitle": "{{count}} agents enregistrés",
     "newButton": "Nouvel ASCp",
     "search": { "placeholder": "Rechercher nom, code ASCp…" },
@@ -454,7 +454,7 @@
     "recordTag": { "validated": "✓ Validée", "draft": "Brouillon" },
     "actionsTooltip": { "view": "Voir la fiche", "edit": "Modifier" },
     "export": {
-      "title": "Liste ASCp",
+      "title": "Registre ASCp",
       "columns": {
         "code": "Code ASCp",
         "fullName": "Nom complet",

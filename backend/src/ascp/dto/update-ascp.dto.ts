@@ -1,4 +1,4 @@
-import { PartialType } from '@nestjs/swagger';
+import { OmitType, PartialType } from '@nestjs/swagger';
 import { IsOptional, IsString, IsDateString } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { i18nValidationMessage } from 'nestjs-i18n';
@@ -25,7 +25,20 @@ import { CreateAscpDto } from './create-ascp.dto';
  * (… validité temporelle des nouvelles informations, motif de la demande) ».
  * Sur une fiche non validée, ils sont simplement ignorés.
  */
-export class UpdateAscpDto extends PartialType(CreateAscpDto) {
+export class UpdateAscpDto extends PartialType(
+  OmitType(CreateAscpDto, ['clientRef'] as const),
+) {
+  @ApiPropertyOptional({
+    description:
+      'Version de la fiche sur laquelle repose la modification (`updatedAt` reçu à la lecture). Si la fiche a changé depuis, le serveur répond 409 CONFLIT_VERSION au lieu d’écraser (saisie hors ligne).',
+  })
+  @IsOptional()
+  @IsDateString(
+    {},
+    { message: i18nValidationMessage('validation.isDateString') },
+  )
+  baseUpdatedAt?: string;
+
   @ApiPropertyOptional({
     description:
       'Motif de la demande de modification (fiche validée uniquement, §10)',

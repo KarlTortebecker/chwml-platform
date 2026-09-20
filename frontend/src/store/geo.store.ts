@@ -1,5 +1,8 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
+import { db } from '../offline/db';
+import { estErreurReseau } from '../offline/connectivity';
+import { enregistrerLocalites, localitesLocales } from '../offline/referentiels';
 
 /** Niveaux de la pyramide administrative/sanitaire (§9 section II, champs 22-27). */
 export const NIVEAUX_LOCALITE = [
@@ -141,19 +144,26 @@ export const useGeoStore = create<GeoState>((set, get) => ({
       const { data } = await api.get<PageLocalites>('/geographie/localites', {
         params: { type, parentId: parentId ?? undefined, limit: 500 },
       });
+      // Chaque lecture réussie enrichit la copie locale : ce qu'on a parcouru
+      // une fois en ligne reste sélectionnable sans connexion.
+      await enregistrerLocalites(data.data as never);
       set((s) => ({
         cache: { ...s.cache, [cle]: data.data },
         chargements: { ...s.chargements, [cle]: false },
       }));
       return data.data;
-    } catch {
-      // Le référentiel peut être vide ou l'API indisponible : on n'affiche pas
+    } catch (err) {
+      // Hors ligne : la copie locale. Référentiel vide ou API en erreur : pas
       // d'erreur bloquante, le select reste simplement vide.
+      const locales = estErreurReseau(err)
+        ? ((await localitesLocales(type, parentId)) as unknown as Localite[])
+        : [];
       set((s) => ({
-        cache: { ...s.cache, [cle]: [] },
+        // Un échec réseau n'est pas mémorisé : la prochaine ouverture réessaie.
+        cache: estErreurReseau(err) ? s.cache : { ...s.cache, [cle]: [] },
         chargements: { ...s.chargements, [cle]: false },
       }));
-      return [];
+      return locales;
     }
   },
 
@@ -173,8 +183,14 @@ export const useGeoStore = create<GeoState>((set, get) => ({
         chaine.push(data);
       }
       return chaine;
-    } catch {
-      return [];
+    } catch (err) {
+      if (!estErreurReseau(err)) return [];
+      // Hors ligne : on remonte la hiérarchie depuis la copie locale.
+      const feuille = await db.localites.get(localiteId);
+      if (!feuille) return [];
+      const ids = String(feuille.cheminHierarchique ?? feuille.id).split('.');
+      const locales = await db.localites.bulkGet(ids);
+      return locales.filter((l): l is NonNullable<typeof l> => !!l) as unknown as Localite[];
     }
   },
 

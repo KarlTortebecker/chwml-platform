@@ -159,6 +159,16 @@ export class Ascp {
   @OneToMany(() => Affectation, (affectation) => affectation.ascp)
   affectations: Affectation[];
 
+  /**
+   * Identifiant de création généré par le client (saisie hors ligne, PWA). Il
+   * rend la création idempotente : si la réponse d'un POST est perdue et que
+   * l'application le rejoue à la reconnexion, le serveur renvoie la fiche déjà
+   * créée au lieu d'en produire une seconde.
+   */
+  @Index({ unique: true, where: '"clientRef" IS NOT NULL' })
+  @Column({ type: 'uuid', nullable: true })
+  clientRef: string | null;
+
   @Column({ type: 'uuid', nullable: true })
   creeParId: string | null;
 

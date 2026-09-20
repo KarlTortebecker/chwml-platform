@@ -6,5 +6,6 @@
   "geometriesNonSupportees": "Validated record: GPS coordinates are not scalar attributes and cannot go through the modification request workflow.",
   "attributInconnu": "Unknown attribute on an ASCp record: {chemin}",
   "attributMultiValue": "Validated record: attribute \"{chemin}\" is multi-valued and is not handled by the modification request workflow.",
-  "referenceInconnue": "Unknown {libelle}: {manquants}"
+  "referenceInconnue": "Unknown {libelle}: {manquants}",
+  "conflitVersion": "The record has changed since the version your edit is based on. Reload it or resolve the conflict."
 }

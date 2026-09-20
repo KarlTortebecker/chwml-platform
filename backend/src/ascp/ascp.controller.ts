@@ -28,8 +28,9 @@ import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 import { AscpService } from './ascp.service';
 import { CreateAscpDto } from './dto/create-ascp.dto';
 import { UpdateAscpDto } from './dto/update-ascp.dto';
-import { QueryAscpDto } from './dto/query-ascp.dto';
+import { FiltresGeoDto, QueryAscpDto } from './dto/query-ascp.dto';
 import { QueryHistoriqueDto } from './dto/query-historique.dto';
+import { QuerySyncDto } from './dto/query-sync.dto';
 import { ChangerStatutDto } from './dto/changer-statut.dto';
 import { ascpPhotoMulterOptions } from './ascp-photo.multer';
 
@@ -69,6 +70,29 @@ export class AscpController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.ascpService.findAll(query, user);
+  }
+
+  @Get('sync')
+  @RequirePermissions(PERMISSIONS.ASCP_READ)
+  @ApiOperation({
+    summary:
+      'Téléchargement incrémental des fiches (copie locale hors ligne), avec leurs collections',
+  })
+  synchro(
+    @Query() query: QuerySyncDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.ascpService.synchro(query, user);
+  }
+
+  @Get('facettes')
+  @RequirePermissions(PERMISSIONS.ASCP_READ)
+  @ApiOperation({
+    summary:
+      'Valeurs géographiques présentes dans les fiches, en cascade (filtre avancé)',
+  })
+  facettes(@Query() query: FiltresGeoDto) {
+    return this.ascpService.facettes(query);
   }
 
   @Get('stats')

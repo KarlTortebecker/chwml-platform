@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import frFR from 'antd/locale/fr_FR';
@@ -19,6 +20,10 @@ import { LocalitesAdminPage } from './pages/LocalitesAdminPage';
 import { GouvernanceAdminPage } from './pages/GouvernanceAdminPage';
 import { DoublonsPage } from './pages/DoublonsPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { SynchronisationPage } from './pages/SynchronisationPage';
+import { useAuthStore } from './store/auth.store';
+import { demarrerSurveillanceConnexion } from './offline/connectivity';
+import { demarrerSynchroAuto } from './offline/sync';
 
 const theme = {
   token: {
@@ -35,12 +40,27 @@ const theme = {
   },
 };
 
+/**
+ * Surveillance de la connexion et synchronisation automatique. Démarre à
+ * l'ouverture de session (le jeton fait foi) et s'arrête à la déconnexion.
+ */
+function Amorcage() {
+  const token = useAuthStore((s) => s.token);
+  useEffect(() => demarrerSurveillanceConnexion(), []);
+  useEffect(() => {
+    if (!token) return;
+    return demarrerSynchroAuto();
+  }, [token]);
+  return null;
+}
+
 export default function App() {
   const { i18n } = useTranslation();
   const antdLocale = i18n.language?.startsWith('en') ? enUS : frFR;
 
   return (
     <ConfigProvider theme={theme} locale={antdLocale}>
+      <Amorcage />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -66,6 +86,7 @@ export default function App() {
             <Route path="demandes" element={<DemandesPage />} />
             <Route path="doublons" element={<DoublonsPage />} />
             <Route path="analytique" element={<AnalyticsPage />} />
+            <Route path="synchronisation" element={<SynchronisationPage />} />
             <Route path="audit" element={<AuditPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

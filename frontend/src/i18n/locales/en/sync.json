@@ -1,0 +1,153 @@
+{
+  "status": {
+    "online": "Online",
+    "offline": "Offline",
+    "syncing": "Syncing…",
+    "pending_one": "{{count}} pending",
+    "pending_other": "{{count}} pending"
+  },
+  "sessionExpired": {
+    "message": "Your session has expired",
+    "description": "Your entries are kept on this device. Sign in again to send them.",
+    "action": "Sign in again"
+  },
+  "update": {
+    "message": "A new version of the app is available",
+    "action": "Update",
+    "offlineReady": "The app is ready to work offline"
+  },
+  "nav": {
+    "dashboard": "Home",
+    "list": "List",
+    "new": "New",
+    "sync": "Sync"
+  },
+  "page": {
+    "title": "Synchronisation and offline mode",
+    "subtitle": "What is stored on this device, what is waiting to be sent, and the area taken offline.",
+    "state": {
+      "title": "Status",
+      "connection": "Connection",
+      "lastSync": "Last synchronisation",
+      "never": "Never",
+      "localCopy": "Records on device",
+      "queue": "Waiting to be sent",
+      "syncNow": "Synchronise now",
+      "offlineHint": "Offline: synchronisation will resume automatically when the connection returns."
+    },
+    "progress": {
+      "envoi": "Sending entries… {{fait}}/{{total}}",
+      "zone": "Downloading the area… {{fait}} records",
+      "referentiels": "Reference data… {{fait}}/{{total}}"
+    },
+    "zone": {
+      "title": "Offline work area",
+      "description": "Choose the records to carry on this device. Without an area, only records opened online remain readable offline.",
+      "save": "Save the area and download",
+      "empty": "Pick at least one region",
+      "saved": "Area saved",
+      "requiresOnline": "Choosing the area needs a connection.",
+      "referentials": "Reference data (geography, modules, facilities)",
+      "referentialsDone": "Downloaded on {{date}}",
+      "referentialsNone": "Not downloaded yet: offline entry will need them",
+      "refreshReferentials": "Download reference data",
+      "current": "Current area",
+      "none": "None"
+    },
+    "queue": {
+      "title": "Queue",
+      "empty": "Nothing pending: everything is synchronised.",
+      "create": "Creation",
+      "update": "Edit",
+      "status": {
+        "pending": "To send",
+        "error": "Rejected",
+        "conflict": "Conflict"
+      },
+      "since": "Entered on {{date}}",
+      "retry": "Retry",
+      "resolve": "Resolve",
+      "abandon": "Discard",
+      "abandonTitle": "Discard this entry?",
+      "abandonHelp": "It will be deleted from this device and never sent.",
+      "unnamed": "Unnamed record",
+      "open": "Open the record"
+    }
+  },
+  "result": {
+    "sent_one": "{{count}} entry sent",
+    "sent_other": "{{count}} entries sent",
+    "requests": "{{count}} change request(s) created: validated records go through review",
+    "conflicts": "{{count}} conflict(s) to resolve",
+    "errors": "{{count}} entry(ies) rejected by the server",
+    "downloaded": "{{count}} record(s) updated on the device",
+    "offline": "Server unreachable: automatic retry when the connection returns",
+    "expired": "Session expired: sign in again to send your entries",
+    "nothing": "Everything is up to date",
+    "failed": "Synchronisation failed:"
+  },
+  "conflict": {
+    "title": "Conflict: the record changed on the server",
+    "intro": "Another user changed the same information as you. Choose the value to keep for each one. What only you changed is sent without discussion.",
+    "field": "Field",
+    "base": "Original value",
+    "mine": "My version",
+    "server": "Server version",
+    "allMine": "Keep all of mine",
+    "allServer": "Keep all from the server",
+    "apply": "Apply my choices",
+    "collection": "{{count}} item(s)",
+    "empty": "—",
+    "pickAll": "Pick a value for each field"
+  },
+  "fields": {
+    "nomComplet": "Full name",
+    "prenom": "First name",
+    "numeroCNI": "ID card no.",
+    "numeroMinfi": "MINFI no.",
+    "telephone": "Phone",
+    "telephoneSecondaire": "Secondary phone",
+    "email": "Email",
+    "dateNaissance": "Date of birth",
+    "sexe": "Sex",
+    "statutMatrimonial": "Marital status",
+    "nombreEnfants": "Number of children",
+    "conditionPhysique": "Physical condition",
+    "villeNaissance": "City of birth",
+    "regionNaissance": "Region of birth",
+    "nomMere": "Mother's name",
+    "statutFonctionnel": "Status",
+    "besoinRenforcement": "Capacity-building need",
+    "structureRattachementActuelleId": "Facility of attachment",
+    "adresse": {
+      "region": "Region",
+      "departement": "Department",
+      "district": "Health district",
+      "arrondissement": "Subdivision",
+      "aireSante": "Health area",
+      "quartierDomicile": "Home neighbourhood",
+      "quartierId": "Neighbourhood"
+    },
+    "backgroundProfessionnel": {
+      "niveauScolaire": "Education level",
+      "professionPrincipale": "Main occupation",
+      "lieuTravailPrincipal": "Workplace",
+      "langueLocalePrincipale": "Main local language"
+    },
+    "categories": "Categories",
+    "parcoursFormation": "Training path",
+    "activites": "Activities",
+    "supervision": "Supervision",
+    "contrat": "Contract",
+    "difficultes": "Difficulties",
+    "dotations": "Equipment",
+    "besoinsRenforcementModuleIds": "Requested modules",
+    "zonesInterventionLocaliteIds": "Intervention areas"
+  },
+  "logoutPending": {
+    "title": "{{count}} unsynchronised entry(ies)",
+    "content": "They will stay on this device and be sent at your next sign-in. Other downloaded data will be erased.",
+    "ok": "Sign out",
+    "cancel": "Stay signed in"
+  }
+}

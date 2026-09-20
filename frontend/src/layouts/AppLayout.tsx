@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Layout, Menu, Avatar, Badge, Dropdown, Typography, Tag, Drawer, Grid } from 'antd';
+import { Layout, Menu, Avatar, Badge, Dropdown, Typography, Tag, Drawer, Grid, Modal } from 'antd';
 import type { MenuProps } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
@@ -20,9 +20,13 @@ import {
   AuditOutlined,
   UsergroupDeleteOutlined,
   BarChartOutlined,
+  PlusCircleOutlined,
+  CloudSyncOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '../store/auth.store';
 import { api } from '../lib/api';
+import { BarreConnexion, BandeauxGlobaux } from '../components/BarreConnexion';
+import { useOperations } from '../offline/outbox';
 
 const { Sider, Header, Content } = Layout;
 const { Text } = Typography;
@@ -80,10 +84,13 @@ export function AppLayout() {
   const location = useLocation();
   const { t } = useTranslation('layout');
   const { user, logout, hasPermission } = useAuthStore();
-  const [collapsed, setCollapsed] = useState(false);
+  // Tablette : le menu déplié (240 px) mange le tiers d'un écran de 768 px, on le replie d'emblée.
+  const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1200);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const screens = useBreakpoint();
   const isMobile = !screens.md;
+  const { t: tSync } = useTranslation('sync');
+  const enAttente = useOperations(user?.id).length;
 
   // Menu construit côté serveur à partir des permissions effectives
   // (GET /acces/menu, sprint S2) : le frontend n'a plus à dupliquer la matrice
@@ -155,7 +162,17 @@ export function AppLayout() {
         icon: <LogoutOutlined />,
         label: t('logout'),
         danger: true,
-        onClick: () => { logout(); navigate('/login'); },
+        onClick: () => {
+          const sortir = () => { logout(); navigate('/login'); };
+          if (!enAttente) return sortir();
+          Modal.confirm({
+            title: tSync('logoutPending.title', { count: enAttente }),
+            content: tSync('logoutPending.content'),
+            okText: tSync('logoutPending.ok'),
+            cancelText: tSync('logoutPending.cancel'),
+            onOk: sortir,
+          });
+        },
       },
     ],
   };
@@ -276,6 +293,7 @@ export function AppLayout() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <BarreConnexion compact={isMobile} />
             <LanguageSwitcher />
             <Dropdown menu={userMenu} placement="bottomRight">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
@@ -299,13 +317,57 @@ export function AppLayout() {
           </div>
         </Header>
 
+        <BandeauxGlobaux />
+
         <Content style={{
           padding: isMobile ? '12px' : '24px',
+          // Place pour la barre de navigation fixe du bas, encoche comprise.
+          paddingBottom: isMobile ? 'calc(76px + env(safe-area-inset-bottom))' : 24,
           background: '#f9fafb',
           minHeight: 'calc(100vh - 64px)',
         }}>
           <Outlet />
         </Content>
+
+        {isMobile && (
+          <nav
+            aria-label="Navigation principale"
+            style={{
+              position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 100,
+              display: 'flex', background: '#fff', borderTop: '1px solid #e5e7eb',
+              paddingBottom: 'env(safe-area-inset-bottom)',
+            }}
+          >
+            {[
+              { cle: '/dashboard', icone: <DashboardOutlined />, libelle: tSync('nav.dashboard') },
+              { cle: '/agents', icone: <TeamOutlined />, libelle: tSync('nav.list') },
+              ...(hasPermission('ASCP_CREATE')
+                ? [{ cle: '/agents/new', icone: <PlusCircleOutlined />, libelle: tSync('nav.new') }]
+                : []),
+              { cle: '/synchronisation', icone: <CloudSyncOutlined />, libelle: tSync('nav.sync'), pastille: enAttente },
+            ].map((item) => {
+              const actif = item.cle === '/agents'
+                ? location.pathname === '/agents' || /^\/agents\/(?!new)/.test(location.pathname)
+                : location.pathname === item.cle;
+              return (
+                <button
+                  key={item.cle}
+                  onClick={() => navigate(item.cle)}
+                  style={{
+                    flex: 1, minHeight: 56, border: 'none', background: 'transparent', cursor: 'pointer',
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                    gap: 2, fontSize: 11, color: actif ? '#0d4f3c' : '#6b7280', fontWeight: actif ? 700 : 500,
+                  }}
+                >
+                  <Badge count={item.pastille ?? 0} size="small" color="#d97706" offset={[6, 0]}>
+                    <span style={{ fontSize: 22, color: 'inherit', lineHeight: 1 }}>{item.icone}</span>
+                  </Badge>
+                  {item.libelle}
+                </button>
+              );
+            })}
+          </nav>
+        )}
       </Layout>
     </Layout>
   );

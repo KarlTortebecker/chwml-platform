@@ -75,6 +75,9 @@
       "motifPlaceholder": "Expliquez la raison du changement — l'examinateur s'appuie dessus"
     },
     "messages": {
+      "queued": "Pas de connexion : modification enregistrée sur l'appareil, elle sera envoyée dès le retour du réseau",
+      "queuedCreation": "Pas de connexion : fiche enregistrée sur l'appareil, elle sera envoyée dès le retour du réseau",
+      "photoQueued": "Photo gardée sur l'appareil, elle sera envoyée avec la fiche",
       "regionRequired": "La région de résidence est requise (§9 champ 22)",
       "photoUploaded": "Photo téléversée",
       "photoUploadFailed": "Échec de l'envoi de la photo",
@@ -257,6 +260,16 @@
   },
 
   "detail": {
+    "offline": {
+      "pending": "Modifications en attente de synchronisation : elles seront envoyées au serveur dès le retour de la connexion.",
+      "copy": "Copie enregistrée sur l'appareil le {{date}}."
+    },
+    "offlineUnavailable": {
+      "title": "Fiche indisponible hors ligne",
+      "subtitle": "Cette fiche n'a pas été téléchargée sur cet appareil. Reconnectez-vous ou ajoutez sa zone dans « Synchronisation ».",
+      "back": "Retour à la liste"
+    },
+    "offlineHistory": "L'historique nécessite une connexion.",
     "back": "Retour",
     "actions": { "validate": "Valider", "reject": "Rejeter", "edit": "Modifier" },
     "confirmValidate": {
@@ -382,18 +395,57 @@
   },
 
   "list": {
+    "offline": {
+      "copy": "Affichage depuis la copie de l'appareil : la liste peut ne pas refléter les dernières modifications.",
+      "exportUnavailable": "L'export nécessite une connexion.",
+      "pendingTag": "À synchroniser"
+    },
     "title": "Liste ASCp",
     "subtitle": "{{count}} agents enregistrés",
     "newButton": "Nouvel ASCp",
     "search": { "placeholder": "Rechercher nom, code ASCp…" },
     "filters": {
       "region": "Région", "sexe": "Sexe", "statut": "Statut",
-      "ageMin": "Âge min", "ageMax": "Âge max"
+      "ageMin": "Âge min", "ageMax": "Âge max",
+      "tranche": "Tranche d'âge", "age": "Âge (années)",
+      "showResults": "Voir les {{count}} résultats",
+      "more": "Plus de filtres", "reset": "Tout réinitialiser",
+      "departement": "Département", "district": "District de santé",
+      "arrondissement": "Arrondissement", "aireSante": "Aire de santé",
+      "niveauScolaire": "Niveau d'éducation", "statutMatrimonial": "Statut matrimonial",
+      "conditionPhysique": "Condition physique", "categorie": "Catégorie",
+      "contractualise": "Contractualisé", "typeContrat": "Type de contrat",
+      "besoinRenforcement": "Besoin de renforcement", "valide": "Fiche",
+      "periode": "Date d'enregistrement", "periodeStart": "Du", "periodeEnd": "Au",
+      "yes": "Oui", "no": "Non", "validee": "Validée", "brouillon": "Brouillon",
+      "tranches": {
+        "moins25": "Moins de 25 ans", "25-34": "25 – 34 ans", "35-44": "35 – 44 ans",
+        "45-54": "45 – 54 ans", "55plus": "55 ans et plus"
+      },
+      "groups": {
+        "principaux": "Critères principaux", "geo": "Localisation", "profil": "Profil",
+        "suivi": "Fiche et activité", "enregistrement": "Enregistrement"
+      }
+    },
+    "sort": {
+      "title": "Tri avancé", "button": "Tri", "summary": "Tri :",
+      "empty": "Aucun tri : les fiches les plus récentes d'abord.",
+      "by": "Trier par", "then": "puis par",
+      "asc": "Croissant", "desc": "Décroissant",
+      "add": "Ajouter un niveau", "reset": "Supprimer le tri", "remove": "Retirer ce niveau",
+      "criteria": {
+        "region": "Région", "departement": "Département", "district": "District de santé",
+        "arrondissement": "Arrondissement", "aireSante": "Aire de santé", "quartier": "Quartier / village",
+        "nomComplet": "Nom", "codeAscp": "Code ASCp", "age": "Âge", "sexe": "Sexe",
+        "statut": "Statut", "niveauScolaire": "Niveau d'éducation", "createdAt": "Date d'enregistrement"
+      }
     },
     "columns": {
       "code": "Code ASCp",
       "fullName": "Nom complet",
       "region": "Région",
+      "departement": "Département",
+      "age": "Âge",
       "sexe": "Sexe",
       "statut": "Statut",
       "fiche": "Fiche",
@@ -408,6 +460,14 @@
         "fullName": "Nom complet",
         "telephone": "Téléphone",
         "region": "Région",
+        "departement": "Département",
+        "district": "District de santé",
+        "arrondissement": "Arrondissement",
+        "aireSante": "Aire de santé",
+        "age": "Âge",
+        "niveauScolaire": "Niveau d'éducation",
+        "statutMatrimonial": "Statut matrimonial",
+        "createdAt": "Date d'enregistrement",
         "sexe": "Sexe",
         "statut": "Statut",
         "ficheValidee": "Fiche validée",
@@ -415,10 +475,7 @@
         "non": "Non"
       },
       "filters": {
-        "search": { "label": "Recherche", "placeholder": "Nom, code ASCp…" },
-        "region": { "label": "Région" },
-        "sexe": { "label": "Sexe", "male": "♂ Masculin", "female": "♀ Féminin" },
-        "statut": { "label": "Statut", "actif": "Actif", "inactif": "Inactif", "decede": "Décédé" }
+        "search": { "label": "Recherche", "placeholder": "Nom, code ASCp…" }
       }
     }
   }

@@ -75,6 +75,9 @@
       "motifPlaceholder": "Explain the reason for the change — the reviewer relies on this"
     },
     "messages": {
+      "queued": "No connection: the change is saved on this device and will be sent when the network returns",
+      "queuedCreation": "No connection: the record is saved on this device and will be sent when the network returns",
+      "photoQueued": "Photo kept on this device, it will be sent with the record",
       "regionRequired": "Region of residence is required (§9 field 22)",
       "photoUploaded": "Photo uploaded",
       "photoUploadFailed": "Failed to upload the photo",
@@ -257,6 +260,16 @@
   },
 
   "detail": {
+    "offline": {
+      "pending": "Changes waiting to be synchronised: they will be sent to the server when the connection returns.",
+      "copy": "Copy saved on this device on {{date}}."
+    },
+    "offlineUnavailable": {
+      "title": "Record unavailable offline",
+      "subtitle": "This record has not been downloaded on this device. Reconnect or add its area in \"Synchronisation\".",
+      "back": "Back to the list"
+    },
+    "offlineHistory": "History requires a connection.",
     "back": "Back",
     "actions": { "validate": "Validate", "reject": "Reject", "edit": "Edit" },
     "confirmValidate": {
@@ -382,18 +395,57 @@
   },
 
   "list": {
+    "offline": {
+      "copy": "Showing the device copy: the list may not reflect the latest changes.",
+      "exportUnavailable": "Export requires a connection.",
+      "pendingTag": "To sync"
+    },
     "title": "ASCp List",
     "subtitle": "{{count}} agents registered",
     "newButton": "New ASCp",
     "search": { "placeholder": "Search by name, ASCp code…" },
     "filters": {
       "region": "Region", "sexe": "Sex", "statut": "Status",
-      "ageMin": "Min age", "ageMax": "Max age"
+      "ageMin": "Min age", "ageMax": "Max age",
+      "tranche": "Age group", "age": "Age (years)",
+      "showResults": "Show {{count}} results",
+      "more": "More filters", "reset": "Reset all",
+      "departement": "Department", "district": "Health district",
+      "arrondissement": "Subdivision", "aireSante": "Health area",
+      "niveauScolaire": "Education level", "statutMatrimonial": "Marital status",
+      "conditionPhysique": "Physical condition", "categorie": "Category",
+      "contractualise": "Under contract", "typeContrat": "Contract type",
+      "besoinRenforcement": "Capacity-building need", "valide": "Record",
+      "periode": "Registration date", "periodeStart": "From", "periodeEnd": "To",
+      "yes": "Yes", "no": "No", "validee": "Validated", "brouillon": "Draft",
+      "tranches": {
+        "moins25": "Under 25", "25-34": "25 – 34", "35-44": "35 – 44",
+        "45-54": "45 – 54", "55plus": "55 and over"
+      },
+      "groups": {
+        "principaux": "Main criteria", "geo": "Location", "profil": "Profile",
+        "suivi": "Record and activity", "enregistrement": "Registration"
+      }
+    },
+    "sort": {
+      "title": "Advanced sort", "button": "Sort", "summary": "Sort:",
+      "empty": "No sort: most recent records first.",
+      "by": "Sort by", "then": "then by",
+      "asc": "Ascending", "desc": "Descending",
+      "add": "Add a level", "reset": "Clear sort", "remove": "Remove this level",
+      "criteria": {
+        "region": "Region", "departement": "Department", "district": "Health district",
+        "arrondissement": "Subdivision", "aireSante": "Health area", "quartier": "Neighbourhood / village",
+        "nomComplet": "Name", "codeAscp": "ASCp code", "age": "Age", "sexe": "Sex",
+        "statut": "Status", "niveauScolaire": "Education level", "createdAt": "Registration date"
+      }
     },
     "columns": {
       "code": "ASCp code",
       "fullName": "Full name",
       "region": "Region",
+      "departement": "Department",
+      "age": "Age",
       "sexe": "Sex",
       "statut": "Status",
       "fiche": "Record",
@@ -408,6 +460,14 @@
         "fullName": "Full name",
         "telephone": "Phone",
         "region": "Region",
+        "departement": "Department",
+        "district": "Health district",
+        "arrondissement": "Subdivision",
+        "aireSante": "Health area",
+        "age": "Age",
+        "niveauScolaire": "Education level",
+        "statutMatrimonial": "Marital status",
+        "createdAt": "Registration date",
         "sexe": "Sex",
         "statut": "Status",
         "ficheValidee": "Record validated",
@@ -415,10 +475,7 @@
         "non": "No"
       },
       "filters": {
-        "search": { "label": "Search", "placeholder": "Name, ASCp code…" },
-        "region": { "label": "Region" },
-        "sexe": { "label": "Sex", "male": "♂ Male", "female": "♀ Female" },
-        "statut": { "label": "Status", "actif": "Active", "inactif": "Inactive", "decede": "Deceased" }
+        "search": { "label": "Search", "placeholder": "Name, ASCp code…" }
       }
     }
   }

@@ -1,0 +1,153 @@
+{
+  "status": {
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "syncing": "Synchronisation…",
+    "pending_one": "{{count}} en attente",
+    "pending_other": "{{count}} en attente"
+  },
+  "sessionExpired": {
+    "message": "Votre session a expiré",
+    "description": "Vos saisies sont conservées sur cet appareil. Reconnectez-vous pour les envoyer.",
+    "action": "Se reconnecter"
+  },
+  "update": {
+    "message": "Une nouvelle version de l'application est disponible",
+    "action": "Mettre à jour",
+    "offlineReady": "L'application est prête à fonctionner hors ligne"
+  },
+  "nav": {
+    "dashboard": "Accueil",
+    "list": "Liste",
+    "new": "Nouveau",
+    "sync": "Synchro"
+  },
+  "page": {
+    "title": "Synchronisation et mode hors ligne",
+    "subtitle": "Ce qui est enregistré sur cet appareil, ce qui attend d'être envoyé, et la zone emportée hors connexion.",
+    "state": {
+      "title": "État",
+      "connection": "Connexion",
+      "lastSync": "Dernière synchronisation",
+      "never": "Jamais",
+      "localCopy": "Fiches sur l'appareil",
+      "queue": "En attente d'envoi",
+      "syncNow": "Synchroniser maintenant",
+      "offlineHint": "Hors ligne : la synchronisation reprendra automatiquement au retour de la connexion."
+    },
+    "progress": {
+      "envoi": "Envoi des saisies… {{fait}}/{{total}}",
+      "zone": "Téléchargement de la zone… {{fait}} fiches",
+      "referentiels": "Référentiels… {{fait}}/{{total}}"
+    },
+    "zone": {
+      "title": "Zone de travail hors ligne",
+      "description": "Choisissez les fiches à emporter sur cet appareil. Sans zone, seules les fiches ouvertes en ligne restent consultables hors connexion.",
+      "save": "Enregistrer la zone et télécharger",
+      "empty": "Choisissez au moins une région",
+      "saved": "Zone enregistrée",
+      "requiresOnline": "Le choix de la zone demande une connexion.",
+      "referentials": "Référentiels (géographie, modules, structures)",
+      "referentialsDone": "Téléchargés le {{date}}",
+      "referentialsNone": "Pas encore téléchargés : la saisie hors ligne aura besoin d'eux",
+      "refreshReferentials": "Télécharger les référentiels",
+      "current": "Zone actuelle",
+      "none": "Aucune"
+    },
+    "queue": {
+      "title": "File d'attente",
+      "empty": "Rien en attente : tout est synchronisé.",
+      "create": "Création",
+      "update": "Modification",
+      "status": {
+        "pending": "À envoyer",
+        "error": "Refusée",
+        "conflict": "Conflit"
+      },
+      "since": "Saisie le {{date}}",
+      "retry": "Réessayer",
+      "resolve": "Résoudre",
+      "abandon": "Abandonner",
+      "abandonTitle": "Abandonner cette saisie ?",
+      "abandonHelp": "Elle sera supprimée de cet appareil et ne sera jamais envoyée.",
+      "unnamed": "Fiche sans nom",
+      "open": "Ouvrir la fiche"
+    }
+  },
+  "result": {
+    "sent_one": "{{count}} saisie envoyée",
+    "sent_other": "{{count}} saisies envoyées",
+    "requests": "{{count}} demande(s) de modification créée(s) : les fiches validées passent par l'examen",
+    "conflicts": "{{count}} conflit(s) à résoudre",
+    "errors": "{{count}} saisie(s) refusée(s) par le serveur",
+    "downloaded": "{{count}} fiche(s) mise(s) à jour sur l'appareil",
+    "offline": "Serveur injoignable : nouvel essai automatique au retour de la connexion",
+    "expired": "Session expirée : reconnectez-vous pour envoyer vos saisies",
+    "nothing": "Tout est à jour",
+    "failed": "La synchronisation a échoué :"
+  },
+  "conflict": {
+    "title": "Conflit : la fiche a changé sur le serveur",
+    "intro": "Un autre utilisateur a modifié les mêmes informations que vous. Choisissez la valeur à conserver pour chacune. Ce que vous êtes seul à avoir modifié est envoyé sans discussion.",
+    "field": "Champ",
+    "base": "Valeur d'origine",
+    "mine": "Ma version",
+    "server": "Version du serveur",
+    "allMine": "Tout garder de ma version",
+    "allServer": "Tout garder du serveur",
+    "apply": "Appliquer mes choix",
+    "collection": "{{count}} élément(s)",
+    "empty": "—",
+    "pickAll": "Choisissez une valeur pour chaque champ"
+  },
+  "fields": {
+    "nomComplet": "Nom complet",
+    "prenom": "Prénom",
+    "numeroCNI": "N° CNI",
+    "numeroMinfi": "N° MINFI",
+    "telephone": "Téléphone",
+    "telephoneSecondaire": "Téléphone secondaire",
+    "email": "Email",
+    "dateNaissance": "Date de naissance",
+    "sexe": "Sexe",
+    "statutMatrimonial": "Statut matrimonial",
+    "nombreEnfants": "Nombre d'enfants",
+    "conditionPhysique": "Condition physique",
+    "villeNaissance": "Ville de naissance",
+    "regionNaissance": "Région de naissance",
+    "nomMere": "Nom de la mère",
+    "statutFonctionnel": "Statut",
+    "besoinRenforcement": "Besoin de renforcement",
+    "structureRattachementActuelleId": "Structure de rattachement",
+    "adresse": {
+      "region": "Région",
+      "departement": "Département",
+      "district": "District de santé",
+      "arrondissement": "Arrondissement",
+      "aireSante": "Aire de santé",
+      "quartierDomicile": "Quartier du domicile",
+      "quartierId": "Quartier"
+    },
+    "backgroundProfessionnel": {
+      "niveauScolaire": "Niveau d'éducation",
+      "professionPrincipale": "Profession principale",
+      "lieuTravailPrincipal": "Lieu de travail",
+      "langueLocalePrincipale": "Langue locale principale"
+    },
+    "categories": "Catégories",
+    "parcoursFormation": "Parcours de formation",
+    "activites": "Activités",
+    "supervision": "Supervision",
+    "contrat": "Contrat",
+    "difficultes": "Difficultés",
+    "dotations": "Dotations",
+    "besoinsRenforcementModuleIds": "Modules souhaités",
+    "zonesInterventionLocaliteIds": "Zones d'intervention"
+  },
+  "logoutPending": {
+    "title": "{{count}} saisie(s) non synchronisée(s)",
+    "content": "Elles resteront sur cet appareil et seront envoyées à votre prochaine connexion. Les autres données téléchargées seront effacées.",
+    "ok": "Me déconnecter",
+    "cancel": "Rester connecté"
+  }
+}

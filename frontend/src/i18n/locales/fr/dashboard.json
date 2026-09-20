@@ -1,25 +1,60 @@
 {
   "title": "Vue d'ensemble",
+  "subtitle": "Situation de la liste des ASCp à date — cliquez sur un indicateur pour ouvrir la liste correspondante",
   "kpi": {
     "total": "Total ASCp",
     "active": "ASCp Actifs",
-    "inactive": "Inactifs / Suspendus",
-    "regions": "Régions couvertes"
+    "inactive": "Inactifs",
+    "deceased": "Décédés",
+    "regions": "Régions couvertes",
+    "newThisMonth": "Nouveaux ce mois",
+    "vsLastMonth": "{{count}} le mois dernier",
+    "validated": "Fiches validées",
+    "validatedRate": "{{pct}} % des fiches",
+    "drafts": "Fiches à valider",
+    "contracted": "Contractualisés",
+    "needTraining": "Besoin de renforcement",
+    "women": "Femmes",
+    "womenRate": "{{pct}} % des ASCp",
+    "averageAge": "Âge moyen",
+    "years": "{{value}} ans"
   },
   "charts": {
     "byRegion": "Répartition par région",
     "tooltipTotal": "Total",
-    "activationRate": "Taux d'activation",
+    "activationRate": "Statut des ASCp",
     "active": "Actifs",
-    "inactive": "Inactifs"
+    "inactive": "Inactifs",
+    "deceased": "Décédés",
+    "evolution": "Nouveaux enregistrements — 12 derniers mois",
+    "tooltipNew": "Nouveaux ASCp",
+    "bySex": "Répartition par sexe",
+    "male": "Hommes",
+    "female": "Femmes",
+    "unknownSex": "Non renseigné",
+    "byAge": "Pyramide des âges",
+    "ageGroups": {
+      "moins25": "< 25 ans",
+      "25-34": "25–34",
+      "35-44": "35–44",
+      "45-54": "45–54",
+      "55plus": "55 +",
+      "inconnu": "Non renseigné"
+    },
+    "byDepartment": "Top 10 des départements",
+    "byCategory": "Répartition par catégorie",
+    "byEducation": "Niveau d'éducation",
+    "noData": "Aucune donnée à afficher"
   },
   "table": {
     "title": "Derniers ASCp enregistrés",
+    "seeAll": "Voir toute la liste",
     "code": "Code ASCp",
     "fullName": "Nom complet",
     "status": "Statut",
     "record": "Fiche",
     "validated": "Validée",
     "draft": "Brouillon"
-  }
+  },
+  "offlineCopy": "Hors ligne : dernière situation connue, reçue le {{date}}."
 }

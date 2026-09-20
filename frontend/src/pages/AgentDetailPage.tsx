@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Descriptions, Tag, Button, Typography, Card, Skeleton, Space,
-  Popconfirm, message, Tabs, Table, Empty, Grid,
+  Popconfirm, message, Tabs, Table, Empty, Grid, Alert, Result,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useAgentsStore, type Ascp } from '../store/agents.store';
 import { useAuthStore } from '../store/auth.store';
 import { HistoriqueAscp } from '../components/HistoriqueAscp';
+import { useConnectivite } from '../offline/connectivity';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
@@ -477,7 +478,8 @@ export function AgentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation('ascp');
-  const { selected, isLoading, fetchOne, validerAgent, rejeterAgent } = useAgentsStore();
+  const { selected, selectedSource, ficheIndisponible, isLoading, fetchOne, validerAgent, rejeterAgent } = useAgentsStore();
+  const enLigne = useConnectivite((s) => s.enLigne);
   const { hasRole } = useAuthStore();
   const screens = useBreakpoint();
   const isMobile = !screens.md;
@@ -486,6 +488,17 @@ export function AgentDetailPage() {
   const canValidate = hasRole('ADMIN_NATIONAL') || hasRole('POINT_FOCAL_REGIONAL');
 
   useEffect(() => { if (id) fetchOne(id); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (ficheIndisponible) {
+    return (
+      <Result
+        status="warning"
+        title={t('detail.offlineUnavailable.title')}
+        subTitle={t('detail.offlineUnavailable.subtitle')}
+        extra={<Button onClick={() => navigate('/agents')}>{t('detail.offlineUnavailable.back')}</Button>}
+      />
+    );
+  }
 
   if (isLoading || !selected) {
     return (
@@ -499,6 +512,8 @@ export function AgentDetailPage() {
   }
 
   const a = castDetail(selected);
+  const enAttente = (a as { _pending?: number })._pending === 1;
+  const copieLe = (a as { _syncedAt?: number })._syncedAt;
 
   const tabItems = [
     {
@@ -549,12 +564,27 @@ export function AgentDetailPage() {
           {isMobile ? t('detail.tabs.historique.short') : t('detail.tabs.historique.full')}
         </span>
       ),
-      children: <HistoriqueAscp ascpId={a.id as string} />,
+      children: enLigne && !a._pending
+        ? <HistoriqueAscp ascpId={a.id as string} />
+        : <Empty description={t('detail.offlineHistory')} image={Empty.PRESENTED_IMAGE_SIMPLE} />,
     },
   ];
 
   return (
     <div style={{ paddingBottom: 60 }}>
+      {enAttente && (
+        <Alert
+          type="warning" showIcon style={{ marginBottom: 12, borderRadius: 8 }}
+          message={t('detail.offline.pending')}
+        />
+      )}
+      {!enAttente && selectedSource === 'local' && (
+        <Alert
+          type="info" showIcon style={{ marginBottom: 12, borderRadius: 8 }}
+          message={t('detail.offline.copy', { date: copieLe ? dayjs(copieLe).format('DD/MM/YYYY HH:mm') : dash })}
+        />
+      )}
+
       {/* ── Header ── */}
       <div style={{
         display: 'flex', justifyContent: 'space-between',
@@ -595,6 +625,7 @@ export function AgentDetailPage() {
             >
               <Button
                 icon={<CheckCircleOutlined />}
+                disabled={!enLigne || enAttente}
                 style={{ borderRadius: 8, borderColor: '#0d4f3c', color: '#0d4f3c' }}
               >
                 {isMobile ? null : t('detail.actions.validate')}
@@ -611,7 +642,7 @@ export function AgentDetailPage() {
                 message.warning(t('detail.messages.rejected'));
               }}
             >
-              <Button icon={<CloseCircleOutlined />} danger style={{ borderRadius: 8 }}>
+              <Button icon={<CloseCircleOutlined />} danger disabled={!enLigne || enAttente} style={{ borderRadius: 8 }}>
                 {isMobile ? null : t('detail.actions.reject')}
               </Button>
             </Popconfirm>

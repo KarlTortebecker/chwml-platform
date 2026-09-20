@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
+import { purgerCopieLocale } from '../offline/db';
 
 export type Role =
   | 'ADMIN_NATIONAL'
@@ -97,6 +98,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true });
     try {
       const { data } = await api.post('/auth/login', { email, password });
+      // Autre agent sur le même appareil : la copie locale de son prédécesseur
+      // ne doit pas lui rester accessible (saisies en attente exceptées).
+      if (localStorage.getItem('chwml_dernier_utilisateur') !== data.user.id) {
+        await purgerCopieLocale();
+      }
+      localStorage.setItem('chwml_dernier_utilisateur', data.user.id);
       localStorage.setItem('chwml_token', data.access_token);
       localStorage.setItem('chwml_user', JSON.stringify(data.user));
       set({ token: data.access_token, user: data.user, isLoading: false });
@@ -110,6 +117,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: () => {
     localStorage.removeItem('chwml_token');
     localStorage.removeItem('chwml_user');
+    void purgerCopieLocale();
     set({ user: null, token: null });
   },
 

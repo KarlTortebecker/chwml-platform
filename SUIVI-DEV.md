@@ -129,10 +129,16 @@
 - Logo CSU (détouré, `frontend/public/brand/`) sur connexion, changement de mot de passe, sidebar, favicon ; bandeau tricolore vert/rouge/jaune
 - ⚠️ **Logo MINSANTE non fourni** : déposer `frontend/public/brand/minsante.png` (fond transparent), il s'affichera partout sans modification de code. Typographie officielle également à confirmer (Inter conservée)
 
-### Périmètre géographique en lecture (2026-09-25)
-- `PerimetreService` : périmètre national si une affectation active n'est pas bornée, sinon (niveau, nom) des localités des affectations ; **refus par défaut** sans affectation exploitable. Appliqué à la liste, `GET /ascp/sync`, `/ascp/facettes`, la fiche, l'historique, `/ascp/stats` et `/ascp/analytics` (CTE qui masque la table pour le SQL brut des statistiques)
-- Réserves : le rattachement se fait sur les **libellés** dénormalisés de la fiche (`adresse.region`…), pas sur des identifiants ; un périmètre « quartier » n'est pas exprimable (la fiche n'a qu'un quartier en texte libre) et donne donc zéro accès ; les écritures (PATCH, valider) ne sont pas encore bornées
-- Hors ligne : contrôle de version sous verrou de ligne, saisie pendant l'envoi conservée, 502/503/504 traités comme une coupure ; cascade géographique d'édition retrouvée par les libellés quand la fiche n'a pas d'identifiant de localité
+### Périmètre géographique en lecture et en écriture (2026-09-26)
+- `PerimetreService` : périmètre national si une affectation active n'est pas bornée, sinon les localités des affectations (niveau, nom, **chemin matérialisé**) ; **refus par défaut** sans affectation exploitable
+- Une fiche se rattache par son `adresse.quartierId` (chemin de la localité, y compris un périmètre « quartier ») ; les libellés dénormalisés ne servent qu'aux fiches sans `quartierId`
+- Lecture : liste, `GET /ascp/sync`, facettes, fiche, historique, `/ascp/stats`, `/ascp/analytics`. Écriture : création, modification (y compris déplacement vers une autre zone), validation, rejet, changement de statut. Hors périmètre = 404 (comme une fiche inexistante) ; cible hors périmètre = 403
+- Vérifié avec de vrais comptes bornés (point focal régional, équipe cadre de district) contre l'API en marche : voir tests `perimetre-geo.spec.ts` et `perimetre.service.spec.ts` pour la logique
+- Reste : `DoublonsService` (liste et fusion) n'est pas borné ; un rôle sans `ASCP_UPDATE` (point focal régional) ne peut pas modifier, indépendamment du périmètre — à trancher avec le client
+- Hors ligne : contrôle de version sous verrou de ligne, saisie pendant l'envoi conservée, 502/503/504 = coupure ; cascade géographique d'édition retrouvée par les libellés
+
+### Cadrage interopérabilité MFL (2026-09-26)
+- `docs/interoperabilite-MFL-S16-S18.md` : contrat d'API de la MFL (OpenHIM, double autorisation, exports DHIS2/FHIR, `PatchDate`), correspondance avec notre modèle, plan S16, questions à poser à Fassi / MINSANTE / CHAI. Bloquant : accès OpenHIM + compte MFL, et trancher commune vs arrondissement
 
 ## À faire — Backlog priorisé
 
@@ -240,7 +246,7 @@ des champs contrat) restent ouvertes — à trancher avec CHAI ou en interne.
 | T5 | Migrations non rejouables | **Haute** | Vérifié le 25/08/2026 sur base vierge : `CreateAuditTables` échoue sur `relation "users" does not exist`. Le schéma a toujours été créé par `synchronize`. Une migration de référence (baseline) est un prérequis à tout déploiement en production. |
 | T6 | Port PostgreSQL | Basse | Le port hôte est surchargeable par `CHWML_DB_PORT` (`docker/docker-compose.yml`) : une autre instance peut occuper 5432, et CHWML exige PostGIS — elle ne peut pas se greffer sur n'importe quelle instance. En dev local : 5433. |
 | T2 | Docker sans sudo | Basse | `sudo usermod -aG docker $USER && newgrp docker` dans WSL pour éviter sudo à chaque `docker restart`. |
-| T3 | Reload API sans restart | Basse | Le container NestJS ne capte pas les changements depuis Windows (inotify). Envisager `ts-node-dev --watch` avec polling dans le Dockerfile dev. |
+| T3 | Reload API sans restart | **Moyenne** | Le container NestJS ne capte pas les changements depuis Windows (inotify). Envisager `ts-node-dev --watch` avec polling dans le Dockerfile dev. **Piège vécu le 25/09** : l'API a tourné une journée sur un ancien build sans que rien ne l'indique ; toujours `docker restart chwml_api` après une modification du backend. Ne jamais poser de dossier `.ts` hors de `src/` dans `backend/` (il déplace la racine de compilation et casse le chemin des traductions dans `dist`). |
 | T4 | Tests S5 | Moyenne | E2E Playwright pour la gestion des utilisateurs (7 scénarios écrits mais non exécutés contre l'API réelle). |
 
 ---

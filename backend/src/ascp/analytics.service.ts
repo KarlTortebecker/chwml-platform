@@ -128,7 +128,10 @@ export class AnalyticsService {
   }
 
   /** Indicateur 1 — nouveaux ASCp enregistrés sur la période, par niveau géo. */
-  private async nouveaux(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<PointGeo[]> {
+  private async nouveaux(
+    query: QueryAnalyticsDto,
+    perimetre: PerimetreGeo,
+  ): Promise<PointGeo[]> {
     const depuis = this.debutPeriode(query.periode ?? 'mois');
     const colonne = this.colonneAxe(query);
     const qb = this.ascpRepo
@@ -144,7 +147,10 @@ export class AnalyticsService {
   }
 
   /** Indicateur 2 — total des ASCp enregistrés à date, par niveau géo. */
-  private async totalParGeo(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<PointGeo[]> {
+  private async totalParGeo(
+    query: QueryAnalyticsDto,
+    perimetre: PerimetreGeo,
+  ): Promise<PointGeo[]> {
     const colonne = this.colonneAxe(query);
     const qb = this.ascpRepo
       .createQueryBuilder('a')
@@ -158,7 +164,10 @@ export class AnalyticsService {
   }
 
   /** Indicateur 3 — proportion d'agents actifs, par catégorie. */
-  private async actifsParCategorie(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<PointCategorie[]> {
+  private async actifsParCategorie(
+    query: QueryAnalyticsDto,
+    perimetre: PerimetreGeo,
+  ): Promise<PointCategorie[]> {
     const qb = this.categorieRepo
       .createQueryBuilder('c')
       .innerJoin(Ascp, 'a', 'a.id = c."ascpId" AND a."fusionneVersId" IS NULL')
@@ -184,7 +193,10 @@ export class AnalyticsService {
   }
 
   /** Indicateur 4 — total d'agents (actifs ou non), par catégorie. */
-  private async parCategorie(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<{ categorie: string; count: number }[]> {
+  private async parCategorie(
+    query: QueryAnalyticsDto,
+    perimetre: PerimetreGeo,
+  ): Promise<{ categorie: string; count: number }[]> {
     const qb = this.categorieRepo
       .createQueryBuilder('c')
       .innerJoin(Ascp, 'a', 'a.id = c."ascpId" AND a."fusionneVersId" IS NULL')
@@ -201,7 +213,10 @@ export class AnalyticsService {
   }
 
   /** Indicateur 6 — agents contractualisés, par niveau géo (filtrable par type de contrat / catégorie). */
-  private async contractualisesParGeo(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<PointGeo[]> {
+  private async contractualisesParGeo(
+    query: QueryAnalyticsDto,
+    perimetre: PerimetreGeo,
+  ): Promise<PointGeo[]> {
     const colonne = this.colonneAxe(query);
     const qb = this.contratRepo
       .createQueryBuilder('ct')
@@ -228,7 +243,10 @@ export class AnalyticsService {
   }
 
   /** Indicateur 11 — besoin de renforcement de capacités, par module demandé. */
-  private async besoinRenforcementParModule(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<PointModule[]> {
+  private async besoinRenforcementParModule(
+    query: QueryAnalyticsDto,
+    perimetre: PerimetreGeo,
+  ): Promise<PointModule[]> {
     const qb = this.besoinRepo
       .createQueryBuilder('br')
       .innerJoin('br.moduleFormation', 'mf')

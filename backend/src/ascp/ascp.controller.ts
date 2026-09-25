@@ -46,7 +46,11 @@ export class AscpController {
 
   @Post()
   @RequirePermissions(PERMISSIONS.ASCP_CREATE)
-  create(@Body() dto: CreateAscpDto, @CurrentUser() user: AuthenticatedUser) {
+  async create(
+    @Body() dto: CreateAscpDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    await this.ascpService.verifierCreation(dto, user);
     return this.ascpService.create(dto, user.id);
   }
 
@@ -129,13 +133,21 @@ export class AscpController {
 
   @Patch(':id/valider')
   @RequirePermissions(PERMISSIONS.ASCP_VALIDATE)
-  valider(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  async valider(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    await this.ascpService.verifierEcriture(id, user);
     return this.ascpService.valider(id, user.id);
   }
 
   @Patch(':id/rejeter')
   @RequirePermissions(PERMISSIONS.ASCP_VALIDATE)
-  rejeter(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  async rejeter(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    await this.ascpService.verifierEcriture(id, user);
     return this.ascpService.rejeter(id, user.id);
   }
 
@@ -143,11 +155,12 @@ export class AscpController {
   @Patch(':id/statut')
   @RequirePermissions(PERMISSIONS.ASCP_UPDATE)
   @ApiOperation({ summary: 'Changer le statut fonctionnel avec date d’effet' })
-  changerStatut(
+  async changerStatut(
     @Param('id') id: string,
     @Body() dto: ChangerStatutDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
+    await this.ascpService.verifierEcriture(id, user);
     return this.ascpService.changerStatut(
       id,
       dto.statut,
@@ -163,11 +176,12 @@ export class AscpController {
    */
   @Patch(':id')
   @RequirePermissions(PERMISSIONS.ASCP_UPDATE)
-  update(
+  async update(
     @Param('id') id: string,
     @Body() dto: UpdateAscpDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
+    await this.ascpService.verifierEcriture(id, user, dto.adresse);
     return this.ascpService.update(id, dto, user.id);
   }
 }

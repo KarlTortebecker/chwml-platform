@@ -1,107 +1,159 @@
-import { Brackets, SelectQueryBuilder } from 'typeorm';
+import { SelectQueryBuilder } from 'typeorm';
 import { TypeLocalite } from '../geographie/entities/localite.entity';
 import { Ascp } from './entities/ascp.entity';
 import {
+  EntreePerimetre,
   appliquerPerimetre,
-  ficheDansPerimetre,
+  conditionPerimetre,
+  dansPerimetre,
   niveauDeLocalite,
-  PerimetreGeo,
 } from './perimetre-geo';
 
-/** Faux constructeur de requête : garde les conditions posées, sans base de données. */
+const CENTRE: EntreePerimetre = {
+  niveau: 'region',
+  nom: 'Centre',
+  chemin: 'R1',
+};
+const BIYEM: EntreePerimetre = {
+  niveau: 'district',
+  nom: 'Biyem-Assi',
+  chemin: 'R1.D1.DI1',
+};
+const NSAM: EntreePerimetre = { nom: 'Nsam', chemin: 'R1.D1.AR1.Q1' };
+
 function fauxQb() {
-  const conditions: { sql: string; params?: Record<string, unknown> }[] = [];
+  const appels: { sql: string; params?: Record<string, unknown> }[] = [];
   const qb = {
-    andWhere(cond: string | Brackets, params?: Record<string, unknown>) {
-      if (typeof cond === 'string') {
-        conditions.push({ sql: cond, params });
-      } else {
-        const interne = fauxQb();
-        (cond as unknown as { whereFactory: (q: unknown) => void }).whereFactory(
-          { ...interne.qb, where: interne.qb.orWhere },
-        );
-        conditions.push({
-          sql: `(${interne.conditions.map((c) => c.sql).join(' OR ')})`,
-          params: Object.assign({}, ...interne.conditions.map((c) => c.params)),
-        });
-      }
-      return qb;
-    },
-    orWhere(cond: string, params?: Record<string, unknown>) {
-      conditions.push({ sql: cond, params });
+    andWhere(sql: string, params?: Record<string, unknown>) {
+      appels.push({ sql, params });
       return qb;
     },
   };
-  return { qb: qb as unknown as SelectQueryBuilder<Ascp>, conditions };
+  return { qb: qb as unknown as SelectQueryBuilder<Ascp>, appels };
 }
 
-describe('périmètre géographique de lecture', () => {
+describe('périmètre géographique', () => {
   describe('appliquerPerimetre', () => {
     it('ne restreint rien pour un périmètre national', () => {
-      const { qb, conditions } = fauxQb();
+      const { qb, appels } = fauxQb();
       appliquerPerimetre(qb, null);
-      expect(conditions).toHaveLength(0);
+      expect(appels).toHaveLength(0);
     });
 
-    it("n'autorise rien quand aucune affectation n'est exploitable", () => {
-      const { qb, conditions } = fauxQb();
+    it("n'autorise rien sans affectation exploitable", () => {
+      const { qb, appels } = fauxQb();
       appliquerPerimetre(qb, []);
-      expect(conditions).toEqual([{ sql: '1 = 0', params: undefined }]);
+      expect(appels).toEqual([{ sql: '1 = 0', params: undefined }]);
     });
 
-    it('combine les affectations en OU, avec des paramètres liés', () => {
-      const { qb, conditions } = fauxQb();
-      const perimetre: PerimetreGeo = [
-        { niveau: 'region', nom: 'Centre' },
-        { niveau: 'district', nom: "Nkolndongo'; DROP TABLE ascp;--" },
-      ];
-      appliquerPerimetre(qb, perimetre);
-      expect(conditions).toHaveLength(1);
-      expect(conditions[0].sql).toBe(
-        '(a.adresse.region = :perimetre_0 OR a.adresse.district = :perimetre_1)',
-      );
-      // La valeur n'atteint jamais le SQL sous forme de texte.
-      expect(conditions[0].sql).not.toContain('DROP');
-      expect(conditions[0].params).toEqual({
-        perimetre_0: 'Centre',
-        perimetre_1: "Nkolndongo'; DROP TABLE ascp;--",
-      });
+    it('lie toutes les valeurs : ni nom ni chemin ne passent dans le SQL', () => {
+      const { qb, appels } = fauxQb();
+      appliquerPerimetre(qb, [
+        { niveau: 'district', nom: "x'; DROP TABLE ascp;--", chemin: "1'; --" },
+      ]);
+      expect(appels).toHaveLength(1);
+      expect(appels[0].sql).not.toMatch(/DROP|--/);
+      expect(Object.values(appels[0].params ?? {})).toEqual([
+        "1'; --",
+        "1'; --.%",
+        "x'; DROP TABLE ascp;--",
+      ]);
     });
   });
 
-  describe('ficheDansPerimetre', () => {
-    const adresse = { region: 'Centre', district: 'Biyem-Assi' };
+  describe('conditionPerimetre', () => {
+    const cols = { quartier: 'q', niveau: (n: string) => `col_${n}` };
+    let n = 0;
+    const lier = () => `$${++n}`;
 
+    it('un quartier se rattache par son chemin uniquement (pas de libellé exploitable)', () => {
+      n = 0;
+      const sql = conditionPerimetre([NSAM], cols, lier);
+      expect(sql).toContain('cheminHierarchique');
+      expect(sql).not.toContain('col_');
+    });
+
+    it('une fiche sans quartierId se rabat sur les libellés', () => {
+      n = 0;
+      const sql = conditionPerimetre([CENTRE], cols, lier);
+      expect(sql).toContain('q IS NULL AND col_region = ');
+    });
+
+    it("une entrée qu'on ne sait exprimer d'aucune façon ne donne aucun accès", () => {
+      expect(conditionPerimetre([{ nom: 'x' }], cols, lier)).toBe('false');
+    });
+  });
+
+  describe('dansPerimetre', () => {
     it('accepte tout en périmètre national', () => {
-      expect(ficheDansPerimetre(adresse, null)).toBe(true);
-      expect(ficheDansPerimetre(undefined, null)).toBe(true);
+      expect(dansPerimetre({ adresse: { region: 'Ouest' } }, null)).toBe(true);
     });
 
-    it('accepte une fiche de la région du périmètre', () => {
-      expect(ficheDansPerimetre(adresse, [{ niveau: 'region', nom: 'Centre' }])).toBe(true);
+    it('par chemin : une fiche dont la localité est sous la région du périmètre', () => {
+      expect(
+        dansPerimetre({ quartierId: 'q', chemin: 'R1.D1.AR1.Q1' }, [CENTRE]),
+      ).toBe(true);
+      expect(dansPerimetre({ quartierId: 'q', chemin: 'R1' }, [CENTRE])).toBe(
+        true,
+      );
     });
 
-    it("refuse une fiche d'une autre région", () => {
-      expect(ficheDansPerimetre(adresse, [{ niveau: 'region', nom: 'Ouest' }])).toBe(false);
+    it('par chemin : ne confond pas R1 et R12', () => {
+      expect(
+        dansPerimetre({ quartierId: 'q', chemin: 'R12.D3' }, [CENTRE]),
+      ).toBe(false);
     });
 
-    it('refuse une fiche sans adresse dès que le périmètre est borné', () => {
-      expect(ficheDansPerimetre(undefined, [{ niveau: 'region', nom: 'Centre' }])).toBe(false);
+    it('par chemin : un périmètre quartier ne couvre que ce quartier', () => {
+      expect(
+        dansPerimetre({ quartierId: 'q', chemin: 'R1.D1.AR1.Q1' }, [NSAM]),
+      ).toBe(true);
+      expect(
+        dansPerimetre({ quartierId: 'q', chemin: 'R1.D1.AR1.Q2' }, [NSAM]),
+      ).toBe(false);
     });
 
-    it('refuse tout avec un périmètre vide', () => {
-      expect(ficheDansPerimetre(adresse, [])).toBe(false);
+    it('le quartierId fait foi : des libellés concordants ne sauvent pas une localité hors périmètre', () => {
+      expect(
+        dansPerimetre(
+          { quartierId: 'q', chemin: 'R2.D9', adresse: { region: 'Centre' } },
+          [CENTRE],
+        ),
+      ).toBe(false);
+    });
+
+    it('un quartierId dont la localité est introuvable est refusé', () => {
+      expect(
+        dansPerimetre(
+          { quartierId: 'q', chemin: null, adresse: { region: 'Centre' } },
+          [CENTRE],
+        ),
+      ).toBe(false);
+    });
+
+    it('sans quartierId : libellés, et refus si rien ne correspond ou si la fiche est sans adresse', () => {
+      expect(dansPerimetre({ adresse: { region: 'Centre' } }, [CENTRE])).toBe(
+        true,
+      );
+      expect(dansPerimetre({ adresse: { region: 'Ouest' } }, [CENTRE])).toBe(
+        false,
+      );
+      expect(dansPerimetre({ adresse: null }, [CENTRE])).toBe(false);
+      expect(dansPerimetre({ adresse: { region: 'Centre' } }, [])).toBe(false);
+    });
+
+    it('avec plusieurs affectations, une seule suffit', () => {
+      expect(
+        dansPerimetre({ quartierId: 'q', chemin: 'R1.D1.DI1.A1' }, [
+          { niveau: 'region', nom: 'Ouest', chemin: 'R2' },
+          BIYEM,
+        ]),
+      ).toBe(true);
     });
   });
 
-  describe('niveauDeLocalite', () => {
-    it('fait correspondre les types de localité aux niveaux de la fiche', () => {
-      expect(niveauDeLocalite(TypeLocalite.REGION)).toBe('region');
-      expect(niveauDeLocalite(TypeLocalite.AIRE_DE_SANTE)).toBe('aireSante');
-    });
-
-    it("ne sait pas restreindre à un quartier (texte libre sur la fiche)", () => {
-      expect(niveauDeLocalite(TypeLocalite.QUARTIER)).toBeUndefined();
-    });
+  it('niveauDeLocalite : pas de niveau pour un quartier', () => {
+    expect(niveauDeLocalite(TypeLocalite.REGION)).toBe('region');
+    expect(niveauDeLocalite(TypeLocalite.QUARTIER)).toBeUndefined();
   });
 });

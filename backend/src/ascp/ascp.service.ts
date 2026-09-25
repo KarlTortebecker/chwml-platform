@@ -3,6 +3,7 @@ import {
   NotFoundException,
   ConflictException,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import {
@@ -35,7 +36,7 @@ import { Role } from '../acces/entities/role.entity';
 import {
   PerimetreGeo,
   appliquerPerimetre,
-  ficheDansPerimetre,
+  conditionPerimetre,
 } from './perimetre-geo';
 import { PerimetreService } from './perimetre.service';
 import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
@@ -304,6 +305,44 @@ export class AscpService {
   // Lecture
   // ---------------------------------------------------------------------
 
+  /**
+   * Écritures (§10) : le périmètre borne aussi ce qu'on modifie, valide ou
+   * crée. Une fiche hors périmètre répond comme une fiche inexistante ; une
+   * cible (nouvelle adresse) hors périmètre est refusée explicitement, sinon un
+   * utilisateur borné pourrait « exporter » une fiche vers une autre région.
+   */
+  async verifierEcriture(
+    id: string,
+    utilisateur: AuthenticatedUser,
+    nouvelleAdresse?: object | null,
+  ): Promise<void> {
+    const perimetre = await this.perimetres.de(utilisateur);
+    if (perimetre === null) return;
+    const lang = I18nContext.current()?.lang;
+    const fiche = await this.findOne(id);
+    if (!(await this.perimetres.autorise(fiche.adresse, perimetre)))
+      throw new NotFoundException(this.i18n.t('ascp.introuvable', { lang }));
+    if (nouvelleAdresse && Object.keys(nouvelleAdresse).length) {
+      const cible = { ...fiche.adresse, ...nouvelleAdresse };
+      if (!(await this.perimetres.autorise(cible, perimetre)))
+        throw new ForbiddenException(
+          this.i18n.t('ascp.horsPerimetre', { lang }),
+        );
+    }
+  }
+
+  async verifierCreation(
+    dto: CreateAscpDto,
+    utilisateur: AuthenticatedUser,
+  ): Promise<void> {
+    const perimetre = await this.perimetres.de(utilisateur);
+    if (perimetre === null) return;
+    if (!(await this.perimetres.autorise(dto.adresse ?? null, perimetre))) {
+      const lang = I18nContext.current()?.lang;
+      throw new ForbiddenException(this.i18n.t('ascp.horsPerimetre', { lang }));
+    }
+  }
+
   async findAll(query: QueryAscpDto, utilisateur?: AuthenticatedUser) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
@@ -562,7 +601,10 @@ export class AscpService {
     // révéler son existence.
     if (
       !ascp ||
-      !ficheDansPerimetre(ascp.adresse, await this.perimetres.de(utilisateur))
+      !(await this.perimetres.autorise(
+        ascp.adresse,
+        await this.perimetres.de(utilisateur),
+      ))
     )
       throw new NotFoundException(this.i18n.t('ascp.introuvable', { lang }));
 
@@ -649,7 +691,12 @@ export class AscpService {
     utilisateur: AuthenticatedUser,
   ) {
     const fiche = await this.findOne(id);
-    if (!ficheDansPerimetre(fiche.adresse, await this.perimetres.de(utilisateur)))
+    if (
+      !(await this.perimetres.autorise(
+        fiche.adresse,
+        await this.perimetres.de(utilisateur),
+      ))
+    )
       throw new NotFoundException(
         this.i18n.t('ascp.introuvable', { lang: I18nContext.current()?.lang }),
       );
@@ -1088,16 +1135,25 @@ export class AscpService {
       );
     }
     const parametres: string[] = [];
-    const conditions = perimetre.map((p) => {
-      parametres.push(p.nom);
-      const colonne = this.repo.metadata.findColumnWithPropertyPath(
-        COLONNES_GEO[p.niveau].replace(/^a\./, ''),
-      )?.databaseName;
-      if (!colonne) throw new Error(`Colonne inconnue pour ${p.niveau}`);
-      return `"${colonne}" = $${parametres.length}`;
-    });
+    const colonne = (chemin: string): string => {
+      const nom =
+        this.repo.metadata.findColumnWithPropertyPath(chemin)?.databaseName;
+      if (!nom) throw new Error(`Colonne inconnue : ${chemin}`);
+      return `"${nom}"`;
+    };
+    const condition = conditionPerimetre(
+      perimetre,
+      {
+        quartier: colonne('adresse.quartierId'),
+        niveau: (nv) => colonne(COLONNES_GEO[nv].replace(/^a\./, '')),
+      },
+      (valeur) => {
+        parametres.push(valeur);
+        return `$${parametres.length}`;
+      },
+    );
     return this.repo.query<T[]>(
-      `WITH ascp AS (SELECT * FROM ascp WHERE ${conditions.join(' OR ')}) ${sql}`,
+      `WITH ascp AS (SELECT * FROM ascp WHERE ${condition}) ${sql}`,
       parametres,
     );
   }
@@ -1119,7 +1175,8 @@ export class AscpService {
       parNiveauScolaire,
       [contrats],
     ] = await Promise.all([
-      this.lignes<TotauxStats>(`
+      this.lignes<TotauxStats>(
+        `
         SELECT
           COUNT(*)::int AS total,
           COUNT(*) FILTER (WHERE a."statutFonctionnel" = 'ACTIF')::int AS actifs,
@@ -1136,23 +1193,32 @@ export class AscpService {
           COUNT(*) FILTER (WHERE a."besoinRenforcement" = true)::int AS "besoinRenforcement",
           ROUND(AVG(DATE_PART('year', AGE(a."dateNaissance")))::numeric, 1) AS "ageMoyen"
         FROM ascp a
-        WHERE a."fusionneVersId" IS NULL`, perimetre),
-      this.lignes<PointRegion>(`
+        WHERE a."fusionneVersId" IS NULL`,
+        perimetre,
+      ),
+      this.lignes<PointRegion>(
+        `
         SELECT a.adresse_region AS region, COUNT(*)::int AS count
         FROM ascp a
         WHERE a.adresse_region IS NOT NULL AND a."fusionneVersId" IS NULL
         GROUP BY a.adresse_region
-        ORDER BY count DESC, region`, perimetre),
-      this.lignes<PointDepartement>(`
+        ORDER BY count DESC, region`,
+        perimetre,
+      ),
+      this.lignes<PointDepartement>(
+        `
         SELECT a.adresse_departement AS departement, a.adresse_region AS region, COUNT(*)::int AS count
         FROM ascp a
         WHERE a.adresse_departement IS NOT NULL AND a."fusionneVersId" IS NULL
         GROUP BY a.adresse_departement, a.adresse_region
         ORDER BY count DESC, departement
-        LIMIT 10`, perimetre),
+        LIMIT 10`,
+        perimetre,
+      ),
       // Tranches alignées sur TRANCHES_AGE du frontend (clic sur une barre ->
       // liste filtrée par ageMin/ageMax).
-      this.lignes<PointTrancheAge>(`
+      this.lignes<PointTrancheAge>(
+        `
         SELECT tranche,
           COUNT(*) FILTER (WHERE sexe = 'MASCULIN')::int AS masculin,
           COUNT(*) FILTER (WHERE sexe = 'FEMININ')::int AS feminin,
@@ -1170,9 +1236,12 @@ export class AscpService {
           FROM ascp
           WHERE "fusionneVersId" IS NULL
         ) t
-        GROUP BY tranche`, perimetre),
+        GROUP BY tranche`,
+        perimetre,
+      ),
       // 12 derniers mois, mois vides compris (generate_series + LEFT JOIN).
-      this.lignes<PointMois>(`
+      this.lignes<PointMois>(
+        `
         SELECT to_char(m.mois, 'YYYY-MM') AS mois, COUNT(a.id)::int AS count
         FROM generate_series(
           date_trunc('month', now()) - interval '11 months',
@@ -1184,24 +1253,35 @@ export class AscpService {
          AND a."createdAt" >= m.mois
          AND a."createdAt" < m.mois + interval '1 month'
         GROUP BY m.mois
-        ORDER BY m.mois`, perimetre),
-      this.lignes<PointCategorie>(`
+        ORDER BY m.mois`,
+        perimetre,
+      ),
+      this.lignes<PointCategorie>(
+        `
         SELECT c.type AS categorie, COUNT(DISTINCT c."ascpId")::int AS count
         FROM ascp_categories c
         JOIN ascp a ON a.id = c."ascpId" AND a."fusionneVersId" IS NULL
         GROUP BY c.type
-        ORDER BY count DESC`, perimetre),
-      this.lignes<PointNiveau>(`
+        ORDER BY count DESC`,
+        perimetre,
+      ),
+      this.lignes<PointNiveau>(
+        `
         SELECT a.bgpro_niveau_scolaire AS niveau, COUNT(*)::int AS count
         FROM ascp a
         WHERE a.bgpro_niveau_scolaire IS NOT NULL AND a."fusionneVersId" IS NULL
         GROUP BY a.bgpro_niveau_scolaire
-        ORDER BY a.bgpro_niveau_scolaire`, perimetre),
-      this.lignes<TotalContrats>(`
+        ORDER BY a.bgpro_niveau_scolaire`,
+        perimetre,
+      ),
+      this.lignes<TotalContrats>(
+        `
         SELECT COUNT(DISTINCT ct."ascpId")::int AS contractualises
         FROM ascp_contrats ct
         JOIN ascp a ON a.id = ct."ascpId" AND a."fusionneVersId" IS NULL
-        WHERE ct.contractualise = true`, perimetre),
+        WHERE ct.contractualise = true`,
+        perimetre,
+      ),
     ]);
 
     const ORDRE_TRANCHES = [

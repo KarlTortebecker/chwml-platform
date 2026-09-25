@@ -2,14 +2,14 @@
   "menu": {
     "DASHBOARD": "Tableau de bord",
     "ANALYTIQUE": "Tableaux de bord analytiques",
-    "ASCP": "Liste ASCp",
+    "ASCP": "Registre ASCp",
     "UTILISATEURS": "Utilisateurs",
     "ROLES": "Rôles & Permissions",
     "DEMANDES": "Demandes de modification",
     "LOCALITES": "Référentiel géographique",
     "GOUVERNANCE": "Gouvernance des attributs",
     "AUDIT": "Journal d'audit",
-    "REGISTRE": "Liste ASCp"
+    "REGISTRE": "Registre ASCp"
   },
   "logout": "Se déconnecter"
 }

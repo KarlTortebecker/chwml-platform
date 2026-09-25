@@ -7,16 +7,10 @@ import {
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import {
   Repository,
-  ILike,
   In,
-  IsNull,
-  Between,
-  LessThanOrEqual,
-  MoreThanOrEqual,
   DataSource,
   EntityManager,
   FindOptionsWhere,
-  FindOptionsOrder,
 } from 'typeorm';
 import { I18nService, I18nContext } from 'nestjs-i18n';
 import { Ascp, StatutASC } from './entities/ascp.entity';
@@ -54,6 +48,16 @@ import { CreateAscpDto, PointDto } from './dto/create-ascp.dto';
 import { UpdateAscpDto } from './dto/update-ascp.dto';
 import { QueryAscpDto } from './dto/query-ascp.dto';
 import { QueryHistoriqueDto } from './dto/query-historique.dto';
+import { FiltresGeoDto } from './dto/query-ascp.dto';
+import { QuerySyncDto } from './dto/query-sync.dto';
+import {
+  COLONNES_GEO,
+  NIVEAUX_GEO,
+  NiveauGeo,
+  appliquerFiltresGeo,
+  appliquerFiltresListe,
+  appliquerTri,
+} from './ascp-liste.query';
 
 /** Clés du DTO qui portent une collection liée, et non une colonne de `Ascp`. */
 const CLES_COLLECTIONS = [
@@ -69,7 +73,11 @@ const CLES_COLLECTIONS = [
 ] as const;
 
 /** Clés de pilotage du workflow §10, jamais persistées sur l'entité. */
-const CLES_WORKFLOW = ['motif', 'dateValiditeTemporelle'] as const;
+const CLES_WORKFLOW = [
+  'motif',
+  'dateValiditeTemporelle',
+  'baseUpdatedAt',
+] as const;
 
 /**
  * Champs nominatifs masqués dans l'historique pour les rôles à privilège
@@ -89,6 +97,49 @@ const CHAMPS_SENSIBLES = new Set([
   'dateNaissance',
   'nomMere',
 ]);
+
+/** Lignes brutes des requêtes agrégées de `AscpService.stats()`. */
+export interface TotauxStats {
+  total: number;
+  actifs: number;
+  inactifs: number;
+  decedes: number;
+  valides: number;
+  nouveauxMois: number;
+  nouveauxMoisPrecedent: number;
+  femmes: number;
+  hommes: number;
+  besoinRenforcement: number;
+  ageMoyen: string | null;
+}
+export interface PointRegion {
+  region: string;
+  count: number;
+}
+export interface PointDepartement extends PointRegion {
+  departement: string;
+}
+export interface PointTrancheAge {
+  tranche: string;
+  masculin: number;
+  feminin: number;
+  total: number;
+}
+export interface PointMois {
+  mois: string;
+  count: number;
+}
+export interface PointCategorie {
+  categorie: string;
+  count: number;
+}
+export interface PointNiveau {
+  niveau: string;
+  count: number;
+}
+export interface TotalContrats {
+  contractualises: number;
+}
 
 /** Réponse d'un PATCH intercepté par le workflow de demande (§10). */
 export interface ReponseDemandeCreee {
@@ -155,6 +206,17 @@ export class AscpService {
 
   async create(dto: CreateAscpDto, creeParId: string): Promise<Ascp> {
     const lang = I18nContext.current()?.lang;
+
+    // Rejeu d'une création hors ligne dont la réponse s'est perdue : on rend la
+    // fiche déjà créée. À faire avant le contrôle de CNI, sinon le rejeu se
+    // heurterait à la fiche qu'il a lui-même créée.
+    if (dto.clientRef) {
+      const deja = await this.repo.findOne({
+        where: { clientRef: dto.clientRef },
+      });
+      if (deja) return deja;
+    }
+
     if (dto.numeroCNI) {
       const exists = await this.repo.findOne({
         where: { numeroCNI: dto.numeroCNI },
@@ -168,6 +230,27 @@ export class AscpService {
     const champs = this.champsScalairesSansGeometrie(dto);
     const points = this.extraireGeometries(dto);
 
+    return this.creerFiche(dto, champs, points, creeParId).catch(
+      async (erreur) => {
+        // Deux rejeux simultanés : le second échoue sur l'index unique de
+        // `clientRef`. La fiche existe, c'est le résultat attendu.
+        if (dto.clientRef && (erreur as { code?: string }).code === '23505') {
+          const deja = await this.repo.findOne({
+            where: { clientRef: dto.clientRef },
+          });
+          if (deja) return deja;
+        }
+        throw erreur;
+      },
+    );
+  }
+
+  private creerFiche(
+    dto: CreateAscpDto,
+    champs: Partial<Ascp>,
+    points: { colonne: string; point: PointDto }[],
+    creeParId: string,
+  ): Promise<Ascp> {
     return this.dataSource.transaction(async (manager) => {
       // Identifiant unique national (§10) : la séquence Postgres est lue
       // *dans* la transaction et avant le premier save(), pour que l'INSERT
@@ -200,90 +283,217 @@ export class AscpService {
   // ---------------------------------------------------------------------
 
   async findAll(query: QueryAscpDto, utilisateur?: AuthenticatedUser) {
-    const {
-      search,
-      structureRattachementActuelleId,
-      statut,
-      region,
-      sexe,
-      ageMin,
-      ageMax,
-      sortBy,
-      sortOrder,
-      page,
-      limit,
-    } = query;
-    const where: any[] = [];
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
 
-    // Une fiche absorbée par une fusion de doublons sort du registre courant :
-    // elle reste consultable par son identifiant et dans l'audit, mais ne doit
-    // plus apparaître dans les listes ni être comptée deux fois.
-    const base: Record<string, any> = { fusionneVersId: IsNull() };
-    if (structureRattachementActuelleId)
-      base.structureRattachementActuelleId = structureRattachementActuelleId;
-    if (statut) base.statutFonctionnel = statut;
-    if (region) base.adresse = { region };
-    if (sexe) base.sexe = sexe;
+    const qb = this.repo.createQueryBuilder('a');
+    appliquerFiltresListe(qb, query);
+    appliquerTri(qb, query);
+    // offset/limit (et non skip/take) : la requête n'a aucune jointure, les
+    // filtres relationnels passent par EXISTS.
+    qb.offset((page - 1) * limit).limit(limit);
 
-    // Âge -> plage de dates de naissance (un âge ne se filtre pas directement,
-    // seule la date de naissance est stockée). ageMin=20 exclut les nés après
-    // (aujourd'hui - 20 ans) ; ageMax=30 exclut les nés avant (aujourd'hui - 31 ans).
-    if (ageMin != null || ageMax != null) {
-      const aujourdhui = new Date();
-      const dateMax =
-        ageMin != null
-          ? new Date(
-              aujourdhui.getFullYear() - ageMin,
-              aujourdhui.getMonth(),
-              aujourdhui.getDate(),
-            )
-          : undefined;
-      const dateMin =
-        ageMax != null
-          ? new Date(
-              aujourdhui.getFullYear() - ageMax - 1,
-              aujourdhui.getMonth(),
-              aujourdhui.getDate() + 1,
-            )
-          : undefined;
-      if (dateMin && dateMax) base.dateNaissance = Between(dateMin, dateMax);
-      else if (dateMax) base.dateNaissance = LessThanOrEqual(dateMax);
-      else if (dateMin) base.dateNaissance = MoreThanOrEqual(dateMin);
-    }
-
-    if (search) {
-      where.push({ ...base, nomComplet: ILike(`%${search}%`) });
-      where.push({ ...base, prenom: ILike(`%${search}%`) });
-      where.push({ ...base, codeAscp: ILike(`%${search}%`) });
-    } else {
-      where.push(base);
-    }
-
-    // Liste blanche de colonnes triables : évite d'exposer un tri sur une
-    // colonne arbitraire (injection de nom de colonne via FindOptionsOrder).
-    const ordre: FindOptionsOrder<Ascp> =
-      sortBy === 'region'
-        ? { adresse: { region: sortOrder ?? 'ASC' } }
-        : sortBy
-          ? { [sortBy]: sortOrder ?? 'ASC' }
-          : { createdAt: 'DESC' };
-
-    const [data, total] = await this.repo.findAndCount({
-      where,
-      order: ordre,
-      skip: ((page ?? 1) - 1) * (limit ?? 20),
-      take: limit ?? 20,
-    });
+    const [data, total] = await qb.getManyAndCount();
 
     const masquer = await this.doitMasquerChampsSensibles(utilisateur);
 
     return {
       data: data.map((a) => this.masquerEntite(a, masquer)),
       total,
-      page: page ?? 1,
-      limit: limit ?? 20,
-      pages: Math.ceil(total / (limit ?? 20)),
+      page,
+      limit,
+      pages: Math.ceil(total / limit),
     };
+  }
+
+  /**
+   * Téléchargement incrémental pour la copie locale hors ligne : les fiches
+   * (avec leurs collections, dans la forme de `findOneDetail`) modifiées depuis
+   * le curseur, par ordre stable (horodatage, id). Les fiches absorbées par une
+   * fusion sont renvoyées aussi, avec `fusionneVersId` : c'est ce qui permet à
+   * l'appareil de les retirer de sa copie.
+   *
+   * L'horodatage est manipulé comme texte (`ts`) et jamais converti en Date :
+   * la colonne est un `timestamp` sans fuseau, un aller-retour par JS la
+   * décalerait du fuseau du serveur. Il est tronqué à la milliseconde, sans
+   * quoi une ligne dont la microseconde dépasse celle du curseur serait
+   * renvoyée indéfiniment.
+   */
+  async synchro(query: QuerySyncDto, utilisateur?: AuthenticatedUser) {
+    const limit = query.limit ?? 100;
+    const horodatage = `date_trunc('milliseconds', a."updatedAt")`;
+
+    const qb = this.repo
+      .createQueryBuilder('a')
+      .select('a.id', 'id')
+      .addSelect(`to_char(${horodatage}, 'YYYY-MM-DD"T"HH24:MI:SS.MS')`, 'ts')
+      .orderBy(horodatage, 'ASC')
+      .addOrderBy('a.id', 'ASC')
+      .limit(limit + 1);
+    appliquerFiltresGeo(qb, query);
+
+    if (query.cursor) {
+      const [ts, id] = query.cursor.split('|');
+      qb.andWhere(
+        `(${horodatage} > CAST(:curseurTs AS timestamp) OR (${horodatage} = CAST(:curseurTs AS timestamp) AND a.id > :curseurId))`,
+        { curseurTs: ts, curseurId: id },
+      );
+    } else if (query.since) {
+      // Recouvrement de 2 minutes : une transaction longue peut valider après
+      // une plus récente. Le rejeu côté client est idempotent (upsert par id).
+      const [ts] = query.since.split('|');
+      qb.andWhere(
+        `${horodatage} >= CAST(:depuisTs AS timestamp) - interval '2 minutes'`,
+        { depuisTs: ts },
+      );
+    }
+
+    const lignes = await qb.getRawMany<{ id: string; ts: string }>();
+    const aSuivre = lignes.length > limit;
+    const page = aSuivre ? lignes.slice(0, limit) : lignes;
+
+    const ascps = page.length
+      ? await this.repo.find({
+          where: { id: In(page.map((l) => l.id)) },
+          relations: ['structureRattachementActuelle'],
+        })
+      : [];
+    const parId = new Map(ascps.map((a) => [a.id, a]));
+    const ordonnees = page
+      .map((l) => parId.get(l.id))
+      .filter((a): a is Ascp => !!a);
+
+    const masquer = await this.doitMasquerChampsSensibles(utilisateur);
+    const derniere = page[page.length - 1];
+    const curseur = derniere ? `${derniere.ts}|${derniere.id}` : null;
+    return {
+      data: (await this.detailsPour(ordonnees)).map((d) =>
+        this.masquerEntite(d, masquer),
+      ),
+      // Page suivante à demander, ou null quand tout est reçu.
+      next: aSuivre ? curseur : null,
+      // Fin de la synchronisation : à mémoriser pour la prochaine reprise.
+      curseurFinal: curseur,
+      heureServeur: new Date().toISOString(),
+    };
+  }
+
+  /**
+   * Forme `findOneDetail` pour un lot de fiches, en une requête par
+   * collection au lieu de neuf par fiche. Dupliqué volontairement plutôt que
+   * partagé : `findOneDetail` sert la fiche détail en production et ne doit
+   * pas bouger pour les besoins de la synchronisation.
+   */
+  private async detailsPour(ascps: Ascp[]) {
+    if (!ascps.length) return [];
+    const ids = ascps.map((a) => a.id);
+    const [
+      categories,
+      parcours,
+      activites,
+      supervisions,
+      contrats,
+      difficultes,
+      zones,
+      dotations,
+      besoins,
+    ] = await Promise.all([
+      this.categorieRepo.find({
+        where: { ascpId: In(ids) },
+        order: { anneeDebut: 'ASC' },
+      }),
+      this.parcoursRepo.find({
+        where: { ascpId: In(ids) },
+        relations: ['validations', 'validations.moduleFormation'],
+      }),
+      this.activiteRepo.find({
+        where: { ascpId: In(ids) },
+        order: { periode: 'DESC' },
+      }),
+      this.supervisionRepo.find({
+        where: { ascpId: In(ids) },
+        order: { dateDerniereSupervision: 'DESC' },
+      }),
+      this.contratRepo.find({
+        where: { ascpId: In(ids) },
+        order: { debutPriseEnCharge: 'DESC' },
+      }),
+      this.difficulteRepo.find({ where: { ascpId: In(ids) } }),
+      this.zoneRepo.find({
+        where: { ascpId: In(ids) },
+        relations: ['localite'],
+      }),
+      this.dotationRepo.find({
+        where: { ascpId: In(ids) },
+        relations: ['ressource'],
+      }),
+      this.besoinRepo.find({
+        where: { ascpId: In(ids) },
+        relations: ['moduleFormation'],
+      }),
+    ]);
+
+    const parAscp = <T extends { ascpId: string }>(lignes: T[]) => {
+      const m = new Map<string, T[]>();
+      for (const l of lignes) m.set(l.ascpId, [...(m.get(l.ascpId) ?? []), l]);
+      return (id: string) => m.get(id) ?? [];
+    };
+    const cat = parAscp(categories);
+    const act = parAscp(activites);
+    const sup = parAscp(supervisions);
+    const con = parAscp(contrats);
+    const dif = parAscp(difficultes);
+    const zon = parAscp(zones);
+    const dot = parAscp(dotations);
+    const bes = parAscp(besoins);
+
+    return ascps.map((a) => ({
+      ...a,
+      categories: cat(a.id),
+      parcoursFormation: parcours.find((p) => p.ascpId === a.id) ?? null,
+      activites: act(a.id),
+      supervisions: sup(a.id),
+      contrats: con(a.id),
+      difficultes: dif(a.id),
+      zonesIntervention: zon(a.id),
+      dotations: dot(a.id),
+      besoinsRenforcement: bes(a.id),
+    }));
+  }
+
+  /**
+   * Valeurs distinctes présentes dans les fiches pour chaque niveau
+   * géographique, restreintes aux niveaux supérieurs déjà choisis : alimente
+   * les listes en cascade du filtre avancé sans proposer de valeur qui ne
+   * renverrait aucun ASCp.
+   */
+  async facettes(filtres: FiltresGeoDto) {
+    const parents: Record<NiveauGeo, NiveauGeo[]> = {
+      region: [],
+      departement: ['region'],
+      district: ['region', 'departement'],
+      arrondissement: ['region', 'departement'],
+      aireSante: ['region', 'departement', 'district'],
+    };
+
+    const valeursDe = async (niveau: NiveauGeo): Promise<string[]> => {
+      const qb = this.repo
+        .createQueryBuilder('a')
+        .select(`DISTINCT ${COLONNES_GEO[niveau]}`, 'valeur')
+        .where('a.fusionneVersId IS NULL')
+        .andWhere(`${COLONNES_GEO[niveau]} IS NOT NULL`)
+        .orderBy('valeur', 'ASC');
+      appliquerFiltresGeo(
+        qb,
+        Object.fromEntries(parents[niveau].map((p) => [p, filtres[p]])),
+      );
+      const lignes = await qb.getRawMany<{ valeur: string }>();
+      return lignes.map((l) => l.valeur);
+    };
+
+    const [regions, departements, districts, arrondissements, airesSante] =
+      await Promise.all(NIVEAUX_GEO.map(valeursDe));
+    return { regions, departements, districts, arrondissements, airesSante };
   }
 
   /**
@@ -524,6 +734,20 @@ export class AscpService {
     const lang = I18nContext.current()?.lang;
     const ascp = await this.findOne(id);
 
+    // Concurrence optimiste (saisie hors ligne) : la modification repose sur la
+    // version lue par l'appareil. Si la fiche a bougé depuis, on refuse plutôt
+    // que d'écraser le travail d'un autre agent ; le client arbitre.
+    if (
+      dto.baseUpdatedAt &&
+      new Date(dto.baseUpdatedAt).getTime() !== ascp.updatedAt.getTime()
+    ) {
+      throw new ConflictException({
+        code: 'CONFLIT_VERSION',
+        message: this.i18n.t('ascp.conflitVersion', { lang }),
+        updatedAt: ascp.updatedAt,
+      });
+    }
+
     if (ascp.valide) {
       return this.soumettreDemandes(ascp, dto, utilisateurId);
     }
@@ -557,6 +781,20 @@ export class AscpService {
       await manager.save(ascp);
       await this.ecrireCollections(manager, ascp.id, dto, true);
       await this.ecrireGeometries(manager, ascp.id, points);
+
+      // Un changement limité aux collections ou au GPS ne modifie aucune
+      // colonne de `ascp` : TypeORM ne rafraîchit pas `updatedAt`, et la
+      // détection de conflit ne verrait jamais passer cette modification.
+      if (
+        CLES_COLLECTIONS.some((cle) => dto[cle] !== undefined) ||
+        points.length
+      ) {
+        const [lignes] = await manager.query<[{ updatedAt: Date }[], number]>(
+          `UPDATE "ascp" SET "updatedAt" = now() WHERE "id" = $1 RETURNING "updatedAt"`,
+          [ascp.id],
+        );
+        if (lignes[0]) ascp.updatedAt = lignes[0].updatedAt;
+      }
 
       return ascp;
     });
@@ -785,27 +1023,141 @@ export class AscpService {
     );
   }
 
+  private async lignes<T>(sql: string): Promise<T[]> {
+    return this.repo.query<T[]>(sql);
+  }
+
+  /**
+   * Indicateurs du tableau de bord. Mêmes exclusions que la liste : une fiche
+   * absorbée ne doit pas gonfler les effectifs, sinon le dédoublonnage n'aurait
+   * aucun effet visible.
+   */
   async stats() {
-    // Mêmes exclusions que findAll : une fiche absorbée ne doit pas gonfler
-    // les effectifs, sinon le dédoublonnage n'aurait aucun effet visible.
-    const total = await this.repo.count({
-      where: { fusionneVersId: IsNull() },
-    });
-    const actifs = await this.repo.count({
-      where: { statutFonctionnel: StatutASC.ACTIF, fusionneVersId: IsNull() },
+    const [
+      [totaux],
+      parRegion,
+      parDepartement,
+      parTrancheAgeBrut,
+      evolutionMensuelle,
+      parCategorie,
+      parNiveauScolaire,
+      [contrats],
+    ] = await Promise.all([
+      this.lignes<TotauxStats>(`
+        SELECT
+          COUNT(*)::int AS total,
+          COUNT(*) FILTER (WHERE a."statutFonctionnel" = 'ACTIF')::int AS actifs,
+          COUNT(*) FILTER (WHERE a."statutFonctionnel" = 'INACTIF')::int AS inactifs,
+          COUNT(*) FILTER (WHERE a."statutFonctionnel" = 'DECEDE')::int AS decedes,
+          COUNT(*) FILTER (WHERE a.valide)::int AS valides,
+          COUNT(*) FILTER (WHERE a."createdAt" >= date_trunc('month', now()))::int AS "nouveauxMois",
+          COUNT(*) FILTER (
+            WHERE a."createdAt" >= date_trunc('month', now()) - interval '1 month'
+              AND a."createdAt" < date_trunc('month', now())
+          )::int AS "nouveauxMoisPrecedent",
+          COUNT(*) FILTER (WHERE a.sexe = 'FEMININ')::int AS femmes,
+          COUNT(*) FILTER (WHERE a.sexe = 'MASCULIN')::int AS hommes,
+          COUNT(*) FILTER (WHERE a."besoinRenforcement" = true)::int AS "besoinRenforcement",
+          ROUND(AVG(DATE_PART('year', AGE(a."dateNaissance")))::numeric, 1) AS "ageMoyen"
+        FROM ascp a
+        WHERE a."fusionneVersId" IS NULL`),
+      this.lignes<PointRegion>(`
+        SELECT a.adresse_region AS region, COUNT(*)::int AS count
+        FROM ascp a
+        WHERE a.adresse_region IS NOT NULL AND a."fusionneVersId" IS NULL
+        GROUP BY a.adresse_region
+        ORDER BY count DESC, region`),
+      this.lignes<PointDepartement>(`
+        SELECT a.adresse_departement AS departement, a.adresse_region AS region, COUNT(*)::int AS count
+        FROM ascp a
+        WHERE a.adresse_departement IS NOT NULL AND a."fusionneVersId" IS NULL
+        GROUP BY a.adresse_departement, a.adresse_region
+        ORDER BY count DESC, departement
+        LIMIT 10`),
+      // Tranches alignées sur TRANCHES_AGE du frontend (clic sur une barre ->
+      // liste filtrée par ageMin/ageMax).
+      this.lignes<PointTrancheAge>(`
+        SELECT tranche,
+          COUNT(*) FILTER (WHERE sexe = 'MASCULIN')::int AS masculin,
+          COUNT(*) FILTER (WHERE sexe = 'FEMININ')::int AS feminin,
+          COUNT(*)::int AS total
+        FROM (
+          SELECT sexe,
+            CASE
+              WHEN "dateNaissance" IS NULL THEN 'inconnu'
+              WHEN DATE_PART('year', AGE("dateNaissance")) < 25 THEN 'moins25'
+              WHEN DATE_PART('year', AGE("dateNaissance")) < 35 THEN '25-34'
+              WHEN DATE_PART('year', AGE("dateNaissance")) < 45 THEN '35-44'
+              WHEN DATE_PART('year', AGE("dateNaissance")) < 55 THEN '45-54'
+              ELSE '55plus'
+            END AS tranche
+          FROM ascp
+          WHERE "fusionneVersId" IS NULL
+        ) t
+        GROUP BY tranche`),
+      // 12 derniers mois, mois vides compris (generate_series + LEFT JOIN).
+      this.lignes<PointMois>(`
+        SELECT to_char(m.mois, 'YYYY-MM') AS mois, COUNT(a.id)::int AS count
+        FROM generate_series(
+          date_trunc('month', now()) - interval '11 months',
+          date_trunc('month', now()),
+          interval '1 month'
+        ) AS m(mois)
+        LEFT JOIN ascp a
+          ON a."fusionneVersId" IS NULL
+         AND a."createdAt" >= m.mois
+         AND a."createdAt" < m.mois + interval '1 month'
+        GROUP BY m.mois
+        ORDER BY m.mois`),
+      this.lignes<PointCategorie>(`
+        SELECT c.type AS categorie, COUNT(DISTINCT c."ascpId")::int AS count
+        FROM ascp_categories c
+        JOIN ascp a ON a.id = c."ascpId" AND a."fusionneVersId" IS NULL
+        GROUP BY c.type
+        ORDER BY count DESC`),
+      this.lignes<PointNiveau>(`
+        SELECT a.bgpro_niveau_scolaire AS niveau, COUNT(*)::int AS count
+        FROM ascp a
+        WHERE a.bgpro_niveau_scolaire IS NOT NULL AND a."fusionneVersId" IS NULL
+        GROUP BY a.bgpro_niveau_scolaire
+        ORDER BY a.bgpro_niveau_scolaire`),
+      this.lignes<TotalContrats>(`
+        SELECT COUNT(DISTINCT ct."ascpId")::int AS contractualises
+        FROM ascp_contrats ct
+        JOIN ascp a ON a.id = ct."ascpId" AND a."fusionneVersId" IS NULL
+        WHERE ct.contractualise = true`),
+    ]);
+
+    const ORDRE_TRANCHES = [
+      'moins25',
+      '25-34',
+      '35-44',
+      '45-54',
+      '55plus',
+      'inconnu',
+    ];
+    const parTrancheAge = ORDRE_TRANCHES.map((tranche) => {
+      const ligne = parTrancheAgeBrut.find((l) => l.tranche === tranche);
+      return {
+        tranche,
+        masculin: ligne?.masculin ?? 0,
+        feminin: ligne?.feminin ?? 0,
+        total: ligne?.total ?? 0,
+      };
     });
 
-    const parRegionRaw = await this.repo
-      .createQueryBuilder('a')
-      .select('a.adresse_region', 'region')
-      .addSelect('COUNT(*)', 'count')
-      .where('a.adresse_region IS NOT NULL')
-      .andWhere('a."fusionneVersId" IS NULL')
-      .groupBy('a.adresse_region')
-      .orderBy('count', 'DESC')
-      .getRawMany<{ region: string; count: string }>();
-
-    return { total, actifs, inactifs: total - actifs, parRegion: parRegionRaw };
+    return {
+      ...totaux,
+      ageMoyen: totaux.ageMoyen == null ? null : Number(totaux.ageMoyen),
+      brouillons: totaux.total - totaux.valides,
+      contractualises: contrats?.contractualises ?? 0,
+      parRegion,
+      parDepartement,
+      parTrancheAge,
+      evolutionMensuelle,
+      parCategorie,
+      parNiveauScolaire,
+    };
   }
 
   // ---------------------------------------------------------------------

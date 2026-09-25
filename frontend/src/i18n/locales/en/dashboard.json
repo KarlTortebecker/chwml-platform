@@ -1,25 +1,60 @@
 {
   "title": "Overview",
+  "subtitle": "Current state of the register — click an indicator to open the matching list",
   "kpi": {
     "total": "Total CHWs",
     "active": "Active CHWs",
-    "inactive": "Inactive / Suspended",
-    "regions": "Regions covered"
+    "inactive": "Inactive",
+    "deceased": "Deceased",
+    "regions": "Regions covered",
+    "newThisMonth": "New this month",
+    "vsLastMonth": "{{count}} last month",
+    "validated": "Validated records",
+    "validatedRate": "{{pct}}% of records",
+    "drafts": "Records to validate",
+    "contracted": "Under contract",
+    "needTraining": "Capacity-building need",
+    "women": "Women",
+    "womenRate": "{{pct}}% of CHWs",
+    "averageAge": "Average age",
+    "years": "{{value}} yrs"
   },
   "charts": {
     "byRegion": "Breakdown by region",
     "tooltipTotal": "Total",
-    "activationRate": "Activation rate",
+    "activationRate": "CHW status",
     "active": "Active",
-    "inactive": "Inactive"
+    "inactive": "Inactive",
+    "deceased": "Deceased",
+    "evolution": "New registrations — last 12 months",
+    "tooltipNew": "New CHWs",
+    "bySex": "Breakdown by sex",
+    "male": "Men",
+    "female": "Women",
+    "unknownSex": "Not provided",
+    "byAge": "Age pyramid",
+    "ageGroups": {
+      "moins25": "< 25",
+      "25-34": "25–34",
+      "35-44": "35–44",
+      "45-54": "45–54",
+      "55plus": "55 +",
+      "inconnu": "Not provided"
+    },
+    "byDepartment": "Top 10 departments",
+    "byCategory": "Breakdown by category",
+    "byEducation": "Education level",
+    "noData": "No data to display"
   },
   "table": {
     "title": "Most recently registered CHWs",
+    "seeAll": "See the full list",
     "code": "CHW code",
     "fullName": "Full name",
     "status": "Status",
     "record": "Record",
     "validated": "Validated",
     "draft": "Draft"
-  }
+  },
+  "offlineCopy": "Offline: last known figures, received on {{date}}."
 }

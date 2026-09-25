@@ -16,8 +16,10 @@ import { ReferentielsModule } from './referentiels/referentiels.module';
 import { AscpModule } from './ascp/ascp.module';
 import { GouvernanceModule } from './gouvernance/gouvernance.module';
 import { AuditModule } from './audit/audit.module';
+import { HealthController } from './common/health.controller';
 
 @Module({
+  controllers: [HealthController],
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env'] }),
     // S13 — i18n backend : messages d'erreur NestJS localisés fr/en. Résolution

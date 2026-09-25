@@ -7,10 +7,11 @@ interface Props {
 }
 
 export function ProtectedRoute({ children, roles }: Props) {
-  const { user } = useAuthStore();
+  const { user, token } = useAuthStore();
   const location = useLocation();
 
-  if (!user) return <Navigate to="/login" replace />;
+  // Jeton expiré et retiré : on redemande la connexion (la file hors ligne est conservée).
+  if (!user || !token) return <Navigate to="/login" replace />;
 
   if (user.mustChangePassword && location.pathname !== '/change-password') {
     return <Navigate to="/change-password" replace />;

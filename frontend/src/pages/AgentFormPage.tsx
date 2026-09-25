@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   Form, Input, Button, Select, AutoComplete, DatePicker, Steps, Card, Alert,
   Row, Col, Typography, Checkbox, InputNumber, message, Space, Skeleton, Grid,
-  Upload, Avatar, Divider,
+  Upload, Avatar, Divider, Result,
 } from 'antd';
 import type { UploadProps } from 'antd';
 import {
@@ -12,8 +12,12 @@ import {
 import { useTranslation } from 'react-i18next';
 
 const { useBreakpoint } = Grid;
-import { useAgentsStore } from '../store/agents.store';
+import { useAgentsStore, estEnFile } from '../store/agents.store';
 import { api } from '../lib/api';
+import { db } from '../offline/db';
+import { estErreurReseau } from '../offline/connectivity';
+import { nouvelUuid } from '../offline/outbox';
+import { avecRepliLocal, CLE_MODULES, CLE_RESSOURCES, CLE_STRUCTURES } from '../offline/referentiels';
 import dayjs from 'dayjs';
 import {
   LocalisationCascade, SELECTION_VIDE, feuilleDe,
@@ -115,7 +119,7 @@ export function AgentFormPage() {
   const isMobile  = !screens.md;
   const { t }     = useTranslation('ascp');
 
-  const { selected, isLoading, fetchOne, createAgent, updateAgent } = useAgentsStore();
+  const { selected, isLoading, fetchOne, createAgent, updateAgent, ficheIndisponible } = useAgentsStore();
   const [form]         = Form.useForm();
   const [current, setCurrent]     = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -128,6 +132,7 @@ export function AgentFormPage() {
   const [categorieSelections, setCategorieSelections] = useState<Record<string, CategorieSelection>>({});
   const [activiteSelections, setActiviteSelections] = useState<Record<string, string[]>>({});
   const [difficultesSelections, setDifficultesSelections] = useState<string[]>([]);
+  const [photoLocale, setPhotoLocale] = useState<{ id: string; apercu: string } | null>(null);
   const [photoUploading, setPhotoUploading] = useState(false);
 
   // ── Section II : référentiel géographique (S11) ──
@@ -273,14 +278,19 @@ export function AgentFormPage() {
   // Catalogues nécessaires aux deux modes (la création comme l'édition
   // désormais, l'étape Formation étant accessible dans les deux cas).
   useEffect(() => {
-    api.get<ModuleFormation[]>('/referentiels/modules-formation')
-      .then(({ data }) => setModules(data))
+    // Réseau d'abord, copie locale en repli : la saisie doit fonctionner sans connexion.
+    avecRepliLocal(CLE_MODULES, () =>
+      api.get<ModuleFormation[]>('/referentiels/modules-formation').then((r) => r.data))
+      .then(setModules)
       .catch(() => setModules([]));
-    api.get<Ressource[]>('/referentiels/ressources')
-      .then(({ data }) => setRessources(data))
+    avecRepliLocal(CLE_RESSOURCES, () =>
+      api.get<Ressource[]>('/referentiels/ressources').then((r) => r.data))
+      .then(setRessources)
       .catch(() => setRessources([]));
-    api.get<{ data: StructureSanitaire[] }>('/geographie/structures', { params: { limit: 500 } })
-      .then(({ data }) => setStructures(data.data ?? []))
+    avecRepliLocal(CLE_STRUCTURES, () =>
+      api.get<{ data: StructureSanitaire[] }>('/geographie/structures', { params: { limit: 500 } })
+        .then((r) => r.data))
+      .then((data) => setStructures(data.data ?? []))
       .catch(() => setStructures([]));
   }, []);
 
@@ -386,8 +396,16 @@ export function AgentFormPage() {
         for (const l of data.data ?? []) parId.set(l.id, l);
         return [...parId.values()];
       });
-    } catch {
-      // Référentiel indisponible : le select reste sur les options connues.
+    } catch (err) {
+      // Hors ligne : recherche dans les localités téléchargées.
+      if (!estErreurReseau(err)) return;
+      const terme = recherche.trim().toLowerCase();
+      const trouvees = (await db.localites.filter((l) => l.nom.toLowerCase().includes(terme)).limit(50).toArray()) as unknown as Localite[];
+      setZoneOptions((prev) => {
+        const parId = new Map(prev.filter((l) => zoneIds.includes(l.id)).map((l) => [l.id, l]));
+        for (const l of trouvees) parId.set(l.id, l);
+        return [...parId.values()];
+      });
     }
   };
 
@@ -559,8 +577,16 @@ export function AgentFormPage() {
     try {
       setIsSubmitting(true);
       const dto = await buildDto();
+      const options = { photoLocalId: photoLocale?.id };
       if (isEdit && id) {
-        const reponse = (await updateAgent(id, dto)) as unknown as
+        const resultat = await updateAgent(id, dto, options);
+        // Pas de réseau : la modification est en file d'attente sur l'appareil.
+        if (estEnFile(resultat)) {
+          message.info(t('form.messages.queued'), 6);
+          navigate(`/agents/${id}`);
+          return;
+        }
+        const reponse = resultat as unknown as
           | { demandeCreee?: boolean; nombreAttributs?: number }
           | undefined;
 
@@ -575,8 +601,9 @@ export function AgentFormPage() {
         message.success(t('form.messages.updated'));
         navigate(`/agents/${id}`);
       } else {
-        const created = await createAgent(dto);
-        message.success(t('form.messages.created'));
+        const created = await createAgent(dto, options);
+        if (estEnFile(created)) message.info(t('form.messages.queuedCreation'), 6);
+        else message.success(t('form.messages.created'));
         navigate(`/agents/${created.id}`);
       }
     } catch (err: unknown) {
@@ -599,11 +626,22 @@ export function AgentFormPage() {
         const { data } = await api.post('/ascp/upload-photo', formData);
         form.setFieldValue('photoUrl', data.url);
         setAllValues((prev) => ({ ...prev, photoUrl: data.url }));
+        setPhotoLocale(null);
         onSuccess?.(data);
         message.success(t('form.messages.photoUploaded'));
       } catch (err) {
-        onError?.(err as Error);
-        message.error(t('form.messages.photoUploadFailed'));
+        if (estErreurReseau(err)) {
+          // Pas de réseau : la photo reste sur l'appareil et partira avec la fiche.
+          const blob = file as File;
+          const photoId = nouvelUuid();
+          await db.photos.put({ id: photoId, blob, nom: blob.name || 'photo.jpg' });
+          setPhotoLocale({ id: photoId, apercu: URL.createObjectURL(blob) });
+          onSuccess?.({ local: true });
+          message.info(t('form.messages.photoQueued'));
+        } else {
+          onError?.(err as Error);
+          message.error(t('form.messages.photoUploadFailed'));
+        }
       } finally {
         setPhotoUploading(false);
       }
@@ -615,6 +653,17 @@ export function AgentFormPage() {
     styles: { body: { padding: isMobile ? '16px' : '28px 32px' } },
   };
 
+  if (isEdit && ficheIndisponible) {
+    return (
+      <Result
+        status="warning"
+        title={t('detail.offlineUnavailable.title')}
+        subTitle={t('detail.offlineUnavailable.subtitle')}
+        extra={<Button onClick={() => navigate('/agents')}>{t('detail.offlineUnavailable.back')}</Button>}
+      />
+    );
+  }
+
   if (isEdit && (isLoading || !selected)) {
     return (
       <div style={{ paddingBottom: 40 }}>
@@ -624,7 +673,7 @@ export function AgentFormPage() {
     );
   }
 
-  const photoUrl = (allValues.photoUrl as string) || (form.getFieldValue('photoUrl') as string);
+  const photoUrl = photoLocale?.apercu ?? ((allValues.photoUrl as string) || (form.getFieldValue('photoUrl') as string));
 
   const identificationSection = (
     <Card key="ident" {...sp}>

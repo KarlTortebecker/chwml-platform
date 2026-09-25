@@ -78,11 +78,11 @@ const TYPE_PERIMETRE_VALUES: TypePerimetre[] = [
 ];
 
 const PERIMETRE_COLOR: Record<TypePerimetre, string> = {
-  NATIONAL: 'purple',
+  NATIONAL: 'blue',
   REGION: 'blue',
-  DISTRICT: 'cyan',
+  DISTRICT: 'blue',
   AIRE_SANTE: 'green',
-  FOSA: 'orange',
+  FOSA: 'gold',
   CONFIGURABLE: 'default',
 };
 

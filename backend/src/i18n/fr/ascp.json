@@ -6,5 +6,6 @@
   "geometriesNonSupportees": "Fiche validée : les coordonnées GPS ne sont pas des attributs scalaires et ne peuvent pas passer par le workflow de demande de modification.",
   "attributInconnu": "Attribut inconnu sur une fiche ASCp : {chemin}",
   "attributMultiValue": "Fiche validée : l'attribut « {chemin} » est multi-valué et n'est pas géré par le workflow de demande de modification.",
-  "referenceInconnue": "{libelle} inconnu(e)(s) : {manquants}"
+  "referenceInconnue": "{libelle} inconnu(e)(s) : {manquants}",
+  "conflitVersion": "La fiche a été modifiée depuis la version sur laquelle repose votre modification. Rechargez-la ou résolvez le conflit."
 }

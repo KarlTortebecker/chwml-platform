@@ -303,6 +303,14 @@ export class DotationRessourceDto {
  * DTO ne crée aucune localité, le CRUD géographique relevant de S11).
  */
 export class CreateAscpDto {
+  @ApiPropertyOptional({
+    description:
+      'Identifiant de création généré par le client (UUID) : rend le POST idempotent lors d’une resynchronisation hors ligne',
+  })
+  @IsOptional()
+  @IsUUID(undefined, { message: i18nValidationMessage('validation.isUuid') })
+  clientRef?: string;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString({ message: i18nValidationMessage('validation.isString') })

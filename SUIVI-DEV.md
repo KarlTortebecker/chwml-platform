@@ -164,11 +164,16 @@
 - ~~`codeSource` sans contrainte d'unicité~~ ✅ index unique + migration `UniciteCodeSourceLocalites`
 - **Migration de référence (baseline) — toujours ouvert, volontairement non traité en aveugle.** Cause identifiée avec certitude : `app.module.ts` a `synchronize: NODE_ENV !== 'production'`, donc tout le schéma de dev a toujours été auto-généré depuis les entités, jamais rejoué depuis les migrations. Les 6 migrations existantes ne couvrent que des ajustements ponctuels (extensions, séquences, tables d'audit/workflow/dédoublonnage) — aucune ne crée les tables de base (`users`, `roles`, `ascp`, `localites`...). Rejouer la chaîne sur une base vierge échouera dès `CreateAuditTables` (qui suppose `ascp` déjà là). Correction nécessaire : générer une migration baseline via `migration:generate` contre une base réellement vide, ce qui demande un accès Postgres en direct pour vérifier le résultat — pas fait à l'aveugle sans base pour éviter de livrer une migration cassée qui semblerait fonctionner.
 
-### S14 — PWA offline (agents terrain)
-- Service Worker Workbox pour mise en cache des pages
-- Dexie.js (IndexedDB) pour file de synchronisation des fiches créées hors ligne
-- Sync background au retour en ligne
-- Page "Mode hors-ligne" avec indicateur de connexion
+### S14 — PWA offline (agents terrain) — socle livré, à valider sur appareils
+- Service Worker Workbox (`vite-plugin-pwa`, mise à jour sur demande) + manifeste + icônes : l'application s'installe et démarre sans réseau. **Exige HTTPS hors localhost** : sur `http://<ip>:8080` le Service Worker ne s'enregistre pas (le reste de l'application fonctionne).
+- Dexie.js (`src/offline/`) : copie locale des fiches d'une zone de travail, file d'attente des créations/modifications (photos comprises), référentiels en cache (géographie, modules, ressources, structures)
+- Moteur de synchronisation dans l'application, sans Background Sync (absent de Safari et des WebView) : envoi de la file puis téléchargement incrémental de la zone, déclenché à la reconnexion, périodiquement et à la demande. Fonctionnera à l'identique dans l'APK.
+- Création idempotente (`Ascp.clientRef`, migration `AscpClientRef`), modification avec contrôle de version (`baseUpdatedAt` → 409 `CONFLIT_VERSION`), fusion à 3 voies et écran de résolution champ par champ ; `GET /ascp/sync`, `GET /ascp/facettes`, `GET /health`
+- Session : un jeton expiré ne perd pas la file ; copie locale purgée à la déconnexion ou au changement d'agent
+- Page « Synchronisation » (zone, file, conflits), indicateur de connexion dans l'en-tête
+- Mobile/tablette : liste en cartes, filtres en tiroir, navigation basse, menu replié sur tablette
+- Tests : 50 (fusion, filtrage/tri local, moteur de synchronisation — `npm test` non câblé, `npx vitest run`)
+- **Reste** : validation sur base réelle et sur appareils, chiffrement de la copie locale, durée de session (jeton 8 h sans renouvellement), périmètre des rôles côté serveur, APK (Capacitor : `VITE_API_URL` absolu, CORS)
 
 ### S15 — Interopérabilité FHIR / OpenHIM
 - Exposition des ASCp au format HL7 FHIR R4 (`Practitioner` resource)

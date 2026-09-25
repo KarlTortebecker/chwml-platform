@@ -67,6 +67,7 @@
   },
   "export": {
     "title": "Exporter — {{title}}",
+    "columns": "Colonnes exportées",
     "filters": "Filtres",
     "allOption": "Tous ({{label}})",
     "estimating": "Estimation en cours…",

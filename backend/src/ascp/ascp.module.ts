@@ -15,6 +15,7 @@ import { BesoinRenforcement } from './entities/besoin-renforcement.entity';
 import { DoublonCandidat } from './entities/doublon-candidat.entity';
 import { AscpAuditLog } from './entities/ascp-audit-log.entity';
 import { Role } from '../acces/entities/role.entity';
+import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entity';
 import { ModuleFormation } from '../referentiels/entities/module-formation.entity';
 import { GouvernanceModule } from '../gouvernance/gouvernance.module';
 import { AscpService } from './ascp.service';
@@ -54,6 +55,7 @@ import { AnalyticsController } from './analytics.controller';
       DoublonCandidat,
       AscpAuditLog,
       Role,
+      UserRoleAssignment,
       ModuleFormation,
     ]),
     GouvernanceModule,

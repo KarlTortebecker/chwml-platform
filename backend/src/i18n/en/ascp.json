@@ -7,5 +7,6 @@
   "attributInconnu": "Unknown attribute on an ASCp record: {chemin}",
   "attributMultiValue": "Validated record: attribute \"{chemin}\" is multi-valued and is not handled by the modification request workflow.",
   "referenceInconnue": "Unknown {libelle}: {manquants}",
-  "conflitVersion": "The record has changed since the version your edit is based on. Reload it or resolve the conflict."
+  "conflitVersion": "The record has changed since the version your edit is based on. Reload it or resolve the conflict.",
+  "clientRefUtilise": "This creation identifier is already used by another user"
 }

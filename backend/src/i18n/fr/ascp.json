@@ -7,5 +7,6 @@
   "attributInconnu": "Attribut inconnu sur une fiche ASCp : {chemin}",
   "attributMultiValue": "Fiche validée : l'attribut « {chemin} » est multi-valué et n'est pas géré par le workflow de demande de modification.",
   "referenceInconnue": "{libelle} inconnu(e)(s) : {manquants}",
-  "conflitVersion": "La fiche a été modifiée depuis la version sur laquelle repose votre modification. Rechargez-la ou résolvez le conflit."
+  "conflitVersion": "La fiche a été modifiée depuis la version sur laquelle repose votre modification. Rechargez-la ou résolvez le conflit.",
+  "clientRefUtilise": "Cet identifiant de création est déjà utilisé par un autre utilisateur"
 }

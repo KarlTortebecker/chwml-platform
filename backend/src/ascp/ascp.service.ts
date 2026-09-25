@@ -11,6 +11,8 @@ import {
   DataSource,
   EntityManager,
   FindOptionsWhere,
+  IsNull,
+  MoreThan,
 } from 'typeorm';
 import { I18nService, I18nContext } from 'nestjs-i18n';
 import { Ascp, StatutASC } from './entities/ascp.entity';
@@ -32,6 +34,13 @@ import { Ressource } from '../referentiels/entities/ressource.entity';
 import { ModuleFormation } from '../referentiels/entities/module-formation.entity';
 import { Localite } from '../geographie/entities/localite.entity';
 import { Role } from '../acces/entities/role.entity';
+import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entity';
+import {
+  PerimetreGeo,
+  appliquerPerimetre,
+  ficheDansPerimetre,
+  niveauDeLocalite,
+} from './perimetre-geo';
 import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 import { executerAvecAction } from '../audit/audit-context';
 import {
@@ -193,6 +202,8 @@ export class AscpService {
     private readonly auditRepo: Repository<AscpAuditLog>,
     @InjectRepository(Role)
     private readonly roleRepo: Repository<Role>,
+    @InjectRepository(UserRoleAssignment)
+    private readonly affectationRepo: Repository<UserRoleAssignment>,
     private readonly demandesService: DemandesModificationService,
     private readonly parametres: GouvernanceParametresService,
     @InjectDataSource()
@@ -211,9 +222,7 @@ export class AscpService {
     // fiche déjà créée. À faire avant le contrôle de CNI, sinon le rejeu se
     // heurterait à la fiche qu'il a lui-même créée.
     if (dto.clientRef) {
-      const deja = await this.repo.findOne({
-        where: { clientRef: dto.clientRef },
-      });
+      const deja = await this.rejeuDeCreation(dto.clientRef, creeParId, lang);
       if (deja) return deja;
     }
 
@@ -235,14 +244,31 @@ export class AscpService {
         // Deux rejeux simultanés : le second échoue sur l'index unique de
         // `clientRef`. La fiche existe, c'est le résultat attendu.
         if (dto.clientRef && (erreur as { code?: string }).code === '23505') {
-          const deja = await this.repo.findOne({
-            where: { clientRef: dto.clientRef },
-          });
+          const deja = await this.rejeuDeCreation(
+            dto.clientRef,
+            creeParId,
+            lang,
+          );
           if (deja) return deja;
         }
         throw erreur;
       },
     );
+  }
+
+  /** Fiche déjà créée sous ce `clientRef` — à condition que ce soit par le même utilisateur. */
+  private async rejeuDeCreation(
+    clientRef: string,
+    creeParId: string,
+    lang: string | undefined,
+  ): Promise<Ascp | null> {
+    const deja = await this.repo.findOne({ where: { clientRef } });
+    if (!deja) return null;
+    if (deja.creeParId !== creeParId)
+      throw new ConflictException(
+        this.i18n.t('ascp.clientRefUtilise', { lang }),
+      );
+    return deja;
   }
 
   private creerFiche(
@@ -282,12 +308,38 @@ export class AscpService {
   // Lecture
   // ---------------------------------------------------------------------
 
+  /**
+   * Périmètre géographique de lecture (§10). Une affectation active sans
+   * `perimetreLocaliteId` vaut périmètre national (même règle que
+   * l'approbation des demandes) ; sinon on retient les niveaux/noms des
+   * localités des affectations actives. Sans affectation exploitable, aucun
+   * accès : le défaut est de refuser, pas de tout montrer.
+   */
+  async perimetreDe(utilisateur?: AuthenticatedUser): Promise<PerimetreGeo> {
+    if (!utilisateur) return null;
+    const aujourdhui = new Date().toISOString().slice(0, 10);
+    const affectations = await this.affectationRepo.find({
+      where: [
+        { userId: utilisateur.id, dateFin: IsNull() },
+        { userId: utilisateur.id, dateFin: MoreThan(aujourdhui) },
+      ],
+      relations: { perimetreLocalite: true },
+    });
+    if (affectations.some((a) => a.perimetreLocaliteId == null)) return null;
+    return affectations.flatMap((a) => {
+      const localite = a.perimetreLocalite;
+      const niveau = localite ? niveauDeLocalite(localite.type) : undefined;
+      return niveau && localite ? [{ niveau, nom: localite.nom }] : [];
+    });
+  }
+
   async findAll(query: QueryAscpDto, utilisateur?: AuthenticatedUser) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
 
     const qb = this.repo.createQueryBuilder('a');
     appliquerFiltresListe(qb, query);
+    appliquerPerimetre(qb, await this.perimetreDe(utilisateur));
     appliquerTri(qb, query);
     // offset/limit (et non skip/take) : la requête n'a aucune jointure, les
     // filtres relationnels passent par EXISTS.
@@ -331,6 +383,7 @@ export class AscpService {
       .addOrderBy('a.id', 'ASC')
       .limit(limit + 1);
     appliquerFiltresGeo(qb, query);
+    appliquerPerimetre(qb, await this.perimetreDe(utilisateur));
 
     if (query.cursor) {
       const [ts, id] = query.cursor.split('|');
@@ -467,7 +520,8 @@ export class AscpService {
    * les listes en cascade du filtre avancé sans proposer de valeur qui ne
    * renverrait aucun ASCp.
    */
-  async facettes(filtres: FiltresGeoDto) {
+  async facettes(filtres: FiltresGeoDto, utilisateur?: AuthenticatedUser) {
+    const perimetre = await this.perimetreDe(utilisateur);
     const parents: Record<NiveauGeo, NiveauGeo[]> = {
       region: [],
       departement: ['region'],
@@ -487,6 +541,7 @@ export class AscpService {
         qb,
         Object.fromEntries(parents[niveau].map((p) => [p, filtres[p]])),
       );
+      appliquerPerimetre(qb, perimetre);
       const lignes = await qb.getRawMany<{ valeur: string }>();
       return lignes.map((l) => l.valeur);
     };
@@ -532,7 +587,12 @@ export class AscpService {
       where: { id },
       relations: ['structureRattachementActuelle'],
     });
-    if (!ascp)
+    // Hors périmètre : même réponse qu'une fiche inexistante, pour ne pas
+    // révéler son existence.
+    if (
+      !ascp ||
+      !ficheDansPerimetre(ascp.adresse, await this.perimetreDe(utilisateur))
+    )
       throw new NotFoundException(this.i18n.t('ascp.introuvable', { lang }));
 
     const [
@@ -617,7 +677,11 @@ export class AscpService {
     query: QueryHistoriqueDto,
     utilisateur: AuthenticatedUser,
   ) {
-    await this.findOne(id);
+    const fiche = await this.findOne(id);
+    if (!ficheDansPerimetre(fiche.adresse, await this.perimetreDe(utilisateur)))
+      throw new NotFoundException(
+        this.i18n.t('ascp.introuvable', { lang: I18nContext.current()?.lang }),
+      );
 
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
@@ -710,6 +774,23 @@ export class AscpService {
   // Mise à jour
   // ---------------------------------------------------------------------
 
+  private verifierVersion(
+    baseUpdatedAt: string | undefined,
+    updatedAt: Date,
+    lang: string | undefined,
+  ): void {
+    if (
+      baseUpdatedAt &&
+      new Date(baseUpdatedAt).getTime() !== updatedAt.getTime()
+    ) {
+      throw new ConflictException({
+        code: 'CONFLIT_VERSION',
+        message: this.i18n.t('ascp.conflitVersion', { lang }),
+        updatedAt,
+      });
+    }
+  }
+
   /**
    * Met à jour une fiche — ou, si elle est déjà validée, transforme la
    * demande en `DemandeModification` (§10 — Workflow).
@@ -737,16 +818,7 @@ export class AscpService {
     // Concurrence optimiste (saisie hors ligne) : la modification repose sur la
     // version lue par l'appareil. Si la fiche a bougé depuis, on refuse plutôt
     // que d'écraser le travail d'un autre agent ; le client arbitre.
-    if (
-      dto.baseUpdatedAt &&
-      new Date(dto.baseUpdatedAt).getTime() !== ascp.updatedAt.getTime()
-    ) {
-      throw new ConflictException({
-        code: 'CONFLIT_VERSION',
-        message: this.i18n.t('ascp.conflitVersion', { lang }),
-        updatedAt: ascp.updatedAt,
-      });
-    }
+    this.verifierVersion(dto.baseUpdatedAt, ascp.updatedAt, lang);
 
     if (ascp.valide) {
       return this.soumettreDemandes(ascp, dto, utilisateurId);
@@ -766,6 +838,15 @@ export class AscpService {
     const points = this.extraireGeometries(dto);
 
     return this.dataSource.transaction(async (manager) => {
+      // Second contrôle sous verrou de ligne : le premier, hors transaction, ne
+      // protège pas de deux enregistrements simultanés partis de la même version.
+      const verrouillee = await manager.findOne(Ascp, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (verrouillee)
+        this.verifierVersion(dto.baseUpdatedAt, verrouillee.updatedAt, lang);
+
       // Les embedded (adresse, backgroundProfessionnel) sont fusionnés et non
       // remplacés : un PATCH { adresse: { region } } ne doit pas effacer le
       // quartier ni la géolocalisation déjà enregistrés.

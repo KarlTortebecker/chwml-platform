@@ -91,8 +91,11 @@ export class AscpController {
     summary:
       'Valeurs géographiques présentes dans les fiches, en cascade (filtre avancé)',
   })
-  facettes(@Query() query: FiltresGeoDto) {
-    return this.ascpService.facettes(query);
+  facettes(
+    @Query() query: FiltresGeoDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.ascpService.facettes(query, user);
   }
 
   @Get('stats')

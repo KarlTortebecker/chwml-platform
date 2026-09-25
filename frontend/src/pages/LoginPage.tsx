@@ -53,8 +53,12 @@ export function LoginPage() {
           padding: isMobile ? '20px 20px 0' : '32px 48px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center' }}>
-            {isMobile && <CsuLogo size={44} small />}
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
+            <MinsanteLogo size={isMobile ? 40 : 48} />
+            <CsuLogo size={isMobile ? 40 : 48} small />
+            <span style={{ fontWeight: 800, fontSize: 17, color: BRAND.vertFonce, letterSpacing: '-0.3px' }}>
+              CHWML
+            </span>
           </div>
           {/* Seul point d'accès à la langue avant authentification — le
               switcher du header n'existe que dans AppLayout, côté connecté. */}
@@ -153,7 +157,6 @@ export function LoginPage() {
 
         {/* Bottom footer */}
         <div style={{ padding: isMobile ? '16px 20px' : '24px 48px' }}>
-          {isMobile && <div style={{ marginBottom: 12 }}><MinsanteLogo size={40} /></div>}
           <Text style={{ color: '#d1d5db', fontSize: 11 }}>
             {t('login.footer')}
           </Text>
@@ -173,7 +176,7 @@ export function LoginPage() {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
-        padding: '32px 72px',
+        padding: '64px 72px',
       }}>
 
         {/* Decorative circles */}
@@ -197,15 +200,16 @@ export function LoginPage() {
         {/* Content */}
         <div style={{ position: 'relative', zIndex: 1 }}>
           <div style={{
-            background: '#fff', borderRadius: 24, padding: 12,
-            display: 'inline-flex', alignItems: 'center', gap: 20, marginBottom: 20,
+            background: '#fff', borderRadius: 20, padding: '16px 24px',
+            display: 'inline-flex', alignItems: 'center', gap: 20, marginBottom: 32,
             boxShadow: '0 12px 32px rgba(0,0,0,0.25)',
           }}>
-            <CsuLogo size={96} />
+            <MinsanteLogo size={140} />
+            <CsuLogo size={140} />
           </div>
           <Title level={1} style={{
             color: '#fff', margin: '0 0 12px',
-            fontSize: 38, fontWeight: 800,
+            fontSize: 42, fontWeight: 800,
             lineHeight: 1.15, letterSpacing: '-0.6px',
           }}>
             {t('login.brandingTitleLine1')}<br />{t('login.brandingTitleLine2')}
@@ -213,7 +217,7 @@ export function LoginPage() {
 
           <Text style={{
             color: 'rgba(255,255,255,0.55)',
-            fontSize: 15, display: 'block', marginBottom: 28,
+            fontSize: 15, display: 'block', marginBottom: 48,
             letterSpacing: '0.01em',
           }}>
             {t('login.brandingSubtitle')}
@@ -245,13 +249,6 @@ export function LoginPage() {
                 </div>
               </div>
             ))}
-          </div>
-
-          <div style={{
-            background: '#fff', borderRadius: 14, padding: '8px 14px',
-            display: 'inline-flex', marginTop: 28,
-          }}>
-            <MinsanteLogo size={44} />
           </div>
         </div>
       </div>

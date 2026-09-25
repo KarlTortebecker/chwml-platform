@@ -35,9 +35,9 @@ interface LigneHistorique {
 const COULEURS_ACTIONS: Record<TypeActionAudit, string> = {
   CREATION: 'green',
   MODIFICATION: 'blue',
-  VALIDATION: 'cyan',
+  VALIDATION: 'blue',
   REJET: 'red',
-  CHANGEMENT_STATUT: 'purple',
+  CHANGEMENT_STATUT: 'blue',
   SUPPRESSION_LOGIQUE: 'default',
 };
 

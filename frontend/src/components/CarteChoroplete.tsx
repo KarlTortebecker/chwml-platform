@@ -11,10 +11,10 @@ const { Text } = Typography;
 /** Centré et zoomé pour couvrir le Cameroun sans le fond de carte réel (pas de clé nécessaire). */
 const CENTRE_CAMEROUN: [number, number] = [5.7, 12.7];
 
-// Dégradé de vert cohérent avec le thème de l'appli (#0d4f3c), du plus clair
+// Dégradé de vert cohérent avec le thème de l'appli (#0c7d41), du plus clair
 // (peu d'ASCp) au plus foncé (beaucoup) — pas d'échelle divergente : tous les
 // indicateurs cartographiés ici sont des comptages, jamais des écarts positif/négatif.
-const NUANCES = ['#eaf6f0', '#c7e9db', '#9de3c6', '#4cbf95', '#1a7a5e', '#0d4f3c'];
+const NUANCES = ['#e8f5ee', '#c5e6d1', '#8fcfa6', '#4fae76', '#0c7d41', '#0c7d41'];
 
 /** Fichiers statiques précalculés (voir docs — dérivés de GeoJSON fournis par le client,
  * simplifiés et, pour les départements, rattachés à leur région par confinement spatial). */

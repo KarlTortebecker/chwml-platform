@@ -27,7 +27,7 @@ body {
 
 /* Row hover */
 .chwml-row:hover td {
-  background: #f0faf6 !important;
+  background: #e8f5ee !important;
 }
 
 /* Inactive row in users list */
@@ -38,6 +38,7 @@ body {
 /* Ant Design overrides */
 .ant-menu-dark .ant-menu-item-selected {
   background: rgba(255, 255, 255, 0.15) !important;
+  box-shadow: inset 3px 0 0 #fddf1c;
 }
 
 .ant-menu-dark .ant-menu-item:hover {

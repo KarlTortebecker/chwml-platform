@@ -53,12 +53,12 @@ const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
 
 const COULEUR_NIVEAU: Record<TypeLocalite, string> = {
-  REGION: 'purple',
+  REGION: 'blue',
   DEPARTEMENT: 'blue',
-  DISTRICT: 'cyan',
+  DISTRICT: 'blue',
   ARRONDISSEMENT: 'geekblue',
   AIRE_DE_SANTE: 'green',
-  QUARTIER: 'orange',
+  QUARTIER: 'gold',
 };
 
 interface RejetImport {
@@ -431,7 +431,7 @@ export function LocalitesAdminPage() {
         }}
       >
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0d4f3c' }}>
+          <Title level={4} style={{ margin: 0, color: '#0c7d41' }}>
             <ApartmentOutlined style={{ marginRight: 8 }} />
             Référentiel géographique
           </Title>
@@ -466,7 +466,7 @@ export function LocalitesAdminPage() {
               type="primary"
               icon={<PlusOutlined />}
               onClick={ouvrirCreation}
-              style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}
+              style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
             >
               Ajouter {ARTICLE_NIVEAU[niveauCourant]}{' '}
               {LIBELLE_NIVEAU[niveauCourant].toLowerCase()}
@@ -556,7 +556,7 @@ export function LocalitesAdminPage() {
         okText={enEdition ? 'Enregistrer' : 'Créer'}
         cancelText="Annuler"
         confirmLoading={modalChargement}
-        okButtonProps={{ style: { background: '#0d4f3c', borderColor: '#0d4f3c' } }}
+        okButtonProps={{ style: { background: '#0c7d41', borderColor: '#0c7d41' } }}
         destroyOnHidden
       >
         <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
@@ -650,7 +650,7 @@ export function LocalitesAdminPage() {
 
           <Upload {...proprietesUpload}>
             <Button type="primary" icon={<UploadOutlined />} loading={importEnCours}
-              style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}>
+              style={{ background: '#0c7d41', borderColor: '#0c7d41' }}>
               Choisir un fichier CSV
             </Button>
           </Upload>

@@ -27,14 +27,14 @@ const { Title, Text } = Typography;
 const ROLE_COLORS: Record<string, string> = {
   ADMIN_NATIONAL: 'red',
   POINT_FOCAL_REGIONAL: 'blue',
-  EQUIPE_CADRE_DISTRICT: 'cyan',
+  EQUIPE_CADRE_DISTRICT: 'blue',
   RESPONSABLE_FOSA: 'green',
-  PARTENAIRE_TECHNIQUE: 'orange',
-  UNITE_SIS_AUDIT: 'purple',
+  PARTENAIRE_TECHNIQUE: 'gold',
+  UNITE_SIS_AUDIT: 'blue',
 };
 
 const AVATAR_PALETTE = [
-  '#534AB7', '#0F6E56', '#993C1D', '#993556', '#185FA5', '#3B6D11', '#854F0B',
+  '#057ed3', '#0c7d41', '#c22127', '#8a1a1f', '#0b5a9e', '#0c7d41', '#8a6d00',
 ];
 
 function avatarColor(name: string) {
@@ -313,7 +313,7 @@ export function UsersListPage() {
                       size="small"
                       type="text"
                       icon={<CheckCircleOutlined />}
-                      style={{ color: '#52c41a' }}
+                      style={{ color: '#0c7d41' }}
                     />
                   </Tooltip>
                 </Popconfirm>
@@ -361,7 +361,7 @@ export function UsersListPage() {
         title={t('export.modalTitle')}
         onOk={handleUserExport}
         okText={exportFormat === 'excel' ? t('export.downloadExcel') : t('export.printPdf')}
-        okButtonProps={{ style: { background: '#0d4f3c', borderColor: '#0d4f3c' } }}
+        okButtonProps={{ style: { background: '#0c7d41', borderColor: '#0c7d41' } }}
         cancelText={t('export.cancel')}
         width={isMobile ? '94vw' : 420}
       >
@@ -382,7 +382,7 @@ export function UsersListPage() {
               </Radio>
               <Radio value="print">
                 <Space>
-                  <PrinterOutlined style={{ color: '#0d4f3c' }} />
+                  <PrinterOutlined style={{ color: '#0c7d41' }} />
                   <span><strong>{t('export.printOption')}</strong> {t('export.printDesc')}</span>
                 </Space>
               </Radio>
@@ -395,7 +395,7 @@ export function UsersListPage() {
       <Modal
         title={
           <Space>
-            <Avatar size={32} icon={<UserOutlined />} style={{ backgroundColor: '#534AB7' }} />
+            <Avatar size={32} icon={<UserOutlined />} style={{ backgroundColor: '#057ed3' }} />
             <span>{t('modals.create.title')}</span>
           </Space>
         }
@@ -493,7 +493,7 @@ export function UsersListPage() {
       <Modal
         title={
           <Space>
-            <Avatar size={32} icon={<LockOutlined />} style={{ backgroundColor: '#d46b08' }} />
+            <Avatar size={32} icon={<LockOutlined />} style={{ backgroundColor: '#057ed3' }} />
             <span>{t('modals.reset.title')}</span>
           </Space>
         }

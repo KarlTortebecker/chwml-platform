@@ -51,7 +51,7 @@ interface Doublon {
 
 const STATUTS: { value: StatutDoublon; label: string; couleur: string }[] = [
   { value: 'DETECTE', label: 'À examiner', couleur: 'gold' },
-  { value: 'CONFIRME', label: 'Confirmé', couleur: 'orange' },
+  { value: 'CONFIRME', label: 'Confirmé', couleur: 'gold' },
   { value: 'FUSIONNE', label: 'Fusionné', couleur: 'green' },
   { value: 'REJETE', label: 'Écarté', couleur: 'default' },
 ];
@@ -71,7 +71,7 @@ const valeurLisible = (f: FicheBreve, champ: keyof FicheBreve): string => {
   return String(v);
 };
 
-const couleurScore = (s: number) => (s >= 0.8 ? '#dc2626' : s >= 0.65 ? '#f59e0b' : '#0d4f3c');
+const couleurScore = (s: number) => (s >= 0.8 ? '#c22127' : s >= 0.65 ? '#f5c400' : '#0c7d41');
 
 /**
  * Dédoublonnage du registre — §10 « Gestion des ASC », exigence obligatoire :
@@ -263,7 +263,7 @@ export function DoublonsPage() {
             type="primary"
             icon={<ScanOutlined />}
             onClick={() => setBalayageOuvert(true)}
-            style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}
+            style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
           >
             Lancer un balayage
           </Button>
@@ -348,7 +348,7 @@ export function DoublonsPage() {
                     dataIndex: 'a',
                     render: (v: string, l: { a: string; b: string }) => (
                       <span style={{ fontSize: 13, fontWeight: l.a !== l.b ? 600 : 400,
-                        color: l.a !== l.b ? '#b45309' : undefined }}>{v}</span>
+                        color: l.a !== l.b ? '#8a6d00' : undefined }}>{v}</span>
                     ),
                   },
                   {
@@ -356,7 +356,7 @@ export function DoublonsPage() {
                     dataIndex: 'b',
                     render: (v: string, l: { a: string; b: string }) => (
                       <span style={{ fontSize: 13, fontWeight: l.a !== l.b ? 600 : 400,
-                        color: l.a !== l.b ? '#b45309' : undefined }}>{v}</span>
+                        color: l.a !== l.b ? '#8a6d00' : undefined }}>{v}</span>
                     ),
                   },
                 ]}
@@ -399,7 +399,7 @@ export function DoublonsPage() {
                         onOk: () => traiter('fusionner'),
                       })
                     }
-                    style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}
+                    style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
                   >
                     Fusionner
                   </Button>
@@ -432,7 +432,7 @@ export function DoublonsPage() {
         confirmLoading={balayageEnCours}
         okText="Lancer"
         cancelText="Annuler"
-        okButtonProps={{ style: { background: '#0d4f3c', borderColor: '#0d4f3c' } }}
+        okButtonProps={{ style: { background: '#0c7d41', borderColor: '#0c7d41' } }}
       >
         <p style={{ fontSize: 13 }}>
           Le rapprochement combine la similarité du nom et du prénom avec les

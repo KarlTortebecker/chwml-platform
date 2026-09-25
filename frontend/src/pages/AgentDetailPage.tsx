@@ -23,7 +23,7 @@ const fmt = (d?: string | null) => (d ? dayjs(d).format('DD/MM/YYYY') : dash);
 const fmtYear = (d?: string | null) => (d ? dayjs(d).format('YYYY') : dash);
 
 const STATUT_COLORS: Record<string, string> = {
-  ACTIF: 'green', INACTIF: 'orange', DECEDE: 'red',
+  ACTIF: 'green', INACTIF: 'gold', DECEDE: 'red',
 };
 
 const descProps = {
@@ -43,7 +43,7 @@ const descProps1 = {
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card
-      title={<span style={{ fontWeight: 600, color: '#0d4f3c', fontSize: 13 }}>{title}</span>}
+      title={<span style={{ fontWeight: 600, color: '#0c7d41', fontSize: 13 }}>{title}</span>}
       style={{ borderRadius: 10, border: '1px solid #f3f4f6', marginBottom: 16 }}
       styles={{ body: { padding: '14px 18px' } }}
     >
@@ -285,7 +285,7 @@ function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
       dataIndex: 'type',
       width: 150,
       render: (v: string) => (
-        <Tag color="geekblue" style={{ fontSize: 11 }}>{t(`options.activiteType.${v}`, v)}</Tag>
+        <Tag color="blue" style={{ fontSize: 11 }}>{t(`options.activiteType.${v}`, v)}</Tag>
       ),
     },
     { title: actCol.libelle, dataIndex: 'libelle' },
@@ -403,11 +403,11 @@ function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
             {a.difficultes.map((d) => (
               <div key={d.id} style={{
                 padding: '10px 14px', borderRadius: 8,
-                border: '1px solid #fde68a', background: '#fffbeb',
+                border: '1px solid #fdf0a0', background: '#fffce6',
               }}>
-                <Text strong style={{ fontSize: 13, color: '#92400e' }}>{d.type}</Text>
+                <Text strong style={{ fontSize: 13, color: '#6b5300' }}>{d.type}</Text>
                 {d.descriptif && (
-                  <div style={{ fontSize: 12, color: '#78350f', marginTop: 4 }}>{d.descriptif}</div>
+                  <div style={{ fontSize: 12, color: '#594400', marginTop: 4 }}>{d.descriptif}</div>
                 )}
               </div>
             ))}
@@ -569,7 +569,7 @@ export function AgentDetailPage() {
             </Title>
             <Space size={6} wrap>
               {a.codeAscp && (
-                <Text code style={{ fontSize: 12, color: '#0d4f3c' }}>{a.codeAscp}</Text>
+                <Text code style={{ fontSize: 12, color: '#0c7d41' }}>{a.codeAscp}</Text>
               )}
               <Tag color={STATUT_COLORS[a.statutFonctionnel] ?? 'default'} style={{ margin: 0 }}>
                 {a.statutFonctionnel}
@@ -595,7 +595,7 @@ export function AgentDetailPage() {
             >
               <Button
                 icon={<CheckCircleOutlined />}
-                style={{ borderRadius: 8, borderColor: '#0d4f3c', color: '#0d4f3c' }}
+                style={{ borderRadius: 8, borderColor: '#0c7d41', color: '#0c7d41' }}
               >
                 {isMobile ? null : t('detail.actions.validate')}
               </Button>
@@ -620,7 +620,7 @@ export function AgentDetailPage() {
             <Button
               type="primary" icon={<EditOutlined />}
               onClick={() => navigate(`/agents/${a.id}/edit`)}
-              style={{ background: '#0d4f3c', borderColor: '#0d4f3c', borderRadius: 8 }}
+              style={{ background: '#0c7d41', borderColor: '#0c7d41', borderRadius: 8 }}
             >
               {isMobile ? null : t('detail.actions.edit')}
             </Button>

@@ -123,7 +123,7 @@ export function AgentsListPage() {
       width: 150,
       sorter: true,
       render: (v) => v
-        ? <span style={{ fontFamily: 'monospace', color: '#0d4f3c', fontWeight: 600 }}>{v}</span>
+        ? <span style={{ fontFamily: 'monospace', color: '#0c7d41', fontWeight: 600 }}>{v}</span>
         : <span style={{ color: '#d1d5db' }}>—</span>,
     },
     {
@@ -165,7 +165,7 @@ export function AgentsListPage() {
       width: 100,
       render: (v) => (
         <Tag
-          color={v === 'ACTIF' ? 'green' : v === 'DECEDE' ? 'red' : 'orange'}
+          color={v === 'ACTIF' ? 'green' : v === 'DECEDE' ? 'red' : 'gold'}
           style={{ borderRadius: 20, fontWeight: 500 }}
         >
           {v}
@@ -224,7 +224,7 @@ export function AgentsListPage() {
           <Button
             type="primary" icon={<PlusOutlined />}
             onClick={() => navigate('/agents/new')}
-            style={{ background: '#0d4f3c', borderColor: '#0d4f3c', borderRadius: 8, flexShrink: 0 }}
+            style={{ background: '#0c7d41', borderColor: '#0c7d41', borderRadius: 8, flexShrink: 0 }}
           >
             {isMobile ? null : t('list.newButton')}
           </Button>

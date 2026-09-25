@@ -193,7 +193,7 @@ export function GouvernanceAdminPage() {
           type="primary"
           icon={<PlusOutlined />}
           onClick={() => { form.resetFields(); setModalOuverte(true); }}
-          style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}
+          style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
         >
           {t('defineRegime')}
         </Button>
@@ -250,7 +250,7 @@ export function GouvernanceAdminPage() {
         confirmLoading={enCours}
         okText={t('common:actions.save')}
         cancelText={t('common:actions.cancel')}
-        okButtonProps={{ style: { background: '#0d4f3c', borderColor: '#0d4f3c' } }}
+        okButtonProps={{ style: { background: '#0c7d41', borderColor: '#0c7d41' } }}
       >
         <Form form={form} layout="vertical" initialValues={{ entiteType: 'ASCP' }}>
           <Form.Item

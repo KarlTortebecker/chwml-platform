@@ -23,6 +23,8 @@ import {
 } from '@ant-design/icons';
 import { useAuthStore } from '../store/auth.store';
 import { api } from '../lib/api';
+import { BRAND } from '../theme/brand';
+import { CsuLogo, MinsanteLogo, TricoloreBar } from '../components/BrandLogos';
 
 const { Sider, Header, Content } = Layout;
 const { Text } = Typography;
@@ -129,7 +131,7 @@ export function AppLayout() {
           <Badge
             count={demandesEnAttente}
             size="small"
-            style={{ backgroundColor: '#f59e0b', marginLeft: 6, flexShrink: 0 }}
+            style={{ backgroundColor: BRAND.jaune, color: BRAND.encre, marginLeft: 6, flexShrink: 0 }}
           />
         </span>
       ) : (
@@ -168,29 +170,30 @@ export function AppLayout() {
       .sort((a, b) => b.length - a.length)[0] ?? '/dashboard';
 
   const siderStyle: React.CSSProperties = {
-    background: '#0d4f3c',
+    background: BRAND.vertFonce,
     overflow: 'hidden',
   };
 
   const logoEl = (showText: boolean) => (
-    <div style={{
-      height: 64,
-      display: 'flex',
-      alignItems: 'center',
-      padding: showText ? '0 24px' : '0 20px',
-      gap: 10,
-      borderBottom: '1px solid rgba(255,255,255,0.1)',
-    }}>
+    <div>
+      <TricoloreBar />
       <div style={{
-        width: 32, height: 32, background: 'rgba(255,255,255,0.15)',
-        borderRadius: 8, display: 'flex', alignItems: 'center',
-        justifyContent: 'center', fontSize: 18, flexShrink: 0,
-      }}>🏥</div>
-      {showText && (
-        <span style={{ color: '#fff', fontWeight: 700, fontSize: 16, whiteSpace: 'nowrap' }}>
-          CHWML
-        </span>
-      )}
+        height: 76,
+        display: 'flex',
+        alignItems: 'center',
+        padding: showText ? '0 16px' : '0 10px',
+        justifyContent: 'center',
+        gap: 10,
+        borderBottom: '1px solid rgba(255,255,255,0.1)',
+      }}>
+        <div style={{
+          background: '#fff', borderRadius: 10, padding: 4,
+          display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0,
+        }}>
+          <MinsanteLogo size={showText ? 46 : 30} />
+          <CsuLogo size={showText ? 46 : 30} small />
+        </div>
+      </div>
     </div>
   );
 
@@ -238,7 +241,7 @@ export function AppLayout() {
           placement="left"
           width={240}
           styles={{
-            body: { padding: 0, background: '#0d4f3c' },
+            body: { padding: 0, background: BRAND.vertFonce },
             header: { display: 'none' },
             wrapper: { boxShadow: '4px 0 12px rgba(0,0,0,0.25)' },
           }}
@@ -279,7 +282,7 @@ export function AppLayout() {
             <LanguageSwitcher />
             <Dropdown menu={userMenu} placement="bottomRight">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                <Avatar style={{ background: '#0d4f3c', fontWeight: 700, flexShrink: 0 }}>
+                <Avatar style={{ background: BRAND.vert, fontWeight: 700, flexShrink: 0 }}>
                   {user?.prenom?.[0]}{user?.nom?.[0]}
                 </Avatar>
                 {!isMobile && (

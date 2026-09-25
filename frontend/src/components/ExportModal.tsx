@@ -197,9 +197,9 @@ export function ExportModal<T extends object>({
           {/* Estimation */}
           <div style={{
             marginBottom: 16, padding: '8px 12px',
-            background: '#f0faf6', borderRadius: 8, border: '1px solid #d1fae5',
+            background: '#e8f5ee', borderRadius: 8, border: '1px solid #c5e6d1',
           }}>
-            <Text style={{ fontSize: 13, color: '#065f46' }}>
+            <Text style={{ fontSize: 13, color: '#064d28' }}>
               {estimatedCount === null
                 ? t('export.estimating')
                 : t('export.matchCount', { count: estimatedCount })}
@@ -231,7 +231,7 @@ export function ExportModal<T extends object>({
               </Radio>
               <Radio value="print">
                 <Space>
-                  <PrinterOutlined style={{ color: '#0d4f3c', fontSize: 16 }} />
+                  <PrinterOutlined style={{ color: '#0c7d41', fontSize: 16 }} />
                   <span>
                     <strong>{t('export.printLabel')}</strong>
                     <Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>
@@ -253,7 +253,7 @@ export function ExportModal<T extends object>({
               type="primary"
               onClick={handleExport}
               disabled={estimatedCount === 0}
-              style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}
+              style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
               icon={format === 'excel' ? <FileExcelOutlined /> : <PrinterOutlined />}
             >
               {format === 'excel' ? t('export.downloadExcel') : t('export.printOrSavePdf')}
@@ -269,7 +269,7 @@ export function ExportModal<T extends object>({
           <Progress
             percent={pct}
             status="active"
-            strokeColor="#0d4f3c"
+            strokeColor="#0c7d41"
             style={{ marginBottom: 12 }}
           />
           <Text type="secondary" style={{ fontSize: 13 }}>

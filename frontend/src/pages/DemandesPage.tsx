@@ -224,7 +224,7 @@ export function DemandesPage() {
         <div style={{ fontSize: 13 }}>
           <Text delete type="secondary">{d.ancienneValeur ?? '—'}</Text>
           {' → '}
-          <Text style={{ color: '#065f46' }}>{valeur}</Text>
+          <Text style={{ color: '#064d28' }}>{valeur}</Text>
         </div>
       ),
     },

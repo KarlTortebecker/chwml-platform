@@ -645,7 +645,7 @@ export function AgentFormPage() {
           </Space>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="nomComplet" label={<span style={lbl}>{t('form.identification.fields.nomComplet.label')} <span style={{ color: '#e03131' }}>*</span></span>}
+          <Form.Item name="nomComplet" label={<span style={lbl}>{t('form.identification.fields.nomComplet.label')} <span style={{ color: '#c22127' }}>*</span></span>}
             rules={[{ required: true, message: t('form.identification.fields.nomComplet.required') }]}>
             <Input placeholder={t('form.identification.fields.nomComplet.placeholder')} size="large" style={{ borderRadius: 8 }} />
           </Form.Item>
@@ -1244,7 +1244,7 @@ export function AgentFormPage() {
         }}>
           <div style={{
             width: 28, height: 28, borderRadius: '50%',
-            background: '#0d4f3c', color: '#fff',
+            background: '#0c7d41', color: '#fff',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 13, fontWeight: 700, flexShrink: 0,
           }}>
@@ -1261,7 +1261,7 @@ export function AgentFormPage() {
             {STEPS.map((_, i) => (
               <div key={i} style={{
                 width: i === current ? 20 : 8, height: 8, borderRadius: 4,
-                background: i <= current ? '#0d4f3c' : '#e5e7eb',
+                background: i <= current ? '#0c7d41' : '#e5e7eb',
                 transition: 'all 0.3s',
               }} />
             ))}
@@ -1312,13 +1312,13 @@ export function AgentFormPage() {
               <Button type="primary" onClick={nextStep}
                 icon={<ArrowRightOutlined />}
                 size={isMobile ? 'middle' : 'large'}
-                style={{ borderRadius: 8, background: '#0d4f3c', borderColor: '#0d4f3c' }}>
+                style={{ borderRadius: 8, background: '#0c7d41', borderColor: '#0c7d41' }}>
                 {t('form.nav.next')}
               </Button>
             ) : (
               <Button type="primary" onClick={onFinish} loading={isSubmitting}
                 icon={<SaveOutlined />} size={isMobile ? 'middle' : 'large'}
-                style={{ borderRadius: 8, background: '#0d4f3c', borderColor: '#0d4f3c' }}>
+                style={{ borderRadius: 8, background: '#0c7d41', borderColor: '#0c7d41' }}>
                 {t('form.nav.save')}
               </Button>
             )}

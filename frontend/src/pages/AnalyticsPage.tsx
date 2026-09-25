@@ -5,16 +5,14 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, Legend,
 } from 'recharts';
 import { useTranslation } from 'react-i18next';
+import { SERIE_CATEGORIELLE } from '../theme/brand';
 import { useAnalyticsStore } from '../store/analytics.store';
 import { CarteChoroplete, carteDisponiblePour } from '../components/CarteChoroplete';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
 
-const COULEURS = [
-  '#0d4f3c', '#1a7a5e', '#2da67e', '#4cbf95', '#74d4ae',
-  '#9de3c6', '#b8edda', '#0b3d2e', '#0f5c45', '#17876a',
-];
+const COULEURS = SERIE_CATEGORIELLE;
 
 const NIVEAUX_GEO = ['region', 'departement', 'district', 'arrondissement', 'aireSante'] as const;
 const PERIODES = ['mois', 'trimestre', 'annee'] as const;
@@ -298,7 +296,7 @@ export function AnalyticsPage() {
             donnees={indicateurs?.actifsParCategorie}
             cleAxeX="categorie"
             barres={[
-              { dataKey: 'actifs', nom: t('charts.tooltipActifs'), couleur: '#059669' },
+              { dataKey: 'actifs', nom: t('charts.tooltipActifs'), couleur: '#0c7d41' },
               { dataKey: 'total', nom: t('charts.tooltipTotal'), couleur: '#d1d5db' },
             ]}
             isLoading={isLoading}
@@ -333,7 +331,7 @@ export function AnalyticsPage() {
             sousTitre={t('charts.besoinRenforcement.subtitle')}
             donnees={indicateurs?.besoinRenforcementParModule}
             cleAxeX="module"
-            barres={[{ dataKey: 'demandeurs', nom: t('charts.tooltipDemandeurs'), couleur: '#7c3aed' }]}
+            barres={[{ dataKey: 'demandeurs', nom: t('charts.tooltipDemandeurs'), couleur: '#057ed3' }]}
             hauteur={320}
             vertical
             isLoading={isLoading}

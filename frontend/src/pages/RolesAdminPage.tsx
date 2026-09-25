@@ -314,7 +314,7 @@ export function RolesAdminPage() {
             ? originalPermIds.size
             : undefined}
           showZero={false}
-          style={{ backgroundColor: '#0d4f3c' }}
+          style={{ backgroundColor: '#0c7d41' }}
         >
           <Button
             size="small"
@@ -370,14 +370,14 @@ export function RolesAdminPage() {
           marginBottom: 24,
         }}
       >
-        <Title level={4} style={{ margin: 0, color: '#0d4f3c' }}>
+        <Title level={4} style={{ margin: 0, color: '#0c7d41' }}>
           {t('page.title')}
         </Title>
         <Button
           type="primary"
           icon={<PlusOutlined />}
           onClick={ouvrirCreation}
-          style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}
+          style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
         >
           {t('page.newRole')}
         </Button>
@@ -403,7 +403,7 @@ export function RolesAdminPage() {
         okText={editingRole ? t('modal.okEdit') : t('modal.okCreate')}
         cancelText={t('modal.cancel')}
         confirmLoading={modalLoading}
-        okButtonProps={{ style: { background: '#0d4f3c', borderColor: '#0d4f3c' } }}
+        okButtonProps={{ style: { background: '#0c7d41', borderColor: '#0c7d41' } }}
         destroyOnClose
       >
         <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
@@ -479,7 +479,7 @@ export function RolesAdminPage() {
               type="primary"
               loading={savingPerms}
               onClick={sauvegarderPermissions}
-              style={{ background: '#0d4f3c', borderColor: '#0d4f3c' }}
+              style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
             >
               {t('drawer.save')}
             </Button>

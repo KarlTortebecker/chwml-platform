@@ -124,6 +124,11 @@
 
 ---
 
+### Charte graphique CSU / MINSANTE (2026-09-25)
+- Retour client : revoir logo et charte graphique. Palette centralisée dans `frontend/src/theme/brand.ts` (vert `#0c7d41`, rouge `#c22127`, jaune `#fddf1c`, bleu `#057ed3`, relevés sur le logo CSU et le flyer du Forum SSP) ; thème Ant Design, graphiques (`SERIE_CATEGORIELLE`), tags et pages alignés dessus, violet/orange/cyan retirés
+- Logo CSU (détouré, `frontend/public/brand/`) sur connexion, changement de mot de passe, sidebar, favicon ; bandeau tricolore vert/rouge/jaune
+- ⚠️ **Logo MINSANTE non fourni** : déposer `frontend/public/brand/minsante.png` (fond transparent), il s'affichera partout sans modification de code. Typographie officielle également à confirmer (Inter conservée)
+
 ## À faire — Backlog priorisé
 
 ### S12.1 — Paramétrage du régime de gouvernance ✅

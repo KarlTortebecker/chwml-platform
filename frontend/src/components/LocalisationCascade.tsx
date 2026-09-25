@@ -121,7 +121,7 @@ export function LocalisationCascade({
             <div style={{ marginBottom: 24 }}>
               <div style={{ ...lbl, marginBottom: 8 }}>
                 {libelleNiveau(type)}
-                {requis && <span style={{ color: '#e03131' }}> *</span>}
+                {requis && <span style={{ color: '#c22127' }}> *</span>}
               </div>
               <Select
                 size="large"

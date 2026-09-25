@@ -73,9 +73,9 @@ const COULEUR_ACTION: Record<string, string> = {
   CREATION: 'green',
   UPDATE: 'blue',
   MODIFICATION: 'blue',
-  VALIDATION: 'cyan',
+  VALIDATION: 'blue',
   REJET: 'red',
-  CHANGEMENT_STATUT: 'purple',
+  CHANGEMENT_STATUT: 'blue',
   REMOVE: 'red',
   SUPPRESSION_LOGIQUE: 'default',
 };
@@ -272,7 +272,7 @@ export function AuditPage() {
         }}
       >
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0d4f3c' }}>
+          <Title level={4} style={{ margin: 0, color: '#0c7d41' }}>
             <FileSearchOutlined style={{ marginRight: 8 }} />
             Journal d'audit
           </Title>

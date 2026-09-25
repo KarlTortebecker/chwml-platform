@@ -5,6 +5,8 @@ import { MailOutlined, GlobalOutlined, TeamOutlined, BankOutlined } from '@ant-d
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/auth.store';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { BRAND } from '../theme/brand';
+import { CsuLogo, MinsanteLogo, TricoloreBar } from '../components/BrandLogos';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -34,7 +36,9 @@ export function LoginPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: "'Inter', sans-serif" }}>
+      <TricoloreBar height={5} />
+      <div style={{ flex: 1, display: 'flex' }}>
 
       {/* ══════════════════ LEFT — Form ══════════════════ */}
       <div style={{
@@ -49,15 +53,10 @@ export function LoginPage() {
           padding: isMobile ? '20px 20px 0' : '32px 48px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            <div style={{
-              width: 38, height: 38, borderRadius: 10,
-              background: '#0b3d2e',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#fff', fontSize: 18, fontWeight: 700,
-              flexShrink: 0,
-            }}>⚕</div>
-            <span style={{ fontWeight: 800, fontSize: 17, color: '#0b3d2e', letterSpacing: '-0.3px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
+            <MinsanteLogo size={isMobile ? 40 : 48} />
+            <CsuLogo size={isMobile ? 40 : 48} small />
+            <span style={{ fontWeight: 800, fontSize: 17, color: BRAND.vertFonce, letterSpacing: '-0.3px' }}>
               CHWML
             </span>
           </div>
@@ -130,9 +129,9 @@ export function LoginPage() {
 
               {error && (
                 <div style={{
-                  background: '#fef2f2', border: '1px solid #fecaca',
+                  background: '#fdeced', border: '1px solid #f6c4c6',
                   borderRadius: 10, padding: '11px 16px',
-                  color: '#dc2626', fontSize: 13,
+                  color: '#c22127', fontSize: 13,
                   display: 'flex', alignItems: 'center', gap: 8,
                   marginBottom: 20,
                 }}>
@@ -144,9 +143,9 @@ export function LoginPage() {
                 type="primary" htmlType="submit" loading={isLoading} block size="large"
                 style={{
                   height: 52, borderRadius: 10,
-                  background: '#0b3d2e', borderColor: '#0b3d2e',
+                  background: BRAND.vert, borderColor: BRAND.vert,
                   fontWeight: 700, fontSize: 15,
-                  boxShadow: '0 4px 16px rgba(11,61,46,0.28)',
+                  boxShadow: '0 4px 16px rgba(12,125,65,0.28)',
                 }}
               >
                 {isLoading ? t('login.submitting') : t('login.submit')}
@@ -173,7 +172,7 @@ export function LoginPage() {
         flex: '0 0 58%',
         position: 'relative',
         overflow: 'hidden',
-        background: 'linear-gradient(145deg, #0a3528 0%, #155c42 45%, #0d4a36 100%)',
+        background: 'linear-gradient(145deg, #053f20 0%, #0a6a37 55%, #0c7d41 100%)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
@@ -200,6 +199,14 @@ export function LoginPage() {
 
         {/* Content */}
         <div style={{ position: 'relative', zIndex: 1 }}>
+          <div style={{
+            background: '#fff', borderRadius: 20, padding: '16px 24px',
+            display: 'inline-flex', alignItems: 'center', gap: 20, marginBottom: 32,
+            boxShadow: '0 12px 32px rgba(0,0,0,0.25)',
+          }}>
+            <MinsanteLogo size={140} />
+            <CsuLogo size={140} />
+          </div>
           <Title level={1} style={{
             color: '#fff', margin: '0 0 12px',
             fontSize: 42, fontWeight: 800,
@@ -247,6 +254,7 @@ export function LoginPage() {
       </div>
       )}
 
+      </div>
     </div>
   );
 }

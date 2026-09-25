@@ -19,18 +19,23 @@ import { LocalitesAdminPage } from './pages/LocalitesAdminPage';
 import { GouvernanceAdminPage } from './pages/GouvernanceAdminPage';
 import { DoublonsPage } from './pages/DoublonsPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { BRAND } from './theme/brand';
 
 const theme = {
   token: {
-    colorPrimary: '#0d4f3c',
-    colorError: '#e03131',
+    colorPrimary: BRAND.vert,
+    colorInfo: BRAND.bleu,
+    colorSuccess: BRAND.vert,
+    colorWarning: BRAND.jauneFonce,
+    colorError: BRAND.rouge,
+    colorLink: BRAND.bleuFonce,
     borderRadius: 8,
     fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   },
   components: {
     Form: {
-      labelRequiredMarkColor: '#e03131',
-      colorError: '#e03131',
+      labelRequiredMarkColor: BRAND.rouge,
+      colorError: BRAND.rouge,
     },
   },
 };

@@ -182,7 +182,7 @@ export function DiffAvantApres({
             title: t('diff.before'),
             dataIndex: 'avant',
             render: (v: unknown) => (
-              <span style={{ fontSize: 13, color: '#991b1b' }}>
+              <span style={{ fontSize: 13, color: '#8a1a1f' }}>
                 {formaterValeur(v, libelles)}
               </span>
             ),
@@ -192,7 +192,7 @@ export function DiffAvantApres({
       title: masquerAvant ? t('diff.value') : t('diff.after'),
       dataIndex: 'apres',
       render: (v: unknown) => (
-        <span style={{ fontSize: 13, color: '#065f46' }}>
+        <span style={{ fontSize: 13, color: '#064d28' }}>
           {formaterValeur(v, libelles)}
         </span>
       ),

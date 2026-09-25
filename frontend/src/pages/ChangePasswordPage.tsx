@@ -4,6 +4,7 @@ import { Form, Input, Button, Typography, Grid } from 'antd';
 import { LockOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
+import { CsuLogo, MinsanteLogo } from '../components/BrandLogos';
 import { useAuthStore } from '../store/auth.store';
 
 const { Title, Text } = Typography;
@@ -48,7 +49,7 @@ export function ChangePasswordPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(145deg, #0a3528 0%, #155c42 45%, #0d4a36 100%)',
+        background: 'linear-gradient(145deg, #053f20 0%, #0a6a37 55%, #0c7d41 100%)',
         padding: isMobile ? '24px 16px' : '48px 24px',
       }}
     >
@@ -62,25 +63,10 @@ export function ChangePasswordPage() {
           boxShadow: '0 24px 64px rgba(0,0,0,0.18)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 32 }}>
-          <div
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 10,
-              background: '#0b3d2e',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#fff',
-              fontSize: 18,
-              fontWeight: 700,
-              flexShrink: 0,
-            }}
-          >
-            ⚕
-          </div>
-          <span style={{ fontWeight: 800, fontSize: 17, color: '#0b3d2e', letterSpacing: '-0.3px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
+          <MinsanteLogo size={44} />
+          <CsuLogo size={44} small />
+          <span style={{ fontWeight: 800, fontSize: 17, color: '#064d28', letterSpacing: '-0.3px' }}>
             CHWML
           </span>
         </div>
@@ -176,11 +162,11 @@ export function ChangePasswordPage() {
           {error && (
             <div
               style={{
-                background: '#fef2f2',
-                border: '1px solid #fecaca',
+                background: '#fdeced',
+                border: '1px solid #f6c4c6',
                 borderRadius: 10,
                 padding: '11px 16px',
-                color: '#dc2626',
+                color: '#c22127',
                 fontSize: 13,
                 display: 'flex',
                 alignItems: 'center',
@@ -201,8 +187,8 @@ export function ChangePasswordPage() {
             style={{
               height: 52,
               borderRadius: 10,
-              background: '#0d4f3c',
-              borderColor: '#0d4f3c',
+              background: '#0c7d41',
+              borderColor: '#0c7d41',
               fontWeight: 700,
               fontSize: 15,
               boxShadow: '0 4px 16px rgba(13,79,60,0.28)',

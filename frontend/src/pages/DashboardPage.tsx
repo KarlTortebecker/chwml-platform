@@ -4,13 +4,11 @@ import { TeamOutlined, CheckCircleOutlined, StopOutlined, GlobalOutlined } from 
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { useTranslation } from 'react-i18next';
 import { useAgentsStore } from '../store/agents.store';
+import { SERIE_CATEGORIELLE } from '../theme/brand';
 
 const { Title } = Typography;
 
-const REGION_COLORS = [
-  '#0d4f3c','#1a7a5e','#2da67e','#4cbf95','#74d4ae',
-  '#9de3c6','#b8edda','#0b3d2e','#0f5c45','#17876a',
-];
+const REGION_COLORS = SERIE_CATEGORIELLE;
 
 export function DashboardPage() {
   const { t } = useTranslation('dashboard');
@@ -36,7 +34,7 @@ export function DashboardPage() {
       title: t('table.status'),
       dataIndex: 'statutFonctionnel',
       render: (v: string) => (
-        <Tag color={v === 'ACTIF' ? 'green' : v === 'DECEDE' ? 'red' : 'orange'}>
+        <Tag color={v === 'ACTIF' ? 'green' : v === 'DECEDE' ? 'red' : 'gold'}>
           {v}
         </Tag>
       ),
@@ -61,29 +59,29 @@ export function DashboardPage() {
             title: t('kpi.total'),
             value: stats?.total ?? 0,
             icon: <TeamOutlined />,
-            color: '#0d4f3c',
-            bg: '#f0faf6',
+            color: '#0c7d41',
+            bg: '#e8f5ee',
           },
           {
             title: t('kpi.active'),
             value: stats?.actifs ?? 0,
             icon: <CheckCircleOutlined />,
-            color: '#059669',
-            bg: '#ecfdf5',
+            color: '#0c7d41',
+            bg: '#e8f5ee',
           },
           {
             title: t('kpi.inactive'),
             value: stats?.inactifs ?? 0,
             icon: <StopOutlined />,
-            color: '#dc2626',
-            bg: '#fef2f2',
+            color: '#c22127',
+            bg: '#fdeced',
           },
           {
             title: t('kpi.regions'),
             value: stats?.parRegion?.length ?? 0,
             icon: <GlobalOutlined />,
-            color: '#7c3aed',
-            bg: '#f5f3ff',
+            color: '#057ed3',
+            bg: '#e5f2fc',
           },
         ].map((kpi) => (
           <Col xs={24} sm={12} lg={6} key={kpi.title}>
@@ -153,8 +151,8 @@ export function DashboardPage() {
             {stats ? (
               <div style={{ padding: '8px 0' }}>
                 {[
-                  { label: t('charts.active'), value: stats.actifs, total: stats.total, color: '#059669' },
-                  { label: t('charts.inactive'), value: stats.inactifs, total: stats.total, color: '#dc2626' },
+                  { label: t('charts.active'), value: stats.actifs, total: stats.total, color: '#0c7d41' },
+                  { label: t('charts.inactive'), value: stats.inactifs, total: stats.total, color: '#c22127' },
                 ].map((item) => {
                   const pct = stats.total > 0 ? Math.round((item.value / stats.total) * 100) : 0;
                   return (

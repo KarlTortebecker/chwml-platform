@@ -207,10 +207,19 @@ export function AppLayout() {
           background: '#fff', borderRadius: 10, padding: 4,
           display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0,
         }}>
-          <MinsanteLogo size={showText ? 46 : 30} />
-          <CsuLogo size={showText ? 46 : 30} small />
+          <CsuLogo size={showText ? 46 : 32} small />
         </div>
       </div>
+    </div>
+  );
+
+  const ministereEl = (
+    <div style={{
+      position: 'absolute', left: 16, right: 16, bottom: 16,
+      background: '#fff', borderRadius: 10, padding: '6px 10px',
+      display: 'flex', justifyContent: 'center',
+    }}>
+      <MinsanteLogo size={38} />
     </div>
   );
 
@@ -247,6 +256,7 @@ export function AppLayout() {
         >
           {logoEl(!collapsed)}
           {menuEl}
+          {!collapsed && ministereEl}
         </Sider>
       )}
 
@@ -258,13 +268,14 @@ export function AppLayout() {
           placement="left"
           width={240}
           styles={{
-            body: { padding: 0, background: BRAND.vertFonce },
+            body: { padding: 0, background: BRAND.vertFonce, position: 'relative' },
             header: { display: 'none' },
             wrapper: { boxShadow: '4px 0 12px rgba(0,0,0,0.25)' },
           }}
         >
           {logoEl(true)}
           {menuEl}
+          {ministereEl}
         </Drawer>
       )}
 

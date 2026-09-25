@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
-import { db, ecrireKv, lireKv, type FicheLocale, type Operation } from './db';
+import { db, ecrireKv, lireKv, operationsEnVol, type FicheLocale, type Operation } from './db';
 import { estErreurReseau, sonder, useConnectivite } from './connectivity';
 import { appliquerChoix, fusionner, sansMasque } from './merge';
 import { instantane } from './outbox';
@@ -97,6 +97,19 @@ async function enregistrerVersionServeur(serveur: Record<string, unknown>, opIgn
         ...(serveur as FicheLocale), id, _pending: 1, _userId: restantes[0].userId,
         _base: instantane(serveur as FicheLocale), _syncedAt: Date.now(),
       });
+    } else {
+      // La saisie suivante repose désormais sur cette version : sans cela elle
+      // partirait avec l'ancienne et déclencherait un faux conflit.
+      await db.ascp.update(id, { updatedAt: serveur.updatedAt as string, _base: instantane(serveur as FicheLocale) });
+    }
+    // Idem pour les opérations en attente : leur base est la version qui vient d'être acceptée.
+    for (const suivante of restantes) {
+      if (suivante.type === 'UPDATE' && suivante.statut === 'pending') {
+        await db.outbox.update(suivante.id, {
+          baseUpdatedAt: String(serveur.updatedAt),
+          baseSnapshot: instantane(serveur as FicheLocale),
+        });
+      }
     }
     return;
   }
@@ -228,12 +241,17 @@ async function arbitrerConflit(
 }
 
 async function envoyerUne(op: Operation, cumul: ResultatSynchro): Promise<IssueOperation> {
+  operationsEnVol.add(op.id);
   try {
     return op.type === 'CREATE' ? await envoyerCreation(op, cumul) : await envoyerModification(op, cumul);
   } catch (err) {
     if (estErreurReseau(err)) return 'reseau';
     const statut = statutHttp(err);
     if (statut === 401) return 'auth';
+    // Passerelle ou serveur en cours de redémarrage : ce n'est pas la faute de
+    // l'opération, on ne compte pas de tentative (sinon 5 minutes de mise à
+    // jour du serveur la marquent en erreur définitive).
+    if (statut === 502 || statut === 503 || statut === 504) return 'reseau';
     if (statut && statut >= 500) {
       const tentatives = op.tentatives + 1;
       await majOperation(op.id, { tentatives, ...(tentatives >= 5 ? { statut: 'error', erreur: messageServeur(err) } : {}) });
@@ -242,6 +260,8 @@ async function envoyerUne(op: Operation, cumul: ResultatSynchro): Promise<IssueO
     const message = statut === 404 ? 'Fiche introuvable sur le serveur' : messageServeur(err);
     await majOperation(op.id, { statut: 'error', erreur: message, tentatives: op.tentatives + 1 });
     return 'erreur';
+  } finally {
+    operationsEnVol.delete(op.id);
   }
 }
 
@@ -252,8 +272,12 @@ async function envoyerFile(userId: string, cumul: ResultatSynchro): Promise<void
   // les suivantes : elles reposent sur un état qui n'existe pas encore.
   const bloquees = new Set<string>();
   let fait = 0;
-  for (const op of ops) {
+  for (const listee of ops) {
     useSynchro.setState({ progression: { phase: 'envoi', fait, total } });
+    // La liste date du début du passage : une opération abandonnée depuis n'a
+    // plus à partir, et celle d'une fiche créée juste avant a changé d'identifiant.
+    const op = await db.outbox.get(listee.id);
+    if (!op) continue;
     if (op.statut !== 'pending' || bloquees.has(op.ascpId)) {
       bloquees.add(op.ascpId);
       continue;

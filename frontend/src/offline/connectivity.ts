@@ -27,7 +27,7 @@ export const estEnLigne = () => useConnectivite.getState().enLigne;
 /** Client sans intercepteur : la sonde ne doit ni porter de jeton ni déclencher une déconnexion. */
 const sonde = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? '/api/v1',
-  timeout: 5000,
+  timeout: 3000,
 });
 
 let sondeEnCours: Promise<boolean> | null = null;
@@ -59,7 +59,9 @@ export function signalerSucces(): void {
   if (!useConnectivite.getState().enLigne) useConnectivite.getState().definir(true);
 }
 
-const INTERVALLE_SONDE_MS = 20_000;
+/** Sonde plus rapprochée hors ligne : le retour du réseau doit se voir vite. */
+const INTERVALLE_EN_LIGNE_MS = 10_000;
+const INTERVALLE_HORS_LIGNE_MS = 3_000;
 
 /** À appeler une fois au démarrage. Renvoie la fonction d'arrêt. */
 export function demarrerSurveillanceConnexion(): () => void {
@@ -68,20 +70,36 @@ export function demarrerSurveillanceConnexion(): () => void {
   const surVisible = () => {
     if (document.visibilityState === 'visible') void sonder();
   };
+  // Les navigateurs qui l'exposent signalent un changement de type de réseau
+  // (Wi-Fi coupé, passage en 2G…) sans attendre la prochaine sonde.
+  const connexion = (navigator as Navigator & { connection?: EventTarget }).connection;
 
   window.addEventListener('online', surReseauRetrouve);
   window.addEventListener('offline', surReseauPerdu);
+  window.addEventListener('focus', surVisible);
   document.addEventListener('visibilitychange', surVisible);
-  const minuteur = setInterval(() => {
-    if (document.visibilityState === 'visible') void sonder();
-  }, INTERVALLE_SONDE_MS);
+  connexion?.addEventListener('change', surReseauRetrouve);
+
+  let arrete = false;
+  let minuteur: ReturnType<typeof setTimeout>;
+  const planifier = () => {
+    const delai = useConnectivite.getState().enLigne ? INTERVALLE_EN_LIGNE_MS : INTERVALLE_HORS_LIGNE_MS;
+    minuteur = setTimeout(async () => {
+      if (document.visibilityState === 'visible') await sonder();
+      if (!arrete) planifier();
+    }, delai);
+  };
   void sonder();
+  planifier();
 
   return () => {
+    arrete = true;
     window.removeEventListener('online', surReseauRetrouve);
     window.removeEventListener('offline', surReseauPerdu);
+    window.removeEventListener('focus', surVisible);
     document.removeEventListener('visibilitychange', surVisible);
-    clearInterval(minuteur);
+    connexion?.removeEventListener('change', surReseauRetrouve);
+    clearTimeout(minuteur);
   };
 }
 

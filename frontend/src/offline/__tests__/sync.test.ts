@@ -371,3 +371,75 @@ describe('téléchargement de la zone', () => {
     expect(api.get).not.toHaveBeenCalled();
   });
 });
+
+describe('robustesse du moteur', () => {
+  it("une saisie faite pendant l'envoi n'est pas perdue : elle devient une opération à part et repart avec la nouvelle version", async () => {
+    await fichePresente();
+    const etat = { fiche: ficheServeur() as Record<string, unknown> };
+    serveur(etat);
+    await enfilerModification({ userId: 'u1', ficheId: 'f1', dto: { nomComplet: 'Premier' } });
+
+    let premiereEnvoyee = false;
+    api.patch.mockImplementation(async (_url: string, corps: Record<string, unknown>) => {
+      if (!premiereEnvoyee) {
+        premiereEnvoyee = true;
+        // L'agent retouche la fiche alors que le premier envoi est en route.
+        await enfilerModification({ userId: 'u1', ficheId: 'f1', dto: { telephone: '699999999' } });
+        etat.fiche = ficheServeur({ nomComplet: 'Premier', updatedAt: T1 });
+      } else {
+        etat.fiche = ficheServeur({ nomComplet: 'Premier', telephone: corps.telephone, updatedAt: T2 });
+      }
+      return { data: {} };
+    });
+
+    await synchroniser({ telecharger: false });
+    // Le second envoi part au passage suivant, avec la version acceptée par le premier.
+    await synchroniser({ telecharger: false });
+
+    expect(api.patch).toHaveBeenCalledTimes(2);
+    expect(api.patch.mock.calls[1][1]).toMatchObject({ telephone: '699999999', baseUpdatedAt: T1 });
+    expect(await db.outbox.count()).toBe(0);
+    expect(await db.ascp.get('f1')).toMatchObject({ telephone: '699999999', _pending: 0 });
+  });
+
+  it("un serveur en redémarrage (503) ne compte pas de tentative et ne bloque pas l'opération", async () => {
+    await fichePresente();
+    serveur({ fiche: ficheServeur() });
+    await enfilerModification({ userId: 'u1', ficheId: 'f1', dto: { nomComplet: 'X' } });
+    api.patch.mockRejectedValue(erreurHttp(503));
+
+    for (let i = 0; i < 6; i += 1) {
+      expect((await synchroniser({ telecharger: false })).horsLigne).toBe(true);
+    }
+
+    const [op] = await db.outbox.toArray();
+    expect(op).toMatchObject({ statut: 'pending', tentatives: 0 });
+  });
+
+  it("une opération abandonnée pendant le passage n'est pas envoyée", async () => {
+    await fichePresente();
+    serveur({ fiche: ficheServeur() });
+    await enfilerModification({ userId: 'u1', ficheId: 'f1', dto: { nomComplet: 'Abandonnée' } });
+    const [op] = await db.outbox.toArray();
+    await abandonnerOperation(op.id);
+
+    const r = await synchroniser({ telecharger: false });
+
+    expect(api.patch).not.toHaveBeenCalled();
+    expect(r.envoyees).toBe(0);
+  });
+
+  it('une erreur de validation (400) marque l’opération en erreur sans la rejouer indéfiniment', async () => {
+    await fichePresente();
+    serveur({ fiche: ficheServeur() });
+    await enfilerModification({ userId: 'u1', ficheId: 'f1', dto: { nomComplet: '' } });
+    api.patch.mockRejectedValue(erreurHttp(400, { message: 'nomComplet vide' }));
+
+    const r = await synchroniser({ telecharger: false });
+
+    expect(r.enErreur).toBe(1);
+    expect(await db.outbox.toArray()).toEqual([expect.objectContaining({ statut: 'error', erreur: 'nomComplet vide' })]);
+    await synchroniser({ telecharger: false });
+    expect(api.patch).toHaveBeenCalledTimes(1);
+  });
+});

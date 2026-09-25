@@ -207,8 +207,8 @@ export function AppLayout() {
           background: '#fff', borderRadius: 10, padding: 4,
           display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0,
         }}>
-          <MinsanteLogo size={showText ? 46 : 30} />
-          <CsuLogo size={showText ? 46 : 30} small />
+          {showText && <MinsanteLogo size={46} />}
+          <CsuLogo size={showText ? 46 : 34} small />
         </div>
       </div>
     </div>

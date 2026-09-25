@@ -110,6 +110,8 @@ interface GeoState {
   /** Options déjà chargées, indexées par niveau+parent — évite de rejouer la même requête à chaque rendu. */
   cache: Record<string, Localite[]>;
   chargements: Record<string, boolean>;
+  /** Niveaux servis par la copie locale faute de réseau : à recharger dès que le serveur répond. */
+  provisoires: Record<string, boolean>;
   chargerNiveau: (type: TypeLocalite, parentId?: string | null) => Promise<Localite[]>;
   optionsDe: (type: TypeLocalite, parentId?: string | null) => Localite[];
   estEnChargement: (type: TypeLocalite, parentId?: string | null) => boolean;
@@ -125,6 +127,7 @@ interface GeoState {
 export const useGeoStore = create<GeoState>((set, get) => ({
   cache: {},
   chargements: {},
+  provisoires: {},
 
   optionsDe: (type, parentId) => get().cache[cleCache(type, parentId)] ?? [],
 
@@ -134,7 +137,7 @@ export const useGeoStore = create<GeoState>((set, get) => ({
   chargerNiveau: async (type, parentId) => {
     const cle = cleCache(type, parentId);
     const dejaCharge = get().cache[cle];
-    if (dejaCharge) return dejaCharge;
+    if (dejaCharge && !get().provisoires[cle]) return dejaCharge;
 
     // Un niveau non racine sans parent sélectionné n'a rien à charger.
     if (type !== 'REGION' && !parentId) return [];
@@ -150,6 +153,7 @@ export const useGeoStore = create<GeoState>((set, get) => ({
       set((s) => ({
         cache: { ...s.cache, [cle]: data.data },
         chargements: { ...s.chargements, [cle]: false },
+        provisoires: { ...s.provisoires, [cle]: false },
       }));
       return data.data;
     } catch (err) {
@@ -158,10 +162,17 @@ export const useGeoStore = create<GeoState>((set, get) => ({
       const locales = estErreurReseau(err)
         ? ((await localitesLocales(type, parentId)) as unknown as Localite[])
         : [];
+      const horsLigne = estErreurReseau(err);
       set((s) => ({
-        // Un échec réseau n'est pas mémorisé : la prochaine ouverture réessaie.
-        cache: estErreurReseau(err) ? s.cache : { ...s.cache, [cle]: [] },
+        // Les selects lisent le cache : la copie locale doit y figurer, sinon
+        // la saisie hors ligne n'offre aucune localité. Marquée provisoire, elle
+        // est rechargée depuis le serveur à la prochaine ouverture en ligne.
+        cache:
+          horsLigne && !locales.length
+            ? s.cache
+            : { ...s.cache, [cle]: horsLigne ? locales : [] },
         chargements: { ...s.chargements, [cle]: false },
+        provisoires: { ...s.provisoires, [cle]: horsLigne && locales.length > 0 },
       }));
       return locales;
     }
@@ -194,5 +205,5 @@ export const useGeoStore = create<GeoState>((set, get) => ({
     }
   },
 
-  viderCache: () => set({ cache: {}, chargements: {} }),
+  viderCache: () => set({ cache: {}, chargements: {}, provisoires: {} }),
 }));

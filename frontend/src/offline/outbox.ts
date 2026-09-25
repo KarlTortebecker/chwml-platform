@@ -1,4 +1,4 @@
-import { db, type FicheLocale, type Operation } from './db';
+import { db, operationsEnVol, type FicheLocale, type Operation } from './db';
 import { cumulerCorps, sansMasque, superposer } from './merge';
 import { lireReferentielsLocaux } from './referentiels';
 import { useLive } from './useLive';
@@ -136,7 +136,7 @@ export async function enfilerModification(args: {
 
   await db.transaction('rw', db.ascp, db.outbox, async () => {
     const enAttente = (await db.outbox.where('ascpId').equals(existante.id).toArray()).filter(
-      (o) => o.userId === userId,
+      (o) => o.userId === userId && !operationsEnVol.has(o.id),
     );
     const cible = enAttente.sort((a, b) => b.creeLe - a.creeLe)[0];
     if (cible) {

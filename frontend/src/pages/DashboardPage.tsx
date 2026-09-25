@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Row, Col, Card, Statistic, Table, Tag, Typography, Skeleton, Button, Alert } from 'antd';
+import { Row, Col, Card, Statistic, Table, Tag, Typography, Skeleton, Button, Alert, Grid } from 'antd';
 import {
   TeamOutlined, CheckCircleOutlined, GlobalOutlined, UserAddOutlined, SafetyCertificateOutlined,
   EditOutlined, FileDoneOutlined, ReadOutlined, ArrowUpOutlined, ArrowDownOutlined,
@@ -59,6 +59,7 @@ function Bloc({
 }
 
 export function DashboardPage() {
+  const mobile = !Grid.useBreakpoint().md;
   const { t } = useTranslation('dashboard');
   const { t: tAscp } = useTranslation('ascp');
   const navigate = useNavigate();
@@ -220,10 +221,10 @@ export function DashboardPage() {
               hoverable={!!kpi?.onClick}
               onClick={kpi?.onClick}
               style={{ ...CARTE, ...(kpi?.onClick ? CLIQUABLE : {}) }}
-              styles={{ body: { padding: '20px 24px' } }}
+              styles={{ body: { padding: mobile ? '14px 16px' : '20px 24px' } }}
             >
               {kpi ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                <div style={{ display: 'flex', flexDirection: mobile ? 'column' : 'row', alignItems: mobile ? 'flex-start' : 'center', gap: mobile ? 8 : 16 }}>
                   <div style={{
                     width: 48, height: 48, borderRadius: 12,
                     background: kpi.bg, color: kpi.color,

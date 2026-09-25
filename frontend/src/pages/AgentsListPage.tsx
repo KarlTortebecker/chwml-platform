@@ -446,6 +446,7 @@ export function AgentsListPage() {
 
       <Drawer
         open={tiroirOuvert}
+        className="drawer-avec-marge"
         onClose={() => setTiroirOuvert(false)}
         placement="bottom"
         height="88%"

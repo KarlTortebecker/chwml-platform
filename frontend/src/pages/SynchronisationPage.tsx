@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Alert, Button, Card, Col, Descriptions, List, Popconfirm, Progress, Row, Space, Tag, Typography, message,
+  Alert, Button, Card, Col, Descriptions, Grid, List, Popconfirm, Progress, Row, Space, Tag, Typography, message,
 } from 'antd';
 import {
   CloudDownloadOutlined, CloudSyncOutlined, DeleteOutlined, ExclamationCircleOutlined, ReloadOutlined,
@@ -23,6 +23,9 @@ const { Title, Text } = Typography;
 const COULEUR_STATUT = { pending: 'blue', error: 'red', conflict: 'gold' } as const;
 
 export function SynchronisationPage() {
+  const ecrans = Grid.useBreakpoint();
+  // Sur mobile, libellé au-dessus de la valeur : côte à côte, un libellé long écrase la valeur (une lettre par ligne).
+  const dispositionDescriptions = ecrans.md ? 'horizontal' : 'vertical';
   const { t } = useTranslation('sync');
   const navigate = useNavigate();
   const userId = useAuthStore((s) => s.user?.id);
@@ -102,7 +105,7 @@ export function SynchronisationPage() {
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={10}>
           <Card title={t('page.state.title')} style={{ borderRadius: 12, height: '100%' }}>
-            <Descriptions column={1} size="small" colon={false}>
+            <Descriptions column={1} size="small" colon={false} layout={dispositionDescriptions}>
               <Descriptions.Item label={t('page.state.connection')}>
                 <Tag color={enLigne ? 'green' : 'gold'}>{enLigne ? t('status.online') : t('status.offline')}</Tag>
               </Descriptions.Item>
@@ -154,7 +157,7 @@ export function SynchronisationPage() {
               </Button>
             </Space>
             {!enLigne && <Text type="secondary" style={{ display: 'block', marginTop: 8, fontSize: 12 }}>{t('page.zone.requiresOnline')}</Text>}
-            <Descriptions column={1} size="small" colon={false} style={{ marginTop: 14 }}>
+            <Descriptions column={1} size="small" colon={false} layout={dispositionDescriptions} style={{ marginTop: 14 }}>
               <Descriptions.Item label={t('page.zone.current')}>{decrireZone(zoneEnregistree)}</Descriptions.Item>
               <Descriptions.Item label={t('page.zone.referentials')}>
                 {refsLe ? t('page.zone.referentialsDone', { date: dayjs(refsLe).format('DD/MM/YYYY HH:mm') }) : t('page.zone.referentialsNone')}

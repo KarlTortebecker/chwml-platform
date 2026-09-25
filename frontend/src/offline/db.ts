@@ -128,6 +128,13 @@ export async function ecrireKv(cle: string, value: unknown): Promise<void> {
  * Appelée à la déconnexion et quand un autre agent se connecte sur l'appareil —
  * les données personnelles des ASCp ne doivent pas rester lisibles pour lui.
  */
+/**
+ * Opérations en cours d'envoi. Une saisie faite pendant l'envoi ne doit pas
+ * être cumulée dans l'opération qui part : elle serait supprimée avec elle à la
+ * fin de l'envoi, et la saisie perdue. Elle fait l'objet d'une opération à part.
+ */
+export const operationsEnVol = new Set<string>();
+
 export async function purgerCopieLocale(): Promise<void> {
   await db.transaction('rw', db.ascp, db.kv, async () => {
     const aSupprimer = await db.ascp.filter((f) => !f._pending).primaryKeys();

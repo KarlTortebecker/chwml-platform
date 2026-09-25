@@ -54,7 +54,6 @@ export function LoginPage() {
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
-            <MinsanteLogo size={isMobile ? 40 : 48} />
             <CsuLogo size={isMobile ? 40 : 48} small />
             <span style={{ fontWeight: 800, fontSize: 17, color: BRAND.vertFonce, letterSpacing: '-0.3px' }}>
               CHWML
@@ -157,6 +156,9 @@ export function LoginPage() {
 
         {/* Bottom footer */}
         <div style={{ padding: isMobile ? '16px 20px' : '24px 48px' }}>
+          <div style={{ marginBottom: 14 }}>
+            <MinsanteLogo size={isMobile ? 40 : 48} />
+          </div>
           <Text style={{ color: '#d1d5db', fontSize: 11 }}>
             {t('login.footer')}
           </Text>

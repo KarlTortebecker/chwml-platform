@@ -11,8 +11,6 @@ import {
   DataSource,
   EntityManager,
   FindOptionsWhere,
-  IsNull,
-  MoreThan,
 } from 'typeorm';
 import { I18nService, I18nContext } from 'nestjs-i18n';
 import { Ascp, StatutASC } from './entities/ascp.entity';
@@ -34,13 +32,12 @@ import { Ressource } from '../referentiels/entities/ressource.entity';
 import { ModuleFormation } from '../referentiels/entities/module-formation.entity';
 import { Localite } from '../geographie/entities/localite.entity';
 import { Role } from '../acces/entities/role.entity';
-import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entity';
 import {
   PerimetreGeo,
   appliquerPerimetre,
   ficheDansPerimetre,
-  niveauDeLocalite,
 } from './perimetre-geo';
+import { PerimetreService } from './perimetre.service';
 import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 import { executerAvecAction } from '../audit/audit-context';
 import {
@@ -202,8 +199,7 @@ export class AscpService {
     private readonly auditRepo: Repository<AscpAuditLog>,
     @InjectRepository(Role)
     private readonly roleRepo: Repository<Role>,
-    @InjectRepository(UserRoleAssignment)
-    private readonly affectationRepo: Repository<UserRoleAssignment>,
+    private readonly perimetres: PerimetreService,
     private readonly demandesService: DemandesModificationService,
     private readonly parametres: GouvernanceParametresService,
     @InjectDataSource()
@@ -308,38 +304,13 @@ export class AscpService {
   // Lecture
   // ---------------------------------------------------------------------
 
-  /**
-   * Périmètre géographique de lecture (§10). Une affectation active sans
-   * `perimetreLocaliteId` vaut périmètre national (même règle que
-   * l'approbation des demandes) ; sinon on retient les niveaux/noms des
-   * localités des affectations actives. Sans affectation exploitable, aucun
-   * accès : le défaut est de refuser, pas de tout montrer.
-   */
-  async perimetreDe(utilisateur?: AuthenticatedUser): Promise<PerimetreGeo> {
-    if (!utilisateur) return null;
-    const aujourdhui = new Date().toISOString().slice(0, 10);
-    const affectations = await this.affectationRepo.find({
-      where: [
-        { userId: utilisateur.id, dateFin: IsNull() },
-        { userId: utilisateur.id, dateFin: MoreThan(aujourdhui) },
-      ],
-      relations: { perimetreLocalite: true },
-    });
-    if (affectations.some((a) => a.perimetreLocaliteId == null)) return null;
-    return affectations.flatMap((a) => {
-      const localite = a.perimetreLocalite;
-      const niveau = localite ? niveauDeLocalite(localite.type) : undefined;
-      return niveau && localite ? [{ niveau, nom: localite.nom }] : [];
-    });
-  }
-
   async findAll(query: QueryAscpDto, utilisateur?: AuthenticatedUser) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
 
     const qb = this.repo.createQueryBuilder('a');
     appliquerFiltresListe(qb, query);
-    appliquerPerimetre(qb, await this.perimetreDe(utilisateur));
+    appliquerPerimetre(qb, await this.perimetres.de(utilisateur));
     appliquerTri(qb, query);
     // offset/limit (et non skip/take) : la requête n'a aucune jointure, les
     // filtres relationnels passent par EXISTS.
@@ -383,7 +354,7 @@ export class AscpService {
       .addOrderBy('a.id', 'ASC')
       .limit(limit + 1);
     appliquerFiltresGeo(qb, query);
-    appliquerPerimetre(qb, await this.perimetreDe(utilisateur));
+    appliquerPerimetre(qb, await this.perimetres.de(utilisateur));
 
     if (query.cursor) {
       const [ts, id] = query.cursor.split('|');
@@ -521,7 +492,7 @@ export class AscpService {
    * renverrait aucun ASCp.
    */
   async facettes(filtres: FiltresGeoDto, utilisateur?: AuthenticatedUser) {
-    const perimetre = await this.perimetreDe(utilisateur);
+    const perimetre = await this.perimetres.de(utilisateur);
     const parents: Record<NiveauGeo, NiveauGeo[]> = {
       region: [],
       departement: ['region'],
@@ -591,7 +562,7 @@ export class AscpService {
     // révéler son existence.
     if (
       !ascp ||
-      !ficheDansPerimetre(ascp.adresse, await this.perimetreDe(utilisateur))
+      !ficheDansPerimetre(ascp.adresse, await this.perimetres.de(utilisateur))
     )
       throw new NotFoundException(this.i18n.t('ascp.introuvable', { lang }));
 
@@ -678,7 +649,7 @@ export class AscpService {
     utilisateur: AuthenticatedUser,
   ) {
     const fiche = await this.findOne(id);
-    if (!ficheDansPerimetre(fiche.adresse, await this.perimetreDe(utilisateur)))
+    if (!ficheDansPerimetre(fiche.adresse, await this.perimetres.de(utilisateur)))
       throw new NotFoundException(
         this.i18n.t('ascp.introuvable', { lang: I18nContext.current()?.lang }),
       );
@@ -1104,8 +1075,31 @@ export class AscpService {
     );
   }
 
-  private async lignes<T>(sql: string): Promise<T[]> {
-    return this.repo.query<T[]>(sql);
+  /**
+   * Requête SQL brute, restreinte au périmètre. Une CTE nommée comme la table
+   * la masque pour tout le reste de la requête : les indicateurs existants
+   * n'ont pas à être réécrits un par un (et aucun ne peut oublier le filtre).
+   */
+  private async lignes<T>(sql: string, perimetre: PerimetreGeo): Promise<T[]> {
+    if (perimetre === null) return this.repo.query<T[]>(sql);
+    if (perimetre.length === 0) {
+      return this.repo.query<T[]>(
+        `WITH ascp AS (SELECT * FROM ascp WHERE false) ${sql}`,
+      );
+    }
+    const parametres: string[] = [];
+    const conditions = perimetre.map((p) => {
+      parametres.push(p.nom);
+      const colonne = this.repo.metadata.findColumnWithPropertyPath(
+        COLONNES_GEO[p.niveau].replace(/^a\./, ''),
+      )?.databaseName;
+      if (!colonne) throw new Error(`Colonne inconnue pour ${p.niveau}`);
+      return `"${colonne}" = $${parametres.length}`;
+    });
+    return this.repo.query<T[]>(
+      `WITH ascp AS (SELECT * FROM ascp WHERE ${conditions.join(' OR ')}) ${sql}`,
+      parametres,
+    );
   }
 
   /**
@@ -1113,7 +1107,8 @@ export class AscpService {
    * absorbée ne doit pas gonfler les effectifs, sinon le dédoublonnage n'aurait
    * aucun effet visible.
    */
-  async stats() {
+  async stats(utilisateur?: AuthenticatedUser) {
+    const perimetre = await this.perimetres.de(utilisateur);
     const [
       [totaux],
       parRegion,
@@ -1141,20 +1136,20 @@ export class AscpService {
           COUNT(*) FILTER (WHERE a."besoinRenforcement" = true)::int AS "besoinRenforcement",
           ROUND(AVG(DATE_PART('year', AGE(a."dateNaissance")))::numeric, 1) AS "ageMoyen"
         FROM ascp a
-        WHERE a."fusionneVersId" IS NULL`),
+        WHERE a."fusionneVersId" IS NULL`, perimetre),
       this.lignes<PointRegion>(`
         SELECT a.adresse_region AS region, COUNT(*)::int AS count
         FROM ascp a
         WHERE a.adresse_region IS NOT NULL AND a."fusionneVersId" IS NULL
         GROUP BY a.adresse_region
-        ORDER BY count DESC, region`),
+        ORDER BY count DESC, region`, perimetre),
       this.lignes<PointDepartement>(`
         SELECT a.adresse_departement AS departement, a.adresse_region AS region, COUNT(*)::int AS count
         FROM ascp a
         WHERE a.adresse_departement IS NOT NULL AND a."fusionneVersId" IS NULL
         GROUP BY a.adresse_departement, a.adresse_region
         ORDER BY count DESC, departement
-        LIMIT 10`),
+        LIMIT 10`, perimetre),
       // Tranches alignées sur TRANCHES_AGE du frontend (clic sur une barre ->
       // liste filtrée par ageMin/ageMax).
       this.lignes<PointTrancheAge>(`
@@ -1175,7 +1170,7 @@ export class AscpService {
           FROM ascp
           WHERE "fusionneVersId" IS NULL
         ) t
-        GROUP BY tranche`),
+        GROUP BY tranche`, perimetre),
       // 12 derniers mois, mois vides compris (generate_series + LEFT JOIN).
       this.lignes<PointMois>(`
         SELECT to_char(m.mois, 'YYYY-MM') AS mois, COUNT(a.id)::int AS count
@@ -1189,24 +1184,24 @@ export class AscpService {
          AND a."createdAt" >= m.mois
          AND a."createdAt" < m.mois + interval '1 month'
         GROUP BY m.mois
-        ORDER BY m.mois`),
+        ORDER BY m.mois`, perimetre),
       this.lignes<PointCategorie>(`
         SELECT c.type AS categorie, COUNT(DISTINCT c."ascpId")::int AS count
         FROM ascp_categories c
         JOIN ascp a ON a.id = c."ascpId" AND a."fusionneVersId" IS NULL
         GROUP BY c.type
-        ORDER BY count DESC`),
+        ORDER BY count DESC`, perimetre),
       this.lignes<PointNiveau>(`
         SELECT a.bgpro_niveau_scolaire AS niveau, COUNT(*)::int AS count
         FROM ascp a
         WHERE a.bgpro_niveau_scolaire IS NOT NULL AND a."fusionneVersId" IS NULL
         GROUP BY a.bgpro_niveau_scolaire
-        ORDER BY a.bgpro_niveau_scolaire`),
+        ORDER BY a.bgpro_niveau_scolaire`, perimetre),
       this.lignes<TotalContrats>(`
         SELECT COUNT(DISTINCT ct."ascpId")::int AS contractualises
         FROM ascp_contrats ct
         JOIN ascp a ON a.id = ct."ascpId" AND a."fusionneVersId" IS NULL
-        WHERE ct.contractualise = true`),
+        WHERE ct.contractualise = true`, perimetre),
     ]);
 
     const ORDRE_TRANCHES = [

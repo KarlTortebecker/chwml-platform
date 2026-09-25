@@ -6,6 +6,9 @@ import { CategorieAscp } from './entities/categorie-ascp.entity';
 import { Contrat } from './entities/contrat.entity';
 import { BesoinRenforcement } from './entities/besoin-renforcement.entity';
 import { QueryAnalyticsDto } from './dto/query-analytics.dto';
+import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
+import { PerimetreGeo, appliquerPerimetre } from './perimetre-geo';
+import { PerimetreService } from './perimetre.service';
 
 /** Colonne dénormalisée (voir Adresse) derrière chaque niveau géographique exposé au frontend. */
 const COLONNE_GEO: Record<string, string> = {
@@ -61,11 +64,14 @@ export class AnalyticsService {
     private readonly contratRepo: Repository<Contrat>,
     @InjectRepository(BesoinRenforcement)
     private readonly besoinRepo: Repository<BesoinRenforcement>,
+    private readonly perimetres: PerimetreService,
   ) {}
 
   async obtenirIndicateurs(
     query: QueryAnalyticsDto,
+    utilisateur?: AuthenticatedUser,
   ): Promise<IndicateursTableauDeBord> {
+    const perimetre = await this.perimetres.de(utilisateur);
     const [
       nouveaux,
       totalParGeo,
@@ -74,12 +80,12 @@ export class AnalyticsService {
       contractualisesParGeo,
       besoinRenforcementParModule,
     ] = await Promise.all([
-      this.nouveaux(query),
-      this.totalParGeo(query),
-      this.actifsParCategorie(query),
-      this.parCategorie(query),
-      this.contractualisesParGeo(query),
-      this.besoinRenforcementParModule(query),
+      this.nouveaux(query, perimetre),
+      this.totalParGeo(query, perimetre),
+      this.actifsParCategorie(query, perimetre),
+      this.parCategorie(query, perimetre),
+      this.contractualisesParGeo(query, perimetre),
+      this.besoinRenforcementParModule(query, perimetre),
     ]);
 
     return {
@@ -96,8 +102,10 @@ export class AnalyticsService {
   private appliquerFiltresGeo(
     qb: SelectQueryBuilder<any>,
     query: QueryAnalyticsDto,
+    perimetre: PerimetreGeo,
     alias = 'a',
   ): void {
+    appliquerPerimetre(qb, perimetre);
     (
       [
         'region',
@@ -120,7 +128,7 @@ export class AnalyticsService {
   }
 
   /** Indicateur 1 — nouveaux ASCp enregistrés sur la période, par niveau géo. */
-  private async nouveaux(query: QueryAnalyticsDto): Promise<PointGeo[]> {
+  private async nouveaux(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<PointGeo[]> {
     const depuis = this.debutPeriode(query.periode ?? 'mois');
     const colonne = this.colonneAxe(query);
     const qb = this.ascpRepo
@@ -131,12 +139,12 @@ export class AnalyticsService {
       .andWhere('a."createdAt" >= :depuis', { depuis })
       .groupBy(`a.${colonne}`)
       .orderBy('count', 'DESC');
-    this.appliquerFiltresGeo(qb, query);
+    this.appliquerFiltresGeo(qb, query, perimetre);
     return this.versPointsGeo(qb);
   }
 
   /** Indicateur 2 — total des ASCp enregistrés à date, par niveau géo. */
-  private async totalParGeo(query: QueryAnalyticsDto): Promise<PointGeo[]> {
+  private async totalParGeo(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<PointGeo[]> {
     const colonne = this.colonneAxe(query);
     const qb = this.ascpRepo
       .createQueryBuilder('a')
@@ -145,14 +153,12 @@ export class AnalyticsService {
       .where('a."fusionneVersId" IS NULL')
       .groupBy(`a.${colonne}`)
       .orderBy('count', 'DESC');
-    this.appliquerFiltresGeo(qb, query);
+    this.appliquerFiltresGeo(qb, query, perimetre);
     return this.versPointsGeo(qb);
   }
 
   /** Indicateur 3 — proportion d'agents actifs, par catégorie. */
-  private async actifsParCategorie(
-    query: QueryAnalyticsDto,
-  ): Promise<PointCategorie[]> {
+  private async actifsParCategorie(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<PointCategorie[]> {
     const qb = this.categorieRepo
       .createQueryBuilder('c')
       .innerJoin(Ascp, 'a', 'a.id = c."ascpId" AND a."fusionneVersId" IS NULL')
@@ -164,7 +170,7 @@ export class AnalyticsService {
       .addSelect('COUNT(*)', 'total')
       .groupBy('c.type')
       .orderBy('total', 'DESC');
-    this.appliquerFiltresGeo(qb, query, 'a');
+    this.appliquerFiltresGeo(qb, query, perimetre, 'a');
     const lignes = await qb.getRawMany<{
       categorie: string;
       actifs: string;
@@ -178,9 +184,7 @@ export class AnalyticsService {
   }
 
   /** Indicateur 4 — total d'agents (actifs ou non), par catégorie. */
-  private async parCategorie(
-    query: QueryAnalyticsDto,
-  ): Promise<{ categorie: string; count: number }[]> {
+  private async parCategorie(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<{ categorie: string; count: number }[]> {
     const qb = this.categorieRepo
       .createQueryBuilder('c')
       .innerJoin(Ascp, 'a', 'a.id = c."ascpId" AND a."fusionneVersId" IS NULL')
@@ -188,7 +192,7 @@ export class AnalyticsService {
       .addSelect('COUNT(*)', 'count')
       .groupBy('c.type')
       .orderBy('count', 'DESC');
-    this.appliquerFiltresGeo(qb, query, 'a');
+    this.appliquerFiltresGeo(qb, query, perimetre, 'a');
     const lignes = await qb.getRawMany<{ categorie: string; count: string }>();
     return lignes.map((l) => ({
       categorie: l.categorie,
@@ -197,9 +201,7 @@ export class AnalyticsService {
   }
 
   /** Indicateur 6 — agents contractualisés, par niveau géo (filtrable par type de contrat / catégorie). */
-  private async contractualisesParGeo(
-    query: QueryAnalyticsDto,
-  ): Promise<PointGeo[]> {
+  private async contractualisesParGeo(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<PointGeo[]> {
     const colonne = this.colonneAxe(query);
     const qb = this.contratRepo
       .createQueryBuilder('ct')
@@ -221,14 +223,12 @@ export class AnalyticsService {
         { categorie: query.categorie },
       );
     }
-    this.appliquerFiltresGeo(qb, query, 'a');
+    this.appliquerFiltresGeo(qb, query, perimetre, 'a');
     return this.versPointsGeo(qb);
   }
 
   /** Indicateur 11 — besoin de renforcement de capacités, par module demandé. */
-  private async besoinRenforcementParModule(
-    query: QueryAnalyticsDto,
-  ): Promise<PointModule[]> {
+  private async besoinRenforcementParModule(query: QueryAnalyticsDto, perimetre: PerimetreGeo): Promise<PointModule[]> {
     const qb = this.besoinRepo
       .createQueryBuilder('br')
       .innerJoin('br.moduleFormation', 'mf')
@@ -237,7 +237,7 @@ export class AnalyticsService {
       .addSelect('COUNT(DISTINCT br."ascpId")', 'demandeurs')
       .groupBy('mf.libelle')
       .orderBy('demandeurs', 'DESC');
-    this.appliquerFiltresGeo(qb, query, 'a');
+    this.appliquerFiltresGeo(qb, query, perimetre, 'a');
     const lignes = await qb.getRawMany<{
       module: string;
       demandeurs: string;
@@ -248,7 +248,7 @@ export class AnalyticsService {
     const totalQb = this.ascpRepo
       .createQueryBuilder('a')
       .where('a."fusionneVersId" IS NULL');
-    this.appliquerFiltresGeo(totalQb, query);
+    this.appliquerFiltresGeo(totalQb, query, perimetre);
     const total = await totalQb.getCount();
 
     return lignes.map((l) => ({

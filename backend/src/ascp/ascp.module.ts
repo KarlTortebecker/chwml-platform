@@ -23,6 +23,7 @@ import { AscpController } from './ascp.controller';
 import { DoublonsService } from './doublons.service';
 import { DoublonsController } from './doublons.controller';
 import { AnalyticsService } from './analytics.service';
+import { PerimetreService } from './perimetre.service';
 import { AnalyticsController } from './analytics.controller';
 
 /**
@@ -60,7 +61,7 @@ import { AnalyticsController } from './analytics.controller';
     ]),
     GouvernanceModule,
   ],
-  providers: [AscpService, DoublonsService, AnalyticsService],
+  providers: [AscpService, DoublonsService, AnalyticsService, PerimetreService],
   // AnalyticsController AVANT AscpController : sa route /ascp/analytics doit
   // être résolue avant que /ascp/:id de AscpController ne capture "analytics"
   // comme identifiant (Nest résout les contrôleurs dans l'ordre déclaré ici).

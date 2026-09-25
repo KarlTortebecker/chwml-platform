@@ -102,6 +102,23 @@ export interface PageLocalites {
   pages: number;
 }
 
+export interface NomsAdresse {
+  region?: string | null;
+  departement?: string | null;
+  district?: string | null;
+  arrondissement?: string | null;
+  aireSante?: string | null;
+}
+
+/** Comparaison tolérante : les libellés de la fiche et du référentiel viennent de sources distinctes. */
+const normaliser = (texte?: string | null) =>
+  (texte ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[\s-]+/g, ' ')
+    .trim();
+
 /** Clé de cache : racine pour les régions, sinon l'identifiant du parent. */
 const cleCache = (type: TypeLocalite, parentId?: string | null) =>
   `${type}::${parentId ?? 'RACINE'}`;
@@ -121,6 +138,13 @@ interface GeoState {
    * en mode édition.
    */
   chargerChaine: (localiteId: string) => Promise<Localite[]>;
+  /**
+   * Idem à partir des libellés portés par la fiche (`adresse.region`,
+   * `.departement`…) : les fiches importées ou saisies sans identifiant de
+   * localité n'ont que ces noms. Chaque niveau est retrouvé sous celui dont il
+   * dépend ; la chaîne s'arrête au premier niveau introuvable.
+   */
+  chargerChaineParNoms: (noms: NomsAdresse) => Promise<Localite[]>;
   viderCache: () => void;
 }
 
@@ -203,6 +227,27 @@ export const useGeoStore = create<GeoState>((set, get) => ({
       const locales = await db.localites.bulkGet(ids);
       return locales.filter((l): l is NonNullable<typeof l> => !!l) as unknown as Localite[];
     }
+  },
+
+  chargerChaineParNoms: async (noms) => {
+    const niveaux: [TypeLocalite, string | null | undefined][] = [
+      ['REGION', noms.region],
+      ['DEPARTEMENT', noms.departement],
+      ['DISTRICT', noms.district],
+      ['ARRONDISSEMENT', noms.arrondissement],
+      ['AIRE_DE_SANTE', noms.aireSante],
+    ];
+    const trouvees: Partial<Record<TypeLocalite, Localite>> = {};
+    for (const [type, nom] of niveaux) {
+      if (!nom) continue;
+      const typeParent = PARENT_DU_NIVEAU[type];
+      const parent = typeParent ? trouvees[typeParent] : null;
+      if (typeParent && !parent) continue;
+      const options = await get().chargerNiveau(type, parent?.id);
+      const loc = options.find((o) => normaliser(o.nom) === normaliser(nom));
+      if (loc) trouvees[type] = loc;
+    }
+    return Object.values(trouvees);
   },
 
   viderCache: () => set({ cache: {}, chargements: {}, provisoires: {} }),

@@ -129,6 +129,11 @@
 - Logo CSU (détouré, `frontend/public/brand/`) sur connexion, changement de mot de passe, sidebar, favicon ; bandeau tricolore vert/rouge/jaune
 - ⚠️ **Logo MINSANTE non fourni** : déposer `frontend/public/brand/minsante.png` (fond transparent), il s'affichera partout sans modification de code. Typographie officielle également à confirmer (Inter conservée)
 
+### Périmètre géographique en lecture (2026-09-25)
+- `PerimetreService` : périmètre national si une affectation active n'est pas bornée, sinon (niveau, nom) des localités des affectations ; **refus par défaut** sans affectation exploitable. Appliqué à la liste, `GET /ascp/sync`, `/ascp/facettes`, la fiche, l'historique, `/ascp/stats` et `/ascp/analytics` (CTE qui masque la table pour le SQL brut des statistiques)
+- Réserves : le rattachement se fait sur les **libellés** dénormalisés de la fiche (`adresse.region`…), pas sur des identifiants ; un périmètre « quartier » n'est pas exprimable (la fiche n'a qu'un quartier en texte libre) et donne donc zéro accès ; les écritures (PATCH, valider) ne sont pas encore bornées
+- Hors ligne : contrôle de version sous verrou de ligne, saisie pendant l'envoi conservée, 502/503/504 traités comme une coupure ; cascade géographique d'édition retrouvée par les libellés quand la fiche n'a pas d'identifiant de localité
+
 ## À faire — Backlog priorisé
 
 ### S12.1 — Paramétrage du régime de gouvernance ✅

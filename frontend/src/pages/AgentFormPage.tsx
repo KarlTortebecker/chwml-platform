@@ -148,7 +148,7 @@ export function AgentFormPage() {
   const [besoinRenforcement, setBesoinRenforcement] = useState<boolean | undefined>();
   const [modulesSouhaites, setModulesSouhaites] = useState<string[]>([]);
 
-  const { chargerChaine } = useGeoStore();
+  const { chargerChaine, chargerChaineParNoms } = useGeoStore();
 
   // ── Listes traduites (recalculées à chaque rendu pour suivre la langue active) ──
   const SEXE = [
@@ -358,22 +358,30 @@ export function AgentFormPage() {
     setZoneOptions(zones.map((z: any) => z.localite));
 
     // §9 champs 22-27 — reconstitue la cascade depuis le quartier enregistré.
+    const appliquerChaine = (chaine: Localite[]) => {
+      if (!chaine.length) return;
+      const ids = [...SELECTION_VIDE.ids];
+      const noms = [...SELECTION_VIDE.noms];
+      // Indexé par type et non par position : une hiérarchie incomplète
+      // (quartier rattaché directement à une aire de santé) décalerait sinon
+      // tous les niveaux.
+      for (const loc of chaine) {
+        const niveau = NIVEAUX_LOCALITE.indexOf(loc.type);
+        if (niveau >= 0) { ids[niveau] = loc.id; noms[niveau] = loc.nom; }
+      }
+      setLocalisation({ ids, noms });
+    };
+    // Sans identifiant de localité (fiche importée, ou dont la localité n'est
+    // plus dans le référentiel), on retrouve la cascade par les libellés.
+    const parLibelles = () => {
+      if (a.adresse?.region) chargerChaineParNoms(a.adresse).then(appliquerChaine);
+    };
     if (a.adresse?.quartierId) {
-      chargerChaine(a.adresse.quartierId).then((chaine) => {
-        if (!chaine.length) return;
-        const ids = [...SELECTION_VIDE.ids];
-        const noms = [...SELECTION_VIDE.noms];
-        // Indexé par type et non par position : une hiérarchie incomplète
-        // (quartier rattaché directement à une aire de santé) décalerait sinon
-        // tous les niveaux.
-        for (const loc of chaine) {
-          const niveau = NIVEAUX_LOCALITE.indexOf(loc.type);
-          if (niveau >= 0) { ids[niveau] = loc.id; noms[niveau] = loc.nom; }
-        }
-        setLocalisation({ ids, noms });
-      });
+      chargerChaine(a.adresse.quartierId).then((chaine) => (chaine.length ? appliquerChaine(chaine) : parLibelles()));
+    } else {
+      parLibelles();
     }
-  }, [selected, isEdit, id, form, chargerChaine]);
+  }, [selected, isEdit, id, form, chargerChaine, chargerChaineParNoms]);
 
   const save = (vals: Record<string, unknown>) =>
     setAllValues((prev) => ({ ...prev, ...vals }));

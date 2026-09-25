@@ -6,6 +6,8 @@ import { RequirePermissions } from '../acces/decorators/require-permissions.deco
 import { PERMISSIONS } from '../acces/constants/permissions.constants';
 import { AnalyticsService } from './analytics.service';
 import { QueryAnalyticsDto } from './dto/query-analytics.dto';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 
 /** Tableau de bord analytique (S17) — mêmes permissions que /ascp/stats. */
 @ApiTags('ascp-analytics')
@@ -17,7 +19,10 @@ export class AnalyticsController {
 
   @Get()
   @RequirePermissions(PERMISSIONS.ASCP_STATS_READ)
-  obtenirIndicateurs(@Query() query: QueryAnalyticsDto) {
-    return this.analyticsService.obtenirIndicateurs(query);
+  obtenirIndicateurs(
+    @Query() query: QueryAnalyticsDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.analyticsService.obtenirIndicateurs(query, user);
   }
 }

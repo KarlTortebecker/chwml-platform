@@ -100,8 +100,8 @@ export class AscpController {
 
   @Get('stats')
   @RequirePermissions(PERMISSIONS.ASCP_STATS_READ)
-  stats() {
-    return this.ascpService.stats();
+  stats(@CurrentUser() user: AuthenticatedUser) {
+    return this.ascpService.stats(user);
   }
 
   @Get(':id')

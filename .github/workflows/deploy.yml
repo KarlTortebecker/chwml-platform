@@ -81,23 +81,6 @@ jobs:
             cd docker
             docker compose -f docker-compose.server.yml up -d --build
 
-      - name: Rejouer les seeds
-        if: ${{ inputs.seed }}
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          # Les seeds sont idempotents (rapprochement par code / codeSource) :
-          # les rejouer n'écrase rien, mais reste une écriture en base, d'où
-          # le choix d'en faire une option et non un automatisme.
-          script: |
-            set -e
-            cd ~/chwml-platform/docker
-            docker compose -f docker-compose.server.yml exec -T api npm run seed
-            docker compose -f docker-compose.server.yml exec -T api npm run seed:geo
-
       # Un déploiement qui « réussit » sans que l'API réponde n'a aucune valeur :
       # on attend une réponse authentifiable avant de déclarer la mise en ligne.
       - name: Vérifier que l'application répond
@@ -121,3 +104,36 @@ jobs:
             cd ~/chwml-platform/docker
             docker compose -f docker-compose.server.yml logs api --tail 40
             exit 1
+
+      # Le code se met à jour à chaque déploiement, pas les données : sans cette
+      # étape, le serveur gardait d'anciens rôles, permissions et référentiels
+      # géographiques alors que l'application, elle, était à jour. Les seeds sont
+      # idempotents ; celui-ci ne crée aucun compte (voir `--sans-comptes`).
+      - name: Mettre à niveau le catalogue (rôles, permissions, géographie)
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script: |
+            set -e
+            cd ~/chwml-platform/docker
+            docker compose -f docker-compose.server.yml exec -T api npm run seed:catalogue
+
+      - name: Rejouer les seeds complets (comptes de démonstration compris)
+        if: ${{ inputs.seed }}
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          # Les seeds sont idempotents (rapprochement par code / codeSource) :
+          # les rejouer n'écrase rien, mais reste une écriture en base, d'où
+          # le choix d'en faire une option et non un automatisme.
+          script: |
+            set -e
+            cd ~/chwml-platform/docker
+            docker compose -f docker-compose.server.yml exec -T api npm run seed
+            docker compose -f docker-compose.server.yml exec -T api npm run seed:geo

@@ -381,7 +381,11 @@ async function seed() {
   const roles = await seedRoles();
   await seedRolePermissions(roles, permissions);
   await seedMenu(permissions);
-  await seedUsers(roles);
+  // `--sans-comptes` : mise à niveau du catalogue (rôles, permissions, menu,
+  // référentiels de saisie) sans créer de compte. C'est ce que rejoue chaque
+  // déploiement : les comptes de démonstration, aux mots de passe publics dans
+  // ce dépôt, ne doivent jamais apparaître sur un serveur de façon implicite.
+  if (!process.argv.includes('--sans-comptes')) await seedUsers(roles);
   await seedModulesFormation();
   await seedRessources();
 

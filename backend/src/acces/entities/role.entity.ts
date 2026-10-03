@@ -1,10 +1,13 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
 import { RolePermission } from './role-permission.entity';
 
-// Les 6 rôles de la matrice RBAC — proposition technique §5, calée sur les
-// parties prenantes du cahier des charges §5.
+// Les rôles du catalogue RBAC : la pyramide à quatre niveaux du manuel de
+// gouvernance (central, régional, district, aire de santé) et ses profils
+// d'accès (§2.3 et tableau 2). Les codes sont stables ; les libellés suivent
+// le vocabulaire du manuel.
 export enum RoleCode {
   ADMIN_NATIONAL = 'ADMIN_NATIONAL',
+  ADMIN_SYSTEME = 'ADMIN_SYSTEME',
   POINT_FOCAL_REGIONAL = 'POINT_FOCAL_REGIONAL',
   EQUIPE_CADRE_DISTRICT = 'EQUIPE_CADRE_DISTRICT',
   RESPONSABLE_FOSA = 'RESPONSABLE_FOSA',

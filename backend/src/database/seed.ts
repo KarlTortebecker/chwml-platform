@@ -64,6 +64,23 @@ async function seedRoles(): Promise<Map<RoleCode, Role>> {
     if (!role) {
       role = await repo.save(repo.create(r));
       console.log(`✓  rôle ${r.code} créé`);
+    } else if (
+      role.libelle !== r.libelle ||
+      role.typePerimetre !== r.typePerimetre ||
+      role.masquageChampsSensibles !== r.masquageChampsSensibles ||
+      role.description !== r.description
+    ) {
+      // Les rôles du catalogue suivent le manuel de gouvernance : le code est
+      // la source de vérité. Les rôles créés depuis l'administration ne sont
+      // pas dans le catalogue et ne sont jamais touchés.
+      await repo.update(role.id, {
+        libelle: r.libelle,
+        typePerimetre: r.typePerimetre,
+        masquageChampsSensibles: r.masquageChampsSensibles,
+        description: r.description,
+      });
+      Object.assign(role, r);
+      console.log(`✓  rôle ${r.code} aligné sur le catalogue`);
     }
     parCode.set(r.code, role);
   }
@@ -89,6 +106,17 @@ async function seedRolePermissions(
           repo.create({ roleId: role.id, permissionId: permission.id }),
         );
       }
+    }
+    // Permissions en trop : retirées pour les rôles du catalogue seulement.
+    const attendues = new Set(
+      permissionCodes.map((c) => permissions.get(c)!.id),
+    );
+    const enTrop = (await repo.find({ where: { roleId: role.id } })).filter(
+      (rp) => !attendues.has(rp.permissionId),
+    );
+    if (enTrop.length) {
+      await repo.remove(enTrop);
+      console.log(`✓  ${roleCode} : ${enTrop.length} permission(s) retirée(s)`);
     }
   }
   console.log(

@@ -3,6 +3,7 @@ import { Col, DatePicker, InputNumber, Row, Select, Space, Typography } from 'an
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
+import { BRAND } from '../theme/brand';
 import {
   TRANCHES_AGE,
   trancheCorrespondante,
@@ -321,7 +322,7 @@ export function PanneauFiltresAvances({
     <div>
       {groupes.map((g, i) => (
         <div key={g.cle} style={{ marginTop: i === 0 ? 0 : 14 }}>
-          <Text strong style={{ fontSize: 12, color: '#0c7d41', textTransform: 'uppercase', letterSpacing: 0.4 }}>
+          <Text strong style={{ fontSize: 12, color: BRAND.primaireTexte, textTransform: 'uppercase', letterSpacing: 0.4 }}>
             {t(`list.filters.groups.${g.cle}`)}
           </Text>
           <Row gutter={[12, 10]} style={{ marginTop: 6 }}>

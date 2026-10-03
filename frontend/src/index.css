@@ -27,7 +27,7 @@ body {
 
 /* Row hover */
 .chwml-row:hover td {
-  background: #e8f5ee !important;
+  background: #fdf4d9 !important;
 }
 
 /* Inactive row in users list */
@@ -36,13 +36,9 @@ body {
 }
 
 /* Ant Design overrides */
-.ant-menu-dark .ant-menu-item-selected {
-  background: rgba(255, 255, 255, 0.15) !important;
-  box-shadow: inset 3px 0 0 #fddf1c;
-}
-
-.ant-menu-dark .ant-menu-item:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
+.ant-menu-light .ant-menu-item-selected {
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #eeab14;
 }
 
 /* Mobile: tighter cards */

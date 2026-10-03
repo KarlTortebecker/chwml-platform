@@ -15,6 +15,7 @@ import { useAuthStore } from '../store/auth.store';
 import { HistoriqueAscp } from '../components/HistoriqueAscp';
 import { useConnectivite } from '../offline/connectivity';
 import dayjs from 'dayjs';
+import { BRAND } from '../theme/brand';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -44,7 +45,7 @@ const descProps1 = {
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card
-      title={<span style={{ fontWeight: 600, color: '#0c7d41', fontSize: 13 }}>{title}</span>}
+      title={<span style={{ fontWeight: 600, color: BRAND.primaireTexte, fontSize: 13 }}>{title}</span>}
       style={{ borderRadius: 10, border: '1px solid #f3f4f6', marginBottom: 16 }}
       styles={{ body: { padding: '14px 18px' } }}
     >
@@ -599,7 +600,7 @@ export function AgentDetailPage() {
             </Title>
             <Space size={6} wrap>
               {a.codeAscp && (
-                <Text code style={{ fontSize: 12, color: '#0c7d41' }}>{a.codeAscp}</Text>
+                <Text code style={{ fontSize: 12, color: BRAND.primaireTexte }}>{a.codeAscp}</Text>
               )}
               <Tag color={STATUT_COLORS[a.statutFonctionnel] ?? 'default'} style={{ margin: 0 }}>
                 {a.statutFonctionnel}
@@ -626,7 +627,7 @@ export function AgentDetailPage() {
               <Button
                 icon={<CheckCircleOutlined />}
                 disabled={!enLigne || enAttente}
-                style={{ borderRadius: 8, borderColor: '#0c7d41', color: '#0c7d41' }}
+                style={{ borderRadius: 8, borderColor: BRAND.primaire, color: BRAND.primaire }}
               >
                 {isMobile ? null : t('detail.actions.validate')}
               </Button>
@@ -651,7 +652,7 @@ export function AgentDetailPage() {
             <Button
               type="primary" icon={<EditOutlined />}
               onClick={() => navigate(`/agents/${a.id}/edit`)}
-              style={{ background: '#0c7d41', borderColor: '#0c7d41', borderRadius: 8 }}
+              style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre, borderRadius: 8 }}
             >
               {isMobile ? null : t('detail.actions.edit')}
             </Button>

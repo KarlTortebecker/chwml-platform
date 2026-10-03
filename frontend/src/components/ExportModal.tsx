@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import type { ExportColumn } from './DataTable';
 import { exportToExcel, printTable } from '../utils/exportHelpers';
+import { BRAND } from '../theme/brand';
 
 const { Text } = Typography;
 
@@ -175,7 +176,7 @@ export function ExportModal<T extends object, F>({
             marginBottom: 16, padding: '8px 12px',
             background: '#e8f5ee', borderRadius: 8, border: '1px solid #c5e6d1',
           }}>
-            <Text style={{ fontSize: 13, color: '#064d28' }}>
+            <Text style={{ fontSize: 13, color: BRAND.vertFonce }}>
               {estimatedCount === null
                 ? t('export.estimating')
                 : t('export.matchCount', { count: estimatedCount })}
@@ -225,7 +226,7 @@ export function ExportModal<T extends object, F>({
               </Radio>
               <Radio value="print">
                 <Space>
-                  <PrinterOutlined style={{ color: '#0c7d41', fontSize: 16 }} />
+                  <PrinterOutlined style={{ color: BRAND.primaireTexte, fontSize: 16 }} />
                   <span>
                     <strong>{t('export.printLabel')}</strong>
                     <Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>
@@ -247,7 +248,7 @@ export function ExportModal<T extends object, F>({
               type="primary"
               onClick={handleExport}
               disabled={estimatedCount === 0 || colonnes.length === 0}
-              style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
+              style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}
               icon={format === 'excel' ? <FileExcelOutlined /> : <PrinterOutlined />}
             >
               {format === 'excel' ? t('export.downloadExcel') : t('export.printOrSavePdf')}
@@ -263,7 +264,7 @@ export function ExportModal<T extends object, F>({
           <Progress
             percent={pct}
             status="active"
-            strokeColor="#0c7d41"
+            strokeColor={BRAND.primaire}
             style={{ marginBottom: 12 }}
           />
           <Text type="secondary" style={{ fontSize: 13 }}>

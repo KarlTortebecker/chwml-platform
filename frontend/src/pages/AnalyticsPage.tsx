@@ -5,7 +5,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, Legend,
 } from 'recharts';
 import { useTranslation } from 'react-i18next';
-import { SERIE_CATEGORIELLE } from '../theme/brand';
+import { BRAND, SERIE_CATEGORIELLE } from '../theme/brand';
 import { useAnalyticsStore } from '../store/analytics.store';
 import { CarteChoroplete, carteDisponiblePour } from '../components/CarteChoroplete';
 
@@ -296,7 +296,7 @@ export function AnalyticsPage() {
             donnees={indicateurs?.actifsParCategorie}
             cleAxeX="categorie"
             barres={[
-              { dataKey: 'actifs', nom: t('charts.tooltipActifs'), couleur: '#0c7d41' },
+              { dataKey: 'actifs', nom: t('charts.tooltipActifs'), couleur: BRAND.vert },
               { dataKey: 'total', nom: t('charts.tooltipTotal'), couleur: '#d1d5db' },
             ]}
             isLoading={isLoading}

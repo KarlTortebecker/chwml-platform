@@ -26,6 +26,7 @@ import {
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
+import { BRAND } from '../theme/brand';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -314,7 +315,7 @@ export function RolesAdminPage() {
             ? originalPermIds.size
             : undefined}
           showZero={false}
-          style={{ backgroundColor: '#0c7d41' }}
+          style={{ backgroundColor: BRAND.primaire }}
         >
           <Button
             size="small"
@@ -370,14 +371,14 @@ export function RolesAdminPage() {
           marginBottom: 24,
         }}
       >
-        <Title level={4} style={{ margin: 0, color: '#0c7d41' }}>
+        <Title level={4} style={{ margin: 0, color: BRAND.primaireTexte }}>
           {t('page.title')}
         </Title>
         <Button
           type="primary"
           icon={<PlusOutlined />}
           onClick={ouvrirCreation}
-          style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
+          style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}
         >
           {t('page.newRole')}
         </Button>
@@ -403,7 +404,7 @@ export function RolesAdminPage() {
         okText={editingRole ? t('modal.okEdit') : t('modal.okCreate')}
         cancelText={t('modal.cancel')}
         confirmLoading={modalLoading}
-        okButtonProps={{ style: { background: '#0c7d41', borderColor: '#0c7d41' } }}
+        okButtonProps={{ style: { background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre } }}
         destroyOnClose
       >
         <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
@@ -479,7 +480,7 @@ export function RolesAdminPage() {
               type="primary"
               loading={savingPerms}
               onClick={sauvegarderPermissions}
-              style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
+              style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}
             >
               {t('drawer.save')}
             </Button>

@@ -1,50 +1,64 @@
-// Charte graphique CHWML — couleurs relevées sur le logo CSU (parapluie) et le
-// flyer du Forum sur les Soins de Santé Primaires : vert, rouge, jaune, bleu.
+// Charte graphique CHWML — couleurs relevées sur le logo « santé communautaire »
+// (deux mains) : jaune de la main du bas pour la couleur principale, vert de la
+// main du haut, rouge et bleu des silhouettes pour les états.
 // Source unique : le thème Ant Design (App.tsx) et les composants de marque
-// en dépendent ; ne pas réintroduire de vert/violet/orange « maison » ailleurs.
+// en dépendent ; ne pas réintroduire de couleur « maison » ailleurs.
+//
+// Le jaune ne tient pas un texte blanc (contraste ≈ 2:1, sous le seuil AA du
+// cahier des charges) : sur fond jaune le texte est foncé (`encre`), et un texte
+// coloré sur fond blanc utilise `primaireTexte`.
 export const BRAND = {
-  vert: '#0c7d41',
-  vertFonce: '#064d28',
-  vertTeinte: '#e8f5ee',
-  vertBord: '#c5e6d1',
+  primaire: '#eeab14',
+  primaireSurvol: '#f5bd3d',
+  primaireActif: '#c98d00',
+  primaireTexte: '#7a5400',
+  primaireTeinte: '#fdf4d9',
+  primaireBord: '#f6d98a',
 
-  jaune: '#fddf1c',
-  jauneFonce: '#f5c400',
-  jauneTexte: '#8a6d00',
-  jauneTeinte: '#fffce6',
+  // Succès / actif / validé
+  vert: '#2a7b41',
+  vertFonce: '#1d5a2e',
+  vertTeinte: '#e8f3ec',
+  vertBord: '#bfe0c9',
 
-  rouge: '#c22127',
-  rougeTeinte: '#fdeced',
-  rougeBord: '#f6c4c6',
+  rouge: '#e50b0a',
+  rougeTexte: '#b3090a',
+  rougeTeinte: '#fdecec',
+  rougeBord: '#f6c4c4',
 
-  bleu: '#057ed3',
-  bleuFonce: '#0b5a9e',
-  bleuTeinte: '#e5f2fc',
+  bleu: '#1097e9',
+  bleuFonce: '#0b6fae',
+  bleuTeinte: '#e6f4fd',
 
-  encre: '#111827',
+  // Surfaces : barre latérale et panneau de connexion, en crème chaud pour que
+  // les logos (fond transparent) s'y posent sans cadre.
+  creme: '#fffaf0',
+  cremeFonce: '#fde9b0',
+  filet: '#f0e4c4',
+
+  encre: '#1c1507',
 } as const;
 
-// Séries catégorielles (graphiques en barres, parts) : les 4 couleurs de la
-// charte d'abord, puis leurs déclinaisons.
+// Séries catégorielles (graphiques en barres, parts) : couleurs du logo d'abord.
 export const SERIE_CATEGORIELLE = [
+  BRAND.primaire,
   BRAND.vert,
   BRAND.bleu,
-  BRAND.jauneFonce,
   BRAND.rouge,
+  BRAND.primaireActif,
   BRAND.vertFonce,
   BRAND.bleuFonce,
-  '#4fae76',
-  '#6db6ea',
-  '#e8d15a',
-  '#e58489',
+  '#f6d98a',
+  '#7fbf92',
+  '#7cc6f2',
 ] as const;
 
 // Rampe séquentielle (carte choroplèthe) : clair → foncé.
-export const RAMPE_VERTE = [
-  BRAND.vertTeinte,
-  BRAND.vertBord,
-  '#8fcfa6',
-  '#4fae76',
-  BRAND.vert,
-  BRAND.vertFonce,
+export const RAMPE_PRINCIPALE = [
+  BRAND.primaireTeinte,
+  BRAND.primaireBord,
+  '#f6c85c',
+  BRAND.primaire,
+  BRAND.primaireActif,
+  BRAND.primaireTexte,
 ] as const;

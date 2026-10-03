@@ -119,11 +119,12 @@
     "assignButton": "Assign role"
   },
   "roleLabels": {
-    "ADMIN_NATIONAL": "National administrator",
-    "POINT_FOCAL_REGIONAL": "Regional focal point",
-    "EQUIPE_CADRE_DISTRICT": "District management team",
-    "RESPONSABLE_FOSA": "Health facility manager",
-    "PARTENAIRE_TECHNIQUE": "Technical partner",
-    "UNITE_SIS_AUDIT": "HIS / Audit unit"
+    "ADMIN_NATIONAL": "National manager (DOSTS)",
+    "ADMIN_SYSTEME": "System administrator (CI)",
+    "POINT_FOCAL_REGIONAL": "Regional focal point (DRSP)",
+    "EQUIPE_CADRE_DISTRICT": "District (district management team)",
+    "RESPONSABLE_FOSA": "Contributor (health area head)",
+    "PARTENAIRE_TECHNIQUE": "Read-only user",
+    "UNITE_SIS_AUDIT": "Quality controller (CIS)"
   }
 }

@@ -38,6 +38,7 @@ import {
 import dayjs from 'dayjs';
 import { api } from '../lib/api';
 import { useAuthStore } from '../store/auth.store';
+import { BRAND } from '../theme/brand';
 import {
   LIBELLE_NIVEAU,
   NIVEAUX_LOCALITE,
@@ -431,7 +432,7 @@ export function LocalitesAdminPage() {
         }}
       >
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0c7d41' }}>
+          <Title level={4} style={{ margin: 0, color: BRAND.primaireTexte }}>
             <ApartmentOutlined style={{ marginRight: 8 }} />
             Référentiel géographique
           </Title>
@@ -466,7 +467,7 @@ export function LocalitesAdminPage() {
               type="primary"
               icon={<PlusOutlined />}
               onClick={ouvrirCreation}
-              style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
+              style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}
             >
               Ajouter {ARTICLE_NIVEAU[niveauCourant]}{' '}
               {LIBELLE_NIVEAU[niveauCourant].toLowerCase()}
@@ -556,7 +557,7 @@ export function LocalitesAdminPage() {
         okText={enEdition ? 'Enregistrer' : 'Créer'}
         cancelText="Annuler"
         confirmLoading={modalChargement}
-        okButtonProps={{ style: { background: '#0c7d41', borderColor: '#0c7d41' } }}
+        okButtonProps={{ style: { background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre } }}
         destroyOnHidden
       >
         <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
@@ -650,7 +651,7 @@ export function LocalitesAdminPage() {
 
           <Upload {...proprietesUpload}>
             <Button type="primary" icon={<UploadOutlined />} loading={importEnCours}
-              style={{ background: '#0c7d41', borderColor: '#0c7d41' }}>
+              style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}>
               Choisir un fichier CSV
             </Button>
           </Upload>

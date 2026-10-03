@@ -26,7 +26,11 @@ import {
 import { useAuthStore } from '../store/auth.store';
 import { api } from '../lib/api';
 import { BRAND } from '../theme/brand';
-import { CsuLogo, MinsanteLogo, TricoloreBar } from '../components/BrandLogos';
+import {
+  LogoMinsante,
+  LogoSanteCommunautaire,
+  TricoloreBar,
+} from '../components/BrandLogos';
 import { BarreConnexion, BandeauxGlobaux } from '../components/BarreConnexion';
 import { useOperations } from '../offline/outbox';
 
@@ -138,7 +142,7 @@ export function AppLayout() {
           <Badge
             count={demandesEnAttente}
             size="small"
-            style={{ backgroundColor: BRAND.jaune, color: BRAND.encre, marginLeft: 6, flexShrink: 0 }}
+            style={{ backgroundColor: BRAND.primaire, color: BRAND.encre, marginLeft: 6, flexShrink: 0 }}
           />
         </span>
       ) : (
@@ -187,7 +191,8 @@ export function AppLayout() {
       .sort((a, b) => b.length - a.length)[0] ?? '/dashboard';
 
   const siderStyle: React.CSSProperties = {
-    background: BRAND.vertFonce,
+    background: BRAND.creme,
+    borderRight: `1px solid ${BRAND.filet}`,
     overflow: 'hidden',
   };
 
@@ -201,16 +206,16 @@ export function AppLayout() {
         padding: showText ? '0 16px' : '0 10px',
         justifyContent: 'center',
         gap: 10,
-        borderBottom: '1px solid rgba(255,255,255,0.1)',
+        borderBottom: `1px solid ${BRAND.filet}`,
       }}>
-        <div style={{
-          background: '#fff', borderRadius: 10, padding: 4,
-          display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0,
-        }}>
-          {showText && <MinsanteLogo size={46} />}
-          <CsuLogo size={showText ? 46 : 34} small />
-        </div>
+        <LogoSanteCommunautaire size={showText ? 56 : 38} small />
       </div>
+    </div>
+  );
+
+  const ministereEl = (
+    <div style={{ padding: 12, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+      <LogoMinsante size={64} />
     </div>
   );
 
@@ -224,7 +229,7 @@ export function AppLayout() {
         if (isMobile) setDrawerOpen(false);
       }}
       style={{ background: 'transparent', border: 'none', marginTop: 8 }}
-      theme="dark"
+      theme="light"
     />
   );
 
@@ -242,11 +247,14 @@ export function AppLayout() {
             height: '100vh',
             left: 0, top: 0, bottom: 0,
             zIndex: 100,
-            boxShadow: '2px 0 8px rgba(0,0,0,0.15)',
+            boxShadow: 'none',
           }}
         >
-          {logoEl(!collapsed)}
-          {menuEl}
+          <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            {logoEl(!collapsed)}
+            <div style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>{menuEl}</div>
+            {!collapsed && ministereEl}
+          </div>
         </Sider>
       )}
 
@@ -258,13 +266,16 @@ export function AppLayout() {
           placement="left"
           width={240}
           styles={{
-            body: { padding: 0, background: BRAND.vertFonce },
+            body: { padding: 0, background: BRAND.creme },
             header: { display: 'none' },
             wrapper: { boxShadow: '4px 0 12px rgba(0,0,0,0.25)' },
           }}
         >
-          {logoEl(true)}
-          {menuEl}
+          <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            {logoEl(true)}
+            <div style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>{menuEl}</div>
+            {ministereEl}
+          </div>
         </Drawer>
       )}
 
@@ -300,7 +311,7 @@ export function AppLayout() {
             <LanguageSwitcher />
             <Dropdown menu={userMenu} placement="bottomRight">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                <Avatar style={{ background: BRAND.vert, fontWeight: 700, flexShrink: 0 }}>
+                <Avatar style={{ background: BRAND.primaire, color: BRAND.encre, fontWeight: 700, flexShrink: 0 }}>
                   {user?.prenom?.[0]}{user?.nom?.[0]}
                 </Avatar>
                 {!isMobile && (
@@ -359,7 +370,7 @@ export function AppLayout() {
                   style={{
                     flex: 1, minHeight: 56, border: 'none', background: 'transparent', cursor: 'pointer',
                     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                    gap: 2, fontSize: 11, color: actif ? '#0c7d41' : '#6b7280', fontWeight: actif ? 700 : 500,
+                    gap: 2, fontSize: 11, color: actif ? BRAND.primaire : '#6b7280', fontWeight: actif ? 700 : 500,
                   }}
                 >
                   <Badge count={item.pastille ?? 0} size="small" color="#d97706" offset={[6, 0]}>

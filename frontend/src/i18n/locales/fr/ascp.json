@@ -51,8 +51,8 @@
   "form": {
     "datePlaceholder": "JJ/MM/AAAA",
     "header": {
-      "titleCreate": "Enregistrer un ASCp",
-      "titleEdit": "Modifier la fiche ASCp",
+      "titleCreate": "Enregistrer un ASC",
+      "titleEdit": "Modifier la fiche ASC",
       "subtitle": "Cahier des charges §9 — formulaire en {{count}} sections"
     },
     "mobileStep": "Étape {{current}} sur {{total}}",
@@ -81,10 +81,10 @@
       "regionRequired": "La région de résidence est requise (§9 champ 22)",
       "photoUploaded": "Photo téléversée",
       "photoUploadFailed": "Échec de l'envoi de la photo",
-      "updated": "Fiche ASCp mise à jour",
+      "updated": "Fiche ASC mise à jour",
       "requestCreated_one": "Fiche validée : votre modification a été soumise pour approbation — {{count}} demande créée",
       "requestCreated_other": "Fiche validée : votre modification a été soumise pour approbation — {{count}} demandes créées",
-      "created": "ASCp créé avec succès",
+      "created": "ASC créé avec succès",
       "updateError": "Erreur lors de la mise à jour",
       "createError": "Erreur lors de la création"
     },
@@ -273,7 +273,7 @@
     "back": "Retour",
     "actions": { "validate": "Valider", "reject": "Rejeter", "edit": "Modifier" },
     "confirmValidate": {
-      "title": "Valider cette fiche ASCp ?",
+      "title": "Valider cette fiche ASC ?",
       "description": "La fiche passera du statut Brouillon à Validée.",
       "okText": "Valider",
       "cancelText": "Annuler"
@@ -349,7 +349,7 @@
         "competencesInformatiquesLabel": "Compétences informatiques"
       },
       "categoriesAscp": {
-        "title": "Catégories ASCp",
+        "title": "Catégories d'ASC",
         "columns": { "categorie": "Catégorie", "debut": "Début", "fin": "Fin" },
         "enCours": "En cours",
         "empty": "Aucune catégorie enregistrée"
@@ -400,10 +400,10 @@
       "exportUnavailable": "L'export nécessite une connexion.",
       "pendingTag": "À synchroniser"
     },
-    "title": "Registre ASCp",
+    "title": "Registre ASC",
     "subtitle": "{{count}} agents enregistrés",
-    "newButton": "Nouvel ASCp",
-    "search": { "placeholder": "Rechercher nom, code ASCp…" },
+    "newButton": "Nouvel ASC",
+    "search": { "placeholder": "Rechercher nom, code ASC…" },
     "filters": {
       "region": "Région", "sexe": "Sexe", "statut": "Statut",
       "ageMin": "Âge min", "ageMax": "Âge max",
@@ -436,12 +436,12 @@
       "criteria": {
         "region": "Région", "departement": "Département", "district": "District de santé",
         "arrondissement": "Arrondissement", "aireSante": "Aire de santé", "quartier": "Quartier / village",
-        "nomComplet": "Nom", "codeAscp": "Code ASCp", "age": "Âge", "sexe": "Sexe",
+        "nomComplet": "Nom", "codeAscp": "Code ASC", "age": "Âge", "sexe": "Sexe",
         "statut": "Statut", "niveauScolaire": "Niveau d'éducation", "createdAt": "Date d'enregistrement"
       }
     },
     "columns": {
-      "code": "Code ASCp",
+      "code": "Code ASC",
       "fullName": "Nom complet",
       "region": "Région",
       "departement": "Département",
@@ -454,9 +454,9 @@
     "recordTag": { "validated": "✓ Validée", "draft": "Brouillon" },
     "actionsTooltip": { "view": "Voir la fiche", "edit": "Modifier" },
     "export": {
-      "title": "Registre ASCp",
+      "title": "Registre ASC",
       "columns": {
-        "code": "Code ASCp",
+        "code": "Code ASC",
         "fullName": "Nom complet",
         "telephone": "Téléphone",
         "region": "Région",
@@ -475,7 +475,7 @@
         "non": "Non"
       },
       "filters": {
-        "search": { "label": "Recherche", "placeholder": "Nom, code ASCp…" }
+        "search": { "label": "Recherche", "placeholder": "Nom, code ASC…" }
       }
     }
   }

@@ -65,16 +65,16 @@ export function printTable<T>(
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: Arial, Helvetica, sans-serif; font-size: 9pt; color: #111; }
     .header { margin-bottom: 14px; }
-    .header h1 { font-size: 14pt; color: #0c7d41; }
+    .header h1 { font-size: 14pt; color: #7a5400; }
     .header .meta { font-size: 8.5pt; color: #555; margin-top: 3px; }
     table { width: 100%; border-collapse: collapse; }
     thead th {
-      background: #0c7d41; color: #fff;
+      background: #eeab14; color: #1c1507;
       padding: 6px 8px; text-align: left;
       font-size: 8.5pt; font-weight: 600;
     }
     tbody td { padding: 5px 8px; border-bottom: 1px solid #e5e7eb; font-size: 8.5pt; }
-    tbody tr:nth-child(even) td { background: #f1f9f4; }
+    tbody tr:nth-child(even) td { background: #fdf4d9; }
     .footer { margin-top: 12px; font-size: 8pt; color: #888; text-align: right; }
     @page { size: A4 landscape; margin: 1.2cm; }
     @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

@@ -2,6 +2,7 @@ import { Button, Card, Empty, Pagination, Skeleton, Space, Tag, Typography } fro
 import { EditOutlined, EyeOutlined, PhoneOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type { Ascp } from '../store/agents.store';
+import { BRAND } from '../theme/brand';
 
 const { Text } = Typography;
 
@@ -50,7 +51,7 @@ export function ListeCartesAscp({ data, loading, total, page, limit, onPage, onO
                   <div style={{ fontWeight: 600, color: '#111827', fontSize: 15, overflowWrap: 'anywhere' }}>
                     {a.nomComplet ?? a.prenom}
                   </div>
-                  <Text code style={{ fontSize: 12, color: '#0c7d41' }}>{a.codeAscp ?? '—'}</Text>
+                  <Text code style={{ fontSize: 12, color: BRAND.primaireTexte }}>{a.codeAscp ?? '—'}</Text>
                 </div>
                 <Tag
                   color={a.statutFonctionnel === 'ACTIF' ? 'green' : a.statutFonctionnel === 'DECEDE' ? 'red' : 'gold'}

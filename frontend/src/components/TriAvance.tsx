@@ -4,6 +4,7 @@ import {
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { CRITERES_TRI, NIVEAUX_TRI_MAX, type NiveauTri } from '../utils/filtresAscp';
+import { BRAND } from '../theme/brand';
 
 const { Text } = Typography;
 
@@ -94,7 +95,7 @@ export function BoutonTri({ tri, onChange }: EditeurProps) {
       title={t('list.sort.title')}
       content={<EditeurTri tri={tri} onChange={onChange} />}
     >
-      <Badge count={tri.length} size="small" color="#0c7d41" offset={[-4, 4]}>
+      <Badge count={tri.length} size="small" color={BRAND.primaire} offset={[-4, 4]}>
         <Button icon={<SortAscendingOutlined />}>{t('list.sort.button')}</Button>
       </Badge>
     </Popover>

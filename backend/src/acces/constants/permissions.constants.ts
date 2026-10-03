@@ -180,53 +180,66 @@ export const ROLE_CATALOGUE: {
   masquageChampsSensibles: boolean;
   description: string;
 }[] = [
+  // Niveau central — Secrétariat technique (DOSTS, CI, CIS)
   {
     code: RoleCode.ADMIN_NATIONAL,
-    libelle: 'Administrateur national (MINSANTE/DOSTS)',
+    libelle: 'Gestionnaire national (DOSTS)',
     typePerimetre: TypePerimetre.NATIONAL,
     masquageChampsSensibles: false,
     description:
-      'Accès complet : création/modification/suppression logique, gestion des rôles, exports nationaux, audit (§5 proposition)',
+      'Manuel de gouvernance, tableau 2 : consulte l’ensemble des données, approuve les modifications, exporte à l’échelle nationale, gère la déduplication, la configuration des rôles et les utilisateurs. Profil du Coordinateur national et du Chargé de la qualité des données.',
   },
   {
-    code: RoleCode.POINT_FOCAL_REGIONAL,
-    libelle: 'Point focal régional',
-    typePerimetre: TypePerimetre.REGION,
-    masquageChampsSensibles: false,
-    description:
-      'Consultation et validation des fiches, export régional, tableaux de bord régionaux (§5 proposition)',
-  },
-  {
-    code: RoleCode.EQUIPE_CADRE_DISTRICT,
-    libelle: 'Équipe Cadre de District (ECD)',
-    typePerimetre: TypePerimetre.DISTRICT,
-    masquageChampsSensibles: false,
-    description:
-      'Création et mise à jour des fiches ASCp de son ressort, validation locale, gestion des doublons (§5 proposition)',
-  },
-  {
-    code: RoleCode.RESPONSABLE_FOSA,
-    libelle: 'Responsable de formation sanitaire (FOSA)',
-    typePerimetre: TypePerimetre.FOSA,
-    masquageChampsSensibles: false,
-    description:
-      'Consultation des ASCp rattachés à sa FOSA, mise à jour des données opérationnelles (§5 proposition)',
-  },
-  {
-    code: RoleCode.PARTENAIRE_TECHNIQUE,
-    libelle: 'Partenaire technique et financier',
-    typePerimetre: TypePerimetre.CONFIGURABLE,
+    code: RoleCode.ADMIN_SYSTEME,
+    libelle: 'Administrateur système (CI)',
+    typePerimetre: TypePerimetre.NATIONAL,
     masquageChampsSensibles: true,
     description:
-      'Consultation restreinte selon convention de partage, export agrégé non nominatif (§5 proposition)',
+      'Manuel de gouvernance, tableau 2 : accès à la plateforme pour la maintenance et aux journaux d’audit ; crée les comptes et modifie rôles et périmètres (POS-05). Sans accès aux fiches nominatives ni droit d’approbation.',
   },
   {
     code: RoleCode.UNITE_SIS_AUDIT,
-    libelle: 'Unité SIS/IT et audit (CIS, CI)',
+    libelle: 'Contrôleur qualité (CIS)',
     typePerimetre: TypePerimetre.NATIONAL,
+    masquageChampsSensibles: false,
+    description:
+      'Manuel de gouvernance, tableau 2 : consulte l’ensemble des données pour le contrôle qualité, audite la cohérence et la complétude des fiches, signale les anomalies (doublons, données incomplètes) au Gestionnaire national, sans droit d’approbation.',
+  },
+  // Niveau régional — DRSP
+  {
+    code: RoleCode.POINT_FOCAL_REGIONAL,
+    libelle: 'Point focal régional (DRSP)',
+    typePerimetre: TypePerimetre.REGION,
+    masquageChampsSensibles: false,
+    description:
+      'Manuel de gouvernance, §2.3.2 : supervise sa région, valide les changements soumis par les districts (création, modification, désactivation) avant la validation finale au niveau central, approuve les nouveaux ASC et la complétude des formations.',
+  },
+  // Niveau district — ECD
+  {
+    code: RoleCode.EQUIPE_CADRE_DISTRICT,
+    libelle: 'District (Équipe cadre de district)',
+    typePerimetre: TypePerimetre.DISTRICT,
+    masquageChampsSensibles: false,
+    description:
+      'Manuel de gouvernance, tableau 2 et POS-01 : consulte les données de son district, vérifie et approuve ou rejette les nouvelles fiches et les demandes de modification des aires de santé, exporte les données de son périmètre.',
+  },
+  // Niveau aire de santé
+  {
+    code: RoleCode.RESPONSABLE_FOSA,
+    libelle: 'Contributeur (chef d’aire de santé)',
+    typePerimetre: TypePerimetre.AIRE_SANTE,
+    masquageChampsSensibles: false,
+    description:
+      'Manuel de gouvernance, §2.3.4 : saisit les nouvelles fiches et soumet les demandes de modification pour les ASC de son aire de santé, consulte les données de sa zone et suit ses soumissions, sans pouvoir approuver directement les changements. Code historique : RESPONSABLE_FOSA.',
+  },
+  // Tous niveaux
+  {
+    code: RoleCode.PARTENAIRE_TECHNIQUE,
+    libelle: 'Utilisateur en lecture (données agrégées)',
+    typePerimetre: TypePerimetre.CONFIGURABLE,
     masquageChampsSensibles: true,
     description:
-      'Lecture seule du journal d’audit et des métriques de performance, sans accès aux champs nominatifs sensibles (§5 proposition)',
+      'Manuel de gouvernance, tableau 2 et §2.6 : consulte les données agrégées et anonymisées selon les paramètres définis par l’administrateur ; sert aussi aux partenaires signataires d’une convention de partage. Code historique : PARTENAIRE_TECHNIQUE.',
   },
 ];
 
@@ -253,6 +266,26 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.DOUBLON_READ,
     PERMISSIONS.DOUBLON_MERGE,
   ],
+  [RoleCode.ADMIN_SYSTEME]: [
+    PERMISSIONS.USER_CREATE,
+    PERMISSIONS.USER_READ,
+    PERMISSIONS.USER_UPDATE,
+    PERMISSIONS.USER_DEACTIVATE,
+    PERMISSIONS.ACCES_ROLE_ASSIGN,
+    PERMISSIONS.ROLE_MANAGE,
+    PERMISSIONS.AUDIT_READ,
+    PERMISSIONS.REFERENTIEL_MANAGE,
+    PERMISSIONS.GEO_READ,
+    PERMISSIONS.ASCP_STATS_READ,
+  ],
+  [RoleCode.UNITE_SIS_AUDIT]: [
+    PERMISSIONS.ASCP_READ,
+    PERMISSIONS.ASCP_STATS_READ,
+    PERMISSIONS.AUDIT_READ,
+    PERMISSIONS.DEMANDE_READ,
+    PERMISSIONS.DOUBLON_READ,
+    PERMISSIONS.GEO_READ,
+  ],
   [RoleCode.POINT_FOCAL_REGIONAL]: [
     PERMISSIONS.ASCP_READ,
     PERMISSIONS.ASCP_VALIDATE,
@@ -266,6 +299,8 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.ASCP_CREATE,
     PERMISSIONS.ASCP_READ,
     PERMISSIONS.ASCP_UPDATE,
+    PERMISSIONS.ASCP_VALIDATE,
+    PERMISSIONS.ASCP_STATS_READ,
     PERMISSIONS.GEO_READ,
     PERMISSIONS.DEMANDE_CREATE,
     PERMISSIONS.DEMANDE_READ,
@@ -275,6 +310,7 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.DOUBLON_MERGE,
   ],
   [RoleCode.RESPONSABLE_FOSA]: [
+    PERMISSIONS.ASCP_CREATE,
     PERMISSIONS.ASCP_READ,
     PERMISSIONS.ASCP_UPDATE,
     PERMISSIONS.GEO_READ,
@@ -283,11 +319,6 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.DEMANDE_UPDATE,
   ],
   [RoleCode.PARTENAIRE_TECHNIQUE]: [PERMISSIONS.ASCP_STATS_READ],
-  [RoleCode.UNITE_SIS_AUDIT]: [
-    PERMISSIONS.AUDIT_READ,
-    PERMISSIONS.ASCP_STATS_READ,
-    PERMISSIONS.DEMANDE_READ,
-  ],
 };
 
 export const MENU_CATALOGUE: {
@@ -325,7 +356,7 @@ export const MENU_CATALOGUE: {
   // l'entrée de menu muette (redirection vers /dashboard par la route `*`).
   {
     code: 'ASCP',
-    libelle: 'Registre ASCp',
+    libelle: 'Registre ASC',
     icone: 'team',
     route: '/agents',
     ordre: 2,

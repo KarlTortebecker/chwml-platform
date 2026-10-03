@@ -20,6 +20,7 @@ import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { DiffAvantApres } from '../components/DiffAvantApres';
+import { BRAND } from '../theme/brand';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -272,7 +273,7 @@ export function AuditPage() {
         }}
       >
         <div>
-          <Title level={4} style={{ margin: 0, color: '#0c7d41' }}>
+          <Title level={4} style={{ margin: 0, color: BRAND.primaireTexte }}>
             <FileSearchOutlined style={{ marginRight: 8 }} />
             Journal d'audit
           </Title>

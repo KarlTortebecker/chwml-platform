@@ -3,6 +3,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import i18n from '../i18n';
+import { BRAND } from '../theme/brand';
 
 const { Text } = Typography;
 
@@ -192,7 +193,7 @@ export function DiffAvantApres({
       title: masquerAvant ? t('diff.value') : t('diff.after'),
       dataIndex: 'apres',
       render: (v: unknown) => (
-        <span style={{ fontSize: 13, color: '#064d28' }}>
+        <span style={{ fontSize: 13, color: BRAND.vertFonce }}>
           {formaterValeur(v, libelles)}
         </span>
       ),

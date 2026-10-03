@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
         injectRegister: null, // enregistrement explicite dans main.tsx
         includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
         manifest: {
-          name: 'CHWML — Registre des ASCp',
+          name: 'CHWML — Liste maîtresse des ASC',
           short_name: 'CHWML',
           description: 'Plateforme nationale Community Health Worker Master List',
           lang: 'fr',
@@ -36,8 +36,8 @@ export default defineConfig(({ mode }) => {
           scope: '/',
           display: 'standalone',
           orientation: 'any',
-          background_color: '#f9fafb',
-          theme_color: '#0c7d41',
+          background_color: '#fffaf0',
+          theme_color: '#2a2110',
           icons: [
             { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
             { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

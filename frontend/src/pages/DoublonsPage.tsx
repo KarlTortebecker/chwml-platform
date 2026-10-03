@@ -12,6 +12,7 @@ import dayjs from 'dayjs';
 import { api } from '../lib/api';
 import { useAuthStore } from '../store/auth.store';
 import { libelleChamp } from '../components/DiffAvantApres';
+import { BRAND } from '../theme/brand';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -71,7 +72,7 @@ const valeurLisible = (f: FicheBreve, champ: keyof FicheBreve): string => {
   return String(v);
 };
 
-const couleurScore = (s: number) => (s >= 0.8 ? '#c22127' : s >= 0.65 ? '#f5c400' : '#0c7d41');
+const couleurScore = (s: number) => (s >= 0.8 ? '#c22127' : s >= 0.65 ? '#f5c400' : BRAND.vert);
 
 /**
  * Dédoublonnage du registre — §10 « Gestion des ASC », exigence obligatoire :
@@ -263,7 +264,7 @@ export function DoublonsPage() {
             type="primary"
             icon={<ScanOutlined />}
             onClick={() => setBalayageOuvert(true)}
-            style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
+            style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}
           >
             Lancer un balayage
           </Button>
@@ -399,7 +400,7 @@ export function DoublonsPage() {
                         onOk: () => traiter('fusionner'),
                       })
                     }
-                    style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
+                    style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}
                   >
                     Fusionner
                   </Button>
@@ -432,7 +433,7 @@ export function DoublonsPage() {
         confirmLoading={balayageEnCours}
         okText="Lancer"
         cancelText="Annuler"
-        okButtonProps={{ style: { background: '#0c7d41', borderColor: '#0c7d41' } }}
+        okButtonProps={{ style: { background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre } }}
       >
         <p style={{ fontSize: 13 }}>
           Le rapprochement combine la similarité du nom et du prénom avec les

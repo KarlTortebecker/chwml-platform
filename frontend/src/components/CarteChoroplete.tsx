@@ -5,27 +5,30 @@ import type { Feature, Geometry, GeoJsonProperties, FeatureCollection } from 'ge
 import { Skeleton, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import 'leaflet/dist/leaflet.css';
+import { RAMPE_PRINCIPALE } from '../theme/brand';
 
 const { Text } = Typography;
 
 /** Centré et zoomé pour couvrir le Cameroun sans le fond de carte réel (pas de clé nécessaire). */
 const CENTRE_CAMEROUN: [number, number] = [5.7, 12.7];
 
-// Dégradé de vert cohérent avec le thème de l'appli (#0c7d41), du plus clair
-// (peu d'ASCp) au plus foncé (beaucoup) — pas d'échelle divergente : tous les
-// indicateurs cartographiés ici sont des comptages, jamais des écarts positif/négatif.
-const NUANCES = ['#e8f5ee', '#c5e6d1', '#8fcfa6', '#4fae76', '#0c7d41', '#0c7d41'];
+// Dégradé de la couleur principale de l'appli, du plus clair (peu d'ASC) au plus
+// foncé (beaucoup) — pas d'échelle divergente : tous les indicateurs cartographiés
+// ici sont des comptages, jamais des écarts positif/négatif.
+const NUANCES = RAMPE_PRINCIPALE;
 
 /** Fichiers statiques précalculés (voir docs — dérivés de GeoJSON fournis par le client,
  * simplifiés et, pour les départements, rattachés à leur région par confinement spatial). */
 const SOURCES_GEOJSON: Record<string, string> = {
   region: '/geo/regions.geojson',
   departement: '/geo/departements.geojson',
+  arrondissement: '/geo/arrondissements.geojson',
 };
 
 const CLE_PROPRIETE: Record<string, string> = {
   region: 'region',
   departement: 'departement',
+  arrondissement: 'arrondissement',
 };
 
 /** Insensible aux accents/casse : les libellés viennent de deux sources de données distinctes. */

@@ -4,6 +4,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
 import type { ConflitChamp, Operation } from '../offline/db';
 import { resoudreConflit } from '../offline/sync';
+import { BRAND } from '../theme/brand';
 
 const { Text } = Typography;
 
@@ -77,7 +78,7 @@ export function ConflitModal({ op, onClose }: { op: Operation | null; onClose: (
           <Button onClick={() => toutChoisir('serveur')}>{t('conflict.allServer')}</Button>
           <Button onClick={() => toutChoisir('mien')}>{t('conflict.allMine')}</Button>
           <Button type="primary" disabled={!tousTranches} loading={envoi} onClick={appliquer}
-            style={{ background: '#0c7d41', borderColor: '#0c7d41' }}>
+            style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}>
             {t('conflict.apply')}
           </Button>
         </Space>

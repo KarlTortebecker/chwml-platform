@@ -2,14 +2,17 @@
 
 ## Ce que contient `localites-cameroun.csv`
 
-Les **10 régions** et les **58 départements** du Cameroun, avec leur
-rattachement. Chargés par `npm run seed:geo` (idempotent, rapprochement par
+Les **10 régions**, les **58 départements** et les **360 arrondissements** du
+Cameroun, avec leur rattachement. Les arrondissements viennent du fichier de
+limites administratives fourni par le client (mêmes sources que les cartes de
+l'analytique) ; leurs codes (`CM-<région>-<département>-<NOM>`) sont des codes
+internes lisibles, pas des codes INS. Chargés par `npm run seed:geo` (idempotent, rapprochement par
 `codeSource`).
 
 ## Ce qui manque, et pourquoi
 
-Les niveaux **arrondissement, district de santé, aire de santé et quartier**
-ne sont pas fournis ici. Le cahier des charges (§9, champs 24 à 26) les décrit
+Les niveaux **district de santé, aire de santé et quartier** ne sont pas
+fournis ici. Le cahier des charges (§9, champs 24 à 26) les décrit
 explicitement comme « Extrait de la MFL » — la Master Facility List du
 MINSANTE. Ce sont des données de référence officielles : les saisir de
 mémoire produirait un découpage administratif faux dans un registre national,

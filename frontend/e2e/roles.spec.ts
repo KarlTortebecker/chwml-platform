@@ -57,12 +57,12 @@ test.describe('ADMIN_NATIONAL', () => {
 
   test('accès registre ASCp', async ({ page }) => {
     await page.goto('/agents');
-    await expect(page.getByRole('heading', { name: 'Registre ASCp' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Registre ASC' })).toBeVisible();
   });
 
-  test('bouton Nouvel ASCp visible', async ({ page }) => {
+  test('bouton Nouvel ASC visible', async ({ page }) => {
     await page.goto('/agents');
-    await expect(page.getByText('Nouvel ASCp')).toBeVisible();
+    await expect(page.getByText('Nouvel ASC')).toBeVisible();
   });
 
   test('bouton Modifier visible sur fiche', async ({ page }) => {
@@ -91,13 +91,13 @@ test.describe('POINT_FOCAL_REGIONAL', () => {
 
   test('accès registre ASCp en lecture', async ({ page }) => {
     await page.goto('/agents');
-    await expect(page.getByRole('heading', { name: 'Registre ASCp' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Registre ASC' })).toBeVisible();
   });
 
-  test('bouton Nouvel ASCp ABSENT', async ({ page }) => {
+  test('bouton Nouvel ASC ABSENT', async ({ page }) => {
     await page.goto('/agents');
     await page.waitForTimeout(800);
-    await expect(page.getByText('Nouvel ASCp')).not.toBeVisible();
+    await expect(page.getByText('Nouvel ASC')).not.toBeVisible();
   });
 
   test('bouton Modifier ABSENT sur fiche', async ({ page }) => {
@@ -121,13 +121,13 @@ test.describe('EQUIPE_CADRE_DISTRICT', () => {
 
   test('accès registre ASCp', async ({ page }) => {
     await page.goto('/agents');
-    await expect(page.getByRole('heading', { name: 'Registre ASCp' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Registre ASC' })).toBeVisible();
   });
 
-  test('bouton Nouvel ASCp visible', async ({ page }) => {
+  test('bouton Nouvel ASC visible', async ({ page }) => {
     await page.goto('/agents');
     await page.waitForTimeout(800);
-    await expect(page.getByText('Nouvel ASCp')).toBeVisible();
+    await expect(page.getByText('Nouvel ASC')).toBeVisible();
   });
 
   test('bouton Modifier visible sur fiche', async ({ page }) => {
@@ -149,12 +149,12 @@ test.describe('PARTENAIRE_TECHNIQUE', () => {
     await loginAs(page, 'partenaire@chwml.cm', 'Partner@CHWML2026!');
   });
 
-  test('accès dashboard — pas de bouton Nouvel ASCp', async ({ page }) => {
+  test('accès dashboard — pas de bouton Nouvel ASC', async ({ page }) => {
     await page.goto('/dashboard');
     await expect(page.getByRole('heading', { name: 'Vue d\'ensemble' })).toBeVisible();
     await page.goto('/agents');
     await page.waitForTimeout(800);
-    await expect(page.getByText('Nouvel ASCp')).not.toBeVisible();
+    await expect(page.getByText('Nouvel ASC')).not.toBeVisible();
   });
 });
 

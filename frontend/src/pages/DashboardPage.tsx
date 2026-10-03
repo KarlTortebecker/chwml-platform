@@ -15,11 +15,11 @@ import { useSynchro } from '../offline/sync';
 import { useConnectivite } from '../offline/connectivity';
 import { bornesTranche } from '../utils/filtresAscp';
 
-import { SERIE_CATEGORIELLE } from '../theme/brand';
+import { BRAND, SERIE_CATEGORIELLE } from '../theme/brand';
 const { Title, Text } = Typography;
 
 const REGION_COLORS = SERIE_CATEGORIELLE;
-const COULEUR_HOMMES = '#0c7d41';
+const COULEUR_HOMMES = BRAND.vert;
 const COULEUR_FEMMES = '#057ed3';
 const COULEUR_NEUTRE = '#d1d5db';
 
@@ -114,11 +114,11 @@ export function DashboardPage() {
   const kpis = stats ? [
     {
       title: t('kpi.total'), value: stats.total, icon: <TeamOutlined />,
-      color: '#0c7d41', bg: '#e8f5ee', onClick: () => versListe({}),
+      color: BRAND.vert, bg: '#e8f5ee', onClick: () => versListe({}),
     },
     {
       title: t('kpi.active'), value: stats.actifs, icon: <CheckCircleOutlined />,
-      color: '#0c7d41', bg: '#e8f5ee', onClick: () => versListe({ statut: 'ACTIF' }),
+      color: BRAND.vert, bg: '#e8f5ee', onClick: () => versListe({ statut: 'ACTIF' }),
     },
     {
       title: t('kpi.newThisMonth'), value: stats.nouveauxMois, icon: <UserAddOutlined />,
@@ -127,7 +127,7 @@ export function DashboardPage() {
       note: (
         <span style={{ fontSize: 12, color: '#6b7280' }}>
           {stats.nouveauxMois >= stats.nouveauxMoisPrecedent
-            ? <ArrowUpOutlined style={{ color: '#0c7d41' }} />
+            ? <ArrowUpOutlined style={{ color: BRAND.vert }} />
             : <ArrowDownOutlined style={{ color: '#c22127' }} />}
           {' '}{t('kpi.vsLastMonth', { count: stats.nouveauxMoisPrecedent })}
         </span>
@@ -139,7 +139,7 @@ export function DashboardPage() {
     },
     {
       title: t('kpi.validated'), value: stats.valides, icon: <SafetyCertificateOutlined />,
-      color: '#0c7d41', bg: '#e8f5ee', onClick: () => versListe({ valide: 'true' }),
+      color: BRAND.vert, bg: '#e8f5ee', onClick: () => versListe({ valide: 'true' }),
       note: <span style={{ fontSize: 12, color: '#6b7280' }}>{t('kpi.validatedRate', { pct: pct(stats.valides, stats.total) })}</span>,
     },
     {
@@ -148,7 +148,7 @@ export function DashboardPage() {
     },
     {
       title: t('kpi.contracted'), value: stats.contractualises, icon: <FileDoneOutlined />,
-      color: '#0c7d41', bg: '#e8f5ee', onClick: () => versListe({ contractualise: 'true' }),
+      color: BRAND.vert, bg: '#e8f5ee', onClick: () => versListe({ contractualise: 'true' }),
     },
     {
       title: t('kpi.needTraining'), value: stats.besoinRenforcement, icon: <ReadOutlined />,
@@ -174,7 +174,7 @@ export function DashboardPage() {
   });
 
   const statuts = stats ? [
-    { cle: 'ACTIF', label: t('charts.active'), value: stats.actifs, color: '#0c7d41' },
+    { cle: 'ACTIF', label: t('charts.active'), value: stats.actifs, color: BRAND.vert },
     { cle: 'INACTIF', label: t('charts.inactive'), value: stats.inactifs, color: '#d97706' },
     { cle: 'DECEDE', label: t('charts.deceased'), value: stats.decedes, color: '#c22127' },
   ] : [];
@@ -326,8 +326,8 @@ export function DashboardPage() {
                 <AreaChart data={donneesMois} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="degradeEvolution" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0c7d41" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#0c7d41" stopOpacity={0.02} />
+                      <stop offset="5%" stopColor={BRAND.primaire} stopOpacity={0.35} />
+                      <stop offset="95%" stopColor={BRAND.primaire} stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} stroke="#f3f4f6" />
@@ -338,7 +338,7 @@ export function DashboardPage() {
                     contentStyle={TOOLTIP}
                   />
                   <Area
-                    type="monotone" dataKey="count" stroke="#0c7d41" strokeWidth={2}
+                    type="monotone" dataKey="count" stroke={BRAND.primaire} strokeWidth={2}
                     fill="url(#degradeEvolution)" style={CLIQUABLE}
                     activeDot={{
                       r: 5,

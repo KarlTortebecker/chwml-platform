@@ -21,11 +21,13 @@ import type { ColumnsType } from 'antd/es/table';
 import { useUsersStore, type ManagedUser } from '../store/users.store';
 import { useAuthStore } from '../store/auth.store';
 import { api } from '../lib/api';
+import { BRAND } from '../theme/brand';
 
 const { Title, Text } = Typography;
 
 const ROLE_COLORS: Record<string, string> = {
   ADMIN_NATIONAL: 'red',
+  ADMIN_SYSTEME: 'volcano',
   POINT_FOCAL_REGIONAL: 'blue',
   EQUIPE_CADRE_DISTRICT: 'blue',
   RESPONSABLE_FOSA: 'green',
@@ -34,7 +36,7 @@ const ROLE_COLORS: Record<string, string> = {
 };
 
 const AVATAR_PALETTE = [
-  '#057ed3', '#0c7d41', '#c22127', '#8a1a1f', '#0b5a9e', '#0c7d41', '#8a6d00',
+  '#057ed3', BRAND.vert, '#c22127', '#8a1a1f', '#0b5a9e', BRAND.vert, '#8a6d00',
 ];
 
 function avatarColor(name: string) {
@@ -313,7 +315,7 @@ export function UsersListPage() {
                       size="small"
                       type="text"
                       icon={<CheckCircleOutlined />}
-                      style={{ color: '#0c7d41' }}
+                      style={{ color: BRAND.primaireTexte }}
                     />
                   </Tooltip>
                 </Popconfirm>
@@ -361,7 +363,7 @@ export function UsersListPage() {
         title={t('export.modalTitle')}
         onOk={handleUserExport}
         okText={exportFormat === 'excel' ? t('export.downloadExcel') : t('export.printPdf')}
-        okButtonProps={{ style: { background: '#0c7d41', borderColor: '#0c7d41' } }}
+        okButtonProps={{ style: { background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre } }}
         cancelText={t('export.cancel')}
         width={isMobile ? '94vw' : 420}
       >
@@ -382,7 +384,7 @@ export function UsersListPage() {
               </Radio>
               <Radio value="print">
                 <Space>
-                  <PrinterOutlined style={{ color: '#0c7d41' }} />
+                  <PrinterOutlined style={{ color: BRAND.primaireTexte }} />
                   <span><strong>{t('export.printOption')}</strong> {t('export.printDesc')}</span>
                 </Space>
               </Radio>

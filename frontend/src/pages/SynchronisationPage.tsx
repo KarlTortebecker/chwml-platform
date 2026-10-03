@@ -17,6 +17,7 @@ import { useAuthStore } from '../store/auth.store';
 import { ChampFiltreAscp, useFacettesGeo } from '../components/FiltresAscp';
 import { ConflitModal } from '../components/ConflitModal';
 import type { FiltresAscp } from '../utils/filtresAscp';
+import { BRAND } from '../theme/brand';
 
 const { Title, Text } = Typography;
 
@@ -119,13 +120,13 @@ export function SynchronisationPage() {
             {enCours && progression && (
               <div style={{ margin: '12px 0' }}>
                 <Text style={{ fontSize: 13 }}>{texteProgression}</Text>
-                <Progress percent={pourcent} status="active" showInfo={pourcent !== undefined} strokeColor="#0c7d41" />
+                <Progress percent={pourcent} status="active" showInfo={pourcent !== undefined} strokeColor={BRAND.primaire} />
               </div>
             )}
             <Button
               type="primary" icon={<CloudSyncOutlined />} loading={enCours} disabled={!enLigne}
               onClick={() => synchroniserMaintenant()} block
-              style={{ background: '#0c7d41', borderColor: '#0c7d41', marginTop: 8 }}
+              style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre, marginTop: 8 }}
             >
               {t('page.state.syncNow')}
             </Button>
@@ -148,7 +149,7 @@ export function SynchronisationPage() {
             </Row>
             <Space wrap style={{ marginTop: 14 }}>
               <Button type="primary" icon={<CloudDownloadOutlined />} disabled={!enLigne || enCours} onClick={enregistrerZone}
-                style={{ background: '#0c7d41', borderColor: '#0c7d41' }}>
+                style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}>
                 {t('page.zone.save')}
               </Button>
               <Button icon={<ReloadOutlined />} disabled={!enLigne || enCours}

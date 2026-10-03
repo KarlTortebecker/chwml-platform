@@ -28,16 +28,28 @@ import { demarrerSynchroAuto } from './offline/sync';
 
 const theme = {
   token: {
-    colorPrimary: BRAND.vert,
+    colorPrimary: BRAND.primaire,
     colorInfo: BRAND.bleu,
     colorSuccess: BRAND.vert,
-    colorWarning: BRAND.jauneFonce,
+    colorWarning: '#d46b08',
     colorError: BRAND.rouge,
-    colorLink: BRAND.bleuFonce,
+    colorLink: BRAND.primaireTexte,
+    colorLinkHover: BRAND.primaireActif,
     borderRadius: 8,
     fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   },
   components: {
+    // Texte sur fond jaune : le blanc passerait sous le seuil de contraste AA.
+    Button: { primaryColor: BRAND.encre },
+    Radio: { buttonSolidCheckedColor: BRAND.encre },
+    Menu: {
+      itemBg: 'transparent',
+      itemColor: '#3b3321',
+      itemHoverBg: 'rgba(238, 171, 20, 0.12)',
+      itemHoverColor: BRAND.encre,
+      itemSelectedBg: BRAND.primaireTeinte,
+      itemSelectedColor: BRAND.primaireTexte,
+    },
     Form: {
       labelRequiredMarkColor: BRAND.rouge,
       colorError: BRAND.rouge,

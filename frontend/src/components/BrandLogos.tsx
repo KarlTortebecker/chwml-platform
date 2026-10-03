@@ -1,41 +1,41 @@
-import { useState } from 'react';
+import { BRAND } from '../theme/brand';
 
-// Le logo officiel du Ministère de la Santé Publique n'a pas encore été fourni :
-// déposer le fichier dans frontend/public/brand/minsante.png (fond transparent)
-// suffit à l'afficher partout, sans autre changement de code.
-const MINSANTE_SRC = '/brand/minsante.png';
+// Les logos sont des images sur fond blanc : à poser sur une surface blanche
+// (ou dans une pastille blanche sur fond sombre).
+interface Props {
+  size?: number;
+  small?: boolean;
+}
 
-export function CsuLogo({ size = 40, small = false }: { size?: number; small?: boolean }) {
-  return (
-    <img
-      src={small ? '/brand/csu-logo-sm.png' : '/brand/csu-logo.png'}
-      alt="CSU — Couverture Santé Universelle"
-      height={size}
-      style={{ height: size, width: 'auto', display: 'block', flexShrink: 0 }}
-    />
+const image = (src: string, alt: string, size: number): React.ReactElement => (
+  <img
+    src={src}
+    alt={alt}
+    height={size}
+    style={{ height: size, width: 'auto', display: 'block', flexShrink: 0 }}
+  />
+);
+
+/** Logo de la santé communautaire (les deux mains). */
+export function LogoSanteCommunautaire({ size = 40, small = false }: Props) {
+  return image(
+    small ? '/brand/sante-communautaire-sm.png' : '/brand/sante-communautaire.png',
+    'Santé communautaire',
+    size,
   );
 }
 
-export function MinsanteLogo({ size = 40 }: { size?: number }) {
-  const [absent, setAbsent] = useState(false);
-  if (absent) return null;
-  return (
-    <img
-      src={MINSANTE_SRC}
-      alt="Ministère de la Santé Publique — Cameroun"
-      height={size}
-      onError={() => setAbsent(true)}
-      style={{ height: size, width: 'auto', display: 'block', flexShrink: 0 }}
-    />
-  );
+/** Armoiries du Cameroun, avec la mention MINSANTE. */
+export function LogoMinsante({ size = 40 }: Props) {
+  return image('/brand/armoiries-minsante.png', 'MINSANTE — République du Cameroun', size);
 }
 
-export function BrandLockup({ size = 44 }: { size?: number }) {
-  return (
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
-      <MinsanteLogo size={size} />
-      <CsuLogo size={size} />
-    </div>
+/** Logo de la Couverture Santé Universelle, avec la mention MINSANTE. */
+export function LogoCsuMinsante({ size = 40, small = false }: Props) {
+  return image(
+    small ? '/brand/csu-minsante-sm.png' : '/brand/csu-minsante.png',
+    'CSU / UHC — MINSANTE',
+    size,
   );
 }
 
@@ -46,7 +46,7 @@ export function TricoloreBar({ height = 4 }: { height?: number }) {
       style={{
         height,
         width: '100%',
-        background: 'linear-gradient(90deg, #0c7d41 0 33.33%, #c22127 33.33% 66.66%, #fddf1c 66.66% 100%)',
+        background: `linear-gradient(90deg, ${BRAND.vert} 0 33.33%, ${BRAND.rouge} 33.33% 66.66%, ${BRAND.primaire} 66.66% 100%)`,
       }}
     />
   );

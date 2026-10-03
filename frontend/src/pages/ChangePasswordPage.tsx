@@ -4,8 +4,9 @@ import { Form, Input, Button, Typography, Grid } from 'antd';
 import { LockOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
-import { CsuLogo, MinsanteLogo } from '../components/BrandLogos';
+import { LogoSanteCommunautaire } from '../components/BrandLogos';
 import { useAuthStore } from '../store/auth.store';
+import { BRAND } from '../theme/brand';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -49,7 +50,7 @@ export function ChangePasswordPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(145deg, #053f20 0%, #0a6a37 55%, #0c7d41 100%)',
+        background: `linear-gradient(145deg, ${BRAND.creme} 0%, #fdf0c8 55%, ${BRAND.cremeFonce} 100%)`,
         padding: isMobile ? '24px 16px' : '48px 24px',
       }}
     >
@@ -64,11 +65,7 @@ export function ChangePasswordPage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
-          <MinsanteLogo size={44} />
-          <CsuLogo size={44} small />
-          <span style={{ fontWeight: 800, fontSize: 17, color: '#064d28', letterSpacing: '-0.3px' }}>
-            CHWML
-          </span>
+          <LogoSanteCommunautaire size={56} small />
         </div>
 
         <Text style={{ color: '#6b7280', fontSize: 14, display: 'block', marginBottom: 6 }}>
@@ -187,11 +184,11 @@ export function ChangePasswordPage() {
             style={{
               height: 52,
               borderRadius: 10,
-              background: '#0c7d41',
-              borderColor: '#0c7d41',
+              background: BRAND.primaire,
+              borderColor: BRAND.primaire,
               fontWeight: 700,
               fontSize: 15,
-              boxShadow: '0 4px 16px rgba(13,79,60,0.28)',
+              boxShadow: '0 4px 16px rgba(238,171,20,0.35)',
             }}
           >
             {loading ? t('changePassword.submitting') : t('changePassword.submit')}

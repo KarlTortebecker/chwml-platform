@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Form, Input, Button, Typography, Grid } from 'antd';
-import { MailOutlined, GlobalOutlined, TeamOutlined, BankOutlined } from '@ant-design/icons';
+import { MailOutlined, GlobalOutlined, TeamOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/auth.store';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { BRAND } from '../theme/brand';
-import { CsuLogo, MinsanteLogo, TricoloreBar } from '../components/BrandLogos';
+import { useStatsPubliques } from '../lib/statsPubliques';
+import { LogoCsuMinsante, LogoMinsante, LogoSanteCommunautaire, TricoloreBar } from '../components/BrandLogos';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -19,11 +20,14 @@ export function LoginPage() {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
 
-  const stats = [
-    { icon: <GlobalOutlined />, label: t('login.stats.regions'), sub: t('login.stats.regionsSub') },
-    { icon: <TeamOutlined />,   label: t('login.stats.agents'),  sub: t('login.stats.agentsSub') },
-    { icon: <BankOutlined />,   label: t('login.stats.partner'), sub: t('login.stats.partnerSub') },
-  ];
+  const chiffres = useStatsPubliques();
+  // Chiffres réels du registre ; rien n'est affiché tant qu'on ne les connaît pas.
+  const stats = chiffres
+    ? [
+        { icon: <TeamOutlined />, label: t('login.stats.agents', { count: chiffres.agents, nombre: chiffres.agents.toLocaleString('fr-FR') }), sub: t('login.stats.agentsSub') },
+        { icon: <GlobalOutlined />, label: t('login.stats.regions', { count: chiffres.regions }), sub: t('login.stats.regionsSub') },
+      ]
+    : [];
 
   const onFinish = async (v: { email: string; password: string }) => {
     setError(null);
@@ -53,12 +57,7 @@ export function LoginPage() {
           padding: isMobile ? '20px 20px 0' : '32px 48px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
-            <CsuLogo size={isMobile ? 40 : 48} small />
-            <span style={{ fontWeight: 800, fontSize: 17, color: BRAND.vertFonce, letterSpacing: '-0.3px' }}>
-              CHWML
-            </span>
-          </div>
+          <LogoSanteCommunautaire size={isMobile ? 48 : 60} small />
           {/* Seul point d'accès à la langue avant authentification — le
               switcher du header n'existe que dans AppLayout, côté connecté. */}
           <LanguageSwitcher />
@@ -142,9 +141,9 @@ export function LoginPage() {
                 type="primary" htmlType="submit" loading={isLoading} block size="large"
                 style={{
                   height: 52, borderRadius: 10,
-                  background: BRAND.vert, borderColor: BRAND.vert,
+                  background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre,
                   fontWeight: 700, fontSize: 15,
-                  boxShadow: '0 4px 16px rgba(12,125,65,0.28)',
+                  boxShadow: '0 4px 16px rgba(238,171,20,0.35)',
                 }}
               >
                 {isLoading ? t('login.submitting') : t('login.submit')}
@@ -157,7 +156,7 @@ export function LoginPage() {
         {/* Bottom footer */}
         <div style={{ padding: isMobile ? '16px 20px' : '24px 48px' }}>
           <div style={{ marginBottom: 14 }}>
-            <MinsanteLogo size={isMobile ? 40 : 48} />
+            <LogoMinsante size={isMobile ? 56 : 68} />
           </div>
           <Text style={{ color: '#d1d5db', fontSize: 11 }}>
             {t('login.footer')}
@@ -174,7 +173,7 @@ export function LoginPage() {
         flex: '0 0 58%',
         position: 'relative',
         overflow: 'hidden',
-        background: 'linear-gradient(145deg, #053f20 0%, #0a6a37 55%, #0c7d41 100%)',
+        background: `linear-gradient(145deg, ${BRAND.creme} 0%, #fdf0c8 55%, ${BRAND.cremeFonce} 100%)`,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
@@ -183,9 +182,9 @@ export function LoginPage() {
 
         {/* Decorative circles */}
         {[
-          { top: -140, right: -80,  size: 440, op: 0.06 },
-          { top:   60, right: 120,  size: 200, op: 0.04 },
-          { bottom: -140, left: -60, size: 380, op: 0.05 },
+          { top: -140, right: -80,  size: 440, op: 0.16 },
+          { top:   60, right: 120,  size: 200, op: 0.12 },
+          { bottom: -140, left: -60, size: 380, op: 0.14 },
         ].map((c, i) => (
           <div key={i} style={{
             position: 'absolute',
@@ -194,32 +193,27 @@ export function LoginPage() {
             right:  'right'  in c ? c.right  : undefined,
             left:   'left'   in c ? c.left   : undefined,
             width: c.size, height: c.size, borderRadius: '50%',
-            background: `rgba(255,255,255,${c.op})`,
+            background: `rgba(238,171,20,${c.op})`,
             pointerEvents: 'none',
           }} />
         ))}
 
         {/* Content */}
         <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{
-            background: '#fff', borderRadius: 20, padding: '16px 24px',
-            display: 'inline-flex', alignItems: 'center', gap: 20, marginBottom: 32,
-            boxShadow: '0 12px 32px rgba(0,0,0,0.25)',
-          }}>
-            <MinsanteLogo size={140} />
-            <CsuLogo size={140} />
+          <div style={{ marginBottom: 24 }}>
+            <LogoCsuMinsante size={190} small />
           </div>
           <Title level={1} style={{
-            color: '#fff', margin: '0 0 12px',
-            fontSize: 42, fontWeight: 800,
+            color: BRAND.encre, margin: '0 0 12px',
+            fontSize: 38, fontWeight: 800,
             lineHeight: 1.15, letterSpacing: '-0.6px',
           }}>
-            {t('login.brandingTitleLine1')}<br />{t('login.brandingTitleLine2')}
+            {t('login.brandingTitle')}
           </Title>
 
           <Text style={{
-            color: 'rgba(255,255,255,0.55)',
-            fontSize: 15, display: 'block', marginBottom: 48,
+            color: '#6b5a2e',
+            fontSize: 15, display: 'block', marginBottom: stats.length ? 40 : 0,
             letterSpacing: '0.01em',
           }}>
             {t('login.brandingSubtitle')}
@@ -229,23 +223,23 @@ export function LoginPage() {
             {stats.map((s) => (
               <div key={s.label} style={{
                 display: 'flex', alignItems: 'center', gap: 18,
-                background: 'rgba(255,255,255,0.08)',
-                border: '1px solid rgba(255,255,255,0.12)',
+                background: '#fff',
+                border: `1px solid ${BRAND.primaireBord}`,
                 borderRadius: 14, padding: '16px 22px',
               }}>
                 <div style={{
                   width: 44, height: 44, borderRadius: 11,
-                  background: 'rgba(255,255,255,0.12)',
+                  background: BRAND.primaire,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 20, color: 'rgba(255,255,255,0.9)', flexShrink: 0,
+                  fontSize: 20, color: BRAND.encre, flexShrink: 0,
                 }}>
                   {s.icon}
                 </div>
                 <div>
-                  <div style={{ color: '#fff', fontWeight: 700, fontSize: 16, lineHeight: 1.2 }}>
+                  <div style={{ color: BRAND.encre, fontWeight: 700, fontSize: 16, lineHeight: 1.2 }}>
                     {s.label}
                   </div>
-                  <div style={{ color: 'rgba(255,255,255,0.45)', fontSize: 12, marginTop: 3 }}>
+                  <div style={{ color: '#6b7280', fontSize: 12, marginTop: 3 }}>
                     {s.sub}
                   </div>
                 </div>

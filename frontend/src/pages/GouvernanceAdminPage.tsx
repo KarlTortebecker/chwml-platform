@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { api } from '../lib/api';
 import { libelleChamp } from '../components/DiffAvantApres';
+import { BRAND } from '../theme/brand';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -193,7 +194,7 @@ export function GouvernanceAdminPage() {
           type="primary"
           icon={<PlusOutlined />}
           onClick={() => { form.resetFields(); setModalOuverte(true); }}
-          style={{ background: '#0c7d41', borderColor: '#0c7d41' }}
+          style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}
         >
           {t('defineRegime')}
         </Button>
@@ -250,7 +251,7 @@ export function GouvernanceAdminPage() {
         confirmLoading={enCours}
         okText={t('common:actions.save')}
         cancelText={t('common:actions.cancel')}
-        okButtonProps={{ style: { background: '#0c7d41', borderColor: '#0c7d41' } }}
+        okButtonProps={{ style: { background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre } }}
       >
         <Form form={form} layout="vertical" initialValues={{ entiteType: 'ASCP' }}>
           <Form.Item

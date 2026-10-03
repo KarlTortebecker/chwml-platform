@@ -1,12 +1,16 @@
 {
   "title": "Tableaux de bord analytiques",
   "subtitle": "Indicateurs de pilotage — 1ère version (S17), spécifications reçues le 14/09/2026",
-  "mapNotice": "Carte disponible aux niveaux région et département. District, arrondissement et aire de santé restent affichés en barres, faute de fond de carte à ces niveaux.",
+  "mapNotice": "Carte disponible aux niveaux région, département et arrondissement. District et aire de santé restent affichés en barres, faute de fond de carte à ces niveaux.",
   "filters": {
     "niveauGeo": "Niveau géographique",
     "region": "Région",
     "periode": "Période",
-    "periodeOptions": { "mois": "Mois en cours", "trimestre": "Trimestre en cours", "annee": "Année en cours" },
+    "periodeOptions": {
+      "mois": "Mois en cours",
+      "trimestre": "Trimestre en cours",
+      "annee": "Année en cours"
+    },
     "niveauOptions": {
       "region": "Région",
       "departement": "Département",
@@ -20,11 +24,11 @@
   },
   "charts": {
     "nouveaux": {
-      "title": "Nouveaux ASCp enregistrés",
+      "title": "Nouveaux ASC enregistrés",
       "subtitle": "Indicateur 1 — sur la période sélectionnée, par {{niveau}}"
     },
     "total": {
-      "title": "Total ASCp enregistrés",
+      "title": "Total ASC enregistrés",
       "subtitle": "Indicateur 2 — à date, par {{niveau}}"
     },
     "actifsParCategorie": {
@@ -41,7 +45,7 @@
     },
     "besoinRenforcement": {
       "title": "Besoin de renforcement de capacités par module",
-      "subtitle": "Indicateur 11 — nombre de demandeurs sur le total d'ASCp"
+      "subtitle": "Indicateur 11 — nombre de demandeurs sur le total d'ASC"
     },
     "tooltipCount": "agents",
     "tooltipActifs": "actifs",

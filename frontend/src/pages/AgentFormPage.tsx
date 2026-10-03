@@ -19,6 +19,7 @@ import { estErreurReseau } from '../offline/connectivity';
 import { nouvelUuid } from '../offline/outbox';
 import { avecRepliLocal, CLE_MODULES, CLE_RESSOURCES, CLE_STRUCTURES } from '../offline/referentiels';
 import dayjs from 'dayjs';
+import { BRAND } from '../theme/brand';
 import {
   LocalisationCascade, SELECTION_VIDE, feuilleDe,
   type SelectionLocalisation,
@@ -1301,7 +1302,7 @@ export function AgentFormPage() {
         }}>
           <div style={{
             width: 28, height: 28, borderRadius: '50%',
-            background: '#0c7d41', color: '#fff',
+            background: BRAND.primaire, color: '#fff',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 13, fontWeight: 700, flexShrink: 0,
           }}>
@@ -1318,7 +1319,7 @@ export function AgentFormPage() {
             {STEPS.map((_, i) => (
               <div key={i} style={{
                 width: i === current ? 20 : 8, height: 8, borderRadius: 4,
-                background: i <= current ? '#0c7d41' : '#e5e7eb',
+                background: i <= current ? BRAND.primaire : '#e5e7eb',
                 transition: 'all 0.3s',
               }} />
             ))}
@@ -1369,13 +1370,13 @@ export function AgentFormPage() {
               <Button type="primary" onClick={nextStep}
                 icon={<ArrowRightOutlined />}
                 size={isMobile ? 'middle' : 'large'}
-                style={{ borderRadius: 8, background: '#0c7d41', borderColor: '#0c7d41' }}>
+                style={{ borderRadius: 8, background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}>
                 {t('form.nav.next')}
               </Button>
             ) : (
               <Button type="primary" onClick={onFinish} loading={isSubmitting}
                 icon={<SaveOutlined />} size={isMobile ? 'middle' : 'large'}
-                style={{ borderRadius: 8, background: '#0c7d41', borderColor: '#0c7d41' }}>
+                style={{ borderRadius: 8, background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}>
                 {t('form.nav.save')}
               </Button>
             )}

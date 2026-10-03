@@ -119,11 +119,12 @@
     "assignButton": "Assigner le rôle"
   },
   "roleLabels": {
-    "ADMIN_NATIONAL": "Administrateur national",
-    "POINT_FOCAL_REGIONAL": "Point focal régional",
-    "EQUIPE_CADRE_DISTRICT": "Équipe cadre de district",
-    "RESPONSABLE_FOSA": "Responsable FOSA",
-    "PARTENAIRE_TECHNIQUE": "Partenaire technique",
-    "UNITE_SIS_AUDIT": "Unité SIS / Audit"
+    "ADMIN_NATIONAL": "Gestionnaire national (DOSTS)",
+    "ADMIN_SYSTEME": "Administrateur système (CI)",
+    "POINT_FOCAL_REGIONAL": "Point focal régional (DRSP)",
+    "EQUIPE_CADRE_DISTRICT": "District (ECD)",
+    "RESPONSABLE_FOSA": "Contributeur (chef d’aire de santé)",
+    "PARTENAIRE_TECHNIQUE": "Utilisateur en lecture",
+    "UNITE_SIS_AUDIT": "Contrôleur qualité (CIS)"
   }
 }

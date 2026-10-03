@@ -26,6 +26,7 @@ import { DoublonsController } from './doublons.controller';
 import { AnalyticsService } from './analytics.service';
 import { PerimetreService } from './perimetre.service';
 import { AnalyticsController } from './analytics.controller';
+import { PublicStatsController } from './public-stats.controller';
 
 /**
  * Agrégat ASCp (§9 sections I à V du cahier des charges) — remplace l'ancien
@@ -67,7 +68,12 @@ import { AnalyticsController } from './analytics.controller';
   // AnalyticsController AVANT AscpController : sa route /ascp/analytics doit
   // être résolue avant que /ascp/:id de AscpController ne capture "analytics"
   // comme identifiant (Nest résout les contrôleurs dans l'ordre déclaré ici).
-  controllers: [DoublonsController, AnalyticsController, AscpController],
+  controllers: [
+    DoublonsController,
+    AnalyticsController,
+    AscpController,
+    PublicStatsController,
+  ],
   exports: [TypeOrmModule],
 })
 export class AscpModule {}

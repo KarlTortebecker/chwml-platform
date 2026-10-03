@@ -1158,6 +1158,37 @@ export class AscpService {
     );
   }
 
+  private statsPubliquesEnCache: {
+    valeur: { agents: number; regions: number };
+    expireLe: number;
+  } | null = null;
+
+  /**
+   * Compteurs publics (page de connexion). Mêmes exclusions que la liste — une
+   * fiche absorbée par une fusion n'est pas comptée — et un cache d'une minute :
+   * l'endpoint est ouvert, il ne doit pas devenir un moyen de solliciter la base.
+   */
+  async statsPubliques(): Promise<{ agents: number; regions: number }> {
+    const maintenant = Date.now();
+    if (
+      this.statsPubliquesEnCache &&
+      this.statsPubliquesEnCache.expireLe > maintenant
+    ) {
+      return this.statsPubliquesEnCache.valeur;
+    }
+    const [ligne] = await this.repo.query<
+      { agents: number; regions: number }[]
+    >(
+      `SELECT COUNT(*)::int AS agents,
+              COUNT(DISTINCT adresse_region)::int AS regions
+       FROM ascp
+       WHERE "fusionneVersId" IS NULL`,
+    );
+    const valeur = { agents: ligne?.agents ?? 0, regions: ligne?.regions ?? 0 };
+    this.statsPubliquesEnCache = { valeur, expireLe: maintenant + 60_000 };
+    return valeur;
+  }
+
   /**
    * Indicateurs du tableau de bord. Mêmes exclusions que la liste : une fiche
    * absorbée ne doit pas gonfler les effectifs, sinon le dédoublonnage n'aurait

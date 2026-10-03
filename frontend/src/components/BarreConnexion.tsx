@@ -7,6 +7,7 @@ import { useOperations } from '../offline/outbox';
 import { useSynchro } from '../offline/sync';
 import { useAuthStore } from '../store/auth.store';
 import { create } from 'zustand';
+import { BRAND } from '../theme/brand';
 
 /** Nouvelle version de l'application prête (Service Worker en attente) : posée par `main.tsx`. */
 export const useMiseAJourApp = create<{ disponible: boolean; appliquer: (() => void) | null }>(() => ({
@@ -24,7 +25,7 @@ export function BarreConnexion({ compact }: { compact?: boolean }) {
   const enAttente = useOperations(userId).length;
 
   const libelle = enCours ? t('status.syncing') : enLigne ? t('status.online') : t('status.offline');
-  const couleur = enLigne ? '#0c7d41' : '#d97706';
+  const couleur = enLigne ? BRAND.vert : '#d97706';
 
   return (
     <Badge count={enAttente} size="small" color="#d97706" offset={[-2, 4]}>

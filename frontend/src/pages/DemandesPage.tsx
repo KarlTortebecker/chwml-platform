@@ -12,6 +12,7 @@ import dayjs from 'dayjs';
 import { api } from '../lib/api';
 import { useAuthStore } from '../store/auth.store';
 import { DiffAvantApres, libelleChamp } from '../components/DiffAvantApres';
+import { BRAND } from '../theme/brand';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -224,7 +225,7 @@ export function DemandesPage() {
         <div style={{ fontSize: 13 }}>
           <Text delete type="secondary">{d.ancienneValeur ?? '—'}</Text>
           {' → '}
-          <Text style={{ color: '#064d28' }}>{valeur}</Text>
+          <Text style={{ color: BRAND.vertFonce }}>{valeur}</Text>
         </div>
       ),
     },

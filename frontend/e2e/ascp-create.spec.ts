@@ -6,10 +6,10 @@ test.describe('Sprint S2 — Formulaire de création ASCp', () => {
     await login(page);
   });
 
-  test('bouton Nouvel ASCp accessible depuis la liste', async ({ page }) => {
+  test('bouton Nouvel ASC accessible depuis la liste', async ({ page }) => {
     await page.goto('/agents');
-    // Le bouton a le texte exact "Nouvel ASCp" (conditionnel ADMIN_NATIONAL)
-    const btn = page.getByText('Nouvel ASCp');
+    // Le bouton a le texte exact "Nouvel ASC" (conditionnel ADMIN_NATIONAL)
+    const btn = page.getByText('Nouvel ASC');
     await expect(btn).toBeVisible({ timeout: 5000 });
     await btn.click();
     await expect(page).toHaveURL(/\/agents\/new/);

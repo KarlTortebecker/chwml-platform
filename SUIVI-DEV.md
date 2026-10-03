@@ -140,6 +140,14 @@
 ### Cadrage interopérabilité MFL (2026-09-26)
 - `docs/interoperabilite-MFL-S16-S18.md` : contrat d'API de la MFL (OpenHIM, double autorisation, exports DHIS2/FHIR, `PatchDate`), correspondance avec notre modèle, plan S16, questions à poser à Fassi / MINSANTE / CHAI. Bloquant : accès OpenHIM + compte MFL, et trancher commune vs arrondissement
 
+### Retours de la réunion du 02/10/2026 — traités
+- Connexion : titre « Liste Maîtresse des agents de santé communautaire », bannière CHAI retirée, chiffres **dynamiques** (`GET /public/stats`, deux compteurs agrégés, cache 1 min — l'ancien « 31 887 ASC » et « 10 Régions » étaient écrits en dur), logos remplacés (santé communautaire, armoiries MINSANTE, CSU/MINSANTE) sans cadre
+- Thème : couleur principale = jaune de la main du bas du logo santé communautaire (`#eeab14`), texte foncé dessus (le blanc passait sous le seuil de contraste AA) ; barre latérale et panneau de connexion en crème pour poser les logos directement ; tokens dans `frontend/src/theme/brand.ts`
+- « ASCp » → « ASC » dans l'interface française (barre latérale, tableau de bord, listes, formulaires) ; « ASCp » reste le nom de la **catégorie**
+- Référentiel géographique : **360 arrondissements** ajoutés au seed (fichier de limites fourni par le client, rattachés aux 58 départements ; 3 variantes d'orthographe — Kadeï, Wouril, Kupé Manenguba — rapprochées à la main) + fond de carte arrondissement pour l'analytique. Districts, aires de santé et quartiers restent à charger depuis la MFL (S16)
+- Pyramide des profils du manuel de gouvernance : voir `docs/pyramide-profils-manuel-gouvernance.md` (7 rôles, matrice verrouillée par test, **chaîne de validation à trois étapes, relances et circuit de demande de comptes non construits**)
+- Non traités : carte des aires de santé (polygones à obtenir de Dr Wasnyo), formulaire modifiable par le Secrétariat technique (POS-04)
+
 ## À faire — Backlog priorisé
 
 ### S12.1 — Paramétrage du régime de gouvernance ✅

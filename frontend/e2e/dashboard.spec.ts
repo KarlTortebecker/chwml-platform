@@ -8,9 +8,9 @@ test.describe('Sprint S3 — Dashboard ventilation régionale', () => {
 
   test('dashboard affiche les KPI (total, actifs, inactifs)', async ({ page }) => {
     await page.goto('/dashboard');
-    // "Total ASCp" est le texte exact du KPI
-    await expect(page.getByText('Total ASCp')).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText('ASCp Actifs')).toBeVisible();
+    // "Total ASC" est le texte exact du KPI
+    await expect(page.getByText('Total ASC')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText('ASC Actifs')).toBeVisible();
     await expect(page.getByText('Inactifs / Suspendus')).toBeVisible();
   });
 

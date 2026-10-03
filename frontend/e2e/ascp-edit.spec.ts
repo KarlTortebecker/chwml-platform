@@ -24,7 +24,7 @@ test.describe('Sprint S3 — Formulaire d\'édition ASCp', () => {
 
     await page.goto(`/agents/${id}/edit`);
     await page.waitForTimeout(1500);
-    await expect(page.getByText(/Modifier la fiche ASCp/i)).toBeVisible();
+    await expect(page.getByText(/Modifier la fiche ASC/i)).toBeVisible();
 
     // Le champ nomComplet doit être pré-rempli
     const nomInput = page.locator('input[placeholder="NOM Prénom"]');

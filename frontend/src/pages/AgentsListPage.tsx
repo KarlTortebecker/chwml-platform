@@ -20,6 +20,7 @@ import {
   useFacettesGeo, CHAMPS_PRINCIPAUX,
 } from '../components/FiltresAscp';
 import { BoutonTri, EditeurTri } from '../components/TriAvance';
+import { BRAND } from '../theme/brand';
 import {
   etatVersParams, filtresDepuisParams, nombreFiltresAvances, triDepuisParams,
   type EtatListe, type FiltresAscp, type NiveauTri,
@@ -141,7 +142,7 @@ export function AgentsListPage() {
       sorter: true,
       sortOrder: ordreColonne('codeAscp'),
       render: (v) => v
-        ? <span style={{ fontFamily: 'monospace', color: '#0c7d41', fontWeight: 600 }}>{v}</span>
+        ? <span style={{ fontFamily: 'monospace', color: BRAND.primaireTexte, fontWeight: 600 }}>{v}</span>
         : vide,
     },
     {
@@ -308,7 +309,7 @@ export function AgentsListPage() {
           <Button
             type="primary" icon={<PlusOutlined />}
             onClick={() => navigate('/agents/new')}
-            style={{ background: '#0c7d41', borderColor: '#0c7d41', borderRadius: 8, flexShrink: 0 }}
+            style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre, borderRadius: 8, flexShrink: 0 }}
           >
             {isMobile ? null : t('list.newButton')}
           </Button>
@@ -330,7 +331,7 @@ export function AgentsListPage() {
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
             />
-            <Badge count={listePuces.length + tri.length} size="small" color="#0c7d41" offset={[-4, 4]}>
+            <Badge count={listePuces.length + tri.length} size="small" color={BRAND.primaire} offset={[-4, 4]}>
               <Button size="large" icon={<FilterOutlined />} onClick={() => setTiroirOuvert(true)} aria-label={t('list.filters.more')} />
             </Badge>
           </div>
@@ -360,7 +361,7 @@ export function AgentsListPage() {
           ))}
           <Col xs={24} lg={24}>
             <Space wrap size={8}>
-              <Badge count={nbAvances} size="small" color="#0c7d41" offset={[-4, 4]}>
+              <Badge count={nbAvances} size="small" color={BRAND.primaire} offset={[-4, 4]}>
                 <Button
                   icon={<FilterOutlined />}
                   type={panneauOuvert ? 'primary' : 'default'}
@@ -454,7 +455,7 @@ export function AgentsListPage() {
         extra={<Button type="link" onClick={reinitialiser}>{t('list.filters.reset')}</Button>}
         footer={
           <Button type="primary" block size="large" onClick={() => setTiroirOuvert(false)}
-            style={{ background: '#0c7d41', borderColor: '#0c7d41' }}>
+            style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}>
             {t('list.filters.showResults', { count: page?.total ?? 0 })}
           </Button>
         }
@@ -464,7 +465,7 @@ export function AgentsListPage() {
           facettes={facettes} chargementGeo={chargementGeo}
         />
         <Divider style={{ margin: '14px 0 10px' }} />
-        <Text strong style={{ fontSize: 12, color: '#0c7d41', textTransform: 'uppercase', letterSpacing: 0.4 }}>
+        <Text strong style={{ fontSize: 12, color: BRAND.primaireTexte, textTransform: 'uppercase', letterSpacing: 0.4 }}>
           {t('list.sort.title')}
         </Text>
         <div style={{ marginTop: 8 }}>
@@ -507,7 +508,7 @@ export function AgentsListPage() {
               />
               <PanneauFiltresAutonome filtres={value.filtres} onChange={majFiltresExport} avecPrincipaux />
               <Divider style={{ margin: '14px 0 10px' }} />
-              <Text strong style={{ fontSize: 12, color: '#0c7d41', textTransform: 'uppercase', letterSpacing: 0.4 }}>
+              <Text strong style={{ fontSize: 12, color: BRAND.primaireTexte, textTransform: 'uppercase', letterSpacing: 0.4 }}>
                 {t('list.sort.title')}
               </Text>
               <div style={{ marginTop: 8 }}>

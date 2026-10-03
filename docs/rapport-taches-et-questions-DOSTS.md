@@ -1,21 +1,21 @@
 # Rapport d'avancement et questions à la DOSTS
 
-Arrêté au 03/10/2026 (soir), sur la branche `dev`. Mis à jour après les réponses de la DOSTS. ✔ fait · ◐ partiel · ✖ à faire.
+Arrêté au 03/10/2026 (soir), sur la branche `dev` (chaîne de validation commitée, pas encore poussée). Mis à jour après les réponses de la DOSTS. ✔ fait · ◐ partiel · ✖ à faire.
 
 ## 1. Retours de la réunion du 02/10/2026
 
 | # | Demande | État | Détail |
 |---|---|:-:|---|
 | 1 | Titre de la connexion « Liste Maîtresse des agents de santé communautaire » | ✔ | FR et EN |
-| 2 | Nombre d'agents affiché dynamique et vrai | ✔ | `GET /public/stats`. Les anciens « 31 887 ASC » et « 10 Régions » étaient écrits en dur. Le compteur inclut les fiches non encore validées : à confirmer (question 9) |
+| 2 | Nombre d'agents affiché dynamique et vrai | ✔ | `GET /public/stats`. Les anciens « 31 887 ASC » et « 10 Régions » étaient écrits en dur. Le compteur inclut les fiches non encore validées : à confirmer en réunion hebdomadaire (question 9) |
 | 3 | Retirer la bannière CHAI | ✔ | |
 | 4 | Logos de la connexion | ✔ | Mains en haut à gauche, armoiries MINSANTE en bas à gauche, CSU/MINSANTE à droite. Le logo « Carte sanitaire du Cameroun » reçu n'est pas utilisé (prévu pour le module géospatial ?) |
 | 5 | Thème = jaune de la main du bas | ✔ | `#eeab14`, texte foncé dessus (contraste AA). Icônes PWA et favicon refaits |
-| 6 | Pyramide des profils du manuel de gouvernance | ◐ | Rôles, permissions et **chaîne de validation à 3 étapes** (district, région, DOSTS) construits et vérifiés avec de vrais comptes (`docs/pyramide-profils-manuel-gouvernance.md`). **Manquent** : relances et notifications, circuit de demande de comptes |
-| 7 | Arrondissements dans le référentiel | ✔ | 360, rattachés aux 58 départements. **Aires de santé** : après la MFL |
-| 8 | Représentation géospatiale des aires de santé | ◐ | Carte au niveau région, département et **arrondissement**. Les aires de santé et districts n'ont pas de polygones : à obtenir |
-| 9 | Formulaire modifiable (ajouter, retirer, éditer des champs) | ✖ | Chantier à part, voir §3 |
-| 10 | Droits d'édition selon le périmètre | ✔ | Lecture, création, modification, validation, statistiques, synchro hors ligne. Vérifié avec de vrais comptes bornés. **Reste** : la fusion de doublons n'est pas encore bornée |
+| 6 | Pyramide des profils du manuel de gouvernance | ◐ | Rôles, permissions et **chaîne de validation à 3 étapes** (district, région, DOSTS), confirmée obligatoire par la DOSTS le 03/10/2026, construits et vérifiés avec de vrais comptes (`docs/pyramide-profils-manuel-gouvernance.md`). **Manquent** : relances et notifications (canal à choisir), circuit de demande de comptes. À trancher en réunion hebdomadaire : destination d'un rejet (questions 29 à 32) |
+| 7 | Arrondissements dans le référentiel | ✔ | 360, rattachés aux 58 départements. **Aires de santé** : après la MFL (Vidal contacte Fassi pour les éléments manquants) |
+| 8 | Représentation géospatiale des aires de santé | ◐ | Carte au niveau région, département et **arrondissement**. Les aires de santé et districts n'ont pas de polygones : **shapefiles de la DOSTS annoncés, en attente** |
+| 9 | Formulaire modifiable (ajouter, retirer, éditer des champs) | ✖ | Chantier à part (taille L, voir §3). Questions 17 à 19 à porter en réunion hebdomadaire |
+| 10 | Droits d'édition selon le périmètre | ✔ | Lecture, création, modification, **chaque étape de la chaîne de validation**, statistiques, synchro hors ligne. Vérifié avec de vrais comptes bornés. **Reste** : la fusion de doublons n'est pas encore bornée |
 | 11 | « ASCp » → « ASC » | ✔ | Toute l'interface française ; la catégorie « ASCp » est conservée |
 
 ## 2. Reste à faire sur le périmètre initial du cahier des charges
@@ -25,16 +25,16 @@ Arrêté au 03/10/2026 (soir), sur la branche `dev`. Mis à jour après les rép
 | Registre, RBAC, workflow de demandes, référentiel, audit, i18n FR/EN, responsive | ✔ | |
 | Mode hors ligne (S14) | ✔ | Fusionné, testé, corrigé (cascade géographique, saisies concurrentes, détection réseau) |
 | Tableaux de bord analytiques (S17) | ◐ | 6 indicateurs sur 16 ; export des indicateurs |
-| **Import en masse des agents (CSV / Excel)** | ✖ | §6.6 et §10, **obligatoire** ; bloque la collecte et S16 |
+| **Import en masse des agents (CSV / Excel)** | ✖ | §6.6 et §10, **obligatoire** ; bloque la collecte et S16. **Prochain chantier** : la DOSTS fournira un jeu test puis la version finale, l'import doit donc être rejouable sans doublon |
 | **Export croisé** catégorie × statut × aire de santé… | ✖ | Demandé par Dr Wasnyo |
 | Export GPS dépersonnalisé par aire de santé | ✖ | Après accord sur la politique de partage |
-| Module « Analyse géospatiale » (WebGIS de Dr Wasnyo) | ✖ | Dépend de son code et de ses données |
-| Reprise des ~31 887 agents + synchro MFL (S16) | ✖ | Dépend du fichier source et de l'accès MFL |
+| Module « Analyse géospatiale » (WebGIS de Dr Wasnyo) | ✖ | Dépend de son code et de ses données ; **shapefiles de la DOSTS annoncés, en attente** |
+| Reprise des ~31 887 agents + synchro MFL (S16) | ✖ | Fichier test annoncé (version finale à réimporter) ; Vidal contacte Fassi pour les éléments MFL manquants |
 | Interopérabilité FHIR / OpenHIM (S15), DHIS2 / ISS (S18) | ✖ | Cadrage dans `docs/interoperabilite-MFL-S16-S18.md` |
 | Authentification multifacteur | ✖ | « Recommandée » (§8) |
 | Migration de référence de la base (T5) | ✖ | **Bloque la mise en production** |
 | Tests de charge (2 s pour 95 % des requêtes, 500 utilisateurs, 30-40 000 fiches) | ✖ | Aucun test à cette échelle |
-| Déploiement sur le serveur du MINSANTE | ✖ | Pipeline de dev corrigé ; serveur MINSANTE à documenter |
+| Déploiement sur le serveur du MINSANTE | ✖ | Pipeline de dev corrigé ; déploiement à faire avec la Cellule informatique (mise en relation par la DOSTS, pas encore faite) |
 | Doublons bornés au périmètre | ✖ | |
 | Hors développement : manuels et SOP, pilote, politique de partage des données, maintenance | ✖ | À rattacher à l'équipe projet |
 
@@ -46,7 +46,7 @@ Arrêté au 03/10/2026 (soir), sur la branche `dev`. Mis à jour après les rép
 | Relances et notifications | Planificateur, canal de notification, messages FR/EN | M |
 | Circuit de demande de comptes | Demande hiérarchique, délai, traçabilité | S |
 | Formulaire modifiable | Champs et listes configurables, obligatoire / unique, droits par champ, versions, migration des fiches existantes, validation côté serveur | L |
-| Import en masse | Gabarit, correspondance des colonnes, modes création / mise à jour, doublons, périmètre, rapport de rejets | M |
+| Import en masse | Gabarit, correspondance des colonnes, modes création / mise à jour (rejouable pour la version finale), doublons, périmètre, rapport de rejets ; les fiches importées entrent dans la chaîne de validation | M |
 | Module géospatial | Intégration du WebGIS, couches, indicateurs, charte | M à L (selon le code remis) |
 | Synchro MFL | Client OpenHIM, rapprochement des localités et FOSA, reprise incrémentale | M |
 | Migration de référence + tests de charge | Génération contre une base vierge, scénarios de charge | S + M |
@@ -55,30 +55,45 @@ Arrêté au 03/10/2026 (soir), sur la branche `dev`. Mis à jour après les rép
 
 | Question | Réponse | Conséquence |
 |---|---|---|
-| 1. Chaîne de validation | Obligatoire pour chaque fiche : **enregistrement au district, confirmation à la région, validation à la DOSTS** | Construite (voir §1, ligne 6). Restent à trancher : rejet vers l'auteur ou l'étape précédente, relances |
+| 1. Chaîne de validation | Obligatoire pour chaque fiche : **enregistrement au district, confirmation à la région, validation à la DOSTS** | **Construite et vérifiée** (voir §1, ligne 6). Restent à trancher : rejet vers l'auteur ou l'étape précédente, relances (questions 29 à 32) |
 | 14. Fichier des ~31 887 agents | En cours de nettoyage ; **une version test est disponible**, la version finale sera à **réimporter** | L'import doit être rejouable sans doublon (rapprochement par clé, mode mise à jour) |
 | 12. Accès MFL | **Vidal** contacte Fassi si des éléments manquent | Pas de blocage de mon côté pour l'instant |
 | 13. Polygones des aires de santé | Les shapefiles disponibles vont être envoyés ; en attente | Module géospatial et carte des aires |
 | 2 à 10, 17 à 19 (rôles, responsabilités, circuits) | Se référer au cadre de gouvernance ; le reste sera traité aux **réunions hebdomadaires** (jour et heure à communiquer à la DOSTS) | Questions conservées plus bas, à porter en réunion |
 | 23. Serveur du MINSANTE | Mise en relation avec la **Cellule informatique**, avec qui nous déployons | À planifier avec la CI |
 
+### Actions de notre côté
+
+- **Communiquer à la DOSTS le jour et l'heure** retenus pour la réunion hebdomadaire (elle les attend toujours).
+- **Demander la version test** du fichier des agents et son format (colonnes, encodage, présence du GPS).
+- **Relancer pour les shapefiles** (format, projection, autorisation de réutilisation).
+- **Demander la mise en relation avec la Cellule informatique** (contact, serveur, accès) pour planifier le déploiement.
+- **Reconnexion** : les permissions étant lues à la connexion, les utilisateurs déjà connectés doivent se reconnecter pour voir les boutons de la chaîne de validation.
+
 ## 5. Questions encore ouvertes
 
-Les questions 2 à 10 et 17 à 19 ci-dessous sont à porter aux réunions hebdomadaires ; elles
-ne bloquent plus la chaîne de validation. Celles qui bloquent encore : le **format du jeu test**
-(question 14), les **polygones** (13) et l'**accès à la Cellule informatique** (23).
+Les questions 2 à 10 et 17 à 19 sont à porter aux réunions hebdomadaires ; elles ne bloquent
+plus rien aujourd'hui. Ce qui bloque encore : le **format du jeu test** (question 14), les
+**polygones** (13) et l'**accès à la Cellule informatique** (23). La question 1 est **tranchée**.
+Les questions 29 à 32, nées de la mise en œuvre de la chaîne, sont à porter à la première réunion.
 
-### Gouvernance et profils *(bloquent la chaîne de validation)*
-1. **Chaîne de validation** : les trois étapes (district, région, central) sont-elles obligatoires pour *chaque* fiche ? Le niveau central valide-t-il tout, ou seulement certains cas ? Cela vaut-il pour la création, la modification et la désactivation ?
-2. **Étape sautée** : si le district n'existe pas ou n'agit pas, qui peut valider à sa place ?
-3. **Équipe cadre de district** : peut-elle créer, modifier et fusionner directement des fiches, ou seulement approuver (tableau 2) ?
+### Gouvernance et profils
+1. ~~**Chaîne de validation**~~ **Répondu le 03/10/2026** : enregistrement au district, confirmation à la région, validation à la DOSTS, pour chaque fiche. Reste à préciser si cela vaut aussi pour la modification et la désactivation (aujourd'hui, une fiche validée n'est modifiée que par demande examinée).
+2. **Étape sautée** : si le district n'existe pas ou n'agit pas, qui peut valider à sa place ? *(Aujourd'hui, aucune étape ne peut être sautée, même par le gestionnaire national.)*
+3. **Équipe cadre de district** : peut-elle créer, modifier et fusionner directement des fiches, ou seulement approuver (tableau 2) ? *(Choix actuel : elle garde ces droits, faute de contre-indication.)*
 4. **Point focal régional** : absent du tableau 2 mais décrit au §2.3.2. Est-ce un profil officiel ? Quels droits exacts ?
 5. **Cinq ou six profils** : le texte en annonce cinq, le tableau en liste six. Lequel fait foi ?
-6. **Contributeur** : peut-il modifier directement une fiche non validée de son aire, ou tout passe-t-il par soumission ?
+6. **Contributeur** : peut-il modifier directement une fiche non validée de son aire, ou tout passe-t-il par soumission ? *(Choix actuel : il crée, modifie et soumet ; il ne modifie plus la fiche pendant son examen.)*
 7. **Utilisateur en lecture** : quels « paramètres définis par l'administrateur » (quels indicateurs, quelle ventilation) ?
 8. **Relances** (POS-01, 10 jours ouvrables ; POS-02, 30 jours) : par quel canal notifier (courriel, SMS, dans la plateforme) ? Les adresses sont-elles disponibles ?
 9. **Compteur public** : doit-il compter toutes les fiches, ou seulement les fiches validées ? Les décédés ?
 10. **Création de comptes** (POS-05) : par quel moyen les responsables hiérarchiques adressent-ils leur demande (formulaire dans la plateforme, courriel) ?
+
+### Chaîne de validation : points à trancher *(nés de la mise en œuvre)*
+29. **Destination d'un rejet** : la fiche rejetée retourne-t-elle à son auteur (choix actuel) ou à l'étape précédente (la région rejette vers le district, la DOSTS vers la région) ? Après correction, repart-elle du district (choix actuel) ou revient-elle directement à l'étape qui l'avait rejetée ?
+30. **Fiche déjà validée** : doit-on pouvoir la rejeter ou la rouvrir (c'était possible avant la chaîne), ou la suite passe-t-elle uniquement par la demande de modification (choix actuel) ?
+31. **Création par le district ou la région** : une fiche créée directement par l'équipe cadre de district doit-elle aussi passer par l'étape « soumettre » et « enregistrer », ou son enregistrement vaut-il soumission ?
+32. **Délais** : quel délai par étape (POS-01 : 10 jours ouvrables pour le district) et qui est relancé en cas de dépassement ? Les relances ne sont pas construites tant que le canal (question 8) n'est pas connu.
 
 ### Données et géographie *(bloquent S16, les aires et la carte)*
 11. **Arrondissement et commune** : même entité ? Faut-il retenir les 360 arrondissements du fichier de limites, ou la liste officielle de la MFL ? Existe-t-il des codes INS officiels ?

@@ -1,0 +1,96 @@
+# Rapport d'avancement et questions à la DOSTS
+
+Arrêté au 03/10/2026, sur la branche `dev`. ✔ fait · ◐ partiel · ✖ à faire.
+
+## 1. Retours de la réunion du 02/10/2026
+
+| # | Demande | État | Détail |
+|---|---|:-:|---|
+| 1 | Titre de la connexion « Liste Maîtresse des agents de santé communautaire » | ✔ | FR et EN |
+| 2 | Nombre d'agents affiché dynamique et vrai | ✔ | `GET /public/stats`. Les anciens « 31 887 ASC » et « 10 Régions » étaient écrits en dur. Le compteur inclut les fiches non encore validées : à confirmer (question 9) |
+| 3 | Retirer la bannière CHAI | ✔ | |
+| 4 | Logos de la connexion | ✔ | Mains en haut à gauche, armoiries MINSANTE en bas à gauche, CSU/MINSANTE à droite. Le logo « Carte sanitaire du Cameroun » reçu n'est pas utilisé (prévu pour le module géospatial ?) |
+| 5 | Thème = jaune de la main du bas | ✔ | `#eeab14`, texte foncé dessus (contraste AA). Icônes PWA et favicon refaits |
+| 6 | Pyramide des profils du manuel de gouvernance | ◐ | Rôles et permissions alignés, verrouillés par test (`docs/pyramide-profils-manuel-gouvernance.md`). **Manquent** : chaîne de validation à 3 étapes, relances et notifications, circuit de demande de comptes |
+| 7 | Arrondissements dans le référentiel | ✔ | 360, rattachés aux 58 départements. **Aires de santé** : après la MFL |
+| 8 | Représentation géospatiale des aires de santé | ◐ | Carte au niveau région, département et **arrondissement**. Les aires de santé et districts n'ont pas de polygones : à obtenir |
+| 9 | Formulaire modifiable (ajouter, retirer, éditer des champs) | ✖ | Chantier à part, voir §3 |
+| 10 | Droits d'édition selon le périmètre | ✔ | Lecture, création, modification, validation, statistiques, synchro hors ligne. Vérifié avec de vrais comptes bornés. **Reste** : la fusion de doublons n'est pas encore bornée |
+| 11 | « ASCp » → « ASC » | ✔ | Toute l'interface française ; la catégorie « ASCp » est conservée |
+
+## 2. Reste à faire sur le périmètre initial du cahier des charges
+
+| Chantier | État | Remarque |
+|---|:-:|---|
+| Registre, RBAC, workflow de demandes, référentiel, audit, i18n FR/EN, responsive | ✔ | |
+| Mode hors ligne (S14) | ✔ | Fusionné, testé, corrigé (cascade géographique, saisies concurrentes, détection réseau) |
+| Tableaux de bord analytiques (S17) | ◐ | 6 indicateurs sur 16 ; export des indicateurs |
+| **Import en masse des agents (CSV / Excel)** | ✖ | §6.6 et §10, **obligatoire** ; bloque la collecte et S16 |
+| **Export croisé** catégorie × statut × aire de santé… | ✖ | Demandé par Dr Wasnyo |
+| Export GPS dépersonnalisé par aire de santé | ✖ | Après accord sur la politique de partage |
+| Module « Analyse géospatiale » (WebGIS de Dr Wasnyo) | ✖ | Dépend de son code et de ses données |
+| Reprise des ~31 887 agents + synchro MFL (S16) | ✖ | Dépend du fichier source et de l'accès MFL |
+| Interopérabilité FHIR / OpenHIM (S15), DHIS2 / ISS (S18) | ✖ | Cadrage dans `docs/interoperabilite-MFL-S16-S18.md` |
+| Authentification multifacteur | ✖ | « Recommandée » (§8) |
+| Migration de référence de la base (T5) | ✖ | **Bloque la mise en production** |
+| Tests de charge (2 s pour 95 % des requêtes, 500 utilisateurs, 30-40 000 fiches) | ✖ | Aucun test à cette échelle |
+| Déploiement sur le serveur du MINSANTE | ✖ | Pipeline de dev corrigé ; serveur MINSANTE à documenter |
+| Doublons bornés au périmètre | ✖ | |
+| Hors développement : manuels et SOP, pilote, politique de partage des données, maintenance | ✖ | À rattacher à l'équipe projet |
+
+## 3. Chantiers dimensionnés
+
+| Chantier | Contenu | Taille |
+|---|---|:-:|
+| Chaîne de validation | États intermédiaires, règle de saut d'étape, historique, écrans | M |
+| Relances et notifications | Planificateur, canal de notification, messages FR/EN | M |
+| Circuit de demande de comptes | Demande hiérarchique, délai, traçabilité | S |
+| Formulaire modifiable | Champs et listes configurables, obligatoire / unique, droits par champ, versions, migration des fiches existantes, validation côté serveur | L |
+| Import en masse | Gabarit, correspondance des colonnes, modes création / mise à jour, doublons, périmètre, rapport de rejets | M |
+| Module géospatial | Intégration du WebGIS, couches, indicateurs, charte | M à L (selon le code remis) |
+| Synchro MFL | Client OpenHIM, rapprochement des localités et FOSA, reprise incrémentale | M |
+| Migration de référence + tests de charge | Génération contre une base vierge, scénarios de charge | S + M |
+
+## 4. Questions à poser à la DOSTS
+
+### Gouvernance et profils *(bloquent la chaîne de validation)*
+1. **Chaîne de validation** : les trois étapes (district, région, central) sont-elles obligatoires pour *chaque* fiche ? Le niveau central valide-t-il tout, ou seulement certains cas ? Cela vaut-il pour la création, la modification et la désactivation ?
+2. **Étape sautée** : si le district n'existe pas ou n'agit pas, qui peut valider à sa place ?
+3. **Équipe cadre de district** : peut-elle créer, modifier et fusionner directement des fiches, ou seulement approuver (tableau 2) ?
+4. **Point focal régional** : absent du tableau 2 mais décrit au §2.3.2. Est-ce un profil officiel ? Quels droits exacts ?
+5. **Cinq ou six profils** : le texte en annonce cinq, le tableau en liste six. Lequel fait foi ?
+6. **Contributeur** : peut-il modifier directement une fiche non validée de son aire, ou tout passe-t-il par soumission ?
+7. **Utilisateur en lecture** : quels « paramètres définis par l'administrateur » (quels indicateurs, quelle ventilation) ?
+8. **Relances** (POS-01, 10 jours ouvrables ; POS-02, 30 jours) : par quel canal notifier (courriel, SMS, dans la plateforme) ? Les adresses sont-elles disponibles ?
+9. **Compteur public** : doit-il compter toutes les fiches, ou seulement les fiches validées ? Les décédés ?
+10. **Création de comptes** (POS-05) : par quel moyen les responsables hiérarchiques adressent-ils leur demande (formulaire dans la plateforme, courriel) ?
+
+### Données et géographie *(bloquent S16, les aires et la carte)*
+11. **Arrondissement et commune** : même entité ? Faut-il retenir les 360 arrondissements du fichier de limites, ou la liste officielle de la MFL ? Existe-t-il des codes INS officiels ?
+12. **Districts et aires de santé** : peut-on obtenir l'export de la MFL (ou un accès à l'OpenHIM et un compte de niveau central) et un environnement de recette ?
+13. **Polygones des aires de santé et des districts** : Dr Wasnyo les possède-t-il ? Dans quel format, quelle projection, et avec quelle autorisation de les réutiliser ?
+14. **Jeu des ~31 887 agents** : qui en est propriétaire, quel format et quelles colonnes, à quelle date est-il figé, contient-il le GPS du domicile ?
+15. **Identifiant national de l'ASC** : quelle règle de génération paramétrable (format, année, séquence), et quel lien avec le NIU ou l'identifiant unique de terrain ?
+16. **Quartier** : doit-il devenir un référentiel, ou rester un texte libre ?
+
+### Formulaire modifiable *(bloquent le chantier)*
+17. **Qui** modifie le formulaire et selon quelle procédure (POS-04 : demande écrite, approbation du comité de pilotage) ? Un historique des versions du formulaire est-il exigé ?
+18. **Quoi** : ajout et retrait de champs, listes de valeurs, caractère obligatoire ou unique, droits d'accès par champ ? Que devient une fiche existante quand un champ est retiré ?
+19. **Questions ouvertes du cahier des charges** : liste des organisations contractuelles, seuil de renforcement des capacités, logique conditionnelle des champs de contrat, timing du recyclage, année des activités.
+
+### Interopérabilité
+20. **MFL** : quel identifiant fait foi pour une FOSA ? Peut-on écrire dans la MFL ou seulement lire ? Les suppressions et suspensions apparaissent-elles dans l'export incrémental ?
+21. **DHIS2 et ISS** : quelles données, dans quel sens, à quelle fréquence ? Existe-t-il une instance de test ? Un profil FHIR national est-il imposé (version, guide d'implémentation) ?
+22. **OpenHIM** : qui crée le client et les canaux, et à quelle échéance ?
+
+### Hébergement et exploitation
+23. **Serveur du MINSANTE** : système, Docker autorisé ou non, adresse, certificat, accès distant pour le déploiement, sauvegardes, qui exploite ?
+24. **Sécurité** : l'authentification multifacteur est-elle exigée, et quelle politique de mots de passe ?
+25. **Charge** : disposera-t-on d'un environnement proche de la production pour les tests de charge ?
+
+### Partage des données et géospatial
+26. **Coordonnées GPS pour Dr Wasnyo** : le comité de pilotage a-t-il autorisé le transfert (POS-06) ? Quelle version : agrégée, ou points dépersonnalisés par aire de santé ?
+27. **WebGIS** : sa technologie, ses indicateurs et sa fréquence d'actualisation ; qui valide la présentation finale ?
+
+### Charte
+28. **Typographie officielle** et charte graphique complète du Ministère ? Que faire du logo « Carte sanitaire du Cameroun » ?

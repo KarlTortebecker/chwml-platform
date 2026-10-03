@@ -70,6 +70,16 @@ Arrêté au 03/10/2026 (soir), sur la branche `dev` (chaîne de validation commi
 - **Demander la mise en relation avec la Cellule informatique** (contact, serveur, accès) pour planifier le déploiement.
 - **Reconnexion** : les permissions étant lues à la connexion, les utilisateurs déjà connectés doivent se reconnecter pour voir les boutons de la chaîne de validation.
 
+### Ce qui me débloque encore, par ordre de priorité
+
+1. **Fichier des ~31 887 agents (version test)** : à envoyer dès que possible. Il me faut le format, les colonnes, la clé qui identifie un agent d'une version à l'autre (pour réimporter la version finale sans doublon), la date de gel et la présence ou non du GPS. Sans lui, je ne peux ni valider l'import ni préparer la reprise.
+2. **Polygones et accès MFL** : les shapefiles annoncés (format, projection, autorisation de réutilisation) et, côté MFL, le contact de Fassi pour l'export, l'accès à l'OpenHIM, un compte de niveau central et un environnement de recette. Sans eux, ni carte des aires de santé ni synchro S16.
+3. **Cellule informatique** : un contact, le système du serveur, Docker autorisé ou non, l'accès pour déployer et les sauvegardes. Sans cela, pas de déploiement final.
+4. **Chaîne de validation, points de détail** : destination d'un rejet et qui agit si le district reste inactif (questions 2 et 29 à 32). Cela ne bloque plus le code, mais fixe le comportement définitif.
+5. **Formulaire modifiable** : qui l'utilise, quelles modifications (champs, listes, droits) et quel historique des versions (questions 17 à 19). Renvoyé aux réunions hebdomadaires ; chantier de taille L, à démarrer après l'import.
+
+*Tranché le 03/10/2026* : la chaîne en trois étapes est obligatoire pour chaque fiche.
+
 ## 5. Questions encore ouvertes
 
 Les questions 2 à 10 et 17 à 19 sont à porter aux réunions hebdomadaires ; elles ne bloquent

@@ -142,7 +142,7 @@
 
 ### Parité serveur / local (2026-10-03)
 - Constat : le code déployé sur le VPS était à jour, **pas les données** — les seeds ne tournaient qu'à la demande, donc anciens rôles et permissions, pas d'arrondissements. Autre cause côté navigateur : le Service Worker conserve l'ancienne version jusqu'à ce que l'utilisateur accepte le bandeau de mise à jour
-- Correctif : `npm run seed:catalogue` (rôles, permissions, menu, référentiels de saisie, géographie, **sans créer de compte**) rejoué à chaque déploiement, après la vérification que l'API répond. Le seed complet avec comptes de démonstration reste une option manuelle
+- Correctif : `npm run seed:catalogue` (rôles, permissions, menu, référentiels de saisie, géographie, **sans créer de compte**) lancé à chaque déploiement après la vérification que l'API répond, mais qui **ne rejoue que si le catalogue a changé** (empreinte des sources mémorisée dans `catalogue_applique` ; `--force` pour rejouer). Il ne touche jamais fiches, comptes, demandes ni audit ; quand il rejoue, il remet à la valeur du code les libellés et permissions des rôles du catalogue, les noms/parents des localités du fichier, et supprime les entrées de menu hors catalogue. Le seed complet avec comptes de démonstration reste une option manuelle
 
 ### Retours de la réunion du 02/10/2026 — traités
 - Connexion : titre « Liste Maîtresse des agents de santé communautaire », bannière CHAI retirée, chiffres **dynamiques** (`GET /public/stats`, deux compteurs agrégés, cache 1 min — l'ancien « 31 887 ASC » et « 10 Régions » étaient écrits en dur), logos remplacés (santé communautaire, armoiries MINSANTE, CSU/MINSANTE) sans cadre

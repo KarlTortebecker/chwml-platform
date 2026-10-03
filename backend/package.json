@@ -24,7 +24,7 @@
     "migration:revert": "npm run typeorm -- migration:revert",
     "seed": "ts-node -r tsconfig-paths/register src/database/seed.ts",
     "seed:geo": "ts-node -r tsconfig-paths/register src/database/seed-localites.ts",
-    "seed:catalogue": "ts-node -r tsconfig-paths/register src/database/seed.ts --sans-comptes && npm run seed:geo"
+    "seed:catalogue": "ts-node -r tsconfig-paths/register src/database/seed-catalogue.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

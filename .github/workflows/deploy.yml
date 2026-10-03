@@ -107,8 +107,10 @@ jobs:
 
       # Le code se met à jour à chaque déploiement, pas les données : sans cette
       # étape, le serveur gardait d'anciens rôles, permissions et référentiels
-      # géographiques alors que l'application, elle, était à jour. Les seeds sont
-      # idempotents ; celui-ci ne crée aucun compte (voir `--sans-comptes`).
+      # géographiques alors que l'application, elle, était à jour. Le script ne
+      # rejoue QUE si le catalogue a changé depuis la dernière application
+      # (empreinte mémorisée en base) : un déploiement ordinaire n'écrase donc
+      # aucune retouche faite depuis l'administration. Il ne crée aucun compte.
       - name: Mettre à niveau le catalogue (rôles, permissions, géographie)
         uses: appleboy/ssh-action@v1
         with:

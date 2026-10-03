@@ -99,7 +99,7 @@ export type ChampFiltre =
   | 'region' | 'sexe' | 'statut' | 'tranche' | 'age'
   | 'departement' | 'district' | 'arrondissement' | 'aireSante'
   | 'niveauScolaire' | 'statutMatrimonial' | 'conditionPhysique'
-  | 'categorie' | 'contractualise' | 'typeContrat' | 'besoinRenforcement' | 'valide'
+  | 'categorie' | 'contractualise' | 'typeContrat' | 'besoinRenforcement' | 'valide' | 'statutValidation'
   | 'periode';
 
 interface ChampProps {
@@ -132,6 +132,7 @@ export function ChampFiltreAscp({
   const { t } = useTranslation('ascp');
   const sexes = useOptions('sexe');
   const statuts = useOptions('statutAsc');
+  const etapesValidation = useOptions('statutValidation');
   const niveaux = useOptions('niveauScolaire');
   const matrimoniaux = useOptions('statutMatrimonial');
   const conditions = useOptions('conditionPhysique');
@@ -191,6 +192,7 @@ export function ChampFiltreAscp({
       break;
     case 'sexe': controle = multi('sexe', sexes); break;
     case 'statut': controle = multi('statut', statuts); break;
+    case 'statutValidation': controle = multi('statutValidation', etapesValidation); break;
     case 'niveauScolaire': controle = multi('niveauScolaire', niveaux); break;
     case 'statutMatrimonial': controle = multi('statutMatrimonial', matrimoniaux); break;
     case 'conditionPhysique': controle = multi('conditionPhysique', conditions); break;
@@ -288,7 +290,7 @@ export function ChampFiltreAscp({
 const GROUPES: { cle: string; champs: ChampFiltre[] }[] = [
   { cle: 'geo', champs: ['departement', 'district', 'arrondissement', 'aireSante'] },
   { cle: 'profil', champs: ['age', 'niveauScolaire', 'statutMatrimonial', 'conditionPhysique'] },
-  { cle: 'suivi', champs: ['categorie', 'contractualise', 'typeContrat', 'besoinRenforcement', 'valide'] },
+  { cle: 'suivi', champs: ['categorie', 'contractualise', 'typeContrat', 'besoinRenforcement', 'valide', 'statutValidation'] },
   { cle: 'enregistrement', champs: ['periode'] },
 ];
 
@@ -360,7 +362,7 @@ export function useDescriptionFiltres() {
   const groupeDe: Record<string, string> = {
     statut: 'statutAsc', sexe: 'sexe', niveauScolaire: 'niveauScolaire',
     statutMatrimonial: 'statutMatrimonial', conditionPhysique: 'conditionPhysique',
-    categorie: 'categoriesAsc', typeContrat: 'typeContrat',
+    categorie: 'categoriesAsc', typeContrat: 'typeContrat', statutValidation: 'statutValidation',
   };
   const fmt = (iso?: string) => (iso ? dayjs(iso).format('DD/MM/YYYY') : '…');
 

@@ -17,6 +17,7 @@
     },
     "conditionPhysique": { "NORMAL": "Normal", "HANDICAPE": "Handicapé(e)" },
     "statutAsc": { "ACTIF": "Actif", "INACTIF": "Inactif", "DECEDE": "Décédé(e)" },
+    "statutValidation": { "BROUILLON": "Brouillon", "SOUMISE": "Soumise au district", "ENREGISTREE": "Enregistrée (district)", "CONFIRMEE": "Confirmée (région)", "VALIDEE": "Validée (DOSTS)", "A_CORRIGER": "À corriger" },
     "niveauScolaire": {
       "NON_SCOLARISE": "Non scolarisé",
       "CEPE": "CEPE",
@@ -287,6 +288,48 @@
     "messages": { "validated": "Fiche validée", "rejected": "Fiche repassée en brouillon" },
     "meta": { "createdAt": "Créé le {{date}}", "updatedAt": "Modifié le {{date}}" },
     "recordTag": { "validated": "✓ Validée", "draft": "Brouillon" },
+    "validation": {
+      "title": "Chaîne de validation",
+      "steps": [
+        "Saisie",
+        "District",
+        "Région",
+        "DOSTS"
+      ],
+      "actions": {
+        "soumettre": "Soumettre au district",
+        "enregistrer": "Enregistrer",
+        "confirmer": "Confirmer",
+        "valider": "Valider",
+        "rejeter": "Rejeter"
+      },
+      "confirm": {
+        "soumettre": "Soumettre cette fiche au district ?",
+        "enregistrer": "Enregistrer cette fiche au niveau du district ?",
+        "confirmer": "Confirmer cette fiche au niveau de la région ?",
+        "valider": "Valider définitivement cette fiche (DOSTS) ?",
+        "ok": "Confirmer",
+        "cancel": "Annuler"
+      },
+      "rejectModal": {
+        "title": "Rejeter la fiche",
+        "motifLabel": "Motif du rejet",
+        "motifPlaceholder": "Indiquez ce qu’il faut corriger : l’auteur de la fiche le verra.",
+        "ok": "Rejeter la fiche",
+        "cancel": "Annuler",
+        "motifRequis": "Le motif est obligatoire (3 caractères minimum)"
+      },
+      "messages": {
+        "soumettre": "Fiche soumise au district",
+        "enregistrer": "Fiche enregistrée au district",
+        "confirmer": "Fiche confirmée par la région",
+        "valider": "Fiche validée",
+        "rejeter": "Fiche renvoyée pour correction"
+      },
+      "motifRejet": "Fiche à corriger — motif du rejet : {{motif}}",
+      "verrou": "Fiche en cours de validation : seuls le district, la région ou la DOSTS peuvent la modifier.",
+      "horsLigne": "La validation se fait en ligne."
+    },
     "tabs": {
       "identification": { "full": "Identification", "short": "ID" },
       "background": { "full": "Background", "short": "BG" },
@@ -418,6 +461,7 @@
       "besoinRenforcement": "Besoin de renforcement", "valide": "Fiche",
       "periode": "Date d'enregistrement", "periodeStart": "Du", "periodeEnd": "Au",
       "yes": "Oui", "no": "Non", "validee": "Validée", "brouillon": "Brouillon",
+      "statutValidation": "Étape de validation",
       "tranches": {
         "moins25": "Moins de 25 ans", "25-34": "25 – 34 ans", "35-44": "35 – 44 ans",
         "45-54": "45 – 54 ans", "55plus": "55 ans et plus"

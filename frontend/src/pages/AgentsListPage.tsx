@@ -21,6 +21,7 @@ import {
 } from '../components/FiltresAscp';
 import { BoutonTri, EditeurTri } from '../components/TriAvance';
 import { BRAND } from '../theme/brand';
+import { COULEUR_STATUT, statutDe } from '../utils/validationAscp';
 import {
   etatVersParams, filtresDepuisParams, nombreFiltresAvances, triDepuisParams,
   type EtatListe, type FiltresAscp, type NiveauTri,
@@ -223,11 +224,11 @@ export function AgentsListPage() {
     },
     {
       title: t('list.columns.fiche'),
-      dataIndex: 'valide',
-      width: 90,
-      render: (v) => (
-        <Tag color={v ? 'green' : 'default'} style={{ borderRadius: 20 }}>
-          {v ? t('list.recordTag.validated') : t('list.recordTag.draft')}
+      dataIndex: 'statutValidation',
+      width: 130,
+      render: (_, r) => (
+        <Tag color={COULEUR_STATUT[statutDe(r)]} style={{ borderRadius: 20 }}>
+          {t(`options.statutValidation.${statutDe(r)}`)}
         </Tag>
       ),
     },

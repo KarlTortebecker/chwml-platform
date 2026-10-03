@@ -18,6 +18,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { i18nValidationMessage } from 'nestjs-i18n';
 import {
   StatutASC,
+  StatutValidation,
   Sexe,
   StatutMatrimonial,
   ConditionPhysique,
@@ -171,6 +172,20 @@ export class QueryAscpDto extends FiltresGeoDto {
     message: i18nValidationMessage('validation.isEnum'),
   })
   statut?: StatutASC[];
+
+  @ApiPropertyOptional({
+    enum: StatutValidation,
+    isArray: true,
+    description: 'Avancement dans la chaîne de validation',
+  })
+  @IsOptional()
+  @Transform(versListe)
+  @IsArray({ message: i18nValidationMessage('validation.isArray') })
+  @IsEnum(StatutValidation, {
+    each: true,
+    message: i18nValidationMessage('validation.isEnum'),
+  })
+  statutValidation?: StatutValidation[];
 
   @ApiPropertyOptional({ enum: Sexe, isArray: true })
   @IsOptional()

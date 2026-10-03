@@ -1,6 +1,6 @@
 # Rapport d'avancement et questions à la DOSTS
 
-Arrêté au 03/10/2026, sur la branche `dev`. ✔ fait · ◐ partiel · ✖ à faire.
+Arrêté au 03/10/2026 (soir), sur la branche `dev`. Mis à jour après les réponses de la DOSTS. ✔ fait · ◐ partiel · ✖ à faire.
 
 ## 1. Retours de la réunion du 02/10/2026
 
@@ -11,7 +11,7 @@ Arrêté au 03/10/2026, sur la branche `dev`. ✔ fait · ◐ partiel · ✖ à 
 | 3 | Retirer la bannière CHAI | ✔ | |
 | 4 | Logos de la connexion | ✔ | Mains en haut à gauche, armoiries MINSANTE en bas à gauche, CSU/MINSANTE à droite. Le logo « Carte sanitaire du Cameroun » reçu n'est pas utilisé (prévu pour le module géospatial ?) |
 | 5 | Thème = jaune de la main du bas | ✔ | `#eeab14`, texte foncé dessus (contraste AA). Icônes PWA et favicon refaits |
-| 6 | Pyramide des profils du manuel de gouvernance | ◐ | Rôles et permissions alignés, verrouillés par test (`docs/pyramide-profils-manuel-gouvernance.md`). **Manquent** : chaîne de validation à 3 étapes, relances et notifications, circuit de demande de comptes |
+| 6 | Pyramide des profils du manuel de gouvernance | ◐ | Rôles, permissions et **chaîne de validation à 3 étapes** (district, région, DOSTS) construits et vérifiés avec de vrais comptes (`docs/pyramide-profils-manuel-gouvernance.md`). **Manquent** : relances et notifications, circuit de demande de comptes |
 | 7 | Arrondissements dans le référentiel | ✔ | 360, rattachés aux 58 départements. **Aires de santé** : après la MFL |
 | 8 | Représentation géospatiale des aires de santé | ◐ | Carte au niveau région, département et **arrondissement**. Les aires de santé et districts n'ont pas de polygones : à obtenir |
 | 9 | Formulaire modifiable (ajouter, retirer, éditer des champs) | ✖ | Chantier à part, voir §3 |
@@ -42,7 +42,7 @@ Arrêté au 03/10/2026, sur la branche `dev`. ✔ fait · ◐ partiel · ✖ à 
 
 | Chantier | Contenu | Taille |
 |---|---|:-:|
-| Chaîne de validation | États intermédiaires, règle de saut d'étape, historique, écrans | M |
+| ~~Chaîne de validation~~ | **Fait le 03/10/2026** | — |
 | Relances et notifications | Planificateur, canal de notification, messages FR/EN | M |
 | Circuit de demande de comptes | Demande hiérarchique, délai, traçabilité | S |
 | Formulaire modifiable | Champs et listes configurables, obligatoire / unique, droits par champ, versions, migration des fiches existantes, validation côté serveur | L |
@@ -51,7 +51,22 @@ Arrêté au 03/10/2026, sur la branche `dev`. ✔ fait · ◐ partiel · ✖ à 
 | Synchro MFL | Client OpenHIM, rapprochement des localités et FOSA, reprise incrémentale | M |
 | Migration de référence + tests de charge | Génération contre une base vierge, scénarios de charge | S + M |
 
-## 4. Questions à poser à la DOSTS
+## 4. Réponses reçues de la DOSTS (03/10/2026)
+
+| Question | Réponse | Conséquence |
+|---|---|---|
+| 1. Chaîne de validation | Obligatoire pour chaque fiche : **enregistrement au district, confirmation à la région, validation à la DOSTS** | Construite (voir §1, ligne 6). Restent à trancher : rejet vers l'auteur ou l'étape précédente, relances |
+| 14. Fichier des ~31 887 agents | En cours de nettoyage ; **une version test est disponible**, la version finale sera à **réimporter** | L'import doit être rejouable sans doublon (rapprochement par clé, mode mise à jour) |
+| 12. Accès MFL | **Vidal** contacte Fassi si des éléments manquent | Pas de blocage de mon côté pour l'instant |
+| 13. Polygones des aires de santé | Les shapefiles disponibles vont être envoyés ; en attente | Module géospatial et carte des aires |
+| 2 à 10, 17 à 19 (rôles, responsabilités, circuits) | Se référer au cadre de gouvernance ; le reste sera traité aux **réunions hebdomadaires** (jour et heure à communiquer à la DOSTS) | Questions conservées plus bas, à porter en réunion |
+| 23. Serveur du MINSANTE | Mise en relation avec la **Cellule informatique**, avec qui nous déployons | À planifier avec la CI |
+
+## 5. Questions encore ouvertes
+
+Les questions 2 à 10 et 17 à 19 ci-dessous sont à porter aux réunions hebdomadaires ; elles
+ne bloquent plus la chaîne de validation. Celles qui bloquent encore : le **format du jeu test**
+(question 14), les **polygones** (13) et l'**accès à la Cellule informatique** (23).
 
 ### Gouvernance et profils *(bloquent la chaîne de validation)*
 1. **Chaîne de validation** : les trois étapes (district, région, central) sont-elles obligatoires pour *chaque* fiche ? Le niveau central valide-t-il tout, ou seulement certains cas ? Cela vaut-il pour la création, la modification et la désactivation ?

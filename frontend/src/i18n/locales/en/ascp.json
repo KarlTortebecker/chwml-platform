@@ -17,6 +17,7 @@
     },
     "conditionPhysique": { "NORMAL": "Normal", "HANDICAPE": "Living with a disability" },
     "statutAsc": { "ACTIF": "Active", "INACTIF": "Inactive", "DECEDE": "Deceased" },
+    "statutValidation": { "BROUILLON": "Draft", "SOUMISE": "Submitted to district", "ENREGISTREE": "Registered (district)", "CONFIRMEE": "Confirmed (region)", "VALIDEE": "Validated (DOSTS)", "A_CORRIGER": "To correct" },
     "niveauScolaire": {
       "NON_SCOLARISE": "No schooling",
       "CEPE": "CEPE (primary school certificate)",
@@ -287,6 +288,48 @@
     "messages": { "validated": "Record validated", "rejected": "Record reverted to draft" },
     "meta": { "createdAt": "Created on {{date}}", "updatedAt": "Updated on {{date}}" },
     "recordTag": { "validated": "✓ Validated", "draft": "Draft" },
+    "validation": {
+      "title": "Validation chain",
+      "steps": [
+        "Entry",
+        "District",
+        "Region",
+        "DOSTS"
+      ],
+      "actions": {
+        "soumettre": "Submit to district",
+        "enregistrer": "Register",
+        "confirmer": "Confirm",
+        "valider": "Validate",
+        "rejeter": "Reject"
+      },
+      "confirm": {
+        "soumettre": "Submit this record to the district?",
+        "enregistrer": "Register this record at district level?",
+        "confirmer": "Confirm this record at region level?",
+        "valider": "Give this record its final validation (DOSTS)?",
+        "ok": "Confirm",
+        "cancel": "Cancel"
+      },
+      "rejectModal": {
+        "title": "Reject the record",
+        "motifLabel": "Reason for rejection",
+        "motifPlaceholder": "State what must be corrected: the record’s author will see it.",
+        "ok": "Reject the record",
+        "cancel": "Cancel",
+        "motifRequis": "A reason is required (3 characters minimum)"
+      },
+      "messages": {
+        "soumettre": "Record submitted to the district",
+        "enregistrer": "Record registered at the district",
+        "confirmer": "Record confirmed by the region",
+        "valider": "Record validated",
+        "rejeter": "Record sent back for correction"
+      },
+      "motifRejet": "Record to correct — reason for rejection: {{motif}}",
+      "verrou": "This record is under validation: only the district, region or DOSTS can edit it.",
+      "horsLigne": "Validation requires a connection."
+    },
     "tabs": {
       "identification": { "full": "Identification", "short": "ID" },
       "background": { "full": "Background", "short": "BG" },
@@ -418,6 +461,7 @@
       "besoinRenforcement": "Capacity-building need", "valide": "Record",
       "periode": "Registration date", "periodeStart": "From", "periodeEnd": "To",
       "yes": "Yes", "no": "No", "validee": "Validated", "brouillon": "Draft",
+      "statutValidation": "Validation step",
       "tranches": {
         "moins25": "Under 25", "25-34": "25 – 34", "35-44": "35 – 44",
         "45-54": "45 – 54", "55plus": "55 and over"

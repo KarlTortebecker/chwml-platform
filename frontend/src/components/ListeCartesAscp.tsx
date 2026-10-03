@@ -3,6 +3,7 @@ import { EditOutlined, EyeOutlined, PhoneOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type { Ascp } from '../store/agents.store';
 import { BRAND } from '../theme/brand';
+import { COULEUR_STATUT, statutDe } from '../utils/validationAscp';
 
 const { Text } = Typography;
 
@@ -65,8 +66,8 @@ export function ListeCartesAscp({ data, loading, total, page, limit, onPage, onO
 
               <Space size={6} wrap style={{ marginTop: 8 }}>
                 {a.sexe && <Tag style={{ margin: 0 }}>{a.sexe === 'MASCULIN' ? '♂' : '♀'}</Tag>}
-                <Tag color={a.valide ? 'green' : 'default'} style={{ margin: 0, borderRadius: 20 }}>
-                  {a.valide ? t('list.recordTag.validated') : t('list.recordTag.draft')}
+                <Tag color={COULEUR_STATUT[statutDe(a)]} style={{ margin: 0, borderRadius: 20 }}>
+                  {t(`options.statutValidation.${statutDe(a)}`)}
                 </Tag>
                 {enAttente && <Tag color="gold" style={{ margin: 0 }}>{t('list.offline.pendingTag')}</Tag>}
               </Space>

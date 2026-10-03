@@ -9,5 +9,7 @@
   "referenceInconnue": "Unknown {libelle}: {manquants}",
   "conflitVersion": "The record has changed since the version your edit is based on. Reload it or resolve the conflict.",
   "clientRefUtilise": "This creation identifier is already used by another user",
-  "horsPerimetre": "This location is outside your geographic scope"
+  "horsPerimetre": "This location is outside your geographic scope",
+  "transitionImpossible": "This record is at status “{statut}”: the requested action is not possible at this validation step",
+  "ficheEnCoursDeValidation": "This record is under validation: only the district, region or DOSTS can edit it"
 }

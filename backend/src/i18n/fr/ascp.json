@@ -9,5 +9,7 @@
   "referenceInconnue": "{libelle} inconnu(e)(s) : {manquants}",
   "conflitVersion": "La fiche a été modifiée depuis la version sur laquelle repose votre modification. Rechargez-la ou résolvez le conflit.",
   "clientRefUtilise": "Cet identifiant de création est déjà utilisé par un autre utilisateur",
-  "horsPerimetre": "Cette localisation est hors de votre périmètre géographique"
+  "horsPerimetre": "Cette localisation est hors de votre périmètre géographique",
+  "transitionImpossible": "Cette fiche est au statut « {statut} » : l’action demandée n’est pas possible à cette étape de la validation",
+  "ficheEnCoursDeValidation": "Cette fiche est en cours de validation : seuls le district, la région ou la DOSTS peuvent la modifier"
 }

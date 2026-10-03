@@ -14,6 +14,9 @@ export const PERMISSIONS = {
   ASCP_READ: 'ASCP_READ',
   ASCP_UPDATE: 'ASCP_UPDATE',
   ASCP_VALIDATE: 'ASCP_VALIDATE',
+  ASCP_SUBMIT: 'ASCP_SUBMIT',
+  ASCP_REGISTER: 'ASCP_REGISTER',
+  ASCP_CONFIRM: 'ASCP_CONFIRM',
   ASCP_STATS_READ: 'ASCP_STATS_READ',
   USER_CREATE: 'USER_CREATE',
   USER_READ: 'USER_READ',
@@ -62,7 +65,29 @@ export const PERMISSION_CATALOGUE: {
     code: PERMISSIONS.ASCP_VALIDATE,
     ressource: 'ASCP',
     action: TypeAction.UPDATE,
-    description: 'Valider / rejeter une fiche ASCp (§6.3)',
+    description:
+      'Validation finale d’une fiche, au niveau central (DOSTS) — 3e étape de la chaîne (§6.3, manuel de gouvernance POS-01)',
+  },
+  {
+    code: PERMISSIONS.ASCP_SUBMIT,
+    ressource: 'ASCP',
+    action: TypeAction.UPDATE,
+    description:
+      'Soumettre une fiche au district pour enregistrement (aire de santé) — 1re étape de la chaîne',
+  },
+  {
+    code: PERMISSIONS.ASCP_REGISTER,
+    ressource: 'ASCP',
+    action: TypeAction.UPDATE,
+    description:
+      'Enregistrer une fiche soumise, ou la rejeter, au niveau du district — 2e étape de la chaîne',
+  },
+  {
+    code: PERMISSIONS.ASCP_CONFIRM,
+    ressource: 'ASCP',
+    action: TypeAction.UPDATE,
+    description:
+      'Confirmer une fiche enregistrée, ou la rejeter, au niveau de la région — 3e étape de la chaîne',
   },
   {
     code: PERMISSIONS.ASCP_STATS_READ,
@@ -212,7 +237,7 @@ export const ROLE_CATALOGUE: {
     typePerimetre: TypePerimetre.REGION,
     masquageChampsSensibles: false,
     description:
-      'Manuel de gouvernance, §2.3.2 : supervise sa région, valide les changements soumis par les districts (création, modification, désactivation) avant la validation finale au niveau central, approuve les nouveaux ASC et la complétude des formations.',
+      'Manuel de gouvernance, §2.3.2 : supervise sa région, confirme les fiches enregistrées par les districts (2e étape de la chaîne, avant la validation finale à la DOSTS), approuve les nouveaux ASC et la complétude des formations.',
   },
   // Niveau district — ECD
   {
@@ -221,7 +246,7 @@ export const ROLE_CATALOGUE: {
     typePerimetre: TypePerimetre.DISTRICT,
     masquageChampsSensibles: false,
     description:
-      'Manuel de gouvernance, tableau 2 et POS-01 : consulte les données de son district, vérifie et approuve ou rejette les nouvelles fiches et les demandes de modification des aires de santé, exporte les données de son périmètre.',
+      'Manuel de gouvernance, tableau 2 et POS-01 : consulte les données de son district, enregistre ou rejette les fiches soumises par les aires de santé (1re étape de la chaîne, POS-01), approuve ou refuse leurs demandes de modification, exporte les données de son périmètre.',
   },
   // Niveau aire de santé
   {
@@ -230,7 +255,7 @@ export const ROLE_CATALOGUE: {
     typePerimetre: TypePerimetre.AIRE_SANTE,
     masquageChampsSensibles: false,
     description:
-      'Manuel de gouvernance, §2.3.4 : saisit les nouvelles fiches et soumet les demandes de modification pour les ASC de son aire de santé, consulte les données de sa zone et suit ses soumissions, sans pouvoir approuver directement les changements. Code historique : RESPONSABLE_FOSA.',
+      'Manuel de gouvernance, §2.3.4 : saisit les nouvelles fiches, les soumet au district et soumet les demandes de modification pour les ASC de son aire de santé, consulte les données de sa zone et suit ses soumissions, sans pouvoir approuver directement les changements. Code historique : RESPONSABLE_FOSA.',
   },
   // Tous niveaux
   {
@@ -249,6 +274,9 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.ASCP_READ,
     PERMISSIONS.ASCP_UPDATE,
     PERMISSIONS.ASCP_VALIDATE,
+    PERMISSIONS.ASCP_SUBMIT,
+    PERMISSIONS.ASCP_REGISTER,
+    PERMISSIONS.ASCP_CONFIRM,
     PERMISSIONS.ASCP_STATS_READ,
     PERMISSIONS.USER_CREATE,
     PERMISSIONS.USER_READ,
@@ -288,7 +316,7 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
   ],
   [RoleCode.POINT_FOCAL_REGIONAL]: [
     PERMISSIONS.ASCP_READ,
-    PERMISSIONS.ASCP_VALIDATE,
+    PERMISSIONS.ASCP_CONFIRM,
     PERMISSIONS.ASCP_STATS_READ,
     PERMISSIONS.GEO_READ,
     PERMISSIONS.DEMANDE_READ,
@@ -299,7 +327,8 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.ASCP_CREATE,
     PERMISSIONS.ASCP_READ,
     PERMISSIONS.ASCP_UPDATE,
-    PERMISSIONS.ASCP_VALIDATE,
+    PERMISSIONS.ASCP_REGISTER,
+    PERMISSIONS.ASCP_SUBMIT,
     PERMISSIONS.ASCP_STATS_READ,
     PERMISSIONS.GEO_READ,
     PERMISSIONS.DEMANDE_CREATE,
@@ -313,6 +342,7 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.ASCP_CREATE,
     PERMISSIONS.ASCP_READ,
     PERMISSIONS.ASCP_UPDATE,
+    PERMISSIONS.ASCP_SUBMIT,
     PERMISSIONS.GEO_READ,
     PERMISSIONS.DEMANDE_CREATE,
     PERMISSIONS.DEMANDE_READ,

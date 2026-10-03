@@ -16,6 +16,7 @@ import { useConnectivite } from '../offline/connectivity';
 import { bornesTranche } from '../utils/filtresAscp';
 
 import { BRAND, SERIE_CATEGORIELLE } from '../theme/brand';
+import { COULEUR_STATUT, statutDe } from '../utils/validationAscp';
 const { Title, Text } = Typography;
 
 const REGION_COLORS = SERIE_CATEGORIELLE;
@@ -104,8 +105,10 @@ export function DashboardPage() {
     },
     {
       title: t('table.record'),
-      dataIndex: 'valide',
-      render: (v: boolean) => <Tag color={v ? 'green' : 'default'}>{v ? t('table.validated') : t('table.draft')}</Tag>,
+      dataIndex: 'statutValidation',
+      render: (_: unknown, r: { statutValidation?: string; valide?: boolean }) => (
+        <Tag color={COULEUR_STATUT[statutDe(r)]}>{tAscp(`options.statutValidation.${statutDe(r)}`)}</Tag>
+      ),
     },
   ];
 

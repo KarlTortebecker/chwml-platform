@@ -21,6 +21,10 @@ export enum TypeActionAudit {
   // (executerAvecAction), le subscriber reste automatique.
   VALIDATION = 'VALIDATION',
   REJET = 'REJET',
+  // Chaîne de validation à trois étapes (manuel de gouvernance, POS-01).
+  SOUMISSION = 'SOUMISSION',
+  ENREGISTREMENT = 'ENREGISTREMENT',
+  CONFIRMATION = 'CONFIRMATION',
   CHANGEMENT_STATUT = 'CHANGEMENT_STATUT',
 }
 

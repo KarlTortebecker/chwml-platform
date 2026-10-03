@@ -32,6 +32,7 @@ import { FiltresGeoDto, QueryAscpDto } from './dto/query-ascp.dto';
 import { QueryHistoriqueDto } from './dto/query-historique.dto';
 import { QuerySyncDto } from './dto/query-sync.dto';
 import { ChangerStatutDto } from './dto/changer-statut.dto';
+import { RejeterAscpDto } from './dto/rejeter-ascp.dto';
 import { ascpPhotoMulterOptions } from './ascp-photo.multer';
 
 @ApiTags('ascp')
@@ -131,24 +132,50 @@ export class AscpController {
     return this.ascpService.historique(id, query, user);
   }
 
-  @Patch(':id/valider')
-  @RequirePermissions(PERMISSIONS.ASCP_VALIDATE)
-  async valider(
-    @Param('id') id: string,
-    @CurrentUser() user: AuthenticatedUser,
-  ) {
-    await this.ascpService.verifierEcriture(id, user);
-    return this.ascpService.valider(id, user.id);
+  // Chaîne de validation en trois étapes (manuel de gouvernance, POS-01) :
+  // aire de santé → district → région → DOSTS. Chaque route porte la permission
+  // de son étape ; l'état de départ et le périmètre sont contrôlés par le
+  // service.
+  @Patch(':id/soumettre')
+  @RequirePermissions(PERMISSIONS.ASCP_SUBMIT)
+  @ApiOperation({ summary: 'Soumettre la fiche au district (1re étape)' })
+  soumettre(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.ascpService.transiter(id, 'soumettre', user);
   }
 
-  @Patch(':id/rejeter')
+  @Patch(':id/enregistrer')
+  @RequirePermissions(PERMISSIONS.ASCP_REGISTER)
+  @ApiOperation({ summary: 'Enregistrer la fiche au district (2e étape)' })
+  enregistrer(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.ascpService.transiter(id, 'enregistrer', user);
+  }
+
+  @Patch(':id/confirmer')
+  @RequirePermissions(PERMISSIONS.ASCP_CONFIRM)
+  @ApiOperation({ summary: 'Confirmer la fiche à la région (3e étape)' })
+  confirmer(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.ascpService.transiter(id, 'confirmer', user);
+  }
+
+  @Patch(':id/valider')
   @RequirePermissions(PERMISSIONS.ASCP_VALIDATE)
-  async rejeter(
+  @ApiOperation({ summary: 'Valider la fiche à la DOSTS (validation finale)' })
+  valider(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.ascpService.transiter(id, 'valider', user);
+  }
+
+  /**
+   * Pas de @RequirePermissions : la permission requise dépend de l'étape où la
+   * fiche attend (district, région ou central) ; c'est le service qui la lit.
+   */
+  @Patch(':id/rejeter')
+  @ApiOperation({ summary: 'Rejeter la fiche avec motif (renvoi à l’auteur)' })
+  rejeter(
     @Param('id') id: string,
+    @Body() dto: RejeterAscpDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
-    await this.ascpService.verifierEcriture(id, user);
-    return this.ascpService.rejeter(id, user.id);
+    return this.ascpService.transiter(id, 'rejeter', user, dto.motif);
   }
 
   /** §6.5 — suivi du statut (actif, inactif, décédé) avec date d'effet. */
@@ -160,6 +187,7 @@ export class AscpController {
     @Body() dto: ChangerStatutDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
+    await this.ascpService.verifierModifiable(id, user);
     await this.ascpService.verifierEcriture(id, user);
     return this.ascpService.changerStatut(
       id,
@@ -181,6 +209,7 @@ export class AscpController {
     @Body() dto: UpdateAscpDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
+    await this.ascpService.verifierModifiable(id, user);
     await this.ascpService.verifierEcriture(id, user, dto.adresse);
     return this.ascpService.update(id, dto, user.id);
   }

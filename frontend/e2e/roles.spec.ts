@@ -70,11 +70,12 @@ test.describe('ADMIN_NATIONAL', () => {
     await expect(page.getByRole('button', { name: /Modifier/i })).toBeVisible();
   });
 
-  test('bouton Valider ou Rejeter visible sur fiche', async ({ page }) => {
+  test('une action de la chaîne de validation est proposée sur la fiche', async ({ page }) => {
+    // Le gestionnaire national détient les quatre étapes : selon l'avancement de
+    // la fiche, il voit soumettre, enregistrer, confirmer, valider ou rejeter.
     await goToFirstAscp(page);
-    const hasValider = await buttonVisible(page, /Valider/i);
-    const hasRejeter = await buttonVisible(page, /Rejeter/i);
-    expect(hasValider || hasRejeter).toBe(true);
+    const proposee = await buttonVisible(page, /Soumettre|Enregistrer|Confirmer|Valider|Rejeter/i);
+    expect(proposee).toBe(true);
   });
 });
 
@@ -105,11 +106,10 @@ test.describe('POINT_FOCAL_REGIONAL', () => {
     await expect(page.getByRole('button', { name: /Modifier/i })).not.toBeVisible();
   });
 
-  test('bouton Valider ou Rejeter VISIBLE sur fiche', async ({ page }) => {
+  test('bouton Valider ABSENT : la validation finale est réservée à la DOSTS', async ({ page }) => {
     await goToFirstAscp(page);
-    const hasValider = await buttonVisible(page, /Valider/i);
-    const hasRejeter = await buttonVisible(page, /Rejeter/i);
-    expect(hasValider || hasRejeter).toBe(true);
+    await page.waitForTimeout(800);
+    expect(await buttonVisible(page, /^Valider$/i)).toBe(false);
   });
 });
 

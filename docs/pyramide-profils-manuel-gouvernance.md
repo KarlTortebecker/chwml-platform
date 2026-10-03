@@ -28,7 +28,11 @@ manuel. Les rôles créés depuis l'administration ne sont jamais touchés par l
 | Consulter les fiches | ✔ | — | ✔ | ✔ | ✔ | ✔ | — |
 | Créer une fiche | ✔ | — | — | — | ✔¹ | ✔ | — |
 | Modifier une fiche | ✔ | — | — | — | ✔¹ | ✔² | — |
-| Valider / rejeter une fiche | ✔ | — | — | ✔ | ✔ | — | — |
+| Soumettre au district (étape 1) | ✔ | — | — | — | ✔ | ✔ | — |
+| Enregistrer, district (étape 2) | ✔ | — | — | — | ✔ | — | — |
+| Confirmer, région (étape 3) | ✔ | — | — | ✔ | — | — | — |
+| Valider, DOSTS (étape finale) | ✔ | — | — | — | — | — | — |
+| Rejeter avec motif | à l'étape de son niveau | — | — | à l'étape région | à l'étape district | — | — |
 | Soumettre une demande de modification | ✔ | — | — | — | ✔ | ✔ | — |
 | Approuver / refuser une demande | ✔ | — | — | ✔ | ✔ | — | — |
 | Doublons : consulter / fusionner | ✔ / ✔ | — | ✔ / — | ✔ / — | ✔ / ✔¹ | — | — |
@@ -56,24 +60,45 @@ Garde-fou : `permissions.constants.spec.ts` verrouille ces règles (8 tests) ; s
 gestionnaire national et l'administrateur système changent rôles et périmètres
 (POS-05).
 
+## Chaîne de validation (construite le 03/10/2026)
+
+Réponse de la DOSTS : *enregistrement au district, confirmation à la région, validation à
+la DOSTS*, **obligatoire pour chaque fiche**.
+
+```
+BROUILLON ─soumettre→ SOUMISE ─enregistrer→ ENREGISTREE ─confirmer→ CONFIRMEE ─valider→ VALIDEE
+    ↑                    │ rejeter (avec motif)   │ rejeter                │ rejeter
+    └────── A_CORRIGER ←─┴────────────────────────┴────────────────────────┘
+```
+
+- Aucune étape ne peut être sautée, **même par le Gestionnaire national**, qui les enchaîne une à une.
+- Chaque étape exige sa permission (`ASCP_SUBMIT`, `ASCP_REGISTER`, `ASCP_CONFIRM`, `ASCP_VALIDATE`)
+  **et** se fait dans le périmètre géographique de l'affectation. Seul le gestionnaire national valide.
+- Un rejet exige un motif, renvoie la fiche à son auteur (`A_CORRIGER`) ; il la corrige et la
+  resoumet, la chaîne repart de l'étape district.
+- Pendant l'examen (soumise, enregistrée, confirmée), l'auteur ne modifie plus la fiche ; district,
+  région et DOSTS peuvent la corriger.
+- Une fiche validée est terminale : la suite passe par le workflow de demande de modification (§10).
+- Chaque pas est journalisé (`SOUMISSION`, `ENREGISTREMENT`, `CONFIRMATION`, `VALIDATION`, `REJET`).
+- Vérifié contre l'API avec de vrais comptes bornés (contributeur, district, région, DOSTS) et par
+  `validation-workflow.spec.ts` (15 tests).
+
+**Choix que le manuel ne tranche pas** (à confirmer en réunion hebdomadaire) : un rejet renvoie à
+l'auteur, pas à l'étape précédente ; une fiche rejetée repart du district ; le rejet d'une fiche
+déjà validée n'existe plus (c'était possible avant : la suite passe par une demande de modification).
+
 ## Ce que le manuel demande et qui n'est pas encore construit
 
-1. **Chaîne de validation à trois étapes** (aire de santé → district → région → central).
-   Aujourd'hui une fiche passe de brouillon à validée en un seul geste, par tout porteur
-   de `ASCP_VALIDATE` dans son périmètre. La chaîne demande des états intermédiaires
-   (soumise, validée district, validée région, validée) et une règle sur qui peut
-   sauter une étape.
-2. **Délais et relances** : POS-01 (10 jours ouvrables pour l'ECD, relance automatique),
-   POS-02 (statut signalé sous 30 jours), notification du contributeur à l'approbation,
-   au rejet ou à la demande de correction.
-3. **Création des comptes sur demande hiérarchique** (POS-05) : aujourd'hui seul
-   l'administrateur crée les comptes, sans circuit de demande ni délai de 5 jours.
-4. **Modification du formulaire** (POS-04, et §10 du cahier des charges « gérer les
-   attributs », obligatoire) : ajout, retrait ou édition de champs et de listes de
-   valeurs par le Secrétariat technique après approbation du comité de pilotage. Le
-   formulaire actuel est codé en dur.
-5. **Tableau de bord public** (§2.6) : seuls deux compteurs sont publics (page de
-   connexion) ; pas encore de répartitions par région, district, sexe, statut.
+1. **Délais et relances** : POS-01 (10 jours ouvrables pour l'ECD, relance automatique),
+   POS-02 (statut signalé sous 30 jours), notification du contributeur à l'approbation, au rejet
+   ou à la demande de correction. Le canal de notification reste à choisir.
+2. **Création des comptes sur demande hiérarchique** (POS-05) : aujourd'hui seul l'administrateur
+   crée les comptes, sans circuit de demande ni délai de 5 jours.
+3. **Modification du formulaire** (POS-04, et §10 du cahier des charges « gérer les attributs »,
+   obligatoire) : ajout, retrait ou édition de champs et de listes de valeurs par le Secrétariat
+   technique après approbation du comité de pilotage. Le formulaire actuel est codé en dur.
+4. **Tableau de bord public** (§2.6) : seuls deux compteurs sont publics (page de connexion) ; pas
+   encore de répartitions par région, district, sexe, statut.
 
 ## Incohérences du manuel à lever avec la DOSTS
 

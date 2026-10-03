@@ -152,6 +152,16 @@
 - Pyramide des profils du manuel de gouvernance : voir `docs/pyramide-profils-manuel-gouvernance.md` (7 rôles, matrice verrouillée par test, **chaîne de validation à trois étapes, relances et circuit de demande de comptes non construits**)
 - Non traités : carte des aires de santé (polygones à obtenir de Dr Wasnyo), formulaire modifiable par le Secrétariat technique (POS-04)
 
+### Chaîne de validation à trois étapes (2026-10-03)
+- Réponse DOSTS : enregistrement au district → confirmation à la région → validation à la DOSTS, **obligatoire pour chaque fiche**
+- `statutValidation` (BROUILLON, SOUMISE, ENREGISTREE, CONFIRMEE, VALIDEE, A_CORRIGER) + `motifRejet` ; `valide` reste le drapeau « validée à la DOSTS » (vrai seulement à VALIDEE). Migration `ChaineValidation` : les fiches déjà validées passent à VALIDEE, les autres à BROUILLON
+- Permissions `ASCP_SUBMIT` (contributeur, district), `ASCP_REGISTER` (district), `ASCP_CONFIRM` (région), `ASCP_VALIDATE` (DOSTS seule) ; périmètre géographique à chaque étape ; aucune étape sautée, même par l'administrateur national ; rejet avec motif obligatoire ; fiche verrouillée pour son auteur pendant l'examen
+- Routes `PATCH /ascp/:id/{soumettre,enregistrer,confirmer,valider,rejeter}` ; `GET /ascp/stats` expose `enAttenteDistrict/Region/Dosts` et `aCorriger` ; filtre de liste `statutValidation` (en ligne et hors ligne)
+- Interface : frise des étapes et boutons selon le droit et l'état sur la fiche, fenêtre de rejet avec motif, étiquettes de statut dans la liste et le tableau de bord
+- Vérifié contre l'API avec de vrais comptes bornés et dans le navigateur ; 15 tests de workflow + 8 de matrice côté serveur, 5 côté client
+- ⚠️ **Reconnexion nécessaire** : les permissions sont lues à la connexion ; une session ouverte avant ce changement ne montre pas les nouveaux boutons
+- Reste : relances automatiques (POS-01, 10 jours ouvrables) et notifications — canal à choisir ; rejet vers l'étape précédente ou vers l'auteur (choix actuel : l'auteur)
+
 ## À faire — Backlog priorisé
 
 ### S12.1 — Paramétrage du régime de gouvernance ✅

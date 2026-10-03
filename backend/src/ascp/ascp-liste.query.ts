@@ -110,6 +110,11 @@ export function appliquerFiltresListe(
 
   if (q.statut?.length)
     qb.andWhere('a.statutFonctionnel IN (:...statuts)', { statuts: q.statut });
+  if (q.statutValidation?.length) {
+    qb.andWhere('a.statutValidation IN (:...statutsValidation)', {
+      statutsValidation: q.statutValidation,
+    });
+  }
   if (q.sexe?.length) qb.andWhere('a.sexe IN (:...sexes)', { sexes: q.sexe });
   if (q.statutMatrimonial?.length) {
     qb.andWhere('a.statutMatrimonial IN (:...statutsMatrimoniaux)', {

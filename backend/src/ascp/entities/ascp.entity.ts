@@ -40,6 +40,20 @@ export enum ConditionPhysique {
 }
 
 // §6.5 : « suivre l'évolution du statut des ASCp (actif, inactif, décédé) »
+/**
+ * Avancement d'une fiche dans la chaîne de validation (voir
+ * ascp/validation-workflow.ts). `valide` reste le drapeau « validée à la DOSTS » :
+ * il vaut vrai si et seulement si le statut est VALIDEE.
+ */
+export enum StatutValidation {
+  BROUILLON = 'BROUILLON',
+  SOUMISE = 'SOUMISE',
+  ENREGISTREE = 'ENREGISTREE',
+  CONFIRMEE = 'CONFIRMEE',
+  VALIDEE = 'VALIDEE',
+  A_CORRIGER = 'A_CORRIGER',
+}
+
 export enum StatutASC {
   ACTIF = 'ACTIF',
   INACTIF = 'INACTIF',
@@ -188,6 +202,17 @@ export class Ascp {
 
   @Column({ type: 'boolean', default: false })
   valide: boolean;
+
+  @Column({
+    type: 'varchar',
+    length: 20,
+    default: StatutValidation.BROUILLON,
+  })
+  statutValidation: StatutValidation;
+
+  /** Motif du dernier rejet, affiché à l'auteur de la fiche (statut A_CORRIGER). */
+  @Column({ type: 'text', nullable: true })
+  motifRejet: string | null;
 
   @Column({ type: 'uuid', nullable: true })
   valideParId: string | null;

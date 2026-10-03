@@ -32,17 +32,19 @@ describe('matrice des profils — manuel de gouvernance', () => {
     expect(a(r, PERMISSIONS.ACCES_ROLE_ASSIGN)).toBe(false);
   });
 
-  it('le district vérifie et approuve les fiches et demandes de son périmètre, et en exporte les données', () => {
+  it('le district enregistre les fiches soumises, approuve les demandes de son périmètre et en exporte les données', () => {
     const r = RoleCode.EQUIPE_CADRE_DISTRICT;
-    expect(a(r, PERMISSIONS.ASCP_VALIDATE)).toBe(true);
+    expect(a(r, PERMISSIONS.ASCP_REGISTER)).toBe(true);
     expect(a(r, PERMISSIONS.DEMANDE_REVIEW)).toBe(true);
     expect(a(r, PERMISSIONS.ASCP_STATS_READ)).toBe(true);
+    expect(a(r, PERMISSIONS.ASCP_VALIDATE)).toBe(false);
   });
 
-  it('le point focal régional valide au niveau intermédiaire', () => {
+  it('le point focal régional confirme à l’étape intermédiaire, sans valider ni créer', () => {
     const r = RoleCode.POINT_FOCAL_REGIONAL;
-    expect(a(r, PERMISSIONS.ASCP_VALIDATE)).toBe(true);
+    expect(a(r, PERMISSIONS.ASCP_CONFIRM)).toBe(true);
     expect(a(r, PERMISSIONS.DEMANDE_REVIEW)).toBe(true);
+    expect(a(r, PERMISSIONS.ASCP_VALIDATE)).toBe(false);
     expect(a(r, PERMISSIONS.ASCP_CREATE)).toBe(false);
   });
 

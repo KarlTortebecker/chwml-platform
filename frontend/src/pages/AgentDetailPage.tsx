@@ -1,12 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Descriptions, Tag, Button, Typography, Card, Skeleton, Space,
-  Popconfirm, message, Tabs, Table, Empty, Grid, Alert, Result,
+  Popconfirm, message, Tabs, Table, Empty, Grid, Alert, Result, Steps, Modal, Input,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
-  ArrowLeftOutlined, EditOutlined, CheckCircleOutlined, CloseCircleOutlined,
+  ArrowLeftOutlined, EditOutlined, CheckCircleOutlined, CloseCircleOutlined, SendOutlined,
   UserOutlined, BookOutlined, BarChartOutlined, TeamOutlined, HistoryOutlined,
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,10 @@ import { HistoriqueAscp } from '../components/HistoriqueAscp';
 import { useConnectivite } from '../offline/connectivity';
 import dayjs from 'dayjs';
 import { BRAND } from '../theme/brand';
+import {
+  actionsPossibles, COULEUR_STATUT, ORDRE_VALIDATION, peutModifier, statutDe,
+  type ActionValidation,
+} from '../utils/validationAscp';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -479,14 +483,16 @@ export function AgentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation('ascp');
-  const { selected, selectedSource, ficheIndisponible, isLoading, fetchOne, validerAgent, rejeterAgent } = useAgentsStore();
+  const { selected, selectedSource, ficheIndisponible, isLoading, fetchOne, transiterAgent } = useAgentsStore();
   const enLigne = useConnectivite((s) => s.enLigne);
-  const { hasRole } = useAuthStore();
+  const { hasPermission } = useAuthStore();
   const screens = useBreakpoint();
   const isMobile = !screens.md;
 
-  const canEdit = hasRole('ADMIN_NATIONAL') || hasRole('EQUIPE_CADRE_DISTRICT') || hasRole('ADMIN') || hasRole('AGENT_SAISIE');
-  const canValidate = hasRole('ADMIN_NATIONAL') || hasRole('POINT_FOCAL_REGIONAL');
+  const [rejetOuvert, setRejetOuvert] = useState(false);
+  const [motif, setMotif] = useState('');
+  const [enCoursAction, setEnCoursAction] = useState(false);
+  const permet = (p: string) => hasPermission(p as Parameters<typeof hasPermission>[0]);
 
   useEffect(() => { if (id) fetchOne(id); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -515,6 +521,28 @@ export function AgentDetailPage() {
   const a = castDetail(selected);
   const enAttente = (a as { _pending?: number })._pending === 1;
   const copieLe = (a as { _syncedAt?: number })._syncedAt;
+
+  // Chaîne de validation : ce que cet utilisateur peut faire maintenant, et si
+  // la fiche lui est encore ouverte en modification.
+  const statut = statutDe(a);
+  const actions = actionsPossibles(statut, permet);
+  const canEdit = permet('ASCP_UPDATE') && peutModifier(statut, permet);
+  const verrouille = permet('ASCP_UPDATE') && !peutModifier(statut, permet);
+
+  const lancer = async (action: ActionValidation, motifRejet?: string) => {
+    setEnCoursAction(true);
+    try {
+      await transiterAgent(a.id, action, motifRejet);
+      message.success(t(`detail.validation.messages.${action}`));
+      if (action === 'rejeter') { setRejetOuvert(false); setMotif(''); }
+    } catch (e) {
+      const m = (e as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+      message.error(typeof m === 'string' ? m : Array.isArray(m) ? m.join(' ; ') : t('detail.validation.horsLigne'));
+    } finally {
+      setEnCoursAction(false);
+    }
+  };
+  const indiceEtape = statut === 'A_CORRIGER' ? 0 : ORDRE_VALIDATION.indexOf(statut);
 
   const tabItems = [
     {
@@ -605,48 +633,44 @@ export function AgentDetailPage() {
               <Tag color={STATUT_COLORS[a.statutFonctionnel] ?? 'default'} style={{ margin: 0 }}>
                 {a.statutFonctionnel}
               </Tag>
-              {a.valide
-                ? <Tag color="green" style={{ margin: 0 }}>{t('detail.recordTag.validated')}</Tag>
-                : <Tag color="default" style={{ margin: 0 }}>{t('detail.recordTag.draft')}</Tag>
-              }
+              <Tag color={COULEUR_STATUT[statut]} style={{ margin: 0 }}>
+                {t(`options.statutValidation.${statut}`)}
+              </Tag>
             </Space>
           </div>
         </div>
 
         <Space wrap style={{ flexShrink: 0 }}>
-          {canValidate && !a.valide && (
-            <Popconfirm
-              title={t('detail.confirmValidate.title')}
-              description={t('detail.confirmValidate.description')}
-              okText={t('detail.confirmValidate.okText')} cancelText={t('detail.confirmValidate.cancelText')}
-              onConfirm={async () => {
-                await validerAgent(a.id);
-                message.success(t('detail.messages.validated'));
-              }}
-            >
-              <Button
-                icon={<CheckCircleOutlined />}
-                disabled={!enLigne || enAttente}
-                style={{ borderRadius: 8, borderColor: BRAND.primaire, color: BRAND.primaire }}
+          {actions
+            .filter((x) => x !== 'rejeter')
+            .map((x) => (
+              <Popconfirm
+                key={x}
+                title={t(`detail.validation.confirm.${x}`)}
+                okText={t('detail.validation.confirm.ok')}
+                cancelText={t('detail.validation.confirm.cancel')}
+                onConfirm={() => lancer(x)}
               >
-                {isMobile ? null : t('detail.actions.validate')}
-              </Button>
-            </Popconfirm>
-          )}
-          {canValidate && a.valide && (
-            <Popconfirm
-              title={t('detail.confirmReject.title')}
-              description={t('detail.confirmReject.description')}
-              okText={t('detail.confirmReject.okText')} cancelText={t('detail.confirmReject.cancelText')} okButtonProps={{ danger: true }}
-              onConfirm={async () => {
-                await rejeterAgent(a.id);
-                message.warning(t('detail.messages.rejected'));
-              }}
+                <Button
+                  type={x === 'soumettre' ? 'default' : 'primary'}
+                  icon={x === 'soumettre' ? <SendOutlined /> : <CheckCircleOutlined />}
+                  loading={enCoursAction}
+                  disabled={!enLigne || enAttente}
+                  style={{ borderRadius: 8, ...(x === 'soumettre' ? { borderColor: BRAND.primaire, color: BRAND.primaireTexte } : { background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }) }}
+                >
+                  {isMobile ? null : t(`detail.validation.actions.${x}`)}
+                </Button>
+              </Popconfirm>
+            ))}
+          {actions.includes('rejeter') && (
+            <Button
+              icon={<CloseCircleOutlined />} danger
+              disabled={!enLigne || enAttente}
+              onClick={() => setRejetOuvert(true)}
+              style={{ borderRadius: 8 }}
             >
-              <Button icon={<CloseCircleOutlined />} danger disabled={!enLigne || enAttente} style={{ borderRadius: 8 }}>
-                {isMobile ? null : t('detail.actions.reject')}
-              </Button>
-            </Popconfirm>
+              {isMobile ? null : t('detail.validation.actions.rejeter')}
+            </Button>
           )}
           {canEdit && (
             <Button
@@ -659,6 +683,30 @@ export function AgentDetailPage() {
           )}
         </Space>
       </div>
+
+      {statut === 'A_CORRIGER' && a.motifRejet && (
+        <Alert
+          type="error" showIcon style={{ marginBottom: 12, borderRadius: 8 }}
+          message={t('detail.validation.motifRejet', { motif: String(a.motifRejet) })}
+        />
+      )}
+      {verrouille && (
+        <Alert type="info" showIcon style={{ marginBottom: 12, borderRadius: 8 }} message={t('detail.validation.verrou')} />
+      )}
+
+      {/* ── Chaîne de validation ── */}
+      <Card
+        size="small" style={{ borderRadius: 12, border: '1px solid #f3f4f6', marginBottom: 16 }}
+        styles={{ body: { padding: isMobile ? '10px 12px' : '12px 20px' } }}
+      >
+        <Steps
+          size="small"
+          current={statut === 'VALIDEE' ? 4 : indiceEtape}
+          status={statut === 'A_CORRIGER' ? 'error' : 'process'}
+          items={(t('detail.validation.steps', { returnObjects: true }) as string[]).map((title) => ({ title }))}
+          responsive={false}
+        />
+      </Card>
 
       {/* ── Méta-données ── */}
       <div style={{
@@ -679,6 +727,25 @@ export function AgentDetailPage() {
           style={{ minHeight: 300 }}
         />
       </Card>
+      <Modal
+        open={rejetOuvert}
+        title={t('detail.validation.rejectModal.title')}
+        okText={t('detail.validation.rejectModal.ok')}
+        cancelText={t('detail.validation.rejectModal.cancel')}
+        okButtonProps={{ danger: true, disabled: motif.trim().length < 3, loading: enCoursAction }}
+        onOk={() => lancer('rejeter', motif.trim())}
+        onCancel={() => { setRejetOuvert(false); setMotif(''); }}
+      >
+        <Text type="secondary" style={{ display: 'block', marginBottom: 6 }}>
+          {t('detail.validation.rejectModal.motifLabel')}
+        </Text>
+        <Input.TextArea
+          rows={4} maxLength={1000} showCount autoFocus
+          value={motif}
+          onChange={(e) => setMotif(e.target.value)}
+          placeholder={t('detail.validation.rejectModal.motifPlaceholder')}
+        />
+      </Modal>
     </div>
   );
 }

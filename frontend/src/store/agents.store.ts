@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
+import type { ActionValidation } from '../utils/validationAscp';
 import { db } from '../offline/db';
 import { estEnLigne, estErreurReseau } from '../offline/connectivity';
 import { enfilerCreation, enfilerModification, fichesVisibles, lireFiche, nouvelUuid } from '../offline/outbox';
@@ -17,6 +18,8 @@ export interface Ascp {
   telephone?: string;
   statutFonctionnel: 'ACTIF' | 'INACTIF' | 'DECEDE';
   valide: boolean;
+  statutValidation?: string;
+  motifRejet?: string | null;
   createdAt: string;
   [key: string]: unknown;
 }
@@ -85,8 +88,8 @@ interface AgentsState {
   fetchOne: (id: string) => Promise<void>;
   createAgent: (dto: Partial<Ascp>, options?: OptionsEnregistrement) => Promise<Ascp>;
   updateAgent: (id: string, dto: Partial<Ascp>, options?: OptionsEnregistrement) => Promise<Ascp>;
-  validerAgent: (id: string) => Promise<Ascp>;
-  rejeterAgent: (id: string) => Promise<Ascp>;
+  /** Fait avancer la fiche d'une étape de la chaîne de validation (en ligne seulement). */
+  transiterAgent: (id: string, action: ActionValidation, motif?: string) => Promise<Ascp>;
 }
 
 /**
@@ -243,15 +246,20 @@ export const useAgentsStore = create<AgentsState>((set) => ({
     return { id, _queued: true } as unknown as Ascp;
   },
 
-  validerAgent: async (id) => {
-    const { data } = await api.patch(`/ascp/${id}/valider`);
-    set((s) => ({ selected: s.selected?.id === id ? { ...s.selected, valide: true } : s.selected }));
-    return data;
-  },
-
-  rejeterAgent: async (id) => {
-    const { data } = await api.patch(`/ascp/${id}/rejeter`);
-    set((s) => ({ selected: s.selected?.id === id ? { ...s.selected, valide: false } : s.selected }));
+  transiterAgent: async (id, action, motif) => {
+    const { data } = await api.patch<Ascp>(`/ascp/${id}/${action}`, action === 'rejeter' ? { motif } : undefined);
+    set((s) => ({
+      selected:
+        s.selected?.id === id
+          ? {
+              ...s.selected,
+              statutValidation: data.statutValidation,
+              valide: data.valide,
+              motifRejet: data.motifRejet ?? null,
+              updatedAt: data.updatedAt,
+            }
+          : s.selected,
+    }));
     return data;
   },
 }));

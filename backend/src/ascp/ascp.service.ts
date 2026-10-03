@@ -14,7 +14,8 @@ import {
   FindOptionsWhere,
 } from 'typeorm';
 import { I18nService, I18nContext } from 'nestjs-i18n';
-import { Ascp, StatutASC } from './entities/ascp.entity';
+import { Ascp, StatutASC, StatutValidation } from './entities/ascp.entity';
+import { ActionValidation, decider, peutModifier } from './validation-workflow';
 import { CategorieAscp } from './entities/categorie-ascp.entity';
 import { ParcoursFormation } from './entities/parcours-formation.entity';
 import { ValidationModule } from './entities/validation-module.entity';
@@ -1063,22 +1064,80 @@ export class AscpService {
    * journaliserait sinon une simple MODIFICATION, rendant validation, rejet
    * et changement de statut indiscernables dans l'historique.
    */
-  async valider(id: string, valideParId: string): Promise<Ascp> {
+  private static readonly ACTION_AUDIT: Record<
+    ActionValidation,
+    TypeActionAudit
+  > = {
+    soumettre: TypeActionAudit.SOUMISSION,
+    enregistrer: TypeActionAudit.ENREGISTREMENT,
+    confirmer: TypeActionAudit.CONFIRMATION,
+    valider: TypeActionAudit.VALIDATION,
+    rejeter: TypeActionAudit.REJET,
+  };
+
+  /**
+   * Fait avancer une fiche d'une étape de la chaîne de validation (manuel de
+   * gouvernance, POS-01) : soumettre, enregistrer (district), confirmer
+   * (région), valider (DOSTS), ou rejeter avec motif. Les règles — états de
+   * départ, permission de l'étape — vivent dans validation-workflow.ts ; le
+   * périmètre géographique s'applique à chaque étape.
+   */
+  async transiter(
+    id: string,
+    action: ActionValidation,
+    utilisateur: AuthenticatedUser,
+    motif?: string,
+  ): Promise<Ascp> {
+    const lang = I18nContext.current()?.lang;
+    await this.verifierEcriture(id, utilisateur);
     const ascp = await this.findOne(id);
-    ascp.valide = true;
-    ascp.valideParId = valideParId;
-    return executerAvecAction(TypeActionAudit.VALIDATION, () =>
+    const decision = decider(
+      ascp.statutValidation,
+      action,
+      new Set(utilisateur.permissionCodes),
+    );
+    if (!decision.ok) {
+      if (decision.raison === 'permission')
+        throw new ForbiddenException(
+          this.i18n.t('acces.insufficientPermissions', { lang }),
+        );
+      throw new ConflictException(
+        this.i18n.t('ascp.transitionImpossible', {
+          lang,
+          args: { statut: ascp.statutValidation },
+        }),
+      );
+    }
+
+    ascp.statutValidation = decision.vers;
+    ascp.valide = decision.vers === StatutValidation.VALIDEE;
+    if (action === 'valider') ascp.valideParId = utilisateur.id;
+    if (action === 'rejeter') ascp.motifRejet = motif?.trim() ?? null;
+    if (action === 'soumettre') ascp.motifRejet = null;
+
+    return executerAvecAction(AscpService.ACTION_AUDIT[action], () =>
       this.repo.save(ascp),
     );
   }
 
-  async rejeter(id: string, valideParId: string): Promise<Ascp> {
+  /**
+   * Une fiche en cours d'examen n'est plus modifiable par son auteur : seuls
+   * les relecteurs (district, région, central) peuvent la corriger, pour ne pas
+   * changer sous leurs yeux ce qu'ils sont en train de valider.
+   */
+  async verifierModifiable(
+    id: string,
+    utilisateur: AuthenticatedUser,
+  ): Promise<void> {
     const ascp = await this.findOne(id);
-    ascp.valide = false;
-    ascp.valideParId = valideParId;
-    return executerAvecAction(TypeActionAudit.REJET, () =>
-      this.repo.save(ascp),
-    );
+    if (
+      !peutModifier(ascp.statutValidation, new Set(utilisateur.permissionCodes))
+    ) {
+      const lang = I18nContext.current()?.lang;
+      throw new ConflictException(
+        this.i18n.t('ascp.ficheEnCoursDeValidation', { lang }),
+      );
+    }
   }
 
   /**
@@ -1214,6 +1273,10 @@ export class AscpService {
           COUNT(*) FILTER (WHERE a."statutFonctionnel" = 'INACTIF')::int AS inactifs,
           COUNT(*) FILTER (WHERE a."statutFonctionnel" = 'DECEDE')::int AS decedes,
           COUNT(*) FILTER (WHERE a.valide)::int AS valides,
+          COUNT(*) FILTER (WHERE a."statutValidation" = 'SOUMISE')::int AS "enAttenteDistrict",
+          COUNT(*) FILTER (WHERE a."statutValidation" = 'ENREGISTREE')::int AS "enAttenteRegion",
+          COUNT(*) FILTER (WHERE a."statutValidation" = 'CONFIRMEE')::int AS "enAttenteDosts",
+          COUNT(*) FILTER (WHERE a."statutValidation" = 'A_CORRIGER')::int AS "aCorriger",
           COUNT(*) FILTER (WHERE a."createdAt" >= date_trunc('month', now()))::int AS "nouveauxMois",
           COUNT(*) FILTER (
             WHERE a."createdAt" >= date_trunc('month', now()) - interval '1 month'

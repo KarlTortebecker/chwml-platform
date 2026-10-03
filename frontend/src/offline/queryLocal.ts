@@ -1,5 +1,6 @@
 import type { FicheLocale } from './db';
 import type { EtatListe, FiltresAscp, NiveauTri } from '../utils/filtresAscp';
+import { statutDe } from '../utils/validationAscp';
 
 /**
  * Filtrage et tri de la copie locale, avec les mêmes règles que
@@ -44,6 +45,7 @@ export function correspond(f: FicheLocale, filtres: FiltresAscp, maintenant = ne
   const bg = enfant(f, 'backgroundProfessionnel');
 
   if (!parmi(filtres.statut, f.statutFonctionnel)) return false;
+  if (!parmi(filtres.statutValidation, statutDe(f))) return false;
   if (!parmi(filtres.sexe, f.sexe)) return false;
   if (!parmi(filtres.statutMatrimonial, f.statutMatrimonial)) return false;
   if (!parmi(filtres.conditionPhysique, f.conditionPhysique)) return false;

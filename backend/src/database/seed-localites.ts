@@ -18,23 +18,28 @@ dotenv.config();
 /**
  * Amorçage du référentiel géographique national (§9 section II).
  *
- * Contenu : les 10 régions et les 58 départements du Cameroun, lus depuis
- * data/localites-cameroun.csv. Idempotent — le rapprochement se fait sur
- * `codeSource`, rejouer le script ne crée pas de doublon.
+ * Contenu, lu depuis data/ :
+ *  - localites-cameroun.csv : 10 régions, 58 départements, 360 arrondissements ;
+ *  - districts-aires-sante.csv : 205 districts et 1 922 aires de santé, issus du
+ *    shapefile AIRE_SANTE_2024 remis par la DOSTS (voir
+ *    tools/geo/convertir-aires-sante.py).
+ * Idempotent — le rapprochement se fait sur `codeSource`, rejouer le script ne
+ * crée pas de doublon.
  *
- * NB — les DISTRICTS DE SANTÉ, AIRES DE SANTÉ et QUARTIERS ne sont
- * volontairement PAS amorcés ici : ce découpage sanitaire est la propriété de
- * la MFL (Master Facility List) et sera chargé lors de la synchronisation MFL
- * (S16), ou en attendant via POST /geographie/localites/import-csv. Y mettre
- * des valeurs devinées créerait des rattachements faux que l'import MFL
- * n'écraserait pas proprement.
+ * NB — le découpage sanitaire appartient à la MFL (Master Facility List) : ce
+ * fichier de la DOSTS sert de référence en attendant la synchronisation MFL
+ * (S16), qui le rapprochera et le corrigera. Les QUARTIERS ne sont pas amorcés
+ * (POST /geographie/localites/import-csv).
  *
  * Les codes source des départements (CM-XX-NOM) sont des codes internes
  * lisibles, pas des codes INS officiels : ils servent de clé de rapprochement
  * tant que les identifiants officiels ne sont pas disponibles.
  */
 
-const CHEMIN_CSV = join(__dirname, 'data', 'localites-cameroun.csv');
+const FICHIERS_CSV = [
+  join(__dirname, 'data', 'localites-cameroun.csv'),
+  join(__dirname, 'data', 'districts-aires-sante.csv'),
+];
 
 const ds = new DataSource({
   type: 'postgres',
@@ -51,8 +56,8 @@ interface LigneCsv {
   validiteDebut: string | null;
 }
 
-function lireFichier(): LigneCsv[] {
-  const lignes = lireCsv(readFileSync(CHEMIN_CSV, 'utf8'));
+function lireFichier(chemin: string): LigneCsv[] {
+  const lignes = lireCsv(readFileSync(chemin, 'utf8'));
   const entete = lignes[0].map((c) => c.trim());
   const idx = (colonne: string) => entete.indexOf(colonne);
 
@@ -69,8 +74,14 @@ function lireFichier(): LigneCsv[] {
       validiteDebut: valeur('validiteDebut') || null,
     });
   }
-  // Parents avant enfants.
-  return resultat.sort((a, b) => niveauDe(a.type) - niveauDe(b.type));
+  return resultat;
+}
+
+/** Tous les fichiers fusionnés, parents avant enfants. */
+function lireFichiers(): LigneCsv[] {
+  return FICHIERS_CSV.flatMap(lireFichier).sort(
+    (a, b) => niveauDe(a.type) - niveauDe(b.type),
+  );
 }
 
 async function seedLocalites(): Promise<void> {
@@ -79,7 +90,7 @@ async function seedLocalites(): Promise<void> {
   let crees = 0;
   let misAJour = 0;
 
-  for (const ligne of lireFichier()) {
+  for (const ligne of lireFichiers()) {
     let parent: Localite | null = null;
     if (ligne.parentCodeSource) {
       parent =
@@ -133,9 +144,11 @@ async function seedLocalites(): Promise<void> {
     );
     parCode.set(ligne.codeSource, creee);
     crees++;
-    console.log(
-      `✓  ${ligne.type.padEnd(12)} ${ligne.nom} (${ligne.codeSource})`,
-    );
+    if (crees <= 20 || crees % 250 === 0) {
+      console.log(
+        `✓  ${ligne.type.padEnd(12)} ${ligne.nom} (${ligne.codeSource})`,
+      );
+    }
   }
 
   console.log(`\n${crees} localité(s) créée(s), ${misAJour} mise(s) à jour.`);
@@ -144,12 +157,12 @@ async function seedLocalites(): Promise<void> {
 async function main(): Promise<void> {
   await ds.initialize();
   console.log(
-    '→ Amorçage du référentiel géographique (régions et départements)\n',
+    '→ Amorçage du référentiel géographique (régions, départements, arrondissements, districts et aires de santé)\n',
   );
   await seedLocalites();
   console.log(
-    '\nDistricts de santé, aires de santé et quartiers : à charger depuis la MFL (S16)\n' +
-      'ou via POST /geographie/localites/import-csv.',
+    '\nQuartiers : à charger via POST /geographie/localites/import-csv ;\n' +
+      'districts et aires de santé : à rapprocher de la MFL (S16).',
   );
   await ds.destroy();
 }

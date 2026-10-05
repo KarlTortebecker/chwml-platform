@@ -17,18 +17,22 @@ const CENTRE_CAMEROUN: [number, number] = [5.7, 12.7];
 // ici sont des comptages, jamais des écarts positif/négatif.
 const NUANCES = RAMPE_PRINCIPALE;
 
-/** Fichiers statiques précalculés (voir docs — dérivés de GeoJSON fournis par le client,
- * simplifiés et, pour les départements, rattachés à leur région par confinement spatial). */
+/** Fichiers statiques précalculés (dérivés de GeoJSON et du shapefile des aires de santé fournis
+ * par le client, simplifiés — voir tools/geo/convertir-aires-sante.py pour les deux derniers). */
 const SOURCES_GEOJSON: Record<string, string> = {
   region: '/geo/regions.geojson',
   departement: '/geo/departements.geojson',
   arrondissement: '/geo/arrondissements.geojson',
+  district: '/geo/districts.geojson',
+  aireSante: '/geo/aires-sante.geojson',
 };
 
 const CLE_PROPRIETE: Record<string, string> = {
   region: 'region',
   departement: 'departement',
   arrondissement: 'arrondissement',
+  district: 'district',
+  aireSante: 'aire',
 };
 
 /** Insensible aux accents/casse : les libellés viennent de deux sources de données distinctes. */
@@ -91,11 +95,14 @@ export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, 
   const style: StyleFunction<GeoJsonProperties> = (feature) => {
     const nom = feature?.properties?.[cleProp] as string | undefined;
     const valeur = parLabel.get(normaliser(nom));
+    // Aux niveaux fins, les polygones sont minuscules : un contour blanc les ferait disparaître
+    // sur le fond de carte, surtout quand il n'y a encore aucune donnée.
+    const fin = niveauGeo === 'aireSante' || niveauGeo === 'district';
     return {
       fillColor: couleurDe(valeur),
       fillOpacity: 0.85,
-      color: '#ffffff',
-      weight: 1,
+      color: fin ? '#9ca3af' : '#ffffff',
+      weight: niveauGeo === 'aireSante' ? 0.5 : fin ? 0.8 : 1,
     } satisfies PathOptions;
   };
 
@@ -119,6 +126,7 @@ export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, 
         style={{ height: '100%', width: '100%', background: '#f9fafb' }}
         scrollWheelZoom={false}
         attributionControl={false}
+        preferCanvas={niveauGeo === 'aireSante'}
       >
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

@@ -162,6 +162,15 @@
 - ⚠️ **Reconnexion nécessaire** : les permissions sont lues à la connexion ; une session ouverte avant ce changement ne montre pas les nouveaux boutons
 - Reste : relances automatiques (POS-01, 10 jours ouvrables) et notifications — canal à choisir ; rejet vers l'étape précédente ou vers l'auteur (choix actuel : l'auteur)
 
+### Districts et aires de santé depuis le shapefile de la DOSTS (2026-10-05)
+- Shapefile `AIRE_SANTE_2024` reçu (1 922 aires, 205 districts, WGS 84). Non versionné (66 Mo) ; converti par `tools/geo/convertir-aires-sante.py` (pyshp + shapely)
+- `backend/src/database/data/districts-aires-sante.csv` (205 districts rattachés à leur région, 1 922 aires rattachées à leur district), chargé par `npm run seed:geo` avec le CSV existant ; rejouable (rapprochement par `codeSource`)
+- Le CSV est dans l'empreinte de `seed:catalogue` : **le prochain déploiement le charge tout seul sur le serveur de test**
+- Fonds de carte `frontend/public/geo/districts.geojson` (0,25 Mo) et `aires-sante.geojson` (1,2 Mo), chargés à la demande ; la carte de l'analytique couvre désormais les cinq niveaux
+- Codes non uniques dans la source (8 districts, 14 aires) : clés complétées du nom ; questions 33 à 35 du rapport
+- Garde-fou : `referentiel-csv.spec.ts` (codes uniques, parents de type admis, effectifs)
+- Reste : statistiques par aire (les fiches doivent être rattachées à une aire), rapprochement MFL (S16), polygones des quartiers
+
 ## À faire — Backlog priorisé
 
 ### S12.1 — Paramétrage du régime de gouvernance ✅

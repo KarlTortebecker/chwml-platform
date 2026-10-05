@@ -1,7 +1,7 @@
 {
   "title": "Analytics dashboards",
   "subtitle": "Steering indicators — 1st version (S17), specifications received on 2026-09-14",
-  "mapNotice": "Map available at the region, department and subdivision levels. Health district and health area still show as bars — no map data available at those levels.",
+  "mapNotice": "Map available at every level: region, department, subdivision, health district and health area.",
   "filters": {
     "niveauGeo": "Geographic level",
     "region": "Region",

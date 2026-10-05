@@ -1,6 +1,6 @@
 # Rapport d'avancement et questions à la DOSTS
 
-Arrêté au 03/10/2026 (soir), sur la branche `dev` (chaîne de validation commitée, pas encore poussée). Mis à jour après les réponses de la DOSTS. ✔ fait · ◐ partiel · ✖ à faire.
+Arrêté au 05/10/2026, sur la branche `dev`. Mis à jour après les réponses de la DOSTS (03/10) et la réception du shapefile des aires de santé (05/10). ✔ fait · ◐ partiel · ✖ à faire.
 
 ## 1. Retours de la réunion du 02/10/2026
 
@@ -12,8 +12,8 @@ Arrêté au 03/10/2026 (soir), sur la branche `dev` (chaîne de validation commi
 | 4 | Logos de la connexion | ✔ | Mains en haut à gauche, armoiries MINSANTE en bas à gauche, CSU/MINSANTE à droite. Le logo « Carte sanitaire du Cameroun » reçu n'est pas utilisé (prévu pour le module géospatial ?) |
 | 5 | Thème = jaune de la main du bas | ✔ | `#eeab14`, texte foncé dessus (contraste AA). Icônes PWA et favicon refaits |
 | 6 | Pyramide des profils du manuel de gouvernance | ◐ | Rôles, permissions et **chaîne de validation à 3 étapes** (district, région, DOSTS), confirmée obligatoire par la DOSTS le 03/10/2026, construits et vérifiés avec de vrais comptes (`docs/pyramide-profils-manuel-gouvernance.md`). **Manquent** : relances et notifications (canal à choisir), circuit de demande de comptes. À trancher en réunion hebdomadaire : destination d'un rejet (questions 29 à 32) |
-| 7 | Arrondissements dans le référentiel | ✔ | 360, rattachés aux 58 départements. **Aires de santé** : après la MFL (Vidal contacte Fassi pour les éléments manquants) |
-| 8 | Représentation géospatiale des aires de santé | ◐ | Carte au niveau région, département et **arrondissement**. Les aires de santé et districts n'ont pas de polygones : **shapefiles de la DOSTS annoncés, en attente** |
+| 7 | Arrondissements, districts et aires dans le référentiel | ✔ | 360 arrondissements rattachés aux 58 départements ; **205 districts de santé et 1 922 aires de santé** chargés depuis le shapefile de la DOSTS reçu le 05/10 (district rattaché à sa région, aire à son district). Référence **en attendant la MFL** (Vidal contacte Fassi), qui devra les rapprocher ; codes non uniques à corriger (questions 33 à 35) |
+| 8 | Représentation géospatiale des aires de santé | ◐ | Cartes thématiques aux **cinq niveaux** : région, département, arrondissement, **district (205 polygones) et aire de santé (1 922 polygones)**, issus du shapefile de la DOSTS. **Reste** : le module d'analyse géospatiale complet (WebGIS de Dr Wasnyo, couches, indicateurs) et les statistiques par aire, qui supposent que les fiches soient rattachées à une aire |
 | 9 | Formulaire modifiable (ajouter, retirer, éditer des champs) | ✖ | Chantier à part (taille L, voir §3). Questions 17 à 19 à porter en réunion hebdomadaire |
 | 10 | Droits d'édition selon le périmètre | ✔ | Lecture, création, modification, **chaque étape de la chaîne de validation**, statistiques, synchro hors ligne. Vérifié avec de vrais comptes bornés. **Reste** : la fusion de doublons n'est pas encore bornée |
 | 11 | « ASCp » → « ASC » | ✔ | Toute l'interface française ; la catégorie « ASCp » est conservée |
@@ -28,7 +28,7 @@ Arrêté au 03/10/2026 (soir), sur la branche `dev` (chaîne de validation commi
 | **Import en masse des agents (CSV / Excel)** | ✖ | §6.6 et §10, **obligatoire** ; bloque la collecte et S16. **Prochain chantier** : la DOSTS fournira un jeu test puis la version finale, l'import doit donc être rejouable sans doublon |
 | **Export croisé** catégorie × statut × aire de santé… | ✖ | Demandé par Dr Wasnyo |
 | Export GPS dépersonnalisé par aire de santé | ✖ | Après accord sur la politique de partage |
-| Module « Analyse géospatiale » (WebGIS de Dr Wasnyo) | ✖ | Dépend de son code et de ses données ; **shapefiles de la DOSTS annoncés, en attente** |
+| Module « Analyse géospatiale » (WebGIS de Dr Wasnyo) | ◐ | Polygones des aires et des districts **reçus et intégrés** aux cartes ; reste l'intégration du WebGIS, qui dépend de son code |
 | Reprise des ~31 887 agents + synchro MFL (S16) | ✖ | Fichier test annoncé (version finale à réimporter) ; Vidal contacte Fassi pour les éléments MFL manquants |
 | Interopérabilité FHIR / OpenHIM (S15), DHIS2 / ISS (S18) | ✖ | Cadrage dans `docs/interoperabilite-MFL-S16-S18.md` |
 | Authentification multifacteur | ✖ | « Recommandée » (§8) |
@@ -58,7 +58,7 @@ Arrêté au 03/10/2026 (soir), sur la branche `dev` (chaîne de validation commi
 | 1. Chaîne de validation | Obligatoire pour chaque fiche : **enregistrement au district, confirmation à la région, validation à la DOSTS** | **Construite et vérifiée** (voir §1, ligne 6). Restent à trancher : rejet vers l'auteur ou l'étape précédente, relances (questions 29 à 32) |
 | 14. Fichier des ~31 887 agents | En cours de nettoyage ; **une version test est disponible**, la version finale sera à **réimporter** | L'import doit être rejouable sans doublon (rapprochement par clé, mode mise à jour) |
 | 12. Accès MFL | **Vidal** contacte Fassi si des éléments manquent | Pas de blocage de mon côté pour l'instant |
-| 13. Polygones des aires de santé | Les shapefiles disponibles vont être envoyés ; en attente | Module géospatial et carte des aires |
+| 13. Polygones des aires de santé | **Shapefile `AIRE_SANTE_2024` reçu le 05/10/2026** : 1 922 aires, 205 districts, WGS 84, avec les codes district, arrondissement (type INS « 08 05 02 ») et région | **Intégré** : référentiel (districts et aires) et cartes. Reste à lever les ambiguïtés de codes (questions 33 à 35) |
 | 2 à 10, 17 à 19 (rôles, responsabilités, circuits) | Se référer au cadre de gouvernance ; le reste sera traité aux **réunions hebdomadaires** (jour et heure à communiquer à la DOSTS) | Questions conservées plus bas, à porter en réunion |
 | 23. Serveur du MINSANTE | Mise en relation avec la **Cellule informatique**, avec qui nous déployons | À planifier avec la CI |
 
@@ -66,14 +66,14 @@ Arrêté au 03/10/2026 (soir), sur la branche `dev` (chaîne de validation commi
 
 - **Communiquer à la DOSTS le jour et l'heure** retenus pour la réunion hebdomadaire (elle les attend toujours).
 - **Demander la version test** du fichier des agents et son format (colonnes, encodage, présence du GPS).
-- **Relancer pour les shapefiles** (format, projection, autorisation de réutilisation).
+- **Confirmer à la DOSTS la réception du shapefile** et lui poser les questions 33 à 35 (codes en double, districts à cheval, entités « à statuer »). Demander l'autorisation de réutilisation si elle n'est pas implicite.
 - **Demander la mise en relation avec la Cellule informatique** (contact, serveur, accès) pour planifier le déploiement.
 - **Reconnexion** : les permissions étant lues à la connexion, les utilisateurs déjà connectés doivent se reconnecter pour voir les boutons de la chaîne de validation.
 
 ### Ce qui me débloque encore, par ordre de priorité
 
 1. **Fichier des ~31 887 agents (version test)** : à envoyer dès que possible. Il me faut le format, les colonnes, la clé qui identifie un agent d'une version à l'autre (pour réimporter la version finale sans doublon), la date de gel et la présence ou non du GPS. Sans lui, je ne peux ni valider l'import ni préparer la reprise.
-2. **Polygones et accès MFL** : les shapefiles annoncés (format, projection, autorisation de réutilisation) et, côté MFL, le contact de Fassi pour l'export, l'accès à l'OpenHIM, un compte de niveau central et un environnement de recette. Sans eux, ni carte des aires de santé ni synchro S16.
+2. **Accès MFL** : le contact de Fassi pour l'export, l'accès à l'OpenHIM, un compte de niveau central et un environnement de recette. Sans eux, pas de synchro S16 (les polygones des aires sont désormais reçus).
 3. **Cellule informatique** : un contact, le système du serveur, Docker autorisé ou non, l'accès pour déployer et les sauvegardes. Sans cela, pas de déploiement final.
 4. **Chaîne de validation, points de détail** : destination d'un rejet et qui agit si le district reste inactif (questions 2 et 29 à 32). Cela ne bloque plus le code, mais fixe le comportement définitif.
 5. **Formulaire modifiable** : qui l'utilise, quelles modifications (champs, listes, droits) et quel historique des versions (questions 17 à 19). Renvoyé aux réunions hebdomadaires ; chantier de taille L, à démarrer après l'import.
@@ -85,7 +85,7 @@ Arrêté au 03/10/2026 (soir), sur la branche `dev` (chaîne de validation commi
 Les questions 2 à 10 et 17 à 19 sont à porter aux réunions hebdomadaires ; elles ne bloquent
 plus rien aujourd'hui. Ce qui bloque encore : le **format du jeu test** (question 14), les
 **polygones** (13) et l'**accès à la Cellule informatique** (23). La question 1 est **tranchée**.
-Les questions 29 à 32, nées de la mise en œuvre de la chaîne, sont à porter à la première réunion.
+Les questions 29 à 32 (chaîne) et 33 à 35 (shapefile), nées de la mise en œuvre, sont à porter à la première réunion.
 
 ### Gouvernance et profils
 1. ~~**Chaîne de validation**~~ **Répondu le 03/10/2026** : enregistrement au district, confirmation à la région, validation à la DOSTS, pour chaque fiche. Reste à préciser si cela vaut aussi pour la modification et la désactivation (aujourd'hui, une fiche validée n'est modifiée que par demande examinée).
@@ -105,13 +105,16 @@ Les questions 29 à 32, nées de la mise en œuvre de la chaîne, sont à porter
 31. **Création par le district ou la région** : une fiche créée directement par l'équipe cadre de district doit-elle aussi passer par l'étape « soumettre » et « enregistrer », ou son enregistrement vaut-il soumission ?
 32. **Délais** : quel délai par étape (POS-01 : 10 jours ouvrables pour le district) et qui est relancé en cas de dépassement ? Les relances ne sont pas construites tant que le canal (question 8) n'est pas connu.
 
-### Données et géographie *(bloquent S16, les aires et la carte)*
-11. **Arrondissement et commune** : même entité ? Faut-il retenir les 360 arrondissements du fichier de limites, ou la liste officielle de la MFL ? Existe-t-il des codes INS officiels ?
+### Données et géographie *(bloquent S16)*
+11. **Arrondissement et commune** : même entité ? Faut-il retenir les 360 arrondissements du fichier de limites, ou la liste officielle de la MFL ? *(Le shapefile des aires contient aussi 360 arrondissements avec des codes de type INS, « 08 05 02 », mais 52 libellés diffèrent du fichier de limites, ainsi que 3 départements : orthographe ou découpage ? Ces codes sont-ils les codes INS officiels ?)*
 12. **Districts et aires de santé** : peut-on obtenir l'export de la MFL (ou un accès à l'OpenHIM et un compte de niveau central) et un environnement de recette ?
-13. **Polygones des aires de santé et des districts** : Dr Wasnyo les possède-t-il ? Dans quel format, quelle projection, et avec quelle autorisation de les réutiliser ?
+13. ~~**Polygones des aires de santé et des districts**~~ **Reçus le 05/10/2026** (shapefile WGS 84). Reste l'autorisation de réutilisation, et de savoir si Dr Wasnyo en détient une version plus récente (le fichier est daté de 2024, modifié en août 2025).
 14. **Jeu des ~31 887 agents** : qui en est propriétaire, quel format et quelles colonnes, à quelle date est-il figé, contient-il le GPS du domicile ?
 15. **Identifiant national de l'ASC** : quelle règle de génération paramétrable (format, année, séquence), et quel lien avec le NIU ou l'identifiant unique de terrain ?
 16. **Quartier** : doit-il devenir un référentiel, ou rester un texte libre ?
+33. **Codes en double dans le shapefile** : 8 districts créés par scission reprennent le code de leur district d'origine (ex. `BLL` pour Belel et Ngaoundéré Rural, `NKA` pour Nkambe et Misaje), et 14 aires partagent un code (ex. `10DJM04` porté par 5 aires de Mintom). Faut-il une correction de la source ? En attendant, la plateforme les distingue par le nom.
+34. **Districts à cheval** : Mora (Mayo-Sava) et Waza (Logone-et-Chari) partagent un code, et Bamusso apparaît sous deux codes. Un district peut-il s'étendre sur deux départements ? Nous le rattachons à sa région.
+35. **Entités « à statuer »** : la colonne `A_statuer` signale quatre cas (DS Njikwa, Île Hina, DS Mourtouwa, « Découpage »), et l'aire Bassa porte un code de la région Sud-Ouest tout en étant classée Nord-Ouest. Quelle est la situation officielle de ces entités ?
 
 ### Formulaire modifiable *(bloquent le chantier)*
 17. **Qui** modifie le formulaire et selon quelle procédure (POS-04 : demande écrite, approbation du comité de pilotage) ? Un historique des versions du formulaire est-il exigé ?

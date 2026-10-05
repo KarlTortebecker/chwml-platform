@@ -1,7 +1,7 @@
 {
   "title": "Tableaux de bord analytiques",
   "subtitle": "Indicateurs de pilotage — 1ère version (S17), spécifications reçues le 14/09/2026",
-  "mapNotice": "Carte disponible aux niveaux région, département et arrondissement. District et aire de santé restent affichés en barres, faute de fond de carte à ces niveaux.",
+  "mapNotice": "Carte disponible à tous les niveaux : région, département, arrondissement, district de santé et aire de santé.",
   "filters": {
     "niveauGeo": "Niveau géographique",
     "region": "Région",

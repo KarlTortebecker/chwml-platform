@@ -7,10 +7,14 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:mobile": "tsc -b && vite build --mode mobile",
+    "apk": "npm run build:mobile && cap sync android && cd android && gradlew.bat assembleDebug"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.2",
+    "@capacitor/android": "^7.6.9",
+    "@capacitor/core": "^7.6.9",
     "antd": "^6.6.0",
     "axios": "^1.19.0",
     "dayjs": "^1.11.21",
@@ -30,6 +34,7 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.9",
     "@playwright/test": "^1.62.1",
     "@types/geojson": "^7946.0.16",
     "@types/leaflet": "^1.9.22",

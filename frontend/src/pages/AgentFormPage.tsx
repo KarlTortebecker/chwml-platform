@@ -18,6 +18,7 @@ import { db } from '../offline/db';
 import { estErreurReseau } from '../offline/connectivity';
 import { nouvelUuid } from '../offline/outbox';
 import { avecRepliLocal, CLE_MODULES, CLE_RESSOURCES, CLE_STRUCTURES } from '../offline/referentiels';
+import { urlMedia } from '../lib/media';
 import dayjs from 'dayjs';
 import { BRAND } from '../theme/brand';
 import {
@@ -691,7 +692,7 @@ export function AgentFormPage() {
           <Space align="center" size={16} style={{ marginBottom: 12 }}>
             <Avatar
               size={72}
-              src={photoUrl ? photoUrl : undefined}
+              src={urlMedia(photoUrl)}
               icon={!photoUrl ? <UserOutlined /> : undefined}
             />
             <Upload {...uploadPhotoProps}>

@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => {
       // rend identiques dans le navigateur et dans l'APK, où le Service Worker
       // n'a pas de rôle.
       VitePWA({
+        // Build de l'APK : l'interface est embarquée, ni Service Worker ni précache.
+        disable: mode === 'mobile',
         // Mise à jour sur demande de l'agent : recharger d'office en pleine
         // saisie d'une fiche ferait perdre le formulaire en cours.
         registerType: 'prompt',

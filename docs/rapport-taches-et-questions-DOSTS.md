@@ -1,6 +1,6 @@
 # Rapport d'avancement et questions à la DOSTS
 
-Arrêté au 05/10/2026, sur la branche `dev`. Mis à jour après les réponses de la DOSTS (03/10) et la réception du shapefile des aires de santé (05/10). ✔ fait · ◐ partiel · ✖ à faire.
+Arrêté au 08/10/2026, sur la branche `dev`. Mis à jour après les réponses de la DOSTS (03/10), la réception du shapefile des aires de santé (05/10) et la réunion sur le formulaire (07/10). ✔ fait · ◐ partiel · ✖ à faire.
 
 ## 1. Retours de la réunion du 02/10/2026
 
@@ -14,7 +14,7 @@ Arrêté au 05/10/2026, sur la branche `dev`. Mis à jour après les réponses d
 | 6 | Pyramide des profils du manuel de gouvernance | ◐ | Rôles, permissions et **chaîne de validation à 3 étapes** (district, région, DOSTS), confirmée obligatoire par la DOSTS le 03/10/2026, construits et vérifiés avec de vrais comptes (`docs/pyramide-profils-manuel-gouvernance.md`). **Manquent** : relances et notifications (canal à choisir), circuit de demande de comptes. À trancher en réunion hebdomadaire : destination d'un rejet (questions 29 à 32) |
 | 7 | Arrondissements, districts et aires dans le référentiel | ✔ | 360 arrondissements rattachés aux 58 départements ; **205 districts de santé et 1 922 aires de santé** chargés depuis le shapefile de la DOSTS reçu le 05/10 (district rattaché à sa région, aire à son district). Référence **en attendant la MFL** (Vidal contacte Fassi), qui devra les rapprocher ; codes non uniques à corriger (questions 33 à 35) |
 | 8 | Représentation géospatiale des aires de santé | ◐ | Cartes thématiques aux **cinq niveaux** : région, département, arrondissement, **district (205 polygones) et aire de santé (1 922 polygones)**, issus du shapefile de la DOSTS. **Reste** : le module d'analyse géospatiale complet (WebGIS de Dr Wasnyo, couches, indicateurs) et les statistiques par aire, qui supposent que les fiches soient rattachées à une aire |
-| 9 | Formulaire modifiable (ajouter, retirer, éditer des champs) | ✖ | Chantier à part (taille L, voir §3). Questions 17 à 19 à porter en réunion hebdomadaire |
+| 9 | Formulaire modifiable (ajouter, retirer, éditer des champs) | ✖ | **Cadré le 07/10/2026** : les huit questions ont reçu une réponse (§4 bis). Développement à faire (taille L, voir §3). Restent attendus de la DOSTS : la liste définitive des champs à verrouiller |
 | 10 | Droits d'édition selon le périmètre | ✔ | Lecture, création, modification, **chaque étape de la chaîne de validation**, statistiques, synchro hors ligne. Vérifié avec de vrais comptes bornés. **Reste** : la fusion de doublons n'est pas encore bornée |
 | 11 | « ASCp » → « ASC » | ✔ | Toute l'interface française ; la catégorie « ASCp » est conservée |
 
@@ -45,7 +45,7 @@ Arrêté au 05/10/2026, sur la branche `dev`. Mis à jour après les réponses d
 | ~~Chaîne de validation~~ | **Fait le 03/10/2026** | — |
 | Relances et notifications | Planificateur, canal de notification, messages FR/EN | M |
 | Circuit de demande de comptes | Demande hiérarchique, délai, traçabilité | S |
-| Formulaire modifiable | Champs et listes configurables, obligatoire / unique, droits par champ, versions, migration des fiches existantes, validation côté serveur | L |
+| Formulaire modifiable | Champs et listes configurables, obligatoire / unique, droits par champ, versions, migration des fiches existantes, validation côté serveur. **Cadré** : réservé au Super-administrateur DOSTS, indicateur « destiné au reporting », logique conditionnelle sur le type de contrat, historique de toutes les versions, effet immédiat | L |
 | Import en masse | Gabarit, correspondance des colonnes, modes création / mise à jour (rejouable pour la version finale), doublons, périmètre, rapport de rejets ; les fiches importées entrent dans la chaîne de validation | M |
 | Module géospatial | Intégration du WebGIS, couches, indicateurs, charte | M à L (selon le code remis) |
 | Synchro MFL | Client OpenHIM, rapprochement des localités et FOSA, reprise incrémentale | M |
@@ -62,12 +62,34 @@ Arrêté au 05/10/2026, sur la branche `dev`. Mis à jour après les réponses d
 | 2 à 10, 17 à 19 (rôles, responsabilités, circuits) | Se référer au cadre de gouvernance ; le reste sera traité aux **réunions hebdomadaires** (jour et heure à communiquer à la DOSTS) | Questions conservées plus bas, à porter en réunion |
 | 23. Serveur du MINSANTE | Mise en relation avec la **Cellule informatique**, avec qui nous déployons | À planifier avec la CI |
 
+### 4 bis. Réunion du 07/10/2026 : formulaire modifiable
+
+Présidence Dr Sonfack, rapporteur M. Metouke ; compte rendu reçu. Les huit questions posées ont reçu une réponse.
+
+| Question | Décision | Conséquence pour le développement |
+|---|---|---|
+| 1. Qui modifie ? | **Seul l'administrateur**, c'est-à-dire le compte **Super-administrateur de la DOSTS**, et non le Secrétariat technique | Nouvelle permission de gestion du formulaire, donnée au seul profil Gestionnaire national (DOSTS) |
+| 2. Quelles modifications ? | **Toutes, sans développeur** : l'administrateur doit être totalement autonome | Constructeur de formulaire complet (champs, listes, obligatoire, unique, ordre, conditions, droits par profil) ; nos propositions restent soumises à validation |
+| 3. Champs verrouillés | Liste proposée : identifiant national, nom et prénom, catégorie et statut, localisation, champs de validation. **Suppression réservée à l'administrateur.** Aucun champ n'est verrouillé dans la MFL | **En attente** de la liste définitive, que le Docteur transmettra par écrit |
+| 4. Champ retiré | **Jamais de suppression définitive** : données conservées, consultables dans le journal d'audit | Un champ retiré est désactivé, pas détruit |
+| 5. Historique | **Toutes les versions** du formulaire sont conservées (principe déjà dans le manuel) | Table de versions du formulaire |
+| 6. Prise d'effet | **Immédiate** après validation, sans date d'effet | Pas de planification ; les utilisateurs hors ligne reprennent le nouveau formulaire à la synchronisation |
+| 7. Reporting | Un champ ajouté doit pouvoir alimenter le reporting. Solution retenue : **à la création, un indicateur précise s'il est destiné au reporting** | Case « destiné au reporting » à la création de chaque champ |
+| 8. Première version | **Organisations contractuelles** : liste prédéfinie + option « Autre à préciser » (champ libre écarté). **Logique conditionnelle** : certains champs dépendent du type de contrat. **Renforcement des capacités et recyclages** : non planifiés dans la plateforme, **enregistrés dans la fiche** (date et module), « à la manière d'un CV » | Voir ci-dessous |
+
+Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'accès sont concluants à ce stade ; l'affichage sur tablette reste à tester côté DOSTS.
+
+**Liste prédéfinie des organisations contractuelles** (reçue le 08/10/2026, 18 entrées) : Plan International Cameroon · NAFI · KASAFRO · GTR / RTG SIDA · RISE (paludisme) · SHUDASER · HEDECS · Jhpiego · Reach Out Cameroon · NOLFOWOP · Hope for a Better Future · Positive Vision · Fonds mondial · UHC (Couverture santé universelle) · Medicine for Humanity · EGPAF · SAMARIYA · Autres (à préciser). Aujourd'hui le champ est en texte libre.
+
+**À vérifier de notre côté** : la fiche porte-t-elle bien la date et le module de chaque formation ou recyclage (parcours de formation) ?
+
 ### Actions de notre côté
 
 - **Communiquer à la DOSTS le jour et l'heure** retenus pour la réunion hebdomadaire (elle les attend toujours).
 - **Demander la version test** du fichier des agents et son format (colonnes, encodage, présence du GPS).
 - **Confirmer à la DOSTS la réception du shapefile** et lui poser les questions 33 à 35 (codes en double, districts à cheval, entités « à statuer »). Demander l'autorisation de réutilisation si elle n'est pas implicite.
 - **Demander la mise en relation avec la Cellule informatique** (contact, serveur, accès) pour planifier le déploiement.
+- **Relancer le Docteur** pour la liste définitive des champs à verrouiller (seul élément encore bloquant pour le formulaire modifiable).
 - **Reconnexion** : les permissions étant lues à la connexion, les utilisateurs déjà connectés doivent se reconnecter pour voir les boutons de la chaîne de validation.
 
 ### Ce qui me débloque encore, par ordre de priorité
@@ -76,7 +98,7 @@ Arrêté au 05/10/2026, sur la branche `dev`. Mis à jour après les réponses d
 2. **Accès MFL** : le contact de Fassi pour l'export, l'accès à l'OpenHIM, un compte de niveau central et un environnement de recette. Sans eux, pas de synchro S16 (les polygones des aires sont désormais reçus).
 3. **Cellule informatique** : un contact, le système du serveur, Docker autorisé ou non, l'accès pour déployer et les sauvegardes. Sans cela, pas de déploiement final.
 4. **Chaîne de validation, points de détail** : destination d'un rejet et qui agit si le district reste inactif (questions 2 et 29 à 32). Cela ne bloque plus le code, mais fixe le comportement définitif.
-5. **Formulaire modifiable** : qui l'utilise, quelles modifications (champs, listes, droits) et quel historique des versions (questions 17 à 19). Renvoyé aux réunions hebdomadaires ; chantier de taille L, à démarrer après l'import.
+5. **Formulaire modifiable** : **cadré le 07/10/2026** (§4 bis). Il ne reste à obtenir que la liste définitive des champs à verrouiller, de la part du Docteur. Chantier de taille L.
 
 *Tranché le 03/10/2026* : la chaîne en trois étapes est obligatoire pour chaque fiche.
 
@@ -116,10 +138,10 @@ Les questions 29 à 32 (chaîne) et 33 à 35 (shapefile), nées de la mise en œ
 34. **Districts à cheval** : Mora (Mayo-Sava) et Waza (Logone-et-Chari) partagent un code, et Bamusso apparaît sous deux codes. Un district peut-il s'étendre sur deux départements ? Nous le rattachons à sa région.
 35. **Entités « à statuer »** : la colonne `A_statuer` signale quatre cas (DS Njikwa, Île Hina, DS Mourtouwa, « Découpage »), et l'aire Bassa porte un code de la région Sud-Ouest tout en étant classée Nord-Ouest. Quelle est la situation officielle de ces entités ?
 
-### Formulaire modifiable *(bloquent le chantier)*
-17. **Qui** modifie le formulaire et selon quelle procédure (POS-04 : demande écrite, approbation du comité de pilotage) ? Un historique des versions du formulaire est-il exigé ?
-18. **Quoi** : ajout et retrait de champs, listes de valeurs, caractère obligatoire ou unique, droits d'accès par champ ? Que devient une fiche existante quand un champ est retiré ?
-19. **Questions ouvertes du cahier des charges** : liste des organisations contractuelles, seuil de renforcement des capacités, logique conditionnelle des champs de contrat, timing du recyclage, année des activités.
+### Formulaire modifiable *(répondu le 07/10/2026, voir §4 bis ; reste la liste des champs à verrouiller)*
+17. ~~**Qui** modifie le formulaire et selon quelle procédure (POS-04 : demande écrite, approbation du comité de pilotage) ? Un historique des versions du formulaire est-il exigé ?~~ **Répondu** : Super-administrateur DOSTS seul ; historique de toutes les versions.
+18. ~~**Quoi** : ajout et retrait de champs, listes de valeurs, caractère obligatoire ou unique, droits d'accès par champ ? Que devient une fiche existante quand un champ est retiré ?~~ **Répondu** : toutes les modifications sans développeur ; données jamais supprimées. Reste la liste des champs verrouillés.
+19. ~~**Questions ouvertes du cahier des charges** : liste des organisations contractuelles, seuil de renforcement des capacités, logique conditionnelle des champs de contrat, timing du recyclage, année des activités.~~ **Répondu** : liste des organisations reçue (18) ; logique conditionnelle sur le type de contrat ; formations enregistrées dans la fiche et non planifiées. Non précisés : le seuil de renforcement des capacités et l'année de référence des activités.
 
 ### Interopérabilité
 20. **MFL** : quel identifiant fait foi pour une FOSA ? Peut-on écrire dans la MFL ou seulement lire ? Les suppressions et suspensions apparaissent-elles dans l'export incrémental ?

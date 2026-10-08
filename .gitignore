@@ -32,3 +32,6 @@ Thumbs.db
 # Build
 build/
 coverage/
+
+# Fichiers synthétiques d'essai de l'import (tools/import/generer-fichiers-test.py)
+donnees-test/

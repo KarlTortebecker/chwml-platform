@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { BRAND } from '../theme/brand';
+import { useAuthStore } from '../store/auth.store';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -24,6 +25,7 @@ interface Lot {
   nomFichier: string;
   mode: Mode;
   simulation: boolean;
+  valider: boolean;
   statut: StatutImport;
   total: number;
   traitees: number;
@@ -76,6 +78,8 @@ export function ImportAgentsPage() {
   const [fichier, setFichier] = useState<File | null>(null);
   const [mode, setMode] = useState<Mode>('UPSERT');
   const [simulation, setSimulation] = useState(true);
+  const [valider, setValider] = useState(false);
+  const peutValider = useAuthStore((e) => e.hasPermission('ASCP_VALIDATE'));
   const [lot, setLot] = useState<Lot | null>(null);
   const [lancement, setLancement] = useState(false);
   const [historique, setHistorique] = useState<Lot[]>([]);
@@ -117,6 +121,7 @@ export function ImportAgentsPage() {
     formulaire.append('fichier', fichier);
     formulaire.append('mode', mode);
     formulaire.append('simulation', String(simuler));
+    formulaire.append('valider', String(valider));
     setLancement(true);
     setFiltre('TOUT');
     try {
@@ -156,6 +161,7 @@ export function ImportAgentsPage() {
         <Space size={4}>
           <Tag color={s === 'TERMINE' ? 'green' : s === 'ECHEC' ? 'red' : 'processing'}>{t(`status.${s}`)}</Tag>
           {l.simulation && <Tag>{t('history.simulation')}</Tag>}
+          {l.valider && <Tag color="gold">{t('history.validated')}</Tag>}
         </Space>
       ),
     },
@@ -225,6 +231,21 @@ export function ImportAgentsPage() {
                 <Text type="secondary" style={{ fontSize: 12 }}>{t('options.simulationHelp')}</Text>
               </div>
             </Space>
+            {peutValider && (
+              <>
+                <Space align="start" style={{ marginTop: 16 }}>
+                  <Switch checked={valider} onChange={setValider} disabled={enCours} />
+                  <div>
+                    <Text strong>{t('options.validate')}</Text>
+                    <br />
+                    <Text type="secondary" style={{ fontSize: 12 }}>{t('options.validateHelp')}</Text>
+                  </div>
+                </Space>
+                {valider && (
+                  <Alert type="warning" showIcon style={{ marginTop: 12 }} message={t('options.validateWarning')} />
+                )}
+              </>
+            )}
             <div style={{ marginTop: 20 }}>
               <Button
                 type="primary"

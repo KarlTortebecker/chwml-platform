@@ -18,7 +18,10 @@
     },
     "modeHelp": "An agent already on file is found by its reference, national identifier or ID card number. Imported records are drafts: they then go through the validation chain.",
     "simulation": "Simulate first",
-    "simulationHelp": "Checks and counts the rows without writing anything. Recommended before every import."
+    "simulationHelp": "Checks and counts the rows without writing anything. Recommended before every import.",
+    "validate": "Mark the records as validated",
+    "validateHelp": "Takeover validated by the DOSTS: imported records are validated without going through the four steps.",
+    "validateWarning": "Records will no longer be drafts: a validated record can then only be changed by a change request, and a re-import will no longer touch it. Reserve this for the final file, not the test file."
   },
   "actions": {
     "simulate": "Simulate the import",
@@ -97,7 +100,8 @@
     "status": "Status",
     "simulation": "Simulation",
     "empty": "No import yet.",
-    "counts": "Created / updated / up to date / skipped / rejected"
+    "counts": "Created / updated / up to date / skipped / rejected",
+    "validated": "Validated"
   },
   "status": {
     "EN_COURS": "Running",

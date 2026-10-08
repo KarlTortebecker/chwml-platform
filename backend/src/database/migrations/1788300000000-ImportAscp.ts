@@ -21,6 +21,7 @@ export class ImportAscp1788300000000 implements MigrationInterface {
          "nomFichier" character varying(255) NOT NULL,
          "mode" character varying(20) NOT NULL,
          "simulation" boolean NOT NULL DEFAULT false,
+         "valider" boolean NOT NULL DEFAULT false,
          "statut" character varying(20) NOT NULL DEFAULT 'EN_COURS',
          "total" integer NOT NULL DEFAULT 0,
          "traitees" integer NOT NULL DEFAULT 0,

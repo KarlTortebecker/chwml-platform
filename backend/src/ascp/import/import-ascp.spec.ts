@@ -4,6 +4,7 @@ import { TypeCategorieAscp } from '../entities/categorie-ascp.entity';
 import { Sexe, StatutASC } from '../entities/ascp.entity';
 import {
   analyserLigne,
+  cleIdentite,
   lireDate,
   normaliser,
   reconnaitreColonnes,
@@ -320,5 +321,25 @@ describe('écarts avec une fiche existante', () => {
     expect(
       modificationsPour(existante, {}, undefined, undefined, undefined),
     ).toBeNull();
+  });
+});
+
+describe('clé d’identité de secours', () => {
+  it('ignore casse, accents et ponctuation', () => {
+    expect(cleIdentite('MBARGA', 'Hélène', '1985-03-14')).toBe(
+      cleIdentite('Mbarga', 'helene', '1985-03-14'),
+    );
+  });
+
+  it('distingue deux personnes de naissances différentes', () => {
+    expect(cleIdentite('MBARGA', 'Jeanne', '1985-03-14')).not.toBe(
+      cleIdentite('MBARGA', 'Jeanne', '1985-03-15'),
+    );
+  });
+
+  it('ne devine pas : il faut le nom, le prénom et la date', () => {
+    expect(cleIdentite('MBARGA', undefined, '1985-03-14')).toBeNull();
+    expect(cleIdentite('MBARGA', 'Jeanne', undefined)).toBeNull();
+    expect(cleIdentite('', 'Jeanne', '1985-03-14')).toBeNull();
   });
 });

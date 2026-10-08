@@ -62,6 +62,7 @@ export class ImportAscpController {
         mode: dto.mode ?? ModeImport.UPSERT,
         // Par prudence, sans précision on simule.
         simulation: dto.simulation !== 'false',
+        valider: dto.valider === 'true',
       },
       utilisateur,
     );

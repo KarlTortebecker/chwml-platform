@@ -420,3 +420,25 @@ export function analyserLigne(
     avertissements,
   };
 }
+
+/**
+ * Clé de secours pour retrouver un agent quand le fichier n'a ni référence, ni
+ * identifiant national, ni CNI : nom, prénom et date de naissance, normalisés.
+ * `null` si l'une des trois informations manque (on ne devine pas).
+ */
+export function cleIdentite(
+  nom: unknown,
+  prenom: unknown,
+  dateNaissance: unknown,
+): string | null {
+  if (
+    typeof nom !== 'string' ||
+    typeof prenom !== 'string' ||
+    typeof dateNaissance !== 'string'
+  )
+    return null;
+  const n = normaliser(nom);
+  const p = normaliser(prenom);
+  if (!n || !p || !dateNaissance) return null;
+  return `${n}|${p}|${dateNaissance}`;
+}

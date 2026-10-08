@@ -61,6 +61,14 @@ export class ImportAscp {
   @Column({ type: 'boolean', default: false })
   simulation: boolean;
 
+  /**
+   * Reprise validée par la DOSTS : les fiches importées sont marquées validées, sans
+   * passer par les quatre étapes de la chaîne (décision du 08/10/2026 pour les
+   * agents du fichier nettoyé). Réservé à qui détient ASCP_VALIDATE.
+   */
+  @Column({ type: 'boolean', default: false })
+  valider: boolean;
+
   @Index()
   @Column({ type: 'varchar', length: 20, default: StatutImport.EN_COURS })
   statut: StatutImport;

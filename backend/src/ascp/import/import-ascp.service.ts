@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   HttpException,
   Injectable,
   Logger,
@@ -9,7 +10,12 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, QueryFailedError, Repository } from 'typeorm';
-import { executerAvecUtilisateur } from '../../audit/audit-context';
+import {
+  executerAvecAction,
+  executerAvecUtilisateur,
+} from '../../audit/audit-context';
+import { PERMISSIONS } from '../../acces/constants/permissions.constants';
+import { TypeActionAudit } from '../entities/ascp-audit-log.entity';
 import type { AuthenticatedUser } from '../../acces/types/authenticated-user.type';
 import {
   Localite,
@@ -26,8 +32,7 @@ import {
 import { AscpService } from '../ascp.service';
 import { PerimetreService } from '../perimetre.service';
 import type { CreateAscpDto } from '../dto/create-ascp.dto';
-import type { UpdateAscpDto } from '../dto/update-ascp.dto';
-import { LigneAnalysee } from './import-ascp.format';
+import { LigneAnalysee, cleIdentite } from './import-ascp.format';
 import { modificationsPour } from './import-ascp.diff';
 import { IndexGeo } from './import-ascp.geo';
 import { BOM, FichierIllisible, analyserFichier } from './import-ascp.lecture';
@@ -48,6 +53,14 @@ interface Existants {
   parReference: Map<string, Ascp>;
   parCode: Map<string, Ascp>;
   parCni: Map<string, Ascp>;
+  /** Secours : nom, prénom et date de naissance (voir `cleIdentite`). */
+  parIdentite: Map<string, Ascp[]>;
+}
+
+interface OptionsImport {
+  mode: ModeImport;
+  simulation: boolean;
+  valider: boolean;
 }
 
 /**
@@ -96,9 +109,16 @@ export class ImportAscpService implements OnModuleInit {
 
   async lancer(
     fichier: { buffer: Buffer; originalname: string },
-    options: { mode: ModeImport; simulation: boolean },
+    options: OptionsImport,
     utilisateur: AuthenticatedUser,
   ): Promise<ImportAscp> {
+    if (
+      options.valider &&
+      !utilisateur.permissionCodes.includes(PERMISSIONS.ASCP_VALIDATE)
+    )
+      throw new ForbiddenException(
+        'Marquer les fiches comme validées exige le droit de validation finale.',
+      );
     if (this.enCours)
       throw new ConflictException(
         'Un import est déjà en cours : attendre sa fin avant d’en lancer un autre.',
@@ -117,6 +137,7 @@ export class ImportAscpService implements OnModuleInit {
         nomFichier: fichier.originalname.slice(0, 255),
         mode: options.mode,
         simulation: options.simulation,
+        valider: options.valider,
         total: analyse.lignes.length,
         colonnesReconnues: analyse.colonnes.reconnues,
         colonnesIgnorees: analyse.colonnes.ignorees,
@@ -156,6 +177,7 @@ export class ImportAscpService implements OnModuleInit {
         nomFichier: true,
         mode: true,
         simulation: true,
+        valider: true,
         statut: true,
         total: true,
         traitees: true,
@@ -178,7 +200,7 @@ export class ImportAscpService implements OnModuleInit {
   private async executer(
     lotId: string,
     lignes: LigneAnalysee[],
-    options: { mode: ModeImport; simulation: boolean },
+    options: OptionsImport,
     utilisateur: AuthenticatedUser,
   ): Promise<void> {
     const index = new IndexGeo(await this.noeuds());
@@ -186,6 +208,7 @@ export class ImportAscpService implements OnModuleInit {
     const existants = await this.chargerExistants(lignes);
     const referencesVues = new Map<string, number>();
     const cnisVues = new Map<string, number>();
+    const identitesVues = new Map<string, number>();
 
     const c = {
       traitees: 0,
@@ -202,7 +225,14 @@ export class ImportAscpService implements OnModuleInit {
     for (const ligne of lignes) {
       const { resultat, message, avertissements } = await this.traiterLigne(
         ligne,
-        { index, perimetre, existants, referencesVues, cnisVues },
+        {
+          index,
+          perimetre,
+          existants,
+          referencesVues,
+          cnisVues,
+          identitesVues,
+        },
         options,
         utilisateur,
       );
@@ -239,8 +269,9 @@ export class ImportAscpService implements OnModuleInit {
       existants: Existants;
       referencesVues: Map<string, number>;
       cnisVues: Map<string, number>;
+      identitesVues: Map<string, number>;
     },
-    options: { mode: ModeImport; simulation: boolean },
+    options: OptionsImport,
     utilisateur: AuthenticatedUser,
   ): Promise<{
     resultat: ResultatLigne;
@@ -270,11 +301,43 @@ export class ImportAscpService implements OnModuleInit {
       ctx.cnisVues.set(cni, ligne.numero);
     }
 
-    const existante =
+    let parIdentite = false;
+    let existante: Ascp | null =
       (reference && ctx.existants.parReference.get(reference)) ||
       (fiche.codeAscp && ctx.existants.parCode.get(fiche.codeAscp)) ||
       (cni && ctx.existants.parCni.get(cni)) ||
       null;
+
+    // Secours : nom, prénom et date de naissance. Un seul agent correspond → c'est lui ;
+    // plusieurs → on ne devine pas, la ligne est rejetée.
+    const avertissements = [...ligne.avertissements];
+    const identite = cleIdentite(
+      fiche.champs.nomComplet,
+      fiche.champs.prenom,
+      fiche.champs.dateNaissance,
+    );
+    if (identite) {
+      const vue = ctx.identitesVues.get(identite);
+      if (vue)
+        avertissements.push(
+          `Mêmes nom, prénom et date de naissance que la ligne ${vue} : doublon probable`,
+        );
+      else ctx.identitesVues.set(identite, ligne.numero);
+      if (!existante) {
+        const trouvees = ctx.existants.parIdentite.get(identite) ?? [];
+        if (trouvees.length > 1)
+          return rejet(
+            'Plusieurs agents portent ce nom, ce prénom et cette date de naissance : indiquer la référence ou la CNI',
+          );
+        if (trouvees.length === 1) {
+          existante = trouvees[0];
+          parIdentite = true;
+          avertissements.push(
+            `Agent retrouvé par son nom, son prénom et sa date de naissance (${existante.codeAscp})`,
+          );
+        }
+      }
+    }
 
     if (
       existante &&
@@ -304,7 +367,6 @@ export class ImportAscpService implements OnModuleInit {
     }
 
     // Géographie : obligatoire pour créer ; pour mettre à jour, seulement si le fichier la fournit.
-    const avertissements = [...ligne.avertissements];
     const fournitGeo = Object.values(fiche.geo).some(Boolean);
     let adresse: Record<string, string> | undefined;
     if (!existante || fournitGeo) {
@@ -322,30 +384,41 @@ export class ImportAscpService implements OnModuleInit {
       }
     }
 
-    let dto: Record<string, unknown> = { ...fiche.champs };
+    // Retrouvé par nom, prénom et date de naissance : ces trois champs sont la clé, on ne les réécrit pas
+    // (sinon « ZOA » deviendrait « zoa » si le fichier change la casse).
+    const champs = { ...fiche.champs };
+    if (parIdentite) {
+      delete champs.nomComplet;
+      delete champs.prenom;
+      delete champs.dateNaissance;
+    }
+
+    let dto: Record<string, unknown> = { ...champs };
     if (adresse) dto.adresse = adresse;
     if (fiche.categories) dto.categories = fiche.categories;
     if (reference) dto.referenceExterne = reference;
 
-    // Fiche existante : on n'écrit que ce qui change, et rien si tout est déjà conforme.
+    // Fiche existante : on n'écrit que ce qui change. Rien à écrire et rien à valider : « déjà conforme ».
+    let modifiee = true;
     if (existante) {
       const diff = modificationsPour(
         existante,
-        fiche.champs,
+        champs,
         adresse,
         fiche.categories,
         reference,
       );
-      if (!diff)
+      if (!diff && !options.valider)
         return {
           resultat: ResultatLigne.INCHANGE,
           message: '',
           avertissements: false,
         };
-      dto = { ...diff.champs };
-      if (diff.adresse) dto.adresse = diff.adresse;
-      if (diff.categories) dto.categories = diff.categories;
-      if (diff.referenceExterne) dto.referenceExterne = diff.referenceExterne;
+      modifiee = diff !== null;
+      dto = { ...(diff?.champs ?? {}) };
+      if (diff?.adresse) dto.adresse = diff.adresse;
+      if (diff?.categories) dto.categories = diff.categories;
+      if (diff?.referenceExterne) dto.referenceExterne = diff.referenceExterne;
     }
 
     const resultat = existante ? ResultatLigne.MIS_A_JOUR : ResultatLigne.CREE;
@@ -353,23 +426,42 @@ export class ImportAscpService implements OnModuleInit {
 
     if (!options.simulation) {
       try {
-        await executerAvecUtilisateur(utilisateur.id, () =>
-          existante
-            ? this.ascpService.update(
-                existante.id,
-                dto as unknown as UpdateAscpDto,
-                utilisateur.id,
-              )
-            : this.ascpService.create(
+        await executerAvecUtilisateur(utilisateur.id, async () => {
+          let id = existante?.id;
+          if (!existante)
+            id = (
+              await this.ascpService.create(
                 dto as unknown as CreateAscpDto,
                 utilisateur.id,
-              ),
-        );
+              )
+            ).id;
+          else if (modifiee)
+            await this.ascpService.update(existante.id, dto, utilisateur.id);
+          if (options.valider && id) await this.marquerValidee(id, utilisateur);
+        });
       } catch (e) {
         return rejet(this.messageDErreur(e));
       }
     }
     return { resultat, message, avertissements: avertissements.length > 0 };
+  }
+
+  /**
+   * Reprise validée par la DOSTS : la fiche passe directement à « validée ». C'est
+   * l'unique exception à la règle « aucune étape sautée », réservée à qui détient
+   * la validation finale et tracée au journal d'audit (action VALIDATION).
+   */
+  private marquerValidee(id: string, utilisateur: AuthenticatedUser) {
+    return executerAvecAction(TypeActionAudit.VALIDATION, async () => {
+      const fiche = await this.ascps.findOneByOrFail({ id });
+      Object.assign(fiche, {
+        statutValidation: StatutValidation.VALIDEE,
+        valide: true,
+        valideParId: utilisateur.id,
+        motifRejet: null,
+      });
+      await this.ascps.save(fiche);
+    });
   }
 
   private ignore(message: string) {
@@ -427,6 +519,7 @@ export class ImportAscpService implements OnModuleInit {
       parReference: new Map(),
       parCode: new Map(),
       parCni: new Map(),
+      parIdentite: new Map(),
     };
     const par = async (
       valeurs: Set<string>,
@@ -448,6 +541,33 @@ export class ImportAscpService implements OnModuleInit {
     await par(references, 'referenceExterne', resultat.parReference);
     await par(codes, 'codeAscp', resultat.parCode);
     await par(cnis, 'numeroCNI', resultat.parCni);
+
+    // Secours : les agents nés aux mêmes dates que les lignes qu'aucune clé n'a retrouvées.
+    const dates = new Set<string>();
+    for (const { fiche } of lignes) {
+      const cni = fiche.champs.numeroCNI as string | undefined;
+      const retrouvee =
+        (fiche.referenceExterne &&
+          resultat.parReference.has(fiche.referenceExterne)) ||
+        (fiche.codeAscp && resultat.parCode.has(fiche.codeAscp)) ||
+        (cni && resultat.parCni.has(cni));
+      const naissance = fiche.champs.dateNaissance;
+      if (!retrouvee && typeof naissance === 'string') dates.add(naissance);
+    }
+    const liste = [...dates];
+    for (let i = 0; i < liste.length; i += LOT_REQUETE) {
+      const fiches = await this.ascps.find({
+        where: { dateNaissance: In(liste.slice(i, i + LOT_REQUETE)) },
+        relations: { categories: true },
+      });
+      for (const f of fiches) {
+        const cle = cleIdentite(f.nomComplet, f.prenom, f.dateNaissance);
+        if (!cle) continue;
+        const deja = resultat.parIdentite.get(cle);
+        if (deja) deja.push(f);
+        else resultat.parIdentite.set(cle, [f]);
+      }
+    }
     return resultat;
   }
 

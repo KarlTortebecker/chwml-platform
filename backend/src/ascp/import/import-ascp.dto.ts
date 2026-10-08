@@ -14,4 +14,13 @@ export class LancerImportDto {
   @IsOptional()
   @IsBooleanString()
   simulation?: string;
+
+  /**
+   * `true` : marquer les fiches importées comme validées (reprise validée par la
+   * DOSTS). Exige la permission de validation finale ; `false` par défaut.
+   */
+  @ApiPropertyOptional({ default: 'false' })
+  @IsOptional()
+  @IsBooleanString()
+  valider?: string;
 }

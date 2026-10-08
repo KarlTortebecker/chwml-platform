@@ -25,7 +25,7 @@ Arrêté au 08/10/2026, sur la branche `dev`. Mis à jour après les réponses d
 | Registre, RBAC, workflow de demandes, référentiel, audit, i18n FR/EN, responsive | ✔ | |
 | Mode hors ligne (S14) | ✔ | Fusionné, testé, corrigé (cascade géographique, saisies concurrentes, détection réseau) |
 | Tableaux de bord analytiques (S17) | ◐ | 6 indicateurs sur 16 ; export des indicateurs |
-| **Import en masse des agents (CSV / Excel)** | ◐ | **Outil construit et testé le 08/10/2026** (voir `docs/import-agents.md`) : fichiers .csv et .xlsx, simulation avant écriture, rejouable sans doublon, rapport de rejets. **Reste** : l'éprouver sur le fichier réel de la DOSTS, et y ajouter ce que ce fichier contient d'autre (contrat, formations) |
+| **Import en masse des agents (CSV / Excel)** | ◐ | **Outil construit et testé le 08/10/2026** (voir `docs/import-agents.md`) : fichiers .csv et .xlsx, simulation avant écriture, rejouable sans doublon, rapport de rejets. Décisions du 08/10 intégrées (agents importés validés, administrateur seul, tolérance). **Reste** : l'éprouver sur le fichier réel de la DOSTS, et y ajouter ce que ce fichier contient d'autre (contrat, formations) |
 | **Export croisé** catégorie × statut × aire de santé… | ✖ | Demandé par Dr Wasnyo |
 | Export GPS dépersonnalisé par aire de santé | ✖ | Après accord sur la politique de partage |
 | Module « Analyse géospatiale » (WebGIS de Dr Wasnyo) | ◐ | Polygones des aires et des districts **reçus et intégrés** aux cartes ; reste l'intégration du WebGIS, qui dépend de son code |
@@ -86,7 +86,7 @@ Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'
 ### Actions de notre côté
 
 - **Communiquer à la DOSTS le jour et l'heure** retenus pour la réunion hebdomadaire (elle les attend toujours).
-- **Demander la version test** du fichier des agents et son format (colonnes, encodage, présence du GPS) : l'outil d'import est prêt, il ne manque que ce fichier pour le tester en vrai.
+- **Demander la version test** du fichier des agents et son format (colonnes, encodage, présence du GPS) : l'outil d'import est prêt, il ne manque que ce fichier pour le tester en vrai. **Demander aussi qu'il porte un identifiant (matricule) par agent**, conservé dans la version finale.
 - **Confirmer à la DOSTS la réception du shapefile** et lui poser les questions 33 à 35 (codes en double, districts à cheval, entités « à statuer »). Demander l'autorisation de réutilisation si elle n'est pas implicite.
 - **Demander la mise en relation avec la Cellule informatique** (contact, serveur, accès) pour planifier le déploiement.
 - **Dire à la DOSTS** si une date complète de formation est souhaitée à la place de l'année (écart signalé au §4 bis).
@@ -94,7 +94,7 @@ Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'
 
 ### Ce qui me débloque encore, par ordre de priorité
 
-1. **Fichier des ~31 887 agents (version test)** : à envoyer dès que possible. **L'outil d'import est prêt** ; il me faut le fichier pour l'éprouver, avec la clé qui identifie un agent d'une version à l'autre (question 36), la date de gel et la présence ou non du GPS. La question 37 (brouillons ou déjà validés) est à trancher avant la reprise.
+1. **Fichier des ~31 887 agents (version test)** : à envoyer dès que possible. **L'outil d'import est prêt** ; il me faut le fichier pour l'éprouver, avec la clé qui identifie un agent d'une version à l'autre (question 36), la date de gel et la présence ou non du GPS. Le choix « validés » est fait (question 37) : test en brouillons, fichier final validé.
 2. **Accès MFL** : le contact de Fassi pour l'export, l'accès à l'OpenHIM, un compte de niveau central et un environnement de recette. Sans eux, pas de synchro S16 (les polygones des aires sont désormais reçus).
 3. **Cellule informatique** : un contact, le système du serveur, Docker autorisé ou non, l'accès pour déployer et les sauvegardes. Sans cela, pas de déploiement final.
 4. **Chaîne de validation, points de détail** : destination d'un rejet et qui agit si le district reste inactif (questions 2 et 29 à 32). Cela ne bloque plus le code, mais fixe le comportement définitif.
@@ -161,7 +161,7 @@ Les questions 29 à 32 (chaîne), 33 à 35 (shapefile) et 36 à 39 (import), né
 28. **Typographie officielle** et charte graphique complète du Ministère ? Que faire du logo « Carte sanitaire du Cameroun » ?
 
 ### Import en masse *(nées de la mise en œuvre, 08/10/2026)*
-36. **Clé d'une ligne** : quelle colonne du fichier identifie un agent de façon stable, d'une version à l'autre (matricule, identifiant du fichier source, CNI) ? C'est elle qui permet de réimporter la version finale sans créer de doublon.
-37. **Statut des agents importés** : la chaîne de validation est obligatoire pour chaque fiche. Les ~31 887 agents du fichier nettoyé doivent-ils entrer comme **brouillons** et suivre les quatre étapes un à un (choix actuel), ou la DOSTS les considère-t-elle comme **déjà validés** puisque le fichier a été nettoyé et contrôlé ? Dans le second cas, un lot validé en une fois par la DOSTS serait à prévoir.
-38. **Qui importe** : seul le Gestionnaire national (DOSTS) peut importer aujourd'hui. Les districts ou les régions doivent-ils pouvoir importer les agents de leur périmètre ?
-39. **Valeurs non reconnues** : un district ou une aire de santé du fichier absent du référentiel est conservé tel quel avec un avertissement, sans rejeter l'agent. Une région non reconnue, elle, rejette la ligne. Cette tolérance convient-elle ?
+36. ~~**Clé d'une ligne**~~ **Proposition retenue le 08/10/2026** : une colonne **matricule** stable dans le fichier source (la plus sûre), à défaut la CNI, à défaut le trio **nom, prénom, date de naissance** (clé de secours déjà construite : un seul agent correspond → c'est lui ; plusieurs → la ligne est rejetée, on ne devine pas). **À demander à la DOSTS** : que le fichier nettoyé porte un identifiant par agent, et que la version finale le conserve.
+37. ~~**Statut des agents importés**~~ **Répondu le 08/10/2026 : validés.** L'import propose donc l'option « marquer les fiches comme validées » (droit de validation finale requis, tracée au journal d'audit, action VALIDATION). **Consigne** : importer le fichier **test sans cette option** (brouillons, réimportables), et le **fichier final avec** ; une fiche validée n'est plus modifiée par un import, seulement par demande de modification.
+38. ~~**Qui importe**~~ **Répondu le 08/10/2026 : l'administrateur seul** (Gestionnaire national). Inchangé.
+39. ~~**Valeurs non reconnues**~~ **Répondu le 08/10/2026 : la tolérance convient.** Un district ou une aire absent du référentiel est conservé avec un avertissement ; une région non reconnue rejette la ligne.

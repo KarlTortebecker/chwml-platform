@@ -179,7 +179,8 @@
 - Géographie : la région est obligatoire ; district et aire se déduisent l'un de l'autre ; un lieu inconnu plus bas est conservé avec un avertissement
 - Mesuré : création ≈ 140 lignes/s, soit ≈ 4 min pour 31 887 agents ; migration `ImportAscp`, dépendance `exceljs`
 - Tests : 31 tests (colonnes, valeurs, lecture CSV/Excel, géographie, écarts) + garde-fou de permission ; vérifié contre l'API et dans le navigateur
-- ⚠️ Les questions 36 à 39 du rapport restent à trancher (clé d'une ligne, statut des agents importés, qui importe, tolérance)
+- Décisions DOSTS du 08/10 : agents importés **validés** (option « marquer validées » : droit de validation finale, audit VALIDATION ; test en brouillons, fichier final validé), import réservé à l'administrateur, tolérance sur les lieux inconnus conservée. Clé de secours nom + prénom + date de naissance ajoutée (plusieurs candidats → rejet) ; à demander à la DOSTS : un matricule par agent
+- Fichiers d'essai : `tools/import/generer-fichiers-test.py` (31 887 agents, anomalies volontaires, version finale, cp1252)
 - Reste : sections contrat et formations selon le fichier reçu, export des rejets en Excel, import borné au périmètre pour les rôles territoriaux
 
 ## À faire — Backlog priorisé

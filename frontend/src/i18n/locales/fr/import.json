@@ -18,7 +18,10 @@
     },
     "modeHelp": "Un agent déjà présent est retrouvé par sa référence, son identifiant national ou sa CNI. Les fiches importées sont des brouillons : elles passent ensuite par la chaîne de validation.",
     "simulation": "Simuler d’abord",
-    "simulationHelp": "Contrôle et compte les lignes sans rien écrire. Recommandé avant chaque import."
+    "simulationHelp": "Contrôle et compte les lignes sans rien écrire. Recommandé avant chaque import.",
+    "validate": "Marquer les fiches comme validées",
+    "validateHelp": "Reprise validée par la DOSTS : les fiches importées sont validées sans passer par les quatre étapes.",
+    "validateWarning": "Les fiches ne seront plus des brouillons : une fiche validée ne se modifie ensuite que par demande de modification, et un réimport ne la touchera plus. À réserver au fichier final, pas au fichier test."
   },
   "actions": {
     "simulate": "Simuler l’import",
@@ -97,7 +100,8 @@
     "status": "Statut",
     "simulation": "Simulation",
     "empty": "Aucun import pour le moment.",
-    "counts": "Créées / mises à jour / conformes / ignorées / rejetées"
+    "counts": "Créées / mises à jour / conformes / ignorées / rejetées",
+    "validated": "Validées"
   },
   "status": {
     "EN_COURS": "En cours",

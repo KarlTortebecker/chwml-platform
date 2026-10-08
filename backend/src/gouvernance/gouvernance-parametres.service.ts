@@ -28,6 +28,7 @@ const ATTRIBUTS_VERROUILLES = new Set([
   'motifRejet',
   'creeParId',
   'codeAscp',
+  'referenceExterne',
   'cheminHierarchique',
 ]);
 

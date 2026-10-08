@@ -85,6 +85,16 @@ export class Ascp {
   @Column({ nullable: true })
   numeroMinfi: string;
 
+  /**
+   * Identifiant de la fiche dans le fichier source d'un import en masse
+   * (matricule du fichier de la DOSTS). Il permet de rejouer l'import — fichier
+   * test puis version finale — sans créer de doublon : la ligne retrouve sa
+   * fiche. Jamais saisi à la main.
+   */
+  @Index({ unique: true, where: '"referenceExterne" IS NOT NULL' })
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  referenceExterne: string | null;
+
   @Index({ unique: true, where: '"numeroCNI" IS NOT NULL' })
   @Column({ nullable: true })
   numeroCNI: string;

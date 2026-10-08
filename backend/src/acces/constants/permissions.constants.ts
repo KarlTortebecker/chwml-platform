@@ -17,6 +17,7 @@ export const PERMISSIONS = {
   ASCP_SUBMIT: 'ASCP_SUBMIT',
   ASCP_REGISTER: 'ASCP_REGISTER',
   ASCP_CONFIRM: 'ASCP_CONFIRM',
+  ASCP_IMPORT: 'ASCP_IMPORT',
   ASCP_STATS_READ: 'ASCP_STATS_READ',
   USER_CREATE: 'USER_CREATE',
   USER_READ: 'USER_READ',
@@ -88,6 +89,13 @@ export const PERMISSION_CATALOGUE: {
     action: TypeAction.UPDATE,
     description:
       'Confirmer une fiche enregistrée, ou la rejeter, au niveau de la région — 3e étape de la chaîne',
+  },
+  {
+    code: PERMISSIONS.ASCP_IMPORT,
+    ressource: 'ASCP',
+    action: TypeAction.CREATE,
+    description:
+      'Importer en masse des agents depuis un fichier CSV ou Excel (cahier des charges §6.6, §10), dans son périmètre ; les fiches importées entrent dans la chaîne de validation',
   },
   {
     code: PERMISSIONS.ASCP_STATS_READ,
@@ -277,6 +285,7 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.ASCP_SUBMIT,
     PERMISSIONS.ASCP_REGISTER,
     PERMISSIONS.ASCP_CONFIRM,
+    PERMISSIONS.ASCP_IMPORT,
     PERMISSIONS.ASCP_STATS_READ,
     PERMISSIONS.USER_CREATE,
     PERMISSIONS.USER_READ,
@@ -423,6 +432,15 @@ export const MENU_CATALOGUE: {
     ordre: 5,
     parentCode: null,
     permissionCode: PERMISSIONS.DEMANDE_READ,
+  },
+  {
+    code: 'IMPORT_ASCP',
+    libelle: 'Import des agents',
+    icone: 'upload',
+    route: '/import-agents',
+    ordre: 3,
+    parentCode: null,
+    permissionCode: PERMISSIONS.ASCP_IMPORT,
   },
   {
     code: 'LOCALITES',

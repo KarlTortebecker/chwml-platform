@@ -1,0 +1,111 @@
+{
+  "title": "Import des agents",
+  "subtitle": "Charger un fichier CSV ou Excel pour créer ou mettre à jour des fiches en masse.",
+  "file": {
+    "title": "1. Fichier",
+    "drop": "Glisser le fichier ici ou cliquer pour le choisir",
+    "hint": "Formats .csv et .xlsx, 30 Mo au plus, une ligne par agent. Les colonnes sont reconnues par leur intitulé.",
+    "model": "Télécharger le modèle",
+    "chosen": "Fichier choisi : {{nom}}",
+    "remove": "Retirer"
+  },
+  "options": {
+    "title": "2. Mode",
+    "mode": {
+      "UPSERT": "Créer ou mettre à jour (rejouable)",
+      "CREATION": "Création seulement",
+      "MISE_A_JOUR": "Mise à jour seulement"
+    },
+    "modeHelp": "Un agent déjà présent est retrouvé par sa référence, son identifiant national ou sa CNI. Les fiches importées sont des brouillons : elles passent ensuite par la chaîne de validation.",
+    "simulation": "Simuler d’abord",
+    "simulationHelp": "Contrôle et compte les lignes sans rien écrire. Recommandé avant chaque import."
+  },
+  "actions": {
+    "simulate": "Simuler l’import",
+    "run": "Lancer l’import",
+    "runReal": "Lancer l’import réel avec ce fichier"
+  },
+  "progress": {
+    "title": "3. Résultat",
+    "running": "Traitement en cours : {{done}} / {{total}} lignes",
+    "doneSimulation": "Simulation terminée : rien n’a été écrit.",
+    "done": "Import terminé.",
+    "failed": "L’import a échoué : {{erreur}}",
+    "truncated": "Le rapport est tronqué : seules les premières anomalies sont détaillées, les compteurs restent exacts."
+  },
+  "counts": {
+    "creees": "Créées",
+    "misesAJour": "Mises à jour",
+    "inchangees": "Déjà conformes",
+    "ignorees": "Ignorées",
+    "rejetees": "Rejetées",
+    "avertissements": "Avec avertissement"
+  },
+  "columns": {
+    "recognised": "Colonnes reconnues",
+    "ignored": "Colonnes ignorées",
+    "names": {
+      "referenceExterne": "Référence externe",
+      "codeAscp": "Identifiant national",
+      "numeroCNI": "CNI",
+      "numeroMinfi": "Numéro MINFI",
+      "nomComplet": "Nom",
+      "prenom": "Prénom",
+      "petitNomLocal": "Petit nom",
+      "dateNaissance": "Date de naissance",
+      "sexe": "Sexe",
+      "telephone": "Téléphone",
+      "telephoneSecondaire": "Téléphone secondaire",
+      "email": "Courriel",
+      "villeNaissance": "Ville de naissance",
+      "nomMere": "Nom de la mère",
+      "statutMatrimonial": "Statut matrimonial",
+      "nombreEnfants": "Nombre d'enfants",
+      "conditionPhysique": "Condition physique",
+      "statutFonctionnel": "Statut",
+      "dateEffetStatut": "Date d'effet du statut",
+      "region": "Région",
+      "departement": "Département",
+      "district": "District",
+      "arrondissement": "Arrondissement",
+      "aireSante": "Aire de santé",
+      "quartier": "Quartier",
+      "categorie": "Catégorie",
+      "anneeDebut": "Année de début"
+    }
+  },
+  "report": {
+    "title": "Anomalies et avertissements",
+    "empty": "Aucune anomalie.",
+    "line": "Ligne",
+    "result": "Résultat",
+    "message": "Détail",
+    "download": "Télécharger le rapport (CSV)",
+    "filterAll": "Tout"
+  },
+  "result": {
+    "CREE": "Créée",
+    "MIS_A_JOUR": "Mise à jour",
+    "IGNORE": "Ignorée",
+    "REJETE": "Rejetée"
+  },
+  "history": {
+    "title": "Imports précédents",
+    "file": "Fichier",
+    "date": "Date",
+    "mode": "Mode",
+    "status": "Statut",
+    "simulation": "Simulation",
+    "empty": "Aucun import pour le moment.",
+    "counts": "Créées / mises à jour / conformes / ignorées / rejetées"
+  },
+  "status": {
+    "EN_COURS": "En cours",
+    "TERMINE": "Terminé",
+    "ECHEC": "Échec"
+  },
+  "errors": {
+    "launch": "Impossible de lancer l’import",
+    "download": "Téléchargement impossible"
+  }
+}

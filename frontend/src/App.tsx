@@ -19,6 +19,7 @@ import { DemandesPage } from './pages/DemandesPage';
 import { LocalitesAdminPage } from './pages/LocalitesAdminPage';
 import { GouvernanceAdminPage } from './pages/GouvernanceAdminPage';
 import { DoublonsPage } from './pages/DoublonsPage';
+import { ImportAgentsPage } from './pages/ImportAgentsPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { BRAND } from './theme/brand';
 import { SynchronisationPage } from './pages/SynchronisationPage';
@@ -102,6 +103,7 @@ export default function App() {
             <Route path="admin/gouvernance" element={<GouvernanceAdminPage />} />
             <Route path="demandes" element={<DemandesPage />} />
             <Route path="doublons" element={<DoublonsPage />} />
+            <Route path="import-agents" element={<ImportAgentsPage />} />
             <Route path="analytique" element={<AnalyticsPage />} />
             <Route path="synchronisation" element={<SynchronisationPage />} />
             <Route path="audit" element={<AuditPage />} />

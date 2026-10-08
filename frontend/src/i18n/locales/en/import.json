@@ -1,0 +1,111 @@
+{
+  "title": "Agent import",
+  "subtitle": "Upload a CSV or Excel file to create or update records in bulk.",
+  "file": {
+    "title": "1. File",
+    "drop": "Drop the file here or click to choose it",
+    "hint": ".csv and .xlsx files, 30 MB at most, one row per agent. Columns are recognised by their heading.",
+    "model": "Download the template",
+    "chosen": "Chosen file: {{nom}}",
+    "remove": "Remove"
+  },
+  "options": {
+    "title": "2. Mode",
+    "mode": {
+      "UPSERT": "Create or update (repeatable)",
+      "CREATION": "Create only",
+      "MISE_A_JOUR": "Update only"
+    },
+    "modeHelp": "An agent already on file is found by its reference, national identifier or ID card number. Imported records are drafts: they then go through the validation chain.",
+    "simulation": "Simulate first",
+    "simulationHelp": "Checks and counts the rows without writing anything. Recommended before every import."
+  },
+  "actions": {
+    "simulate": "Simulate the import",
+    "run": "Run the import",
+    "runReal": "Run the real import with this file"
+  },
+  "progress": {
+    "title": "3. Result",
+    "running": "Processing: {{done}} / {{total}} rows",
+    "doneSimulation": "Simulation finished: nothing was written.",
+    "done": "Import finished.",
+    "failed": "The import failed: {{erreur}}",
+    "truncated": "The report is truncated: only the first issues are detailed; the counters stay exact."
+  },
+  "counts": {
+    "creees": "Created",
+    "misesAJour": "Updated",
+    "inchangees": "Already up to date",
+    "ignorees": "Skipped",
+    "rejetees": "Rejected",
+    "avertissements": "With a warning"
+  },
+  "columns": {
+    "recognised": "Recognised columns",
+    "ignored": "Ignored columns",
+    "names": {
+      "referenceExterne": "External reference",
+      "codeAscp": "National identifier",
+      "numeroCNI": "ID card number",
+      "numeroMinfi": "MINFI number",
+      "nomComplet": "Name",
+      "prenom": "First name",
+      "petitNomLocal": "Nickname",
+      "dateNaissance": "Date of birth",
+      "sexe": "Sex",
+      "telephone": "Phone",
+      "telephoneSecondaire": "Second phone",
+      "email": "Email",
+      "villeNaissance": "Town of birth",
+      "nomMere": "Mother's name",
+      "statutMatrimonial": "Marital status",
+      "nombreEnfants": "Number of children",
+      "conditionPhysique": "Physical condition",
+      "statutFonctionnel": "Status",
+      "dateEffetStatut": "Status effective date",
+      "region": "Region",
+      "departement": "Department",
+      "district": "District",
+      "arrondissement": "Subdivision",
+      "aireSante": "Health area",
+      "quartier": "Neighbourhood",
+      "categorie": "Category",
+      "anneeDebut": "Start year"
+    }
+  },
+  "report": {
+    "title": "Issues and warnings",
+    "empty": "No issues.",
+    "line": "Row",
+    "result": "Result",
+    "message": "Detail",
+    "download": "Download the report (CSV)",
+    "filterAll": "All"
+  },
+  "result": {
+    "CREE": "Created",
+    "MIS_A_JOUR": "Updated",
+    "IGNORE": "Skipped",
+    "REJETE": "Rejected"
+  },
+  "history": {
+    "title": "Previous imports",
+    "file": "File",
+    "date": "Date",
+    "mode": "Mode",
+    "status": "Status",
+    "simulation": "Simulation",
+    "empty": "No import yet.",
+    "counts": "Created / updated / up to date / skipped / rejected"
+  },
+  "status": {
+    "EN_COURS": "Running",
+    "TERMINE": "Finished",
+    "ECHEC": "Failed"
+  },
+  "errors": {
+    "launch": "Could not start the import",
+    "download": "Download failed"
+  }
+}

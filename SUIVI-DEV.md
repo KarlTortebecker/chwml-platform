@@ -171,6 +171,17 @@
 - Garde-fou : `referentiel-csv.spec.ts` (codes uniques, parents de type admis, effectifs)
 - Reste : statistiques par aire (les fiches doivent être rattachées à une aire), rapprochement MFL (S16), polygones des quartiers
 
+### Import en masse des agents (2026-10-08)
+- Page « Import des agents » (`/import-agents`) et `POST /ascp/import` (permission `ASCP_IMPORT`, donnée au seul Gestionnaire national) : fichiers .csv et .xlsx, 60 000 lignes au plus, colonnes reconnues par leur intitulé (accents, casse et ponctuation ignorés), gabarit téléchargeable
+- **Rejouable** : une ligne retrouve sa fiche par `referenceExterne` (nouvelle colonne, unique), puis identifiant national, puis CNI. Modes `UPSERT`, `CREATION`, `MISE_A_JOUR`. Une fiche déjà conforme n'est pas réécrite (« déjà conforme ») : rejouer 3 000 lignes identiques prend 1 s
+- **Sans contournement** : chaque fiche passe par `AscpService.create` / `update` (identifiant unique, contrôle CNI, audit, périmètre). Les fiches importées sont des brouillons ; une fiche validée, fusionnée ou en cours d'examen n'est jamais modifiée (signalée)
+- Simulation par défaut (rien n'est écrit), traitement en arrière-plan avec suivi d'avancement (`imports_ascp`), rapport des anomalies téléchargeable en CSV. Un seul import à la fois ; un lot interrompu par un redémarrage est marqué en échec
+- Géographie : la région est obligatoire ; district et aire se déduisent l'un de l'autre ; un lieu inconnu plus bas est conservé avec un avertissement
+- Mesuré : création ≈ 140 lignes/s, soit ≈ 4 min pour 31 887 agents ; migration `ImportAscp`, dépendance `exceljs`
+- Tests : 31 tests (colonnes, valeurs, lecture CSV/Excel, géographie, écarts) + garde-fou de permission ; vérifié contre l'API et dans le navigateur
+- ⚠️ Les questions 36 à 39 du rapport restent à trancher (clé d'une ligne, statut des agents importés, qui importe, tolérance)
+- Reste : sections contrat et formations selon le fichier reçu, export des rejets en Excel, import borné au périmètre pour les rôles territoriaux
+
 ## À faire — Backlog priorisé
 
 ### S12.1 — Paramétrage du régime de gouvernance ✅

@@ -20,6 +20,7 @@ import {
   AuditOutlined,
   UsergroupDeleteOutlined,
   BarChartOutlined,
+  UploadOutlined,
   PlusCircleOutlined,
   CloudSyncOutlined,
 } from '@ant-design/icons';
@@ -70,6 +71,7 @@ const ICONES: Record<string, React.ReactNode> = {
   audit: <AuditOutlined />,
   'usergroup-delete': <UsergroupDeleteOutlined />,
   'bar-chart': <BarChartOutlined />,
+  upload: <UploadOutlined />,
 };
 
 const iconeDe = (code: string | null) =>

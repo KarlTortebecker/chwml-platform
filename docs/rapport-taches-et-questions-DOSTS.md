@@ -25,7 +25,7 @@ Arrêté au 08/10/2026, sur la branche `dev`. Mis à jour après les réponses d
 | Registre, RBAC, workflow de demandes, référentiel, audit, i18n FR/EN, responsive | ✔ | |
 | Mode hors ligne (S14) | ✔ | Fusionné, testé, corrigé (cascade géographique, saisies concurrentes, détection réseau) |
 | Tableaux de bord analytiques (S17) | ◐ | 6 indicateurs sur 16 ; export des indicateurs |
-| **Import en masse des agents (CSV / Excel)** | ✖ | §6.6 et §10, **obligatoire** ; bloque la collecte et S16. **Prochain chantier** : la DOSTS fournira un jeu test puis la version finale, l'import doit donc être rejouable sans doublon |
+| **Import en masse des agents (CSV / Excel)** | ◐ | **Outil construit et testé le 08/10/2026** (voir `docs/import-agents.md`) : fichiers .csv et .xlsx, simulation avant écriture, rejouable sans doublon, rapport de rejets. **Reste** : l'éprouver sur le fichier réel de la DOSTS, et y ajouter ce que ce fichier contient d'autre (contrat, formations) |
 | **Export croisé** catégorie × statut × aire de santé… | ✖ | Demandé par Dr Wasnyo |
 | Export GPS dépersonnalisé par aire de santé | ✖ | Après accord sur la politique de partage |
 | Module « Analyse géospatiale » (WebGIS de Dr Wasnyo) | ◐ | Polygones des aires et des districts **reçus et intégrés** aux cartes ; reste l'intégration du WebGIS, qui dépend de son code |
@@ -46,7 +46,7 @@ Arrêté au 08/10/2026, sur la branche `dev`. Mis à jour après les réponses d
 | Relances et notifications | Planificateur, canal de notification, messages FR/EN | M |
 | Circuit de demande de comptes | Demande hiérarchique, délai, traçabilité | S |
 | Formulaire modifiable | Champs et listes configurables, obligatoire / unique, droits par champ, versions, migration des fiches existantes, validation côté serveur. **Cadré** : réservé au Super-administrateur DOSTS, indicateur « destiné au reporting », logique conditionnelle sur le type de contrat, historique de toutes les versions, effet immédiat | L |
-| Import en masse | Gabarit, correspondance des colonnes, modes création / mise à jour (rejouable pour la version finale), doublons, périmètre, rapport de rejets ; les fiches importées entrent dans la chaîne de validation | M |
+| ~~Import en masse~~ | **Fait le 08/10/2026** pour l'identité, la localisation, la catégorie et le statut ; reste à étendre aux autres sections selon le fichier reçu | S |
 | Module géospatial | Intégration du WebGIS, couches, indicateurs, charte | M à L (selon le code remis) |
 | Synchro MFL | Client OpenHIM, rapprochement des localités et FOSA, reprise incrémentale | M |
 | Migration de référence + tests de charge | Génération contre une base vierge, scénarios de charge | S + M |
@@ -86,7 +86,7 @@ Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'
 ### Actions de notre côté
 
 - **Communiquer à la DOSTS le jour et l'heure** retenus pour la réunion hebdomadaire (elle les attend toujours).
-- **Demander la version test** du fichier des agents et son format (colonnes, encodage, présence du GPS).
+- **Demander la version test** du fichier des agents et son format (colonnes, encodage, présence du GPS) : l'outil d'import est prêt, il ne manque que ce fichier pour le tester en vrai.
 - **Confirmer à la DOSTS la réception du shapefile** et lui poser les questions 33 à 35 (codes en double, districts à cheval, entités « à statuer »). Demander l'autorisation de réutilisation si elle n'est pas implicite.
 - **Demander la mise en relation avec la Cellule informatique** (contact, serveur, accès) pour planifier le déploiement.
 - **Dire à la DOSTS** si une date complète de formation est souhaitée à la place de l'année (écart signalé au §4 bis).
@@ -94,7 +94,7 @@ Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'
 
 ### Ce qui me débloque encore, par ordre de priorité
 
-1. **Fichier des ~31 887 agents (version test)** : à envoyer dès que possible. Il me faut le format, les colonnes, la clé qui identifie un agent d'une version à l'autre (pour réimporter la version finale sans doublon), la date de gel et la présence ou non du GPS. Sans lui, je ne peux ni valider l'import ni préparer la reprise.
+1. **Fichier des ~31 887 agents (version test)** : à envoyer dès que possible. **L'outil d'import est prêt** ; il me faut le fichier pour l'éprouver, avec la clé qui identifie un agent d'une version à l'autre (question 36), la date de gel et la présence ou non du GPS. La question 37 (brouillons ou déjà validés) est à trancher avant la reprise.
 2. **Accès MFL** : le contact de Fassi pour l'export, l'accès à l'OpenHIM, un compte de niveau central et un environnement de recette. Sans eux, pas de synchro S16 (les polygones des aires sont désormais reçus).
 3. **Cellule informatique** : un contact, le système du serveur, Docker autorisé ou non, l'accès pour déployer et les sauvegardes. Sans cela, pas de déploiement final.
 4. **Chaîne de validation, points de détail** : destination d'un rejet et qui agit si le district reste inactif (questions 2 et 29 à 32). Cela ne bloque plus le code, mais fixe le comportement définitif.
@@ -107,7 +107,7 @@ Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'
 Les questions 2 à 10 et 17 à 19 sont à porter aux réunions hebdomadaires ; elles ne bloquent
 plus rien aujourd'hui. Ce qui bloque encore : le **format du jeu test** (question 14), les
 **polygones** (13) et l'**accès à la Cellule informatique** (23). La question 1 est **tranchée**.
-Les questions 29 à 32 (chaîne) et 33 à 35 (shapefile), nées de la mise en œuvre, sont à porter à la première réunion.
+Les questions 29 à 32 (chaîne), 33 à 35 (shapefile) et 36 à 39 (import), nées de la mise en œuvre, sont à porter à la première réunion.
 
 ### Gouvernance et profils
 1. ~~**Chaîne de validation**~~ **Répondu le 03/10/2026** : enregistrement au district, confirmation à la région, validation à la DOSTS, pour chaque fiche. Reste à préciser si cela vaut aussi pour la modification et la désactivation (aujourd'hui, une fiche validée n'est modifiée que par demande examinée).
@@ -131,7 +131,7 @@ Les questions 29 à 32 (chaîne) et 33 à 35 (shapefile), nées de la mise en œ
 11. **Arrondissement et commune** : même entité ? Faut-il retenir les 360 arrondissements du fichier de limites, ou la liste officielle de la MFL ? *(Le shapefile des aires contient aussi 360 arrondissements avec des codes de type INS, « 08 05 02 », mais 52 libellés diffèrent du fichier de limites, ainsi que 3 départements : orthographe ou découpage ? Ces codes sont-ils les codes INS officiels ?)*
 12. **Districts et aires de santé** : peut-on obtenir l'export de la MFL (ou un accès à l'OpenHIM et un compte de niveau central) et un environnement de recette ?
 13. ~~**Polygones des aires de santé et des districts**~~ **Reçus le 05/10/2026** (shapefile WGS 84). Reste l'autorisation de réutilisation, et de savoir si Dr Wasnyo en détient une version plus récente (le fichier est daté de 2024, modifié en août 2025).
-14. **Jeu des ~31 887 agents** : qui en est propriétaire, quel format et quelles colonnes, à quelle date est-il figé, contient-il le GPS du domicile ?
+14. **Jeu des ~31 887 agents** : qui en est propriétaire, quel format et quelles colonnes, à quelle date est-il figé, contient-il le GPS du domicile ? *(L'outil lit .csv et .xlsx, reconnaît les colonnes par leur intitulé, et a besoin d'une colonne qui identifie chaque agent d'une version à l'autre : question 36.)*
 15. **Identifiant national de l'ASC** : quelle règle de génération paramétrable (format, année, séquence), et quel lien avec le NIU ou l'identifiant unique de terrain ?
 16. **Quartier** : doit-il devenir un référentiel, ou rester un texte libre ?
 33. **Codes en double dans le shapefile** : 8 districts créés par scission reprennent le code de leur district d'origine (ex. `BLL` pour Belel et Ngaoundéré Rural, `NKA` pour Nkambe et Misaje), et 14 aires partagent un code (ex. `10DJM04` porté par 5 aires de Mintom). Faut-il une correction de la source ? En attendant, la plateforme les distingue par le nom.
@@ -159,3 +159,9 @@ Les questions 29 à 32 (chaîne) et 33 à 35 (shapefile), nées de la mise en œ
 
 ### Charte
 28. **Typographie officielle** et charte graphique complète du Ministère ? Que faire du logo « Carte sanitaire du Cameroun » ?
+
+### Import en masse *(nées de la mise en œuvre, 08/10/2026)*
+36. **Clé d'une ligne** : quelle colonne du fichier identifie un agent de façon stable, d'une version à l'autre (matricule, identifiant du fichier source, CNI) ? C'est elle qui permet de réimporter la version finale sans créer de doublon.
+37. **Statut des agents importés** : la chaîne de validation est obligatoire pour chaque fiche. Les ~31 887 agents du fichier nettoyé doivent-ils entrer comme **brouillons** et suivre les quatre étapes un à un (choix actuel), ou la DOSTS les considère-t-elle comme **déjà validés** puisque le fichier a été nettoyé et contrôlé ? Dans le second cas, un lot validé en une fois par la DOSTS serait à prévoir.
+38. **Qui importe** : seul le Gestionnaire national (DOSTS) peut importer aujourd'hui. Les districts ou les régions doivent-ils pouvoir importer les agents de leur périmètre ?
+39. **Valeurs non reconnues** : un district ou une aire de santé du fichier absent du référentiel est conservé tel quel avec un avertissement, sans rejeter l'agent. Une région non reconnue, elle, rejette la ligne. Cette tolérance convient-elle ?

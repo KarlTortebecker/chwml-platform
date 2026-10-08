@@ -1,6 +1,6 @@
 # Rapport d'avancement et questions à la DOSTS
 
-Arrêté au 08/10/2026, sur la branche `dev`. Mis à jour après les réponses de la DOSTS (03/10), la réception du shapefile des aires de santé (05/10), la réunion sur le formulaire (07/10) et ses compléments (08/10). ✔ fait · ◐ partiel · ✖ à faire.
+Arrêté au 08/10/2026, sur la branche `dev`. Mis à jour après les réponses de la DOSTS (03/10), la réception du shapefile des aires de santé (05/10), la réunion sur le formulaire (07/10), ses compléments et la mise en service sur le serveur de test (08/10). ✔ fait · ◐ partiel · ✖ à faire.
 
 ## 1. Retours de la réunion du 02/10/2026
 
@@ -32,9 +32,9 @@ Arrêté au 08/10/2026, sur la branche `dev`. Mis à jour après les réponses d
 | Reprise des ~31 887 agents + synchro MFL (S16) | ✖ | Fichier test annoncé (version finale à réimporter) ; Vidal contacte Fassi pour les éléments MFL manquants |
 | Interopérabilité FHIR / OpenHIM (S15), DHIS2 / ISS (S18) | ✖ | Cadrage dans `docs/interoperabilite-MFL-S16-S18.md` |
 | Authentification multifacteur | ✖ | « Recommandée » (§8) |
-| Migration de référence de la base (T5) | ✖ | **Bloque la mise en production** |
+| Migration de référence de la base (T5) | ✖ | **Bloque la mise en production.** Le serveur de test crée son schéma automatiquement au démarrage ; une production exige une migration de référence rejouable. Les évolutions récentes (import, formulaire, identifiants) sont déjà écrites sous forme de migrations, prêtes pour cette étape |
 | Tests de charge (2 s pour 95 % des requêtes, 500 utilisateurs, 30-40 000 fiches) | ✖ | Aucun test à cette échelle |
-| Déploiement sur le serveur du MINSANTE | ✖ | Pipeline de dev corrigé ; déploiement à faire avec la Cellule informatique (mise en relation par la DOSTS, pas encore faite) |
+| Déploiement sur le serveur du MINSANTE | ◐ | **Serveur de test : mise à jour automatique à chaque envoi sur `dev`** (schéma, droits, menu, géographie à 205 districts et 1 922 aires, liste des organisations, reprises de données), vérifiée sur une base vierge le 08/10/2026. Serveur du MINSANTE : à faire avec la Cellule informatique (mise en relation par la DOSTS, pas encore faite) |
 | Doublons bornés au périmètre | ✖ | |
 | Hors développement : manuels et SOP, pilote, politique de partage des données, maintenance | ✖ | À rattacher à l'équipe projet |
 
@@ -79,7 +79,7 @@ Présidence Dr Sonfack, rapporteur M. Metouke ; compte rendu reçu. Les huit que
 
 Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'accès sont concluants à ce stade ; l'affichage sur tablette reste à tester côté DOSTS.
 
-**Liste prédéfinie des organisations contractuelles** (reçue le 08/10/2026, 18 entrées) : Plan International Cameroon · NAFI · KASAFRO · GTR / RTG SIDA · RISE (paludisme) · SHUDASER · HEDECS · Jhpiego · Reach Out Cameroon · NOLFOWOP · Hope for a Better Future · Positive Vision · Fonds mondial · UHC (Couverture santé universelle) · Medicine for Humanity · EGPAF · SAMARIYA · Autres (à préciser). Aujourd'hui le champ est en texte libre.
+**Liste prédéfinie des organisations contractuelles** (reçue le 08/10/2026, 18 entrées) : Plan International Cameroon · NAFI · KASAFRO · GTR / RTG SIDA · RISE (paludisme) · SHUDASER · HEDECS · Jhpiego · Reach Out Cameroon · NOLFOWOP · Hope for a Better Future · Positive Vision · Fonds mondial · UHC (Couverture santé universelle) · Medicine for Humanity · EGPAF · SAMARIYA · Autres (à préciser). **Posée le 08/10** sur le champ « Organisation signataire », à la place du texte libre.
 
 **Vérifié dans le code (08/10)** : la fiche enregistre déjà chaque module de formation validé avec son **année** (parcours de formation), et chaque activité avec sa **période** ; aucune planification n'existe, ce qui est conforme. **Écart à confirmer** : le compte rendu dit « date et module », la fiche ne garde que l'**année** de validation (conforme au cahier des charges). Passer à une date complète est une petite modification, à faire si la DOSTS la veut.
 
@@ -90,7 +90,7 @@ Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'
 - **Confirmer à la DOSTS la réception du shapefile** et lui poser les questions 33 à 35 (codes en double, districts à cheval, entités « à statuer »). Demander l'autorisation de réutilisation si elle n'est pas implicite.
 - **Demander la mise en relation avec la Cellule informatique** (contact, serveur, accès) pour planifier le déploiement.
 - **Dire à la DOSTS** si une date complète de formation est souhaitée à la place de l'année (écart signalé au §4 bis).
-- **Reconnexion** : les permissions étant lues à la connexion, les utilisateurs déjà connectés doivent se reconnecter pour voir les boutons de la chaîne de validation.
+- **Reconnexion** : les permissions étant lues à la connexion, les utilisateurs déjà connectés doivent se reconnecter pour voir les boutons de la chaîne de validation, l'import des agents et le formulaire de la fiche.
 
 ### Ce qui me débloque encore, par ordre de priorité
 
@@ -98,7 +98,7 @@ Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'
 2. **Accès MFL** : le contact de Fassi pour l'export, l'accès à l'OpenHIM, un compte de niveau central et un environnement de recette. Sans eux, pas de synchro S16 (les polygones des aires sont désormais reçus).
 3. **Cellule informatique** : un contact, le système du serveur, Docker autorisé ou non, l'accès pour déployer et les sauvegardes. Sans cela, pas de déploiement final.
 4. **Chaîne de validation, points de détail** : destination d'un rejet et qui agit si le district reste inactif (questions 2 et 29 à 32). Cela ne bloque plus le code, mais fixe le comportement définitif.
-5. **Formulaire modifiable** : **cadré le 07/10/2026 et complété le 08/10** (§4 bis). Plus rien n'est attendu de la DOSTS ; il reste le développement, de taille L, à lancer après l'import.
+5. ~~**Formulaire modifiable**~~ **Construit le 08/10/2026** (§4 bis). Plus rien n'est attendu de la DOSTS ; restent les questions 40 à 42 pour les réunions hebdomadaires.
 
 *Tranché le 03/10/2026* : la chaîne en trois étapes est obligatoire pour chaque fiche.
 

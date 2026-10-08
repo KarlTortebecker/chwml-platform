@@ -401,6 +401,46 @@ async function seedChampsBase() {
   );
 }
 
+/**
+ * Corrections de DONNÉES que le schéma automatique ne fait pas. Le serveur de
+ * développement et de test fonctionne en `synchronize` : les tables et colonnes
+ * se mettent à jour au démarrage de l'API, mais les fichiers de migration ne
+ * sont pas exécutés (voir SUIVI-DEV.md, T5). Les reprises de données qu'ils
+ * portent sont donc rejouées ici, à chaque mise à niveau du catalogue, et
+ * doivent rester **idempotentes** :
+ *
+ *  - ChaineValidation : une fiche déjà validée avant la chaîne de validation
+ *    reçoit l'état VALIDEE (la colonne vient d'être ajoutée à BROUILLON) ;
+ *  - PrefixeCodeAsc : l'identifiant national `ASCP-2026-000123` devient
+ *    `ASC-2026-000123` (ASCp est une catégorie d'agent, pas le registre).
+ *
+ * Sans effet tant que la table des fiches ou ses colonnes n'existent pas (base
+ * neuve, API jamais démarrée).
+ */
+async function reprendreDonnees() {
+  const [{ pret }] = await ds.query<{ pret: boolean }[]>(
+    `SELECT count(*) = 2 AS pret FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'ascp'
+        AND column_name IN ('statutValidation', 'codeAscp')`,
+  );
+  if (!pret) return;
+
+  const [, validees] = await ds.query<[unknown, number]>(
+    `UPDATE "ascp" SET "statutValidation" = 'VALIDEE'
+      WHERE "valide" = true AND "statutValidation" = 'BROUILLON'`,
+  );
+  const [, codes] = await ds.query<[unknown, number]>(
+    `UPDATE "ascp" SET "codeAscp" = 'ASC-' || substr("codeAscp", 6)
+      WHERE "codeAscp" LIKE 'ASCP-%'`,
+  );
+  if (validees)
+    console.log(`✓  ${validees} fiche(s) déjà validée(s) passée(s) à VALIDEE`);
+  if (codes)
+    console.log(
+      `✓  ${codes} identifiant(s) national(aux) passé(s) au préfixe ASC`,
+    );
+}
+
 async function ensureDbPrerequisites() {
   await ds.query('CREATE EXTENSION IF NOT EXISTS postgis');
   await ds.query(
@@ -424,6 +464,7 @@ async function seed() {
   await seedModulesFormation();
   await seedRessources();
   await seedChampsBase();
+  await reprendreDonnees();
 
   await ds.destroy();
   console.log('\n✅ Seed terminé');

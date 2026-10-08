@@ -36,10 +36,14 @@ manuel. Les rôles créés depuis l'administration ne sont jamais touchés par l
 | Soumettre une demande de modification | ✔ | — | — | — | ✔ | ✔ | — |
 | Approuver / refuser une demande | ✔ | — | — | ✔ | ✔ | — | — |
 | Doublons : consulter / fusionner | ✔ / ✔ | — | ✔ / — | ✔ / — | ✔ / ✔¹ | — | — |
+| Importer des agents en masse (CSV / Excel) | ✔ | — | — | — | — | — | — |
+| Modifier le formulaire de la fiche (champs, listes, versions) | ✔ | — | — | — | — | — | — |
 | Indicateurs et exports agrégés | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ (masqué) |
 | Journal d'audit | ✔ | ✔ | ✔ | — | — | — | — |
 | Comptes, rôles et périmètres | ✔ | ✔ | — | — | — | — | — |
 | Référentiel géographique (gestion) | ✔ | ✔ | — | — | — | — | — |
+
+L'import en masse et le formulaire modifiable ne figurent pas dans le tableau 2 du manuel : ils sont réservés au Gestionnaire national (le Super-administrateur de la DOSTS, décisions du 07 et 08/10/2026). Voir `docs/import-agents.md` et `docs/formulaire-modifiable.md`.
 
 ¹ Le manuel (tableau 2) ne cite pour le district que consulter, approuver/rejeter et
 exporter. La création, la modification et la fusion qu'il avait déjà sont conservées

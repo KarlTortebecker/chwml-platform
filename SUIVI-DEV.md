@@ -197,6 +197,14 @@
 - **Conditions sur un champ d'origine** : un champ ajouté peut ne s'afficher que selon le type de contrat, le sexe, le statut, l'organisation, etc. (9 champs d'origine commandent un affichage) ; le serveur évalue la condition sur la valeur envoyée, à défaut celle de la fiche, et efface la valeur d'un champ devenu masqué même quand seul le champ d'origine change
 - Reste : droits par profil, libellés réglés sur la fiche détaillée, colonnes d'import, export croisé
 
+### Mise en service sur le serveur de test (2026-10-08)
+- **Constat** : le serveur tourne en `NODE_ENV=development`, donc `synchronize` crée et met à jour le schéma au démarrage de l'API (tables `imports_ascp`, `champs_formulaire`, `champs_base_config`, `formulaire_versions` ; colonnes `ascp.referenceExterne`, `champsPersonnalises`, `versionFormulaire`, `ascp_contrats.organisationAutrePrecision`). Les fichiers de migration ne sont **pas** exécutés
+- **Ce que `synchronize` ne fait pas** : les reprises de données. Elles sont rejouées par `seed.ts` (donc par `seed:catalogue` à chaque changement du catalogue), de façon idempotente : fiches validées avant la chaîne passées à VALIDEE, identifiants `ASCP-` passés en `ASC-`. Sans effet tant que la table des fiches n'existe pas
+- **Empreinte du catalogue** : elle couvre `seed.ts`, `seed-localites.ts`, les deux CSV géographiques, la liste des organisations et la matrice des droits ; tout changement relance le chargement au déploiement suivant
+- **Vérifié sur une base vierge** (base d'essai créée puis supprimée) : démarrage de l'API → schéma complet ; `seed:catalogue` → 25 droits dont `ASCP_IMPORT` et `FORMULAIRE_MANAGE` donnés au Gestionnaire national, entrées de menu « Import des agents » et « Formulaire de la fiche », 10 régions, 58 départements, 360 arrondissements, 205 districts, 1 922 aires, liste de 18 organisations ; `npm ci` accepte le fichier de dépendances (exceljs ajouté)
+- **Reconnexion** nécessaire après le déploiement pour voir les nouveaux droits
+- **T5 toujours ouvert** : les migrations `ChaineValidation`, `ImportAscp`, `PrefixeCodeAsc`, `FormulaireModifiable` et `ChampsBase` décrivent les évolutions mais n'ont jamais été rejouées sur une base vierge, la chaîne s'arrêtant dès `CreateAuditTables`
+
 ## À faire — Backlog priorisé
 
 ### S12.1 — Paramétrage du régime de gouvernance ✅

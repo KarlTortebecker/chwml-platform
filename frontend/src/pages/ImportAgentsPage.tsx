@@ -178,7 +178,7 @@ export function ImportAgentsPage() {
   ];
 
   return (
-    <div style={{ maxWidth: 1100 }}>
+    <div>
       <Title level={isMobile ? 4 : 3} style={{ marginBottom: 4 }}>{t('title')}</Title>
       <Text type="secondary">{t('subtitle')}</Text>
 

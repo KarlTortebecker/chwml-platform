@@ -359,7 +359,7 @@ export function RolesAdminPage() {
   // ── Rendu ─────────────────────────────────────────────────────────────────
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+    <div>
       {/* En-tête */}
       <div
         style={{

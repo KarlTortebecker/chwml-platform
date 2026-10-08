@@ -1275,7 +1275,7 @@ export function AgentFormPage() {
   ];
 
   return (
-    <div style={{ paddingBottom: 60, maxWidth: 900, margin: '0 auto' }}>
+    <div style={{ paddingBottom: 60, maxWidth: 1200, margin: '0 auto' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: isMobile ? 16 : 28 }}>
         <Button icon={<ArrowLeftOutlined />}
           onClick={() => navigate(isEdit && id ? `/agents/${id}` : '/agents')} />

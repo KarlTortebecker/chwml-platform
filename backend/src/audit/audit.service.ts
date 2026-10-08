@@ -326,7 +326,7 @@ export class AuditService {
 
   /**
    * Désignation lisible de l'entité touchée, extraite de l'instantané plutôt
-   * que d'une jointure : « ASCP-2026-000012 — ESSOMBA Jean » est exploitable
+   * que d'une jointure : « ASC-2026-000012 — ESSOMBA Jean » est exploitable
    * là où un UUID ne l'est pas, et reste juste même si la fiche a changé de
    * nom depuis l'opération.
    */

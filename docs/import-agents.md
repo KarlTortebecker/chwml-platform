@@ -27,6 +27,10 @@ Les colonnes sont reconnues par leur intitulé, sans tenir compte de la casse, d
 | Localisation | Région, Département, District, Arrondissement, Aire de santé, Quartier |
 | Catégorie | Catégorie (une ou plusieurs, séparées par `;`), Année de début |
 
+## L'identifiant national est toujours généré
+
+Le code de la forme `ASC-2026-000123` (préfixe, année de création, numéro de séquence) est **attribué par la plateforme** à la création d'une fiche, qu'elle soit saisie à la main ou importée. Il n'est jamais lu dans le fichier : une colonne « Identifiant national » ne sert qu'à **retrouver** une fiche déjà existante. Pour conserver le matricule du fichier source, utiliser la colonne « Référence externe ».
+
 ## Retrouver un agent déjà présent
 
 Dans l'ordre : **référence externe**, puis **identifiant national**, puis **CNI**, puis, en secours, le trio **nom, prénom, date de naissance**. La référence externe est le matricule du fichier source : c'est elle qui permet de **réimporter la version finale** après le fichier test sans créer de doublon ; **demandez à la DOSTS un fichier qui en porte une**.

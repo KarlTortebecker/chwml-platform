@@ -216,7 +216,7 @@ export function AuditPage() {
     },
     {
       // Ce qui a été touché, désigné par son nom métier plutôt que par son
-      // UUID : « ASCP-2026-000012 — ESSOMBA Jean » est exploitable, pas
+      // UUID : « ASC-2026-000012 — ESSOMBA Jean » est exploitable, pas
       // « 7f3a91e0-… ».
       title: t('table.target'),
       dataIndex: 'cible',
@@ -261,7 +261,7 @@ export function AuditPage() {
   ];
 
   return (
-    <div style={{ maxWidth: 1300, margin: '0 auto' }}>
+    <div>
       <div
         style={{
           display: 'flex',

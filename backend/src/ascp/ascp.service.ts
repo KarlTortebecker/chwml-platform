@@ -299,7 +299,8 @@ export class AscpService {
       "SELECT nextval('ascp_code_seq')::text AS nextval",
     );
     const annee = new Date().getFullYear();
-    return `ASCP-${annee}-${nextval.padStart(6, '0')}`;
+    // Préfixe « ASC » : ASCp est une catégorie d'agent, pas le nom du registre.
+    return `ASC-${annee}-${nextval.padStart(6, '0')}`;
   }
 
   // ---------------------------------------------------------------------

@@ -66,7 +66,7 @@ describe('création hors ligne', () => {
 
     api.post.mockResolvedValue({ data: { id: 'srv-9' } });
     api.get.mockImplementation(async (url: string) => {
-      if (url === '/ascp/srv-9') return { data: { id: 'srv-9', clientRef: 'ref-1', nomComplet: 'Nkolo Léa', codeAscp: 'ASCP-2026-000001', updatedAt: T0 } };
+      if (url === '/ascp/srv-9') return { data: { id: 'srv-9', clientRef: 'ref-1', nomComplet: 'Nkolo Léa', codeAscp: 'ASC-2026-000001', updatedAt: T0 } };
       throw erreurHttp(404);
     });
 
@@ -80,7 +80,7 @@ describe('création hors ligne', () => {
     expect(r.envoyees).toBe(1);
     expect(await db.outbox.count()).toBe(0);
     expect(await db.ascp.get('ref-1')).toBeUndefined();
-    expect(await db.ascp.get('srv-9')).toMatchObject({ codeAscp: 'ASCP-2026-000001', _pending: 0 });
+    expect(await db.ascp.get('srv-9')).toMatchObject({ codeAscp: 'ASC-2026-000001', _pending: 0 });
     // L'ancienne adresse locale reste valable.
     expect((await lireFiche('ref-1'))?.id).toBe('srv-9');
   });

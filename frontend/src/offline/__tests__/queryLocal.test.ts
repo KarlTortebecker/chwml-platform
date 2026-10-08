@@ -55,7 +55,7 @@ describe('filtres combinés', () => {
 
   it('recherche insensible à la casse sur nom, prénom et code', () => {
     expect(filtrer({ search: 'ABE' })).toEqual(['Abena']);
-    const a = fiche('x', { nomComplet: 'Nkolo', prenom: 'Léa', codeAscp: 'ASCP-2026-000042' });
+    const a = fiche('x', { nomComplet: 'Nkolo', prenom: 'Léa', codeAscp: 'ASC-2026-000042' });
     expect(correspond(a, { search: 'léa' })).toBe(true);
     expect(correspond(a, { search: '000042' })).toBe(true);
   });

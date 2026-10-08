@@ -43,6 +43,8 @@ export interface OptionChamp {
   valeur: string;
   libelle: string;
   libelleEn?: string | null;
+  /** Choisir cette valeur (« Autres ») exige un texte de précision. */
+  precision?: boolean;
 }
 
 export interface ConditionChamp {
@@ -140,3 +142,73 @@ export function cleDepuisLibelle(libelle: string): string {
     .slice(0, 40);
   return /^[a-z]/.test(base) ? base : base ? `champ_${base}`.slice(0, 40) : '';
 }
+
+/** Champ de base « organisation signataire » et le texte de précision d'un « Autres ». */
+export const CLE_ORGANISATION = 'contrat_organisationContractuelle';
+export const NOM_PRECISION_ORGANISATION = 'contrat_organisationAutrePrecision';
+
+/** Réglage d'un champ de base par l'administrateur ; `null` = comportement du code. */
+export interface ConfigBase {
+  cle: string;
+  libelle: string | null;
+  libelleEn: string | null;
+  aide: string | null;
+  obligatoire: boolean | null;
+  masque: boolean;
+  options: OptionChamp[] | null;
+}
+
+export type NatureChampBase = 'texte' | 'date' | 'nombre' | 'enum' | 'liste_fixe' | 'booleen' | 'tableau';
+
+export interface ChampBaseAdmin {
+  cle: string;
+  section: SectionFormulaire;
+  chemin: string;
+  nature: NatureChampBase;
+  verrouille: boolean;
+  listePossible: boolean;
+  config: ConfigBase | null;
+}
+
+/** Clé de traduction (espace `ascp`) du libellé d'origine de chaque champ de base. */
+export const LIBELLE_CHAMP_BASE: Record<string, string> = {
+  nomComplet: 'form.identification.fields.nomComplet.label',
+  prenom: 'form.identification.fields.prenom.label',
+  petitNomLocal: 'form.identification.fields.petitNomLocal.label',
+  sexe: 'form.identification.fields.sexe.label',
+  dateNaissance: 'form.identification.fields.dateNaissance.label',
+  villeNaissance: 'form.identification.fields.villeNaissance.label',
+  regionNaissance: 'form.identification.fields.regionNaissance.label',
+  nomMere: 'form.identification.fields.nomMere.label',
+  regionOrigineDuPere: 'form.identification.fields.regionOrigineDuPere.label',
+  statutMatrimonial: 'form.identification.fields.statutMatrimonial.label',
+  nombreEnfants: 'form.identification.fields.nombreEnfants.label',
+  conditionPhysique: 'form.identification.fields.conditionPhysique.label',
+  telephone: 'form.identification.fields.telephone.label',
+  telephoneSecondaire: 'form.identification.fields.telephoneSecondaire.label',
+  email: 'form.identification.fields.email.label',
+  numeroCNI: 'form.identification.fields.numeroCNI.label',
+  dateDelivranceCNI: 'form.identification.fields.dateDelivranceCNI.label',
+  numeroMinfi: 'form.identification.fields.numeroMinfi.label',
+  adresse_quartierDomicile: 'form.localisation.quartier.label',
+  bg_niveauScolaire: 'form.background.fields.niveauScolaire.label',
+  bg_professionPrincipale: 'form.background.fields.professionPrincipale.label',
+  bg_lieuTravailPrincipal: 'form.background.fields.lieuTravailPrincipal.label',
+  bg_langueLocalePrincipale: 'form.background.fields.langueLocalePrincipale.label',
+  bg_autresLanguesLocales: 'form.background.fields.autresLanguesLocales.label',
+  bg_competencesInformatiques: 'form.background.competencesInformatiquesLabel',
+  bg_competencesLinguistiques: 'form.background.competencesLinguistiquesLabel',
+  statutFonctionnel: 'form.suivi.statut.label',
+  dateEffetStatut: 'form.suivi.dateEffet.label',
+  sup_frequence: 'form.suivi.supervision.frequence.label',
+  sup_dateDerniereSupervision: 'form.suivi.supervision.dateDerniere.label',
+  sup_entiteSuperviseuse: 'form.suivi.supervision.entite.label',
+  sup_profilSuperviseur: 'form.suivi.supervision.profil.label',
+  contrat_motivationFinanciere: 'form.suivi.contrat.motivationFinanciere.label',
+  contrat_montantMensuel: 'form.suivi.contrat.montantMensuel.label',
+  contrat_contractualise: 'form.suivi.contrat.contractualise.label',
+  contrat_organisationContractuelle: 'form.suivi.contrat.organisation.label',
+  contrat_typeContrat: 'form.suivi.contrat.type.label',
+  contrat_debutPriseEnCharge: 'form.suivi.contrat.debut.label',
+  contrat_finContrat: 'form.suivi.contrat.fin.label',
+};

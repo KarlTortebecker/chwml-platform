@@ -5,7 +5,49 @@
     "yes": "Yes",
     "no": "No",
     "required": "Required field",
+    "precision": "Please specify the organisation",
     "notFilled": "Not filled in"
+  },
+  "base": {
+    "tab": "Base fields",
+    "intro": "Adjust the form's original fields: label, help text, required, hidden, and a list of values in place of free text. Protected fields cannot be changed. An existing record stays editable even if a field becomes required.",
+    "columns": { "label": "Field", "nature": "Kind", "settings": "Setting" },
+    "nature": {
+      "texte": "Free text",
+      "date": "Date",
+      "nombre": "Number",
+      "enum": "Fixed choice",
+      "liste_fixe": "Form list",
+      "booleen": "Checkbox",
+      "tableau": "Multiple choices"
+    },
+    "flags": {
+      "protected": "Protected",
+      "renamed": "Label changed",
+      "required": "Required",
+      "hidden": "Hidden",
+      "list": "List of {{n}} values",
+      "default": "Original setting"
+    },
+    "actions": { "configure": "Adjust", "reset": "Reset", "confirmReset": "Put this field back to its original state?" },
+    "form": {
+      "title": "Adjust the field",
+      "defaultLabel": "Original label: {{label}}",
+      "label": "Label (French)",
+      "labelEn": "Label (English)",
+      "help": "Help shown under the field",
+      "required": "Required",
+      "requiredHelp": "Required when a record is created.",
+      "requiredNever": "A checkbox cannot be required.",
+      "hidden": "Hidden",
+      "hiddenHelp": "The field disappears from the entry form; data already saved is kept.",
+      "options": "Replace free text with a list of values",
+      "optionsHelp": "Leave empty to keep free text. A value's code no longer changes once chosen.",
+      "precision": "To specify",
+      "precisionHelp": "Choosing this value (for example \"Other\") requires a text explanation.",
+      "optionNotAllowed": "This field cannot become a list: only free-text fields can."
+    },
+    "messages": { "saved": "Setting saved", "reset": "Field reset" }
   },
   "reporting": {
     "title": "Form fields marked for reporting",

@@ -62,6 +62,7 @@ import {
   fusionnerValeurs,
   validerChampsPersonnalises,
 } from '../formulaire/champs-personnalises';
+import { CHAMPS_BASE, valeurAuChemin } from '../formulaire/champs-base';
 import { QuerySyncDto } from './dto/query-sync.dto';
 import {
   COLONNES_GEO,
@@ -246,6 +247,7 @@ export class AscpService {
         );
     }
 
+    await this.controlerChampsBase(dto, !options.sansChampsObligatoires);
     const champs = this.champsScalairesSansGeometrie(dto);
     const points = this.extraireGeometries(dto);
     const personnalises = await this.preparerChampsPersonnalises(
@@ -271,6 +273,73 @@ export class AscpService {
         throw erreur;
       },
     );
+  }
+
+  /**
+   * Contrôle la fiche contre les réglages des champs de base : obligatoires à la
+   * création, valeurs de liste (une valeur inchangée reste acceptée), précision
+   * d'un « Autres ». Nettoie la précision devenue sans objet.
+   */
+  private async controlerChampsBase(
+    dto: CreateAscpDto | UpdateAscpDto,
+    creation: boolean,
+    ascp?: Ascp,
+  ): Promise<void> {
+    const { base } = await this.formulaire.lire();
+    if (!base.length) return;
+
+    // Valeurs enregistrées des champs à liste : une saisie libre ancienne, restée telle quelle, reste valable.
+    const actuelles: Record<string, unknown> = {};
+    if (ascp) {
+      const avecListe = base.filter((b) => b.options?.length);
+      const chemins = CHAMPS_BASE.filter((c) =>
+        avecListe.some((b) => b.cle === c.cle),
+      ).map((c) => c.chemin);
+      const contrat = chemins.some((c) => c.startsWith('contrat.'))
+        ? await this.contratRepo.findOne({
+            where: { ascpId: ascp.id },
+            order: { debutPriseEnCharge: 'DESC' },
+          })
+        : null;
+      const supervision = chemins.some((c) => c.startsWith('supervision.'))
+        ? await this.supervisionRepo.findOne({
+            where: { ascpId: ascp.id },
+            order: { dateDerniereSupervision: 'DESC' },
+          })
+        : null;
+      for (const chemin of chemins) {
+        actuelles[chemin] = chemin.startsWith('contrat.')
+          ? valeurAuChemin({ contrat }, chemin)
+          : chemin.startsWith('supervision.')
+            ? valeurAuChemin({ supervision }, chemin)
+            : valeurAuChemin(ascp, chemin);
+      }
+      // Les chemins « contrat.x » se lisent dans { contrat }, d'où le préfixe ci-dessus.
+    }
+
+    const erreurs = await this.formulaire.verifierChampsBase(
+      dto,
+      creation,
+      actuelles,
+    );
+    if (erreurs.length)
+      throw new BadRequestException({
+        message: erreurs.map((e) => `${e.cle} : ${e.message}`),
+        champsBase: erreurs,
+      });
+
+    // La précision n'a de sens que pour une valeur « Autres » ; sinon elle est effacée.
+    const organisation = dto.contrat?.organisationContractuelle;
+    if (dto.contrat && organisation !== undefined) {
+      const attendue = await this.formulaire.precisionAttendue(
+        'contrat_organisationContractuelle',
+        organisation,
+      );
+      if (!attendue)
+        (
+          dto.contrat as { organisationAutrePrecision?: string | null }
+        ).organisationAutrePrecision = null;
+    }
   }
 
   /**
@@ -897,6 +966,8 @@ export class AscpService {
     // version lue par l'appareil. Si la fiche a bougé depuis, on refuse plutôt
     // que d'écraser le travail d'un autre agent ; le client arbitre.
     this.verifierVersion(dto.baseUpdatedAt, ascp.updatedAt, lang);
+
+    await this.controlerChampsBase(dto, false, ascp);
 
     // Champs personnalisés : validés contre le formulaire, et appliqués sans demande même
     // sur une fiche validée (journal d'audit à l'appui) — sinon un champ ajouté après coup

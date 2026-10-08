@@ -11,6 +11,11 @@ import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entit
 import { Localite } from '../geographie/entities/localite.entity';
 import { AccordPartage } from '../gouvernance/entities/accord-partage.entity';
 import { ModuleFormation } from '../referentiels/entities/module-formation.entity';
+import { ChampBaseConfig } from '../formulaire/entities/champ-base-config.entity';
+import {
+  CLE_CHAMP_ORGANISATION,
+  ORGANISATIONS_CONTRACTUELLES,
+} from '../formulaire/organisations-contractuelles';
 import {
   Ressource,
   CategorieRessource,
@@ -38,6 +43,7 @@ const ds = new DataSource({
     AccordPartage,
     ModuleFormation,
     Ressource,
+    ChampBaseConfig,
   ],
   synchronize: true,
 });
@@ -366,6 +372,35 @@ async function seedRessources() {
   }
 }
 
+/**
+ * Liste des organisations contractuelles (DOSTS, 08/10/2026) : le champ
+ * « organisation signataire » passe de texte libre à liste fermée. N'est posée que
+ * si le champ n'a pas encore de réglage : une liste retouchée depuis l'écran
+ * « Formulaire de la fiche » n'est jamais réécrasée.
+ */
+async function seedChampsBase() {
+  const repo = ds.getRepository(ChampBaseConfig);
+  const existant = await repo.findOne({
+    where: { cle: CLE_CHAMP_ORGANISATION },
+  });
+  if (existant) return;
+  await repo.save(
+    repo.create({
+      cle: CLE_CHAMP_ORGANISATION,
+      libelle: null,
+      libelleEn: null,
+      aide: null,
+      obligatoire: null,
+      masque: false,
+      options: ORGANISATIONS_CONTRACTUELLES,
+      modifieParId: null,
+    }),
+  );
+  console.log(
+    `✓  liste des organisations contractuelles posée (${ORGANISATIONS_CONTRACTUELLES.length} valeurs)`,
+  );
+}
+
 async function ensureDbPrerequisites() {
   await ds.query('CREATE EXTENSION IF NOT EXISTS postgis');
   await ds.query(
@@ -388,6 +423,7 @@ async function seed() {
   if (!process.argv.includes('--sans-comptes')) await seedUsers(roles);
   await seedModulesFormation();
   await seedRessources();
+  await seedChampsBase();
 
   await ds.destroy();
   console.log('\n✅ Seed terminé');

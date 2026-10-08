@@ -33,6 +33,8 @@ export interface OptionChamp {
   valeur: string;
   libelle: string;
   libelleEn?: string;
+  /** Choisir cette valeur (« Autres ») exige un texte de précision. */
+  precision?: boolean;
 }
 
 /** Le champ ne s'affiche que si le champ `cle` vaut l'une des `valeurs`. */

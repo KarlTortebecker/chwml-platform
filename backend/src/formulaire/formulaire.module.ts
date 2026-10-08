@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../users/entities/user.entity';
+import { ChampBaseConfig } from './entities/champ-base-config.entity';
 import { ChampFormulaire } from './entities/champ-formulaire.entity';
 import { FormulaireVersion } from './entities/formulaire-version.entity';
 import { FormulaireController } from './formulaire.controller';
@@ -13,7 +14,12 @@ import { FormulaireService } from './formulaire.service';
  */
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ChampFormulaire, FormulaireVersion, User]),
+    TypeOrmModule.forFeature([
+      ChampFormulaire,
+      ChampBaseConfig,
+      FormulaireVersion,
+      User,
+    ]),
   ],
   providers: [FormulaireService],
   controllers: [FormulaireController],

@@ -38,6 +38,12 @@ export class OptionChampDto {
   @IsString()
   @MaxLength(150)
   libelleEn?: string;
+
+  /** Choisir cette valeur exige un texte de précision (« Autres, à préciser »). */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  precision?: boolean;
 }
 
 export class ConditionChampDto {
@@ -155,6 +161,53 @@ export class ReordonnerChampsDto {
   @ArrayMaxSize(500)
   @IsUUID('all', { each: true })
   ids: string[];
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  motif?: string;
+}
+
+/** Réglage d'un champ de base : ce qui est absent reste ce que le code prévoit. */
+export class ConfigurerChampBaseDto {
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  libelle?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  libelleEn?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  aide?: string | null;
+
+  /** `null` : revenir au comportement du code. */
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  obligatoire?: boolean | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  masque?: boolean;
+
+  /** Remplace un champ texte libre par une liste ; `null` ou liste vide : retour au texte libre. */
+  @ApiPropertyOptional({ type: [OptionChampDto], nullable: true })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => OptionChampDto)
+  options?: OptionChampDto[] | null;
 
   @ApiPropertyOptional()
   @IsOptional()

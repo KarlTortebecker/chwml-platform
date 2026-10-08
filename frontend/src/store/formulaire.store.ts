@@ -1,12 +1,14 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
-import type { ChampFormulaire } from '../utils/champsPersonnalises';
+import type { ChampFormulaire, ConfigBase } from '../utils/champsPersonnalises';
 
 const CLE_CACHE = 'chwml_formulaire';
 
 interface Definition {
   version: number;
   champs: ChampFormulaire[];
+  /** Réglages des champs de base (absents d'une copie locale ancienne). */
+  base: ConfigBase[];
 }
 
 interface FormulaireState extends Definition {
@@ -32,7 +34,7 @@ function ecrireCache(definition: Definition): void {
   }
 }
 
-const initiale = lireCache() ?? { version: 0, champs: [] };
+const initiale: Definition = { version: 0, champs: [], base: [], ...lireCache() };
 
 /**
  * Champs ajoutés au formulaire de la fiche par l'administrateur. La dernière
@@ -46,7 +48,7 @@ export const useFormulaire = create<FormulaireState>((set) => ({
     try {
       const { data } = await api.get<Definition>('/formulaire');
       ecrireCache(data);
-      set({ version: data.version, champs: data.champs, charge: true });
+      set({ version: data.version, champs: data.champs, base: data.base ?? [], charge: true });
     } catch {
       set({ charge: true });
     }

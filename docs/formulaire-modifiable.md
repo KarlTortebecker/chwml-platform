@@ -31,11 +31,40 @@ formation, suivi et contrat.
 - **Fiche validée** : les champs personnalisés s'y renseignent **directement**, sans demande de modification, avec trace au journal d'audit. Sans cela, un champ ajouté après la reprise ne pourrait jamais être rempli pour les agents déjà validés, c'est-à-dire presque tous. À confirmer avec la DOSTS (question 40 du rapport).
 - **Import en masse** : l'import ne connaît pas les champs ajoutés après coup, et un champ obligatoire ne le bloque donc pas.
 
+## Champs de base : les régler
+
+L'onglet **Champs de base** liste les champs d'origine du formulaire (36 réglables, 3 protégés) et permet,
+pour chacun, de :
+
+| Réglage | Effet |
+|---|---|
+| **Libellé** (français, anglais) et **aide** | Remplacent le texte d'origine dans le formulaire de saisie |
+| **Obligatoire** | Exigé à la **création** d'une fiche (une fiche existante reste modifiable). Impossible sur une case à cocher, et sur un champ masqué |
+| **Masqué** | Le champ disparaît du formulaire de saisie ; les données déjà enregistrées restent. Sa colonne est retirée de la grille |
+| **Liste de valeurs** | Pour un **texte libre**, remplace la zone de texte par une liste fermée. Le code d'une valeur ne change plus ; une ancienne saisie libre **inchangée** reste acceptée à la modification |
+| **Valeur « à préciser »** | Choisir cette valeur (par exemple « Autres ») exige un texte de précision (organisation signataire) |
+| **Réinitialiser** | Remet le champ dans l'état prévu par le code |
+
+Chaque réglage crée une **version** du formulaire, comme l'ajout d'un champ personnalisé. Les
+énumérations fixées par la base de données (sexe, statut matrimonial, niveau scolaire, type de contrat…)
+gardent leurs valeurs : on peut les renommer, les rendre obligatoires ou les masquer, pas en changer la liste.
+Les réglages se lisent côté saisie (`GET /formulaire`, clé `base`) et sont contrôlés côté serveur.
+
+### Liste des organisations contractuelles
+
+La liste transmise par la DOSTS le 08/10/2026 est **posée par défaut** sur le champ « Organisation
+signataire » (`npm run seed`, rejouable : elle n'écrase jamais une liste retouchée) : Plan International
+Cameroon, NAFI, KASAFRO, GTR / RTG SIDA, RISE (paludisme), SHUDASER, HEDECS, Jhpiego, Reach Out Cameroon,
+NOLFOWOP, Hope for a Better Future, Positive Vision, Fonds mondial, UHC (Couverture santé universelle),
+Medicine for Humanity, EGPAF, SAMARIYA, et **Autres (à préciser)**, qui exige un texte de précision. Le code
+stocké est le libellé d'origine, donc lisible dans les exports. La fiche détaillée affiche l'organisation
+en toutes lettres, précision comprise.
+
 ## Champs de base protégés
 
 Identifiant national, nom et prénom, catégorie et statut, localisation géographique et champs de
-validation sont des champs de base : ils ne se modifient pas depuis cet écran (liste arrêtée avec la
-DOSTS le 08/10/2026). Les champs personnalisés s'**ajoutent** à ces champs de base.
+validation ne se modifient pas depuis cet écran (liste arrêtée avec la DOSTS le 08/10/2026). Les champs
+personnalisés s'**ajoutent** aux champs de base, qui eux se **règlent**.
 
 ## Où sont les valeurs
 
@@ -48,12 +77,13 @@ condition) ; l'interface n'est qu'un confort.
 
 | Route | Droit | Rôle |
 |---|---|---|
-| `GET /formulaire` | connecté | Champs actifs et version courante |
+| `GET /formulaire` | connecté | Champs actifs, réglages des champs de base et version courante |
 | `GET /formulaire/admin` | `FORMULAIRE_MANAGE` | Tous les champs, désactivés compris |
 | `POST /formulaire/champs` · `PATCH /formulaire/champs/:id` | idem | Ajouter, modifier |
 | `PATCH /formulaire/champs/:id/activation` | idem | Désactiver, réactiver |
 | `PUT /formulaire/ordre` | idem | Fixer l'ordre |
-| `GET /formulaire/versions` · `/versions/:numero` | idem | Historique, instantané |
+| `GET /formulaire/base` · `PUT /formulaire/base/:cle` · `DELETE /formulaire/base/:cle` | idem | Champs de base : lire, régler, réinitialiser |
+| `GET /formulaire/versions` · `/versions/:numero` | idem | Historique, instantané (champs personnalisés et réglages de base) |
 | `GET /ascp/analytics/champs` | `ASCP_STATS_READ` | Indicateurs des champs destinés au reporting |
 
 ## Hors ligne
@@ -65,6 +95,6 @@ fait refuser la fiche, qui reste corrigeable dans la file).
 ## Pas encore construit
 
 - **Droits par profil sur un champ** (qui le voit, qui le modifie) : suppose de masquer la valeur dans toutes les réponses de l'API, pas seulement dans l'écran.
-- **Champs de base configurables** : libellé, caractère obligatoire, masquage, et surtout les **listes de valeurs des champs existants**. La **liste des 18 organisations contractuelles** reçue le 08/10 doit devenir la première : le champ « Organisation signataire » est encore un texte libre.
-- **Colonnes de l'import** pour les champs personnalisés.
+- **Libellés réglés sur la fiche détaillée** : un libellé modifié s'applique au formulaire de saisie ; la fiche détaillée et les exports gardent le libellé d'origine (sauf l'organisation, affichée en toutes lettres).
+- **Colonnes de l'import** pour les champs personnalisés et la liste des organisations.
 - Export croisé incluant les champs personnalisés.

@@ -44,6 +44,10 @@ export class Contrat {
   @Column({ nullable: true })
   organisationContractuelle: string;
 
+  /** Précision quand l'organisation choisie est « Autres (à préciser) ». */
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  organisationAutrePrecision: string | null;
+
   @Column({ type: 'date', nullable: true })
   debutPriseEnCharge: string | null;
 

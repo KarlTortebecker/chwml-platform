@@ -27,6 +27,7 @@ const SOURCES = [
   'seed-localites.ts',
   join('data', 'localites-cameroun.csv'),
   join('data', 'districts-aires-sante.csv'),
+  join('..', 'formulaire', 'organisations-contractuelles.ts'),
   join('..', 'acces', 'constants', 'permissions.constants.ts'),
 ];
 

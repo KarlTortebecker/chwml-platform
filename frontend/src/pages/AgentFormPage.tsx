@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 const { useBreakpoint } = Grid;
 import { useAgentsStore, estEnFile } from '../store/agents.store';
 import { ChampsPersonnalises } from '../components/ChampsPersonnalises';
+import { FormItemBase } from '../components/FormItemBase';
 import { useFormulaire } from '../store/formulaire.store';
 import { SECTIONS_FORMULAIRE, conditionRemplie, estVide, nomChamp } from '../utils/champsPersonnalises';
 import { api } from '../lib/api';
@@ -108,6 +109,7 @@ function flattenForForm(a: any): Record<string, unknown> {
     if (contrat.contractualise != null)       v.contrat_contractualise = contrat.contractualise;
     if (contrat.montantMensuel != null)       v.contrat_montantMensuel = Number(contrat.montantMensuel);
     if (contrat.organisationContractuelle)    v.contrat_organisationContractuelle = contrat.organisationContractuelle;
+    if (contrat.organisationAutrePrecision)   v.contrat_organisationAutrePrecision = contrat.organisationAutrePrecision;
     if (contrat.typeContrat)                  v.contrat_typeContrat = contrat.typeContrat;
     if (contrat.debutPriseEnCharge) v.contrat_debutPriseEnCharge = dayjs(contrat.debutPriseEnCharge);
     if (contrat.finContrat)         v.contrat_finContrat = dayjs(contrat.finContrat);
@@ -660,6 +662,12 @@ export function AgentFormPage() {
       }
     } catch (err: unknown) {
       const donnees = (err as any)?.response?.data;
+      const fautifsBase = donnees?.champsBase as { cle: string; message: string }[] | undefined;
+      if (fautifsBase?.length) {
+        form.setFields(fautifsBase.map((f) => ({ name: f.cle, errors: [f.message] })));
+        message.error(t('form.messages.customFieldsInvalid'));
+        return;
+      }
       const fautifs = donnees?.champsPersonnalises as { cle: string; message: string }[] | undefined;
       if (fautifs?.length) {
         // Le serveur nomme les champs personnalisés fautifs : on les signale sur le champ.
@@ -765,96 +773,96 @@ export function AgentFormPage() {
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="petitNomLocal" label={<span style={lbl}>{t('form.identification.fields.petitNomLocal.label')}</span>}>
+          <FormItemBase cle="petitNomLocal" name="petitNomLocal" label={<span style={lbl}>{t('form.identification.fields.petitNomLocal.label')}</span>}>
             <Input placeholder={t('form.identification.fields.petitNomLocal.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="sexe" label={<span style={lbl}>{t('form.identification.fields.sexe.label')}</span>}>
+          <FormItemBase cle="sexe" name="sexe" label={<span style={lbl}>{t('form.identification.fields.sexe.label')}</span>}>
             <Select placeholder={t('form.identification.fields.sexe.placeholder')} size="large">
               {SEXE.map((s) => <Option key={s.value} value={s.value}>{s.label}</Option>)}
             </Select>
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="dateNaissance" label={<span style={lbl}>{t('form.identification.fields.dateNaissance.label')}</span>}>
+          <FormItemBase cle="dateNaissance" name="dateNaissance" label={<span style={lbl}>{t('form.identification.fields.dateNaissance.label')}</span>}>
             <DatePicker style={{ width: '100%', borderRadius: 8 }} size="large" format="DD/MM/YYYY" placeholder={t('form.identification.fields.dateNaissance.placeholder')} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="villeNaissance" label={<span style={lbl}>{t('form.identification.fields.villeNaissance.label')}</span>}>
+          <FormItemBase cle="villeNaissance" name="villeNaissance" label={<span style={lbl}>{t('form.identification.fields.villeNaissance.label')}</span>}>
             <Input placeholder={t('form.identification.fields.villeNaissance.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="regionNaissance" label={<span style={lbl}>{t('form.identification.fields.regionNaissance.label')}</span>}>
+          <FormItemBase cle="regionNaissance" name="regionNaissance" label={<span style={lbl}>{t('form.identification.fields.regionNaissance.label')}</span>}>
             <Select placeholder={t('form.identification.fields.regionNaissance.placeholder')} size="large" allowClear>
               {REGIONS.map((r) => <Option key={r} value={r}>{r}</Option>)}
             </Select>
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="nomMere" label={<span style={lbl}>{t('form.identification.fields.nomMere.label')}</span>}>
+          <FormItemBase cle="nomMere" name="nomMere" label={<span style={lbl}>{t('form.identification.fields.nomMere.label')}</span>}>
             <Input placeholder={t('form.identification.fields.nomMere.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="regionOrigineDuPere" label={<span style={lbl}>{t('form.identification.fields.regionOrigineDuPere.label')}</span>}>
+          <FormItemBase cle="regionOrigineDuPere" name="regionOrigineDuPere" label={<span style={lbl}>{t('form.identification.fields.regionOrigineDuPere.label')}</span>}>
             <Select placeholder={t('form.identification.fields.regionOrigineDuPere.placeholder')} size="large" allowClear>
               {REGIONS.map((r) => <Option key={r} value={r}>{r}</Option>)}
             </Select>
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="statutMatrimonial" label={<span style={lbl}>{t('form.identification.fields.statutMatrimonial.label')}</span>}>
+          <FormItemBase cle="statutMatrimonial" name="statutMatrimonial" label={<span style={lbl}>{t('form.identification.fields.statutMatrimonial.label')}</span>}>
             <Select placeholder={t('form.identification.fields.statutMatrimonial.placeholder')} size="large">
               {STATUT_MATRIMONIAL.map((s) => <Option key={s.value} value={s.value}>{s.label}</Option>)}
             </Select>
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="nombreEnfants" label={<span style={lbl}>{t('form.identification.fields.nombreEnfants.label')}</span>}>
+          <FormItemBase cle="nombreEnfants" name="nombreEnfants" label={<span style={lbl}>{t('form.identification.fields.nombreEnfants.label')}</span>}>
             <InputNumber min={0} style={{ width: '100%' }} size="large" />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="conditionPhysique" label={<span style={lbl}>{t('form.identification.fields.conditionPhysique.label')}</span>}>
+          <FormItemBase cle="conditionPhysique" name="conditionPhysique" label={<span style={lbl}>{t('form.identification.fields.conditionPhysique.label')}</span>}>
             <Select placeholder={t('form.identification.fields.conditionPhysique.placeholder')} size="large">
               {CONDITION_PHYSIQUE.map((s) => <Option key={s.value} value={s.value}>{s.label}</Option>)}
             </Select>
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="telephone" label={<span style={lbl}>{t('form.identification.fields.telephone.label')}</span>}
+          <FormItemBase cle="telephone" name="telephone" label={<span style={lbl}>{t('form.identification.fields.telephone.label')}</span>}
             rules={[{ pattern: /^[0-9+\s()-]{8,20}$/, message: t('form.identification.fields.telephone.invalid') }]}>
             <Input placeholder={t('form.identification.fields.telephone.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="telephoneSecondaire" label={<span style={lbl}>{t('form.identification.fields.telephoneSecondaire.label')}</span>}>
+          <FormItemBase cle="telephoneSecondaire" name="telephoneSecondaire" label={<span style={lbl}>{t('form.identification.fields.telephoneSecondaire.label')}</span>}>
             <Input placeholder={t('form.identification.fields.telephoneSecondaire.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="email" label={<span style={lbl}>{t('form.identification.fields.email.label')}</span>}
+          <FormItemBase cle="email" name="email" label={<span style={lbl}>{t('form.identification.fields.email.label')}</span>}
             rules={[{ type: 'email', message: t('form.identification.fields.email.invalid') }]}>
             <Input placeholder={t('form.identification.fields.email.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="numeroCNI" label={<span style={lbl}>{t('form.identification.fields.numeroCNI.label')}</span>}>
+          <FormItemBase cle="numeroCNI" name="numeroCNI" label={<span style={lbl}>{t('form.identification.fields.numeroCNI.label')}</span>}>
             <Input placeholder={t('form.identification.fields.numeroCNI.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="dateDelivranceCNI" label={<span style={lbl}>{t('form.identification.fields.dateDelivranceCNI.label')}</span>}>
+          <FormItemBase cle="dateDelivranceCNI" name="dateDelivranceCNI" label={<span style={lbl}>{t('form.identification.fields.dateDelivranceCNI.label')}</span>}>
             <DatePicker style={{ width: '100%', borderRadius: 8 }} size="large" format="DD/MM/YYYY" placeholder={t('form.datePlaceholder')} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item name="numeroMinfi" label={<span style={lbl}>{t('form.identification.fields.numeroMinfi.label')}</span>}>
+          <FormItemBase cle="numeroMinfi" name="numeroMinfi" label={<span style={lbl}>{t('form.identification.fields.numeroMinfi.label')}</span>}>
             <Input placeholder={t('form.identification.fields.numeroMinfi.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
       </Row>
 
@@ -926,9 +934,9 @@ export function AgentFormPage() {
           />
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="adresse_quartierDomicile" label={<span style={lbl}>{t('form.localisation.quartier.label')}</span>}>
+          <FormItemBase cle="adresse_quartierDomicile" name="adresse_quartierDomicile" label={<span style={lbl}>{t('form.localisation.quartier.label')}</span>}>
             <Input placeholder={t('form.localisation.quartier.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
           <div style={{ marginBottom: 24 }}>
@@ -1003,14 +1011,14 @@ export function AgentFormPage() {
     <Card key="bg" {...sp}>
       <Row gutter={[20, 4]}>
         <Col xs={24} md={12}>
-          <Form.Item name="bg_niveauScolaire" label={<span style={lbl}>{t('form.background.fields.niveauScolaire.label')}</span>}>
+          <FormItemBase cle="bg_niveauScolaire" name="bg_niveauScolaire" label={<span style={lbl}>{t('form.background.fields.niveauScolaire.label')}</span>}>
             <Select placeholder={t('form.background.fields.niveauScolaire.placeholder')} size="large">
               {NIVEAU_SCOLAIRE.map((s) => <Option key={s.value} value={s.value}>{s.label}</Option>)}
             </Select>
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="bg_professionPrincipale" label={<span style={lbl}>{t('form.background.fields.professionPrincipale.label')}</span>}>
+          <FormItemBase cle="bg_professionPrincipale" name="bg_professionPrincipale" label={<span style={lbl}>{t('form.background.fields.professionPrincipale.label')}</span>}>
             {/* Liste de départ non officielle (voir PROFESSIONS_COURANTES) + saisie libre,
                 en attendant la nomenclature INS visée par le cahier des charges §9 champ 36. */}
             <AutoComplete
@@ -1022,12 +1030,12 @@ export function AgentFormPage() {
               size="large"
               style={{ width: '100%' }}
             />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="bg_lieuTravailPrincipal" label={<span style={lbl}>{t('form.background.fields.lieuTravailPrincipal.label')}</span>}>
+          <FormItemBase cle="bg_lieuTravailPrincipal" name="bg_lieuTravailPrincipal" label={<span style={lbl}>{t('form.background.fields.lieuTravailPrincipal.label')}</span>}>
             <Input placeholder={t('form.background.fields.lieuTravailPrincipal.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={6}>
           <Form.Item name="bg_geolocalisationTravail_lat" label={<span style={lbl}>{t('form.background.fields.latTravail.label')}</span>}>
@@ -1040,17 +1048,17 @@ export function AgentFormPage() {
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="bg_langueLocalePrincipale" label={<span style={lbl}>{t('form.background.fields.langueLocalePrincipale.label')}</span>}>
+          <FormItemBase cle="bg_langueLocalePrincipale" name="bg_langueLocalePrincipale" label={<span style={lbl}>{t('form.background.fields.langueLocalePrincipale.label')}</span>}>
             <Input placeholder={t('form.background.fields.langueLocalePrincipale.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item name="bg_autresLanguesLocales" label={<span style={lbl}>{t('form.background.fields.autresLanguesLocales.label')}</span>}>
+          <FormItemBase cle="bg_autresLanguesLocales" name="bg_autresLanguesLocales" label={<span style={lbl}>{t('form.background.fields.autresLanguesLocales.label')}</span>}>
             <Input placeholder={t('form.background.fields.autresLanguesLocales.placeholder')} size="large" style={{ borderRadius: 8 }} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24}>
-          <Form.Item name="bg_competencesInformatiques" label={<span style={lbl}>{t('form.background.competencesInformatiquesLabel')}</span>}>
+          <FormItemBase cle="bg_competencesInformatiques" name="bg_competencesInformatiques" label={<span style={lbl}>{t('form.background.competencesInformatiquesLabel')}</span>}>
             <Checkbox.Group>
               <Row gutter={[8, 8]}>
                 {COMPETENCES_INFORMATIQUES.map((c) => (
@@ -1060,10 +1068,10 @@ export function AgentFormPage() {
                 ))}
               </Row>
             </Checkbox.Group>
-          </Form.Item>
+          </FormItemBase>
         </Col>
         <Col xs={24}>
-          <Form.Item name="bg_competencesLinguistiques" label={<span style={lbl}>{t('form.background.competencesLinguistiquesLabel')}</span>}>
+          <FormItemBase cle="bg_competencesLinguistiques" name="bg_competencesLinguistiques" label={<span style={lbl}>{t('form.background.competencesLinguistiquesLabel')}</span>}>
             <Checkbox.Group>
               <Row gutter={[8, 8]}>
                 {COMPETENCES_LINGUISTIQUES.map((c) => (
@@ -1073,7 +1081,7 @@ export function AgentFormPage() {
                 ))}
               </Row>
             </Checkbox.Group>
-          </Form.Item>
+          </FormItemBase>
         </Col>
       </Row>
     </Card>
@@ -1209,9 +1217,9 @@ export function AgentFormPage() {
           </Form.Item>
         </Col>
         <Col xs={24} md={8}>
-          <Form.Item name="dateEffetStatut" label={<span style={lbl}>{t('form.suivi.dateEffet.label')}</span>}>
+          <FormItemBase cle="dateEffetStatut" name="dateEffetStatut" label={<span style={lbl}>{t('form.suivi.dateEffet.label')}</span>}>
             <DatePicker style={{ width: '100%', borderRadius: 8 }} size="large" format="DD/MM/YYYY" placeholder={t('form.datePlaceholder')} />
-          </Form.Item>
+          </FormItemBase>
         </Col>
 
         {/* Sections V complètes en création comme en édition : une supervision
@@ -1220,69 +1228,69 @@ export function AgentFormPage() {
             <Col xs={24}><Divider style={{ margin: '4px 0 12px' }} /></Col>
             <Col xs={24}><span style={sectionTitle}>{t('form.suivi.supervision.title')}</span></Col>
             <Col xs={24} md={8}>
-              <Form.Item name="sup_frequence" label={<span style={lbl}>{t('form.suivi.supervision.frequence.label')}</span>}>
+              <FormItemBase cle="sup_frequence" name="sup_frequence" label={<span style={lbl}>{t('form.suivi.supervision.frequence.label')}</span>}>
                 <Select placeholder={t('form.suivi.supervision.frequence.placeholder')} size="large" allowClear>
                   {FREQUENCE_SUPERVISION.map((f) => <Option key={f} value={f}>{f}</Option>)}
                 </Select>
-              </Form.Item>
+              </FormItemBase>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="sup_dateDerniereSupervision" label={<span style={lbl}>{t('form.suivi.supervision.dateDerniere.label')}</span>}>
+              <FormItemBase cle="sup_dateDerniereSupervision" name="sup_dateDerniereSupervision" label={<span style={lbl}>{t('form.suivi.supervision.dateDerniere.label')}</span>}>
                 <DatePicker style={{ width: '100%' }} size="large" format="DD/MM/YYYY" placeholder={t('form.datePlaceholder')} />
-              </Form.Item>
+              </FormItemBase>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="sup_entiteSuperviseuse" label={<span style={lbl}>{t('form.suivi.supervision.entite.label')}</span>}>
+              <FormItemBase cle="sup_entiteSuperviseuse" name="sup_entiteSuperviseuse" label={<span style={lbl}>{t('form.suivi.supervision.entite.label')}</span>}>
                 <Input placeholder={t('form.suivi.supervision.entite.placeholder')} size="large" style={{ borderRadius: 8 }} />
-              </Form.Item>
+              </FormItemBase>
             </Col>
             {/* §9 champ 61 — profil du superviseur (ex. Infirmier chef de
                 poste, RESP-CSI…) : distinct de l'entité superviseuse (champ
                 60), qui nomme la structure et non la personne/fonction. */}
             <Col xs={24} md={8}>
-              <Form.Item name="sup_profilSuperviseur" label={<span style={lbl}>{t('form.suivi.supervision.profil.label')}</span>}>
+              <FormItemBase cle="sup_profilSuperviseur" name="sup_profilSuperviseur" label={<span style={lbl}>{t('form.suivi.supervision.profil.label')}</span>}>
                 <Input placeholder={t('form.suivi.supervision.profil.placeholder')} size="large" style={{ borderRadius: 8 }} />
-              </Form.Item>
+              </FormItemBase>
             </Col>
 
             <Col xs={24}><Divider style={{ margin: '4px 0 12px' }} /></Col>
             <Col xs={24}><span style={sectionTitle}>{t('form.suivi.contrat.title')}</span></Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_motivationFinanciere" label={<span style={lbl}>{t('form.suivi.contrat.motivationFinanciere.label')}</span>} valuePropName="checked">
+              <FormItemBase cle="contrat_motivationFinanciere" name="contrat_motivationFinanciere" label={<span style={lbl}>{t('form.suivi.contrat.motivationFinanciere.label')}</span>} valuePropName="checked">
                 <Checkbox>{t('form.suivi.contrat.motivationFinanciere.checkbox')}</Checkbox>
-              </Form.Item>
+              </FormItemBase>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_montantMensuel" label={<span style={lbl}>{t('form.suivi.contrat.montantMensuel.label')}</span>}>
+              <FormItemBase cle="contrat_montantMensuel" name="contrat_montantMensuel" label={<span style={lbl}>{t('form.suivi.contrat.montantMensuel.label')}</span>}>
                 <InputNumber style={{ width: '100%' }} size="large" min={0} />
-              </Form.Item>
+              </FormItemBase>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_contractualise" label={<span style={lbl}>{t('form.suivi.contrat.contractualise.label')}</span>} valuePropName="checked">
+              <FormItemBase cle="contrat_contractualise" name="contrat_contractualise" label={<span style={lbl}>{t('form.suivi.contrat.contractualise.label')}</span>} valuePropName="checked">
                 <Checkbox>{t('form.suivi.contrat.contractualise.checkbox')}</Checkbox>
-              </Form.Item>
+              </FormItemBase>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_organisationContractuelle" label={<span style={lbl}>{t('form.suivi.contrat.organisation.label')}</span>}>
+              <FormItemBase cle="contrat_organisationContractuelle" name="contrat_organisationContractuelle" label={<span style={lbl}>{t('form.suivi.contrat.organisation.label')}</span>}>
                 <Input size="large" style={{ borderRadius: 8 }} />
-              </Form.Item>
+              </FormItemBase>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_typeContrat" label={<span style={lbl}>{t('form.suivi.contrat.type.label')}</span>}>
+              <FormItemBase cle="contrat_typeContrat" name="contrat_typeContrat" label={<span style={lbl}>{t('form.suivi.contrat.type.label')}</span>}>
                 <Select placeholder={t('form.suivi.contrat.type.placeholder')} size="large" allowClear>
                   {TYPE_CONTRAT.map((tc) => <Option key={tc.value} value={tc.value}>{tc.label}</Option>)}
                 </Select>
-              </Form.Item>
+              </FormItemBase>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_debutPriseEnCharge" label={<span style={lbl}>{t('form.suivi.contrat.debut.label')}</span>}>
+              <FormItemBase cle="contrat_debutPriseEnCharge" name="contrat_debutPriseEnCharge" label={<span style={lbl}>{t('form.suivi.contrat.debut.label')}</span>}>
                 <DatePicker style={{ width: '100%' }} size="large" format="DD/MM/YYYY" placeholder={t('form.datePlaceholder')} />
-              </Form.Item>
+              </FormItemBase>
             </Col>
             <Col xs={24} md={8}>
-              <Form.Item name="contrat_finContrat" label={<span style={lbl}>{t('form.suivi.contrat.fin.label')}</span>}>
+              <FormItemBase cle="contrat_finContrat" name="contrat_finContrat" label={<span style={lbl}>{t('form.suivi.contrat.fin.label')}</span>}>
                 <DatePicker style={{ width: '100%' }} size="large" format="DD/MM/YYYY" placeholder={t('form.datePlaceholder')} />
-              </Form.Item>
+              </FormItemBase>
             </Col>
 
             <Col xs={24}><Divider style={{ margin: '4px 0 12px' }} /></Col>

@@ -93,3 +93,8 @@ body {
     padding: 20px !important;
   }
 }
+
+/* Champ de base masqué par l'administrateur : sa colonne est vide, on la retire de la grille. */
+.ant-form .ant-col:empty {
+  display: none;
+}

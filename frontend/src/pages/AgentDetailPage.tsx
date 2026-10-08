@@ -12,6 +12,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAgentsStore, type Ascp } from '../store/agents.store';
 import { ChampsPersonnalisesLecture } from '../components/ChampsPersonnalisesLecture';
+import { useFormulaire } from '../store/formulaire.store';
+import { CLE_ORGANISATION, libelleOption } from '../utils/champsPersonnalises';
 import { useAuthStore } from '../store/auth.store';
 import { HistoriqueAscp } from '../components/HistoriqueAscp';
 import { useConnectivite } from '../offline/connectivity';
@@ -278,7 +280,10 @@ function TabFormation({ a }: { a: ReturnType<typeof castDetail> }) {
 // TAB IV — Suivi, supervision & financement
 // ─────────────────────────────────────────────────────────────────────────────
 function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
-  const { t } = useTranslation('ascp');
+  const { t, i18n } = useTranslation('ascp');
+  const langue = i18n.language;
+  // Liste des organisations contractuelles réglée par l'administrateur : le code stocké s'écrit en toutes lettres.
+  const organisations = useFormulaire((e) => e.base.find((b) => b.cle === CLE_ORGANISATION)?.options);
   const actCol = t('detail.sections.activitesMenees.columns', { returnObjects: true }) as Record<string, string>;
   const supCol = t('detail.sections.supervisions.columns', { returnObjects: true }) as Record<string, string>;
   const finCol = t('detail.sections.financement.columns', { returnObjects: true }) as Record<string, string>;
@@ -336,7 +341,16 @@ function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
       width: 130,
       render: (v: boolean) => <Tag color={v ? 'green' : 'default'}>{v ? oui : non}</Tag>,
     },
-    { title: finCol.organisation, dataIndex: 'organisationContractuelle', render: (v: string) => v ?? dash },
+    {
+      title: finCol.organisation,
+      dataIndex: 'organisationContractuelle',
+      render: (v: string | null, c: AscpContrat) => {
+        if (!v) return dash;
+        const option = organisations?.find((o) => o.valeur === v);
+        const nom = option ? libelleOption(option, langue) : v;
+        return option?.precision && c.organisationAutrePrecision ? `${nom} : ${c.organisationAutrePrecision}` : nom;
+      },
+    },
     {
       title: finCol.typeContrat,
       dataIndex: 'typeContrat',
@@ -451,6 +465,7 @@ interface AscpContrat {
   montantMensuel: string | null;
   contractualise: boolean;
   organisationContractuelle: string;
+  organisationAutrePrecision?: string | null;
   debutPriseEnCharge: string | null;
   finContrat: string | null;
   typeContrat: string | null;

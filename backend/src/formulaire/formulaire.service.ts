@@ -18,10 +18,19 @@ import {
   verifierDefinition,
 } from './champs-personnalises';
 import {
+  ConfigurerChampBaseDto,
   CreerChampDto,
   ModifierChampDto,
   ReordonnerChampsDto,
 } from './dto/champ-formulaire.dto';
+import {
+  CHAMPS_BASE,
+  CHAMP_BASE_PAR_CLE,
+  controlerChampsBase,
+  listePossible,
+  verifierConfigBase,
+} from './champs-base';
+import { ChampBaseConfig } from './entities/champ-base-config.entity';
 import { ChampFormulaire } from './entities/champ-formulaire.entity';
 import { FormulaireVersion } from './entities/formulaire-version.entity';
 
@@ -36,6 +45,7 @@ const TYPES_UNIQUES = new Set([
 interface Etat {
   version: number;
   champs: ChampFormulaire[];
+  bases: ChampBaseConfig[];
   chargeLe: number;
 }
 
@@ -61,6 +71,8 @@ export class FormulaireService {
   constructor(
     @InjectRepository(ChampFormulaire)
     private readonly champs: Repository<ChampFormulaire>,
+    @InjectRepository(ChampBaseConfig)
+    private readonly basesRepo: Repository<ChampBaseConfig>,
     @InjectRepository(FormulaireVersion)
     private readonly versions: Repository<FormulaireVersion>,
     @InjectRepository(User)
@@ -77,6 +89,7 @@ export class FormulaireService {
     if (this.etat && Date.now() - this.etat.chargeLe < DUREE_ETAT_MS)
       return this.etat;
     const tous = await this.champs.find();
+    const bases = await this.basesRepo.find();
     tous.sort(
       (a, b) =>
         ORDRE_SECTIONS.indexOf(a.section) - ORDRE_SECTIONS.indexOf(b.section) ||
@@ -90,6 +103,7 @@ export class FormulaireService {
     this.etat = {
       version: Number(derniere?.max ?? 0),
       champs: tous,
+      bases,
       chargeLe: Date.now(),
     };
     return this.etat;
@@ -104,9 +118,13 @@ export class FormulaireService {
   }
 
   /** Champs actifs, dans l'ordre du formulaire : ce que voient les utilisateurs. */
-  async lire(): Promise<{ version: number; champs: ChampFormulaire[] }> {
-    const { version, champs } = await this.charger();
-    return { version, champs: champs.filter((c) => c.actif) };
+  async lire(): Promise<{
+    version: number;
+    champs: ChampFormulaire[];
+    base: ChampBaseConfig[];
+  }> {
+    const { version, champs, bases } = await this.charger();
+    return { version, champs: champs.filter((c) => c.actif), base: bases };
   }
 
   /** Tous les champs, désactivés compris : l'écran d'administration. */
@@ -189,6 +207,7 @@ export class FormulaireService {
         ORDRE_SECTIONS.indexOf(a.section) - ORDRE_SECTIONS.indexOf(b.section) ||
         a.ordre - b.ordre,
     );
+    const bases = await manager.find(ChampBaseConfig);
     const [{ suivant }] = await manager.query<{ suivant: number }[]>(
       `SELECT COALESCE(MAX("numero"), 0) + 1 AS suivant FROM "formulaire_versions"`,
     );
@@ -201,6 +220,7 @@ export class FormulaireService {
           string,
           unknown
         >[],
+        base: JSON.parse(JSON.stringify(bases)) as Record<string, unknown>[],
         auteurId,
       }),
     );
@@ -444,6 +464,124 @@ export class FormulaireService {
     });
     this.invalider();
     return this.lireAdmin();
+  }
+
+  // ---------------------------------------------------------------------
+  // Champs de base
+  // ---------------------------------------------------------------------
+
+  /** Les champs de base du formulaire, avec le réglage éventuel de chacun. */
+  async lireBase() {
+    const { bases, version } = await this.charger();
+    const parCle = new Map(bases.map((b) => [b.cle, b]));
+    return {
+      version,
+      champs: CHAMPS_BASE.map((c) => ({
+        ...c,
+        listePossible: listePossible(c),
+        config: parCle.get(c.cle) ?? null,
+      })),
+    };
+  }
+
+  /** Régle un champ de base (libellé, aide, obligatoire, masquage, liste de valeurs). */
+  async configurerBase(
+    cle: string,
+    dto: ConfigurerChampBaseDto,
+    auteurId: string,
+  ): Promise<ChampBaseConfig> {
+    const def = CHAMP_BASE_PAR_CLE.get(cle);
+    if (!def) throw new NotFoundException('Champ de base inconnu');
+    const { bases } = await this.charger();
+    const actuel = bases.find((b) => b.cle === cle);
+
+    const options =
+      dto.options !== undefined
+        ? dto.options && dto.options.length
+          ? dto.options.map((o) => ({ ...o }))
+          : null
+        : (actuel?.options ?? null);
+    const obligatoire =
+      dto.obligatoire !== undefined
+        ? dto.obligatoire
+        : (actuel?.obligatoire ?? null);
+    const masque = dto.masque ?? actuel?.masque ?? false;
+    const problemes = verifierConfigBase(def, { obligatoire, masque, options });
+    if (problemes.length) this.refuser(problemes);
+
+    const texte = (
+      nouveau: string | null | undefined,
+      ancien: string | null,
+    ) => (nouveau !== undefined ? nouveau?.trim() || null : ancien);
+
+    const resultat = await this.dataSource.transaction(async (manager) => {
+      const config = manager.create(ChampBaseConfig, {
+        cle,
+        libelle: texte(dto.libelle, actuel?.libelle ?? null),
+        libelleEn: texte(dto.libelleEn, actuel?.libelleEn ?? null),
+        aide: texte(dto.aide, actuel?.aide ?? null),
+        obligatoire,
+        masque,
+        options,
+        modifieParId: auteurId,
+      });
+      const enregistre = await manager.save(config);
+      await this.creerVersion(
+        manager,
+        auteurId,
+        `Réglage du champ de base « ${cle} »`,
+        dto.motif,
+      );
+      return enregistre;
+    });
+    this.invalider();
+    return resultat;
+  }
+
+  /** Remet un champ de base dans l'état prévu par le code. */
+  async reinitialiserBase(
+    cle: string,
+    auteurId: string,
+    motif?: string,
+  ): Promise<void> {
+    if (!CHAMP_BASE_PAR_CLE.has(cle))
+      throw new NotFoundException('Champ de base inconnu');
+    await this.dataSource.transaction(async (manager) => {
+      await manager.delete(ChampBaseConfig, { cle });
+      await this.creerVersion(
+        manager,
+        auteurId,
+        `Réinitialisation du champ de base « ${cle} »`,
+        motif,
+      );
+    });
+    this.invalider();
+  }
+
+  /**
+   * Contrôle une fiche contre les réglages des champs de base (obligatoire à la
+   * création, valeurs de liste, précision). Voir `controlerChampsBase`.
+   */
+  async verifierChampsBase(
+    corps: unknown,
+    creation: boolean,
+    actuelles: Record<string, unknown>,
+  ): Promise<ErreurChamp[]> {
+    const { bases } = await this.charger();
+    return controlerChampsBase(bases, corps, creation, actuelles);
+  }
+
+  /**
+   * La valeur de la liste d'un champ de base demande-t-elle un texte de précision
+   * (« Autres, à préciser ») ? Faux si le champ n'est pas une liste ou si la
+   * valeur n'est pas dans la liste.
+   */
+  async precisionAttendue(cle: string, valeur: unknown): Promise<boolean> {
+    const { bases } = await this.charger();
+    const option = bases
+      .find((b) => b.cle === cle)
+      ?.options?.find((o) => o.valeur === valeur);
+    return option?.precision === true;
   }
 
   // ---------------------------------------------------------------------

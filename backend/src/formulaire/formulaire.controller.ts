@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -19,6 +20,7 @@ import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 import {
   ActiverChampDto,
+  ConfigurerChampBaseDto,
   CreerChampDto,
   ModifierChampDto,
   ReordonnerChampsDto,
@@ -92,6 +94,40 @@ export class FormulaireController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.service.reordonner(dto, user.id);
+  }
+
+  @Get('base')
+  @RequirePermissions(PERMISSIONS.FORMULAIRE_MANAGE)
+  @ApiOperation({
+    summary: 'Champs de base du formulaire et leur réglage éventuel',
+  })
+  lireBase() {
+    return this.service.lireBase();
+  }
+
+  @Put('base/:cle')
+  @RequirePermissions(PERMISSIONS.FORMULAIRE_MANAGE)
+  @ApiOperation({
+    summary:
+      'Règle un champ de base : libellé, aide, obligatoire, masquage, liste de valeurs',
+  })
+  configurerBase(
+    @Param('cle') cle: string,
+    @Body() dto: ConfigurerChampBaseDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.service.configurerBase(cle, dto, user.id);
+  }
+
+  @Delete('base/:cle')
+  @RequirePermissions(PERMISSIONS.FORMULAIRE_MANAGE)
+  @ApiOperation({ summary: 'Remet un champ de base dans l’état du code' })
+  async reinitialiserBase(
+    @Param('cle') cle: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    await this.service.reinitialiserBase(cle, user.id);
+    return { reinitialise: true };
   }
 
   @Get('versions')

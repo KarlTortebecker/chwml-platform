@@ -235,6 +235,10 @@ export class ContratDto {
   organisationContractuelle?: string;
   @ApiPropertyOptional()
   @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  organisationAutrePrecision?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsDateString(
     {},
     { message: i18nValidationMessage('validation.isDateString') },

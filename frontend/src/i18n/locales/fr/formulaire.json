@@ -5,7 +5,49 @@
     "yes": "Oui",
     "no": "Non",
     "required": "Champ obligatoire",
+    "precision": "Précisez l'organisation",
     "notFilled": "Non renseigné"
+  },
+  "base": {
+    "tab": "Champs de base",
+    "intro": "Réglez les champs d'origine du formulaire : libellé, aide, caractère obligatoire, masquage, et liste de valeurs à la place d'un texte libre. Les champs protégés ne se modifient pas. Une fiche existante reste modifiable même si un champ devient obligatoire.",
+    "columns": { "label": "Champ", "nature": "Nature", "settings": "Réglage" },
+    "nature": {
+      "texte": "Texte libre",
+      "date": "Date",
+      "nombre": "Nombre",
+      "enum": "Choix fixe",
+      "liste_fixe": "Liste du formulaire",
+      "booleen": "Case à cocher",
+      "tableau": "Choix multiples"
+    },
+    "flags": {
+      "protected": "Protégé",
+      "renamed": "Libellé modifié",
+      "required": "Obligatoire",
+      "hidden": "Masqué",
+      "list": "Liste de {{n}} valeurs",
+      "default": "Réglage d'origine"
+    },
+    "actions": { "configure": "Régler", "reset": "Réinitialiser", "confirmReset": "Remettre ce champ dans son état d'origine ?" },
+    "form": {
+      "title": "Régler le champ",
+      "defaultLabel": "Libellé d'origine : {{label}}",
+      "label": "Libellé (français)",
+      "labelEn": "Libellé (anglais)",
+      "help": "Aide affichée sous le champ",
+      "required": "Obligatoire",
+      "requiredHelp": "Exigé à la création d'une fiche.",
+      "requiredNever": "Une case à cocher ne peut pas être obligatoire.",
+      "hidden": "Masqué",
+      "hiddenHelp": "Le champ disparaît du formulaire de saisie ; les données déjà enregistrées sont conservées.",
+      "options": "Remplacer le texte libre par une liste de valeurs",
+      "optionsHelp": "Laissez vide pour garder le texte libre. Le code d'une valeur ne change plus une fois choisi.",
+      "precision": "À préciser",
+      "precisionHelp": "Choisir cette valeur (par exemple « Autres ») exige un texte de précision.",
+      "optionNotAllowed": "Ce champ ne peut pas devenir une liste : seuls les textes libres le peuvent."
+    },
+    "messages": { "saved": "Réglage enregistré", "reset": "Champ réinitialisé" }
   },
   "reporting": {
     "title": "Champs du formulaire destinés au reporting",

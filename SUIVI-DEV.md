@@ -192,7 +192,9 @@
 - Reporting : `GET /ascp/analytics/champs` et section du tableau de bord (répartitions, statistiques des nombres), dans le périmètre et avec les filtres géographiques
 - Tests : 17 (règles de validation) + 7 (miroir client) + garde-fou de permission ; vérifié contre l'API (champs, conditions, unicité, fiche validée, désactivation, versions) et dans le navigateur
 - Pages à la largeur de l'écran (import, rôles, référentiel, audit) ; formulaire de fiche à 1200 px ; préfixe d'identifiant ASC
-- Reste : droits par profil, champs de base configurables (dont les 18 organisations), colonnes d'import, export croisé
+- **Champs de base réglables** (onglet « Champs de base ») : libellé fr/en, aide, obligatoire (à la création), masquage, liste de valeurs à la place d'un texte libre, valeur « à préciser » ; 36 réglables, 3 protégés (nom, prénom, statut) ; table `champs_base_config`, migration `ChampsBase`, réglages inclus dans chaque version ; contrôle serveur (obligatoire, valeur de liste, précision ; une ancienne saisie libre inchangée reste acceptée)
+- **Liste des 18 organisations contractuelles** posée par `npm run seed` sur « Organisation signataire » (jamais réécrasée), « Autres (à préciser) » exige une précision (`ascp_contrats.organisationAutrePrecision`) ; la fiche détaillée l'affiche en toutes lettres
+- Reste : droits par profil, libellés réglés sur la fiche détaillée, colonnes d'import, export croisé
 
 ## À faire — Backlog priorisé
 

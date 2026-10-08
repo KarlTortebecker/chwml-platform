@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Alert, Button, Card, Drawer, Form, Grid, Input, Modal, Popconfirm, Select, Space, Switch, Table, Tabs, Tag, Typography, message,
+  Alert, Button, Card, Checkbox, Drawer, Form, Grid, Input, Modal, Popconfirm, Select, Space, Switch, Table, Tabs, Tag, Typography, message,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
@@ -11,7 +11,10 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { useFormulaire } from '../store/formulaire.store';
 import {
+  type ChampBaseAdmin,
   type ChampFormulaire,
+  CLE_ORGANISATION,
+  LIBELLE_CHAMP_BASE,
   type SectionFormulaire,
   type TypeChamp,
   SECTIONS_FORMULAIRE,
@@ -57,6 +60,15 @@ interface ValeursForm {
 
 const TYPES_UNIQUES: TypeChamp[] = ['TEXTE', 'NOMBRE', 'DATE', 'LISTE'];
 
+interface ValeursBase {
+  libelle?: string;
+  libelleEn?: string;
+  aide?: string;
+  obligatoire: boolean;
+  masque: boolean;
+  options: (OptionForm & { precision?: boolean })[];
+}
+
 function messageErreur(err: unknown, defaut: string): string {
   const m = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
   return Array.isArray(m) ? m.join(' ; ') : (m ?? defaut);
@@ -78,14 +90,21 @@ export function FormulaireAdminPage() {
   const [instantane, setInstantane] = useState<{ numero: number; champs: Record<string, unknown>[] } | null>(null);
   const [cleModifiee, setCleModifiee] = useState(false);
   const [form] = Form.useForm<ValeursForm>();
+  const [formBase] = Form.useForm<ValeursBase>();
+  const { t: tAscp } = useTranslation('ascp');
+  const [champsBase, setChampsBase] = useState<ChampBaseAdmin[]>([]);
+  const [editionBase, setEditionBase] = useState<ChampBaseAdmin | null>(null);
+  const [enregistrementBase, setEnregistrementBase] = useState(false);
 
   const charger = useCallback(async () => {
     setChargement(true);
     try {
-      const [admin, versions] = await Promise.all([
+      const [admin, versions, base] = await Promise.all([
         api.get<{ version: number; champs: ChampFormulaire[] }>('/formulaire/admin'),
         api.get<Version[]>('/formulaire/versions'),
+        api.get<{ champs: ChampBaseAdmin[] }>('/formulaire/base'),
       ]);
+      setChampsBase(base.data.champs);
       setChamps(admin.data.champs);
       setVersion(admin.data.version);
       setHistorique(versions.data);
@@ -196,6 +215,60 @@ export function FormulaireAdminPage() {
     }
   };
 
+  const libelleDefautBase = (cle: string) => tAscp(LIBELLE_CHAMP_BASE[cle] ?? cle, cle);
+
+  const ouvrirBase = (champ: ChampBaseAdmin) => {
+    setEditionBase(champ);
+    formBase.resetFields();
+    const c = champ.config;
+    formBase.setFieldsValue({
+      libelle: c?.libelle ?? undefined,
+      libelleEn: c?.libelleEn ?? undefined,
+      aide: c?.aide ?? undefined,
+      obligatoire: c?.obligatoire === true,
+      masque: c?.masque === true,
+      options: (c?.options ?? []).map((o) => ({ ...o, libelleEn: o.libelleEn ?? undefined, existante: true })),
+    });
+  };
+
+  const enregistrerBase = async () => {
+    if (!editionBase) return;
+    const v = await formBase.validateFields();
+    const options = (v.options ?? []).map((o) => ({
+      valeur: o.valeur || (o.libelle ?? '').trim(),
+      libelle: (o.libelle ?? '').trim(),
+      ...(o.libelleEn?.trim() ? { libelleEn: o.libelleEn.trim() } : {}),
+      ...(o.precision ? { precision: true } : {}),
+    }));
+    setEnregistrementBase(true);
+    try {
+      await api.put(`/formulaire/base/${editionBase.cle}`, {
+        libelle: v.libelle?.trim() || null,
+        libelleEn: v.libelleEn?.trim() || null,
+        aide: v.aide?.trim() || null,
+        // « Obligatoire » décoché = comportement d'origine (jamais obligatoire).
+        obligatoire: v.obligatoire ? true : null,
+        masque: v.masque,
+        options: editionBase.listePossible ? options : undefined,
+      });
+      setEditionBase(null);
+      await apresModification(t('base.messages.saved'));
+    } catch (err) {
+      message.error(messageErreur(err, t('admin.messages.error')));
+    } finally {
+      setEnregistrementBase(false);
+    }
+  };
+
+  const reinitialiserBase = async (champ: ChampBaseAdmin) => {
+    try {
+      await api.delete(`/formulaire/base/${champ.cle}`);
+      await apresModification(t('base.messages.reset'));
+    } catch (err) {
+      message.error(messageErreur(err, t('admin.messages.error')));
+    }
+  };
+
   const voirVersion = async (numero: number) => {
     try {
       const { data } = await api.get<{ definition: Record<string, unknown>[] }>(`/formulaire/versions/${numero}`);
@@ -286,6 +359,57 @@ export function FormulaireAdminPage() {
     },
   ];
 
+  const colonnesBase: ColumnsType<ChampBaseAdmin> = [
+    {
+      title: t('base.columns.label'),
+      render: (_: unknown, c) => (
+        <div>
+          <Text strong>{c.config?.libelle ?? libelleDefautBase(c.cle)}</Text>
+          <br />
+          <Text type="secondary" style={{ fontSize: 12 }}>{c.cle}</Text>
+        </div>
+      ),
+    },
+    { title: t('base.columns.nature'), dataIndex: 'nature', width: 170, render: (n: string) => t(`base.nature.${n}`) },
+    {
+      title: t('base.columns.settings'),
+      render: (_: unknown, c) => {
+        if (c.verrouille) return <Tag color="default">{t('base.flags.protected')}</Tag>;
+        const k = c.config;
+        const reglages = !!k && (k.libelle || k.libelleEn || k.aide || k.obligatoire || k.masque || k.options?.length);
+        return (
+          <Space size={[4, 4]} wrap>
+            {!reglages && <Text type="secondary">{t('base.flags.default')}</Text>}
+            {k?.libelle && <Tag color="gold">{t('base.flags.renamed')}</Tag>}
+            {k?.obligatoire && <Tag color="red">{t('base.flags.required')}</Tag>}
+            {k?.masque && <Tag>{t('base.flags.hidden')}</Tag>}
+            {!!k?.options?.length && <Tag color="blue">{t('base.flags.list', { n: k.options.length })}</Tag>}
+          </Space>
+        );
+      },
+    },
+    {
+      title: t('admin.columns.actions'),
+      width: 220,
+      render: (_: unknown, c) =>
+        c.verrouille ? null : (
+          <Space size={4}>
+            <Button size="small" icon={<EditOutlined />} onClick={() => ouvrirBase(c)}>{t('base.actions.configure')}</Button>
+            {c.config && (
+              <Popconfirm
+                title={t('base.actions.confirmReset')}
+                okText={t('base.actions.reset')}
+                cancelText={t('admin.actions.cancel')}
+                onConfirm={() => reinitialiserBase(c)}
+              >
+                <Button size="small" icon={<UndoOutlined />}>{isMobile ? '' : t('base.actions.reset')}</Button>
+              </Popconfirm>
+            )}
+          </Space>
+        ),
+    },
+  ];
+
   const colonnesHistorique: ColumnsType<Version> = [
     { title: t('admin.history.version'), dataIndex: 'numero', width: 90, render: (n: number) => <Tag color="gold">v{n}</Tag> },
     { title: t('admin.history.date'), dataIndex: 'createdAt', width: 160, render: (d: string) => dayjs(d).format('DD/MM/YYYY HH:mm') },
@@ -330,6 +454,32 @@ export function FormulaireAdminPage() {
                         dataSource={liste}
                         pagination={false}
                         locale={{ emptyText: t('admin.empty') }}
+                        scroll={isMobile ? { x: 'max-content' } : undefined}
+                      />
+                    </Card>
+                  );
+                })}
+              </Space>
+            ),
+          },
+          {
+            key: 'base',
+            label: t('base.tab'),
+            children: (
+              <Space direction="vertical" size={16} style={{ width: '100%' }}>
+                <Alert type="info" showIcon message={t('base.intro')} />
+                {SECTIONS_FORMULAIRE.map((section) => {
+                  const liste = champsBase.filter((c) => c.section === section);
+                  if (!liste.length) return null;
+                  return (
+                    <Card key={section} size="small" title={t(`admin.sections.${section}`)} styles={{ body: { padding: 0 } }}>
+                      <Table<ChampBaseAdmin>
+                        size="small"
+                        rowKey="cle"
+                        loading={chargement}
+                        columns={colonnesBase}
+                        dataSource={liste}
+                        pagination={false}
                         scroll={isMobile ? { x: 'max-content' } : undefined}
                       />
                     </Card>
@@ -459,6 +609,84 @@ export function FormulaireAdminPage() {
             <Input.TextArea rows={2} maxLength={2000} />
           </Form.Item>
         </Form>
+      </Drawer>
+
+      <Drawer
+        open={!!editionBase}
+        onClose={() => setEditionBase(null)}
+        width={isMobile ? '100%' : 560}
+        title={editionBase ? `${t('base.form.title')} — ${editionBase.config?.libelle ?? libelleDefautBase(editionBase.cle)}` : ''}
+        destroyOnClose
+        extra={
+          <Space>
+            <Button onClick={() => setEditionBase(null)}>{t('admin.actions.cancel')}</Button>
+            <Button type="primary" loading={enregistrementBase} onClick={enregistrerBase}>{t('admin.actions.save')}</Button>
+          </Space>
+        }
+      >
+        {editionBase && (
+          <Form form={formBase} layout="vertical" requiredMark={false}>
+            <Form.Item
+              name="libelle"
+              label={t('base.form.label')}
+              extra={t('base.form.defaultLabel', { label: libelleDefautBase(editionBase.cle) })}
+            >
+              <Input maxLength={150} placeholder={libelleDefautBase(editionBase.cle)} />
+            </Form.Item>
+            <Form.Item name="libelleEn" label={t('base.form.labelEn')}>
+              <Input maxLength={150} />
+            </Form.Item>
+            <Form.Item name="aide" label={t('base.form.help')}>
+              <Input maxLength={300} />
+            </Form.Item>
+            <Form.Item
+              name="obligatoire"
+              label={t('base.form.required')}
+              extra={editionBase.nature === 'booleen' ? t('base.form.requiredNever') : t('base.form.requiredHelp')}
+              valuePropName="checked"
+            >
+              <Switch disabled={editionBase.nature === 'booleen'} />
+            </Form.Item>
+            <Form.Item name="masque" label={t('base.form.hidden')} extra={t('base.form.hiddenHelp')} valuePropName="checked">
+              <Switch />
+            </Form.Item>
+            {editionBase.listePossible ? (
+              <Form.Item label={t('base.form.options')} extra={t('base.form.optionsHelp')}>
+                <Form.List name="options">
+                  {(fields, { add, remove }) => (
+                    <>
+                      {fields.map((f) => {
+                        const existante = formBase.getFieldValue(['options', f.name, 'existante']) as boolean | undefined;
+                        return (
+                          <Space key={f.key} align="start" style={{ display: 'flex', marginBottom: 8 }} wrap>
+                            <Form.Item name={[f.name, 'libelle']} rules={[{ required: true, message: t('admin.messages.labelRequired') }]} style={{ marginBottom: 0 }}>
+                              <Input placeholder={t('admin.form.optionLabel')} style={{ width: 180 }} />
+                            </Form.Item>
+                            <Form.Item name={[f.name, 'libelleEn']} style={{ marginBottom: 0 }}>
+                              <Input placeholder={t('admin.form.optionLabelEn')} style={{ width: 150 }} />
+                            </Form.Item>
+                            <Form.Item name={[f.name, 'valeur']} style={{ marginBottom: 0 }}>
+                              <Input placeholder={t('admin.form.optionCode')} style={{ width: 120 }} disabled={existante} title={existante ? t('admin.form.optionLocked') : undefined} />
+                            </Form.Item>
+                            {editionBase.cle === CLE_ORGANISATION && (
+                              <Form.Item name={[f.name, 'precision']} valuePropName="checked" style={{ marginBottom: 0 }}>
+                                <Checkbox title={t('base.form.precisionHelp')}>{t('base.form.precision')}</Checkbox>
+                              </Form.Item>
+                            )}
+                            <Button type="text" danger icon={<DeleteOutlined />} onClick={() => remove(f.name)} />
+                          </Space>
+                        );
+                      })}
+                      <Button type="dashed" icon={<PlusOutlined />} onClick={() => add({})} block>{t('admin.form.addOption')}</Button>
+                    </>
+                  )}
+                </Form.List>
+              </Form.Item>
+            ) : (
+              <Text type="secondary">{t('base.form.optionNotAllowed')}</Text>
+            )}
+          </Form>
+        )}
       </Drawer>
 
       <Modal

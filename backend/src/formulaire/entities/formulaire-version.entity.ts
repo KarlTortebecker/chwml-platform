@@ -33,6 +33,10 @@ export class FormulaireVersion {
   @Column({ type: 'jsonb' })
   definition: Record<string, unknown>[];
 
+  /** Réglages des champs de base à cette version. */
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  base: Record<string, unknown>[];
+
   @Column({ type: 'uuid' })
   auteurId: string;
 

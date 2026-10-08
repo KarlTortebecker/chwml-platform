@@ -132,6 +132,8 @@
       "condition": "Shown only if",
       "conditionField": "The field",
       "conditionValues": "takes one of these values",
+      "conditionGroupCustom": "Added fields",
+      "conditionGroupBase": "Original form fields",
       "conditionNone": "Always shown",
       "reason": "Reason or decision reference (optional)",
       "yes": "Yes",

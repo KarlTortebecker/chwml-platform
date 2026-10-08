@@ -132,6 +132,8 @@
       "condition": "S'affiche seulement si",
       "conditionField": "Le champ",
       "conditionValues": "prend l'une de ces valeurs",
+      "conditionGroupCustom": "Champs ajoutés",
+      "conditionGroupBase": "Champs d'origine du formulaire",
       "conditionNone": "Toujours affiché",
       "reason": "Motif ou référence de la décision (facultatif)",
       "yes": "Oui",

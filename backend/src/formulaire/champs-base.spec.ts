@@ -5,6 +5,7 @@ import {
   controlerChampsBase,
   listePossible,
   valeurAuChemin,
+  valeursConditionnables,
   verifierConfigBase,
 } from './champs-base';
 import { ORGANISATIONS_CONTRACTUELLES } from './organisations-contractuelles';
@@ -245,5 +246,46 @@ describe('contrôle d’une fiche', () => {
         {},
       ),
     ).toEqual([]);
+  });
+});
+
+describe('champs de base qui commandent un affichage', () => {
+  const def = (cle: string) => CHAMP_BASE_PAR_CLE.get(cle)!;
+
+  it('un choix fixe donne ses valeurs, y compris pour un champ protégé', () => {
+    expect(valeursConditionnables(def('contrat_typeContrat'))).toEqual([
+      'PERMANENT',
+      'TEMPORAIRE',
+    ]);
+    expect(valeursConditionnables(def('sexe'))).toEqual([
+      'MASCULIN',
+      'FEMININ',
+    ]);
+    expect(valeursConditionnables(def('statutFonctionnel'))).toContain(
+      'DECEDE',
+    );
+  });
+
+  it('une case à cocher donne vrai et faux', () => {
+    expect(valeursConditionnables(def('contrat_contractualise'))).toEqual([
+      'true',
+      'false',
+    ]);
+  });
+
+  it('un texte libre ne le peut que s’il est devenu une liste', () => {
+    expect(
+      valeursConditionnables(def('contrat_organisationContractuelle')),
+    ).toBeNull();
+    expect(
+      valeursConditionnables(def('contrat_organisationContractuelle'), {
+        options: [{ valeur: 'Jhpiego', libelle: 'Jhpiego' }],
+      }),
+    ).toEqual(['Jhpiego']);
+  });
+
+  it('une date ou un nombre ne le peut pas', () => {
+    expect(valeursConditionnables(def('dateNaissance'))).toBeNull();
+    expect(valeursConditionnables(def('nombreEnfants'))).toBeNull();
   });
 });

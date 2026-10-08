@@ -15,6 +15,7 @@ import {
   type ChampFormulaire,
   CLE_ORGANISATION,
   LIBELLE_CHAMP_BASE,
+  TRADUCTION_VALEURS_BASE,
   type SectionFormulaire,
   type TypeChamp,
   SECTIONS_FORMULAIRE,
@@ -288,16 +289,40 @@ export function FormulaireAdminPage() {
       form.setFieldValue('cle', cleDepuisLibelle(libelleForm));
   }, [libelleForm, edition, cleModifiee, form]);
 
-  const candidatsCondition = useMemo(
-    () => champs.filter((c) => c.actif && c.id !== edition?.id && (estListe(c.type) || c.type === 'OUI_NON')),
-    [champs, edition],
-  );
+  /** Champs dont la valeur peut commander l'affichage d'un autre : champs ajoutés, puis champs de base. */
+  const candidatsCondition = useMemo(() => {
+    const oui = [{ value: 'true', label: t('admin.form.yes') }, { value: 'false', label: t('admin.form.no') }];
+    const ajoutes = champs
+      .filter((c) => c.actif && c.id !== edition?.id && (estListe(c.type) || c.type === 'OUI_NON'))
+      .map((c) => ({
+        cle: c.cle,
+        label: c.libelle,
+        groupe: 'custom' as const,
+        valeurs: c.type === 'OUI_NON' ? oui : c.options.map((o) => ({ value: o.valeur, label: o.libelle })),
+      }));
+    const base = champsBase
+      .filter((c) => c.valeursCondition)
+      .map((c) => {
+        const prefixe = TRADUCTION_VALEURS_BASE[c.cle];
+        const liste = c.config?.options;
+        return {
+          cle: c.cle,
+          label: c.config?.libelle ?? libelleDefautBase(c.cle),
+          groupe: 'base' as const,
+          valeurs: (c.valeursCondition ?? []).map((v) => ({
+            value: v,
+            label:
+              c.nature === 'booleen'
+                ? v === 'true' ? t('admin.form.yes') : t('admin.form.no')
+                : liste?.find((o) => o.valeur === v)?.libelle ?? (prefixe ? tAscp(`${prefixe}.${v}`, v) : v),
+          })),
+        };
+      });
+    return [...ajoutes, ...base];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [champs, champsBase, edition, t, tAscp]);
   const champCondition = candidatsCondition.find((c) => c.cle === conditionCle);
-  const valeursCondition = champCondition
-    ? champCondition.type === 'OUI_NON'
-      ? [{ value: 'true', label: t('admin.form.yes') }, { value: 'false', label: t('admin.form.no') }]
-      : champCondition.options.map((o) => ({ value: o.valeur, label: o.libelle }))
-    : [];
+  const valeursCondition = champCondition?.valeurs ?? [];
 
   const colonnes = (section: SectionFormulaire, liste: ChampFormulaire[]): ColumnsType<ChampFormulaire> => [
     {
@@ -594,7 +619,10 @@ export function FormulaireAdminPage() {
               <Select
                 allowClear
                 placeholder={t('admin.form.conditionNone')}
-                options={candidatsCondition.map((c) => ({ value: c.cle, label: c.libelle }))}
+                options={[
+                  { label: t('admin.form.conditionGroupCustom'), options: candidatsCondition.filter((c) => c.groupe === 'custom').map((c) => ({ value: c.cle, label: c.label })) },
+                  { label: t('admin.form.conditionGroupBase'), options: candidatsCondition.filter((c) => c.groupe === 'base').map((c) => ({ value: c.cle, label: c.label })) },
+                ].filter((g) => g.options.length)}
                 onChange={() => form.setFieldValue('conditionValeurs', undefined)}
               />
             </Form.Item>

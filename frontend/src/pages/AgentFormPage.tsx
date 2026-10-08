@@ -536,6 +536,8 @@ export function AgentFormPage() {
     // vidé part en null pour effacer la valeur ; en création, il n'a rien à dire.
     {
       const saisies: Record<string, unknown> = {};
+      // Les champs de base servent aussi aux conditions (« s'affiche si le type de contrat est temporaire »).
+      for (const [nom, v] of Object.entries(merged)) if (!nom.startsWith('cp_')) saisies[nom] = v;
       for (const c of champsPerso) saisies[c.cle] = merged[nomChamp(c.cle)];
       const perso: Record<string, unknown> = {};
       for (const c of champsPerso) {

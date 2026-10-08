@@ -28,6 +28,7 @@ import {
   CHAMP_BASE_PAR_CLE,
   controlerChampsBase,
   listePossible,
+  valeursConditionnables,
   verifierConfigBase,
 } from './champs-base';
 import { ChampBaseConfig } from './entities/champ-base-config.entity';
@@ -186,7 +187,7 @@ export class FormulaireService {
       this.dataSource
         .getMetadata(Ascp)
         .columns.map((c) => c.propertyName)
-        .concat('champsPersonnalises'),
+        .concat('champsPersonnalises', ...CHAMPS_BASE.map((c) => c.cle)),
     );
   }
 
@@ -295,6 +296,14 @@ export class FormulaireService {
           condition: c.condition,
         })),
       this.clesReservees(),
+      (cle) => {
+        const def = CHAMP_BASE_PAR_CLE.get(cle);
+        if (!def) return null;
+        return valeursConditionnables(
+          def,
+          this.etat?.bases.find((b) => b.cle === cle),
+        );
+      },
     );
     if (problemes.length) this.refuser(problemes);
   }
@@ -479,6 +488,8 @@ export class FormulaireService {
       champs: CHAMPS_BASE.map((c) => ({
         ...c,
         listePossible: listePossible(c),
+        /** Valeurs sur lesquelles ce champ peut commander l'affichage d'un autre ; `null` s'il ne s'y prête pas. */
+        valeursCondition: valeursConditionnables(c, parCle.get(c.cle)),
         config: parCle.get(c.cle) ?? null,
       })),
     };
@@ -569,6 +580,19 @@ export class FormulaireService {
   ): Promise<ErreurChamp[]> {
     const { bases } = await this.charger();
     return controlerChampsBase(bases, corps, creation, actuelles);
+  }
+
+  /** Champs de base dont dépend l'affichage d'un champ personnalisé actif. */
+  async clesBaseDesConditions(): Promise<string[]> {
+    const { champs } = await this.charger();
+    return [
+      ...new Set(
+        champs
+          .filter((c) => c.actif && c.condition)
+          .map((c) => c.condition!.cle)
+          .filter((cle) => CHAMP_BASE_PAR_CLE.has(cle)),
+      ),
+    ];
   }
 
   /**

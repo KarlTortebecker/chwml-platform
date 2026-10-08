@@ -1,3 +1,11 @@
+import { NiveauScolaire } from '../ascp/entities/background-professionnel.embeddable';
+import {
+  ConditionPhysique,
+  Sexe,
+  StatutASC,
+  StatutMatrimonial,
+} from '../ascp/entities/ascp.entity';
+import { TypeContrat } from '../ascp/entities/contrat.entity';
 import {
   ErreurChamp,
   OptionChamp,
@@ -34,6 +42,8 @@ export interface ChampBase {
   chemin: string;
   nature: NatureChampBase;
   verrouille: boolean;
+  /** Valeurs d'un choix fixe (énumération de la base) ; sert aux conditions d'affichage. */
+  valeurs?: string[];
 }
 
 const S = SectionFormulaire;
@@ -43,13 +53,21 @@ const champ = (
   chemin: string,
   nature: NatureChampBase,
   verrouille = false,
-): ChampBase => ({ cle, section, chemin, nature, verrouille });
+  valeurs?: string[],
+): ChampBase => ({
+  cle,
+  section,
+  chemin,
+  nature,
+  verrouille,
+  ...(valeurs ? { valeurs } : {}),
+});
 
 export const CHAMPS_BASE: ChampBase[] = [
   champ('nomComplet', S.IDENTIFICATION, 'nomComplet', 'texte', true),
   champ('prenom', S.IDENTIFICATION, 'prenom', 'texte', true),
   champ('petitNomLocal', S.IDENTIFICATION, 'petitNomLocal', 'texte'),
-  champ('sexe', S.IDENTIFICATION, 'sexe', 'enum'),
+  champ('sexe', S.IDENTIFICATION, 'sexe', 'enum', false, Object.values(Sexe)),
   champ('dateNaissance', S.IDENTIFICATION, 'dateNaissance', 'date'),
   champ('villeNaissance', S.IDENTIFICATION, 'villeNaissance', 'texte'),
   champ('regionNaissance', S.IDENTIFICATION, 'regionNaissance', 'liste_fixe'),
@@ -60,9 +78,23 @@ export const CHAMPS_BASE: ChampBase[] = [
     'regionOrigineDuPere',
     'liste_fixe',
   ),
-  champ('statutMatrimonial', S.IDENTIFICATION, 'statutMatrimonial', 'enum'),
+  champ(
+    'statutMatrimonial',
+    S.IDENTIFICATION,
+    'statutMatrimonial',
+    'enum',
+    false,
+    Object.values(StatutMatrimonial),
+  ),
   champ('nombreEnfants', S.IDENTIFICATION, 'nombreEnfants', 'nombre'),
-  champ('conditionPhysique', S.IDENTIFICATION, 'conditionPhysique', 'enum'),
+  champ(
+    'conditionPhysique',
+    S.IDENTIFICATION,
+    'conditionPhysique',
+    'enum',
+    false,
+    Object.values(ConditionPhysique),
+  ),
   champ('telephone', S.IDENTIFICATION, 'telephone', 'texte'),
   champ(
     'telephoneSecondaire',
@@ -85,6 +117,8 @@ export const CHAMPS_BASE: ChampBase[] = [
     S.PROFESSIONNEL,
     'backgroundProfessionnel.niveauScolaire',
     'enum',
+    false,
+    Object.values(NiveauScolaire),
   ),
   champ(
     'bg_professionPrincipale',
@@ -122,7 +156,14 @@ export const CHAMPS_BASE: ChampBase[] = [
     'backgroundProfessionnel.competencesLinguistiques',
     'tableau',
   ),
-  champ('statutFonctionnel', S.SUIVI, 'statutFonctionnel', 'enum', true),
+  champ(
+    'statutFonctionnel',
+    S.SUIVI,
+    'statutFonctionnel',
+    'enum',
+    true,
+    Object.values(StatutASC),
+  ),
   champ('dateEffetStatut', S.SUIVI, 'dateEffetStatut', 'date'),
   champ('sup_frequence', S.SUIVI, 'supervision.frequence', 'liste_fixe'),
   champ(
@@ -157,7 +198,14 @@ export const CHAMPS_BASE: ChampBase[] = [
     'contrat.organisationContractuelle',
     'texte',
   ),
-  champ('contrat_typeContrat', S.SUIVI, 'contrat.typeContrat', 'enum'),
+  champ(
+    'contrat_typeContrat',
+    S.SUIVI,
+    'contrat.typeContrat',
+    'enum',
+    false,
+    Object.values(TypeContrat),
+  ),
   champ(
     'contrat_debutPriseEnCharge',
     S.SUIVI,
@@ -279,4 +327,21 @@ export function controlerChampsBase(
     }
   }
   return erreurs;
+}
+
+/**
+ * Valeurs sur lesquelles un champ de base peut commander l'affichage d'un autre
+ * champ (« s'affiche si le type de contrat est temporaire ») ; `null` si le champ
+ * ne s'y prête pas (date, nombre, texte libre sans liste, choix multiples).
+ * Un champ protégé peut être lu (« si le statut est décédé »), pas modifié.
+ */
+export function valeursConditionnables(
+  def: ChampBase,
+  config?: Pick<ConfigBase, 'options'> | null,
+): string[] | null {
+  if (def.valeurs) return def.valeurs;
+  if (def.nature === 'booleen') return ['true', 'false'];
+  if (def.nature === 'texte' && config?.options?.length)
+    return config.options.map((o) => o.valeur);
+  return null;
 }

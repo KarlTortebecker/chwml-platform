@@ -194,6 +194,7 @@
 - Pages à la largeur de l'écran (import, rôles, référentiel, audit) ; formulaire de fiche à 1200 px ; préfixe d'identifiant ASC
 - **Champs de base réglables** (onglet « Champs de base ») : libellé fr/en, aide, obligatoire (à la création), masquage, liste de valeurs à la place d'un texte libre, valeur « à préciser » ; 36 réglables, 3 protégés (nom, prénom, statut) ; table `champs_base_config`, migration `ChampsBase`, réglages inclus dans chaque version ; contrôle serveur (obligatoire, valeur de liste, précision ; une ancienne saisie libre inchangée reste acceptée)
 - **Liste des 18 organisations contractuelles** posée par `npm run seed` sur « Organisation signataire » (jamais réécrasée), « Autres (à préciser) » exige une précision (`ascp_contrats.organisationAutrePrecision`) ; la fiche détaillée l'affiche en toutes lettres
+- **Conditions sur un champ d'origine** : un champ ajouté peut ne s'afficher que selon le type de contrat, le sexe, le statut, l'organisation, etc. (9 champs d'origine commandent un affichage) ; le serveur évalue la condition sur la valeur envoyée, à défaut celle de la fiche, et efface la valeur d'un champ devenu masqué même quand seul le champ d'origine change
 - Reste : droits par profil, libellés réglés sur la fiche détaillée, colonnes d'import, export croisé
 
 ## À faire — Backlog priorisé

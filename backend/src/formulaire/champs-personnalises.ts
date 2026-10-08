@@ -192,6 +192,7 @@ export function validerChampsPersonnalises(
   envoyees: ValeursChamps,
   existantes: ValeursChamps,
   creation: boolean,
+  contexteBase: ValeursChamps = {},
 ): ResultatValidation {
   const erreurs: ErreurChamp[] = [];
   const valeurs: ValeursChamps = {};
@@ -209,7 +210,8 @@ export function validerChampsPersonnalises(
   }
 
   // État final de la fiche, pour les conditions et les champs obligatoires.
-  const final: ValeursChamps = { ...existantes };
+  // Les champs de base dont dépend un champ personnalisé (« type de contrat ») complètent l'état.
+  const final: ValeursChamps = { ...contexteBase, ...existantes };
   for (const [cle, v] of Object.entries(valeurs)) {
     if (v === null) delete final[cle];
     else final[cle] = v;
@@ -249,6 +251,8 @@ export function verifierDefinition(
   def: Pick<DefinitionChamp, 'cle' | 'type' | 'options' | 'condition'>,
   autres: Pick<DefinitionChamp, 'cle' | 'type' | 'options' | 'condition'>[],
   clesReservees: ReadonlySet<string>,
+  /** Valeurs permises d'un champ de base, ou `null` s'il n'en est pas un ou ne peut commander un affichage. */
+  cibleBase: (cle: string) => string[] | null = () => null,
 ): string[] {
   const problemes: string[] = [];
   if (!CLE_VALIDE.test(def.cle))
@@ -277,9 +281,18 @@ export function verifierDefinition(
     if (def.condition.cle === def.cle)
       problemes.push('Un champ ne peut pas dépendre de lui-même');
     const cible = autres.find((a) => a.cle === def.condition!.cle);
-    if (!cible)
+    const valeursBase = cible ? null : cibleBase(def.condition.cle);
+    if (valeursBase) {
+      const inconnue = def.condition.valeurs.find(
+        (v) => !valeursBase.includes(v),
+      );
+      if (inconnue !== undefined)
+        problemes.push(
+          `La valeur « ${inconnue} » n'existe pas dans le champ « ${def.condition.cle} »`,
+        );
+    } else if (!cible)
       problemes.push(
-        `Le champ « ${def.condition.cle} », dont dépend celui-ci, n'existe pas`,
+        `Le champ « ${def.condition.cle} », dont dépend celui-ci, n'existe pas ou ne peut pas commander l'affichage d'un autre champ`,
       );
     else if (
       cible.type === TypeChamp.LISTE ||

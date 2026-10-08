@@ -572,7 +572,7 @@ export function AgentDetailPage() {
       children: (
         <>
           <TabIdentification a={a} />
-          <ChampsPersonnalisesLecture valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['IDENTIFICATION', 'LOCALISATION']} />
+          <ChampsPersonnalisesLecture fiche={a} valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['IDENTIFICATION', 'LOCALISATION']} />
         </>
       ),
     },
@@ -587,7 +587,7 @@ export function AgentDetailPage() {
       children: (
         <>
           <TabBackground a={a} />
-          <ChampsPersonnalisesLecture valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['PROFESSIONNEL']} />
+          <ChampsPersonnalisesLecture fiche={a} valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['PROFESSIONNEL']} />
         </>
       ),
     },
@@ -602,7 +602,7 @@ export function AgentDetailPage() {
       children: (
         <>
           <TabFormation a={a} />
-          <ChampsPersonnalisesLecture valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['FORMATION']} />
+          <ChampsPersonnalisesLecture fiche={a} valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['FORMATION']} />
         </>
       ),
     },
@@ -617,7 +617,7 @@ export function AgentDetailPage() {
       children: (
         <>
           <TabSuivi a={a} />
-          <ChampsPersonnalisesLecture valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['SUIVI']} />
+          <ChampsPersonnalisesLecture fiche={a} valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['SUIVI']} />
         </>
       ),
     },

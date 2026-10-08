@@ -167,6 +167,8 @@ export interface ChampBaseAdmin {
   nature: NatureChampBase;
   verrouille: boolean;
   listePossible: boolean;
+  /** Valeurs sur lesquelles ce champ peut commander l'affichage d'un autre ; `null` s'il ne s'y prête pas. */
+  valeursCondition: string[] | null;
   config: ConfigBase | null;
 }
 
@@ -212,3 +214,30 @@ export const LIBELLE_CHAMP_BASE: Record<string, string> = {
   contrat_debutPriseEnCharge: 'form.suivi.contrat.debut.label',
   contrat_finContrat: 'form.suivi.contrat.fin.label',
 };
+
+/** Préfixe de traduction (espace `ascp`) des valeurs d'un champ de base à choix fixe. */
+export const TRADUCTION_VALEURS_BASE: Record<string, string> = {
+  sexe: 'options.sexe',
+  statutMatrimonial: 'options.statutMatrimonial',
+  conditionPhysique: 'options.conditionPhysique',
+  bg_niveauScolaire: 'options.niveauScolaire',
+  statutFonctionnel: 'options.statutAsc',
+  contrat_typeContrat: 'options.typeContrat',
+};
+
+/**
+ * Valeur d'un champ de base dans la fiche détaillée renvoyée par l'API, d'après
+ * le nom du champ dans le formulaire de saisie : `adresse_x`, `bg_x`, `sup_x`
+ * et `contrat_x` se lisent dans leur bloc (les deux derniers, dans la ligne la
+ * plus récente), les autres à la racine.
+ */
+export function valeurBaseDeFiche(fiche: Record<string, unknown> | null | undefined, cle: string): unknown {
+  if (!fiche) return undefined;
+  const bloc = (nom: string) => fiche[nom] as Record<string, unknown> | undefined;
+  const premiere = (nom: string) => (fiche[nom] as Record<string, unknown>[] | undefined)?.[0];
+  if (cle.startsWith('adresse_')) return bloc('adresse')?.[cle.slice(8)];
+  if (cle.startsWith('bg_')) return bloc('backgroundProfessionnel')?.[cle.slice(3)];
+  if (cle.startsWith('sup_')) return premiere('supervisions')?.[cle.slice(4)];
+  if (cle.startsWith('contrat_')) return premiere('contrats')?.[cle.slice(8)];
+  return fiche[cle];
+}

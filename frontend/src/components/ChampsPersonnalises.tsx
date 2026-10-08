@@ -73,10 +73,11 @@ export function ChampsPersonnalises({ section, form, autres }: Props) {
   const saisies = Form.useWatch([], form) as Record<string, unknown> | undefined;
   if (!champs.length) return null;
 
-  // Valeurs de tous les champs personnalisés, sous leur clé (sans le préfixe du formulaire).
+  // Valeurs des champs personnalisés sous leur clé (sans le préfixe du formulaire) et des champs de
+  // base sous leur nom : un champ peut dépendre du type de contrat comme d'un champ ajouté.
   const valeurs: Record<string, unknown> = {};
   for (const [nom, v] of Object.entries({ ...autres, ...(saisies ?? {}) }))
-    if (nom.startsWith('cp_')) valeurs[nom.slice(3)] = v;
+    valeurs[nom.startsWith('cp_') ? nom.slice(3) : nom] = v;
 
   const visibles = champs.filter((c) => conditionRemplie(c.condition, valeurs));
   if (!visibles.length) return null;

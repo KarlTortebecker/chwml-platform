@@ -62,7 +62,11 @@ import {
   fusionnerValeurs,
   validerChampsPersonnalises,
 } from '../formulaire/champs-personnalises';
-import { CHAMPS_BASE, valeurAuChemin } from '../formulaire/champs-base';
+import {
+  CHAMPS_BASE,
+  CHAMP_BASE_PAR_CLE,
+  valeurAuChemin,
+} from '../formulaire/champs-base';
 import { QuerySyncDto } from './dto/query-sync.dto';
 import {
   COLONNES_GEO,
@@ -254,6 +258,8 @@ export class AscpService {
       dto.champsPersonnalises ?? {},
       {},
       !options.sansChampsObligatoires,
+      undefined,
+      await this.contexteDesConditions(dto),
     );
     champs.champsPersonnalises = personnalises.valeurs;
     champs.versionFormulaire = personnalises.version;
@@ -289,33 +295,15 @@ export class AscpService {
     if (!base.length) return;
 
     // Valeurs enregistrées des champs à liste : une saisie libre ancienne, restée telle quelle, reste valable.
-    const actuelles: Record<string, unknown> = {};
-    if (ascp) {
-      const avecListe = base.filter((b) => b.options?.length);
-      const chemins = CHAMPS_BASE.filter((c) =>
-        avecListe.some((b) => b.cle === c.cle),
-      ).map((c) => c.chemin);
-      const contrat = chemins.some((c) => c.startsWith('contrat.'))
-        ? await this.contratRepo.findOne({
-            where: { ascpId: ascp.id },
-            order: { debutPriseEnCharge: 'DESC' },
-          })
-        : null;
-      const supervision = chemins.some((c) => c.startsWith('supervision.'))
-        ? await this.supervisionRepo.findOne({
-            where: { ascpId: ascp.id },
-            order: { dateDerniereSupervision: 'DESC' },
-          })
-        : null;
-      for (const chemin of chemins) {
-        actuelles[chemin] = chemin.startsWith('contrat.')
-          ? valeurAuChemin({ contrat }, chemin)
-          : chemin.startsWith('supervision.')
-            ? valeurAuChemin({ supervision }, chemin)
-            : valeurAuChemin(ascp, chemin);
-      }
-      // Les chemins « contrat.x » se lisent dans { contrat }, d'où le préfixe ci-dessus.
-    }
+    const avecListe = base.filter((b) => b.options?.length);
+    const actuelles = ascp
+      ? await this.valeursEnregistrees(
+          ascp,
+          CHAMPS_BASE.filter((c) => avecListe.some((b) => b.cle === c.cle)).map(
+            (c) => c.chemin,
+          ),
+        )
+      : {};
 
     const erreurs = await this.formulaire.verifierChampsBase(
       dto,
@@ -343,6 +331,65 @@ export class AscpService {
   }
 
   /**
+   * Valeurs enregistrées d'une fiche aux chemins demandés (`telephone`,
+   * `contrat.typeContrat`…). Les collections (contrat, supervision) se lisent
+   * dans leur ligne la plus récente.
+   */
+  private async valeursEnregistrees(
+    ascp: Ascp,
+    chemins: string[],
+  ): Promise<Record<string, unknown>> {
+    const contrat = chemins.some((c) => c.startsWith('contrat.'))
+      ? await this.contratRepo.findOne({
+          where: { ascpId: ascp.id },
+          order: { debutPriseEnCharge: 'DESC' },
+        })
+      : null;
+    const supervision = chemins.some((c) => c.startsWith('supervision.'))
+      ? await this.supervisionRepo.findOne({
+          where: { ascpId: ascp.id },
+          order: { dateDerniereSupervision: 'DESC' },
+        })
+      : null;
+    const resultat: Record<string, unknown> = {};
+    for (const chemin of chemins) {
+      resultat[chemin] = chemin.startsWith('contrat.')
+        ? valeurAuChemin({ contrat }, chemin)
+        : chemin.startsWith('supervision.')
+          ? valeurAuChemin({ supervision }, chemin)
+          : valeurAuChemin(ascp, chemin);
+    }
+    return resultat;
+  }
+
+  /**
+   * Valeur actuelle des champs de base qui commandent l'affichage de champs
+   * personnalisés (« type de contrat »), clé du champ → valeur : celle que la
+   * demande apporte, à défaut celle de la fiche.
+   */
+  private async contexteDesConditions(
+    corps: object,
+    ascp?: Ascp,
+  ): Promise<Record<string, unknown>> {
+    const cles = await this.formulaire.clesBaseDesConditions();
+    if (!cles.length) return {};
+    const defs = cles.map((c) => CHAMP_BASE_PAR_CLE.get(c)!);
+    const enregistrees = ascp
+      ? await this.valeursEnregistrees(
+          ascp,
+          defs.map((d) => d.chemin),
+        )
+      : {};
+    const contexte: Record<string, unknown> = {};
+    for (const d of defs) {
+      const envoyee = valeurAuChemin(corps, d.chemin);
+      const v = envoyee !== undefined ? envoyee : enregistrees[d.chemin];
+      if (v !== undefined && v !== null) contexte[d.cle] = v;
+    }
+    return contexte;
+  }
+
+  /**
    * Valide les champs personnalisés envoyés contre le formulaire en vigueur et
    * renvoie l'état final à enregistrer. `obligatoires` : à la création, tout
    * champ obligatoire affiché doit être renseigné ; l'import des agents d'un
@@ -354,6 +401,7 @@ export class AscpService {
     existants: Record<string, unknown>,
     creation: boolean,
     ficheId?: string,
+    contexteBase: Record<string, unknown> = {},
   ): Promise<{ valeurs: Record<string, unknown>; version: number }> {
     const definitions = await this.formulaire.definitions();
     const resultat = validerChampsPersonnalises(
@@ -361,6 +409,7 @@ export class AscpService {
       envoyes,
       existants,
       creation,
+      contexteBase,
     );
     const erreurs = [
       ...resultat.erreurs,
@@ -973,13 +1022,21 @@ export class AscpService {
     // sur une fiche validée (journal d'audit à l'appui) — sinon un champ ajouté après coup
     // ne pourrait jamais être renseigné pour les agents déjà validés, c'est-à-dire presque
     // tous après la reprise.
+    // Revalidés aussi quand un champ de base qui en commande l'affichage change (le type de
+    // contrat passe de temporaire à permanent : la durée n'a plus lieu d'être et s'efface).
+    const clesBase = await this.formulaire.clesBaseDesConditions();
+    const baseModifiee = clesBase.some((cle) => {
+      const d = CHAMP_BASE_PAR_CLE.get(cle);
+      return d ? valeurAuChemin(dto, d.chemin) !== undefined : false;
+    });
     const personnalises =
-      dto.champsPersonnalises !== undefined
+      dto.champsPersonnalises !== undefined || baseModifiee
         ? await this.preparerChampsPersonnalises(
-            dto.champsPersonnalises,
+            dto.champsPersonnalises ?? {},
             ascp.champsPersonnalises ?? {},
             false,
             ascp.id,
+            await this.contexteDesConditions(dto, ascp),
           )
         : null;
 

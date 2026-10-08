@@ -280,3 +280,77 @@ describe('définition d’un champ', () => {
     expect(problemes).toContain('Dépendance circulaire entre champs');
   });
 });
+
+describe('conditions sur un champ de base', () => {
+  const duree = def({
+    cle: 'duree_contrat',
+    type: TypeChamp.NOMBRE,
+    obligatoire: true,
+    condition: { cle: 'contrat_typeContrat', valeurs: ['TEMPORAIRE'] },
+  });
+  const typesContrat = (cle: string) =>
+    cle === 'contrat_typeContrat' ? ['PERMANENT', 'TEMPORAIRE'] : null;
+
+  it('exige la durée quand le type de contrat de la fiche est temporaire', () => {
+    const r = validerChampsPersonnalises([duree], {}, {}, true, {
+      contrat_typeContrat: 'TEMPORAIRE',
+    });
+    expect(r.erreurs).toEqual([
+      { cle: 'duree_contrat', message: 'Champ obligatoire' },
+    ]);
+  });
+
+  it('ne l’exige pas, et efface une valeur ancienne, quand le contrat est permanent', () => {
+    const r = validerChampsPersonnalises(
+      [duree],
+      {},
+      { duree_contrat: 6 },
+      false,
+      { contrat_typeContrat: 'PERMANENT' },
+    );
+    expect(r.erreurs).toEqual([]);
+    expect(r.valeurs).toEqual({ duree_contrat: null });
+  });
+
+  it('sans valeur pour le champ de base, le champ conditionnel reste masqué', () => {
+    const r = validerChampsPersonnalises([duree], {}, {}, true, {});
+    expect(r.erreurs).toEqual([]);
+  });
+
+  it('accepte une condition sur un champ de base et vérifie ses valeurs', () => {
+    const base = { type: TypeChamp.NOMBRE, options: [] };
+    const ok = verifierDefinition(
+      {
+        cle: 'duree_contrat',
+        ...base,
+        condition: { cle: 'contrat_typeContrat', valeurs: ['TEMPORAIRE'] },
+      },
+      [],
+      new Set(),
+      typesContrat,
+    );
+    expect(ok).toEqual([]);
+    const ko = verifierDefinition(
+      {
+        cle: 'duree_contrat',
+        ...base,
+        condition: { cle: 'contrat_typeContrat', valeurs: ['CDD'] },
+      },
+      [],
+      new Set(),
+      typesContrat,
+    );
+    expect(ko[0]).toContain("n'existe pas dans le champ");
+    const inconnu = verifierDefinition(
+      {
+        cle: 'duree_contrat',
+        ...base,
+        condition: { cle: 'telephone', valeurs: ['x'] },
+      },
+      [],
+      new Set(),
+      typesContrat,
+    );
+    expect(inconnu[0]).toContain('ne peut pas commander');
+  });
+});

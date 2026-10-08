@@ -1,0 +1,120 @@
+{
+  "fill": {
+    "title": "Additional information",
+    "select": "Choose",
+    "yes": "Yes",
+    "no": "No",
+    "required": "Required field",
+    "notFilled": "Not filled in"
+  },
+  "reporting": {
+    "title": "Form fields marked for reporting",
+    "filled": "{{n}} filled out of {{total}} record(s)",
+    "agents": "Agents",
+    "empty": "No value filled in yet.",
+    "stats": { "somme": "Sum", "moyenne": "Average", "minimum": "Minimum", "maximum": "Maximum" }
+  },
+  "admin": {
+    "title": "Record form",
+    "subtitle": "Add, edit or deactivate fields without a developer. Every change applies immediately and creates a version.",
+    "version": "Version {{numero}}",
+    "add": "Add a field",
+    "locked": "The base fields of the form (national identifier, name, category and status, location, validation fields) are protected and cannot be changed here. A deactivated field disappears from the form, but its data is kept and stays viewable in the audit log.",
+    "tabs": { "fields": "Fields", "history": "Version history" },
+    "sections": {
+      "IDENTIFICATION": "Identification",
+      "LOCALISATION": "Location",
+      "PROFESSIONNEL": "Professional background",
+      "FORMATION": "Training",
+      "SUIVI": "Follow-up and contract"
+    },
+    "types": {
+      "TEXTE": "Short text",
+      "TEXTE_LONG": "Long text",
+      "NOMBRE": "Number",
+      "DATE": "Date",
+      "LISTE": "List (one choice)",
+      "LISTE_MULTIPLE": "List (several choices)",
+      "OUI_NON": "Yes / no"
+    },
+    "columns": {
+      "label": "Label",
+      "key": "Identifier",
+      "type": "Type",
+      "flags": "Rules",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "flags": {
+      "required": "Required",
+      "unique": "Unique",
+      "reporting": "Reporting",
+      "condition": "Conditional"
+    },
+    "status": { "active": "Active", "inactive": "Deactivated" },
+    "empty": "No field added on this screen.",
+    "actions": {
+      "edit": "Edit",
+      "deactivate": "Deactivate",
+      "activate": "Reactivate",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "confirmDeactivate": "Deactivate this field?",
+      "confirmDeactivateText": "It disappears from the form; its data is kept.",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "form": {
+      "createTitle": "Add a field",
+      "editTitle": "Edit the field",
+      "label": "Label (French)",
+      "labelEn": "Label (English, optional)",
+      "key": "Identifier",
+      "keyHelp": "Lowercase letters, digits and _; set on creation and never changed.",
+      "section": "Form screen",
+      "type": "Type",
+      "typeLocked": "The type cannot change once the field is created.",
+      "help": "Help shown under the field (optional)",
+      "required": "Required",
+      "requiredHelp": "When a record is created; an existing record stays editable without this field.",
+      "unique": "Unique value",
+      "uniqueHelp": "Two records cannot hold the same value.",
+      "reporting": "For reporting",
+      "reportingHelp": "The field can feed dashboards and exports.",
+      "options": "List values",
+      "optionLabel": "Label",
+      "optionLabelEn": "Label (English)",
+      "optionCode": "Code",
+      "addOption": "Add a value",
+      "optionLocked": "Value already in use: its code no longer changes.",
+      "condition": "Shown only if",
+      "conditionField": "The field",
+      "conditionValues": "takes one of these values",
+      "conditionNone": "Always shown",
+      "reason": "Reason or decision reference (optional)",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "history": {
+      "version": "Version",
+      "date": "Date",
+      "author": "Author",
+      "change": "Change",
+      "reason": "Reason",
+      "view": "View the fields",
+      "snapshot": "Fields at version {{numero}}",
+      "empty": "No change yet."
+    },
+    "messages": {
+      "created": "Field added",
+      "updated": "Field updated",
+      "activated": "Field reactivated",
+      "deactivated": "Field deactivated",
+      "reordered": "Order saved",
+      "error": "Operation not possible",
+      "labelRequired": "The label is required",
+      "keyRequired": "The identifier is required",
+      "optionsRequired": "Add at least one value"
+    }
+  }
+}

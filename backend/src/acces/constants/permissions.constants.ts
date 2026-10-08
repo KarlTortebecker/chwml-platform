@@ -18,6 +18,7 @@ export const PERMISSIONS = {
   ASCP_REGISTER: 'ASCP_REGISTER',
   ASCP_CONFIRM: 'ASCP_CONFIRM',
   ASCP_IMPORT: 'ASCP_IMPORT',
+  FORMULAIRE_MANAGE: 'FORMULAIRE_MANAGE',
   ASCP_STATS_READ: 'ASCP_STATS_READ',
   USER_CREATE: 'USER_CREATE',
   USER_READ: 'USER_READ',
@@ -96,6 +97,13 @@ export const PERMISSION_CATALOGUE: {
     action: TypeAction.CREATE,
     description:
       'Importer en masse des agents depuis un fichier CSV ou Excel (cahier des charges §6.6, §10), dans son périmètre ; les fiches importées entrent dans la chaîne de validation',
+  },
+  {
+    code: PERMISSIONS.FORMULAIRE_MANAGE,
+    ressource: 'FORMULAIRE',
+    action: TypeAction.UPDATE,
+    description:
+      'Modifier le formulaire de la fiche ASC : ajouter, modifier, désactiver des champs et des listes de valeurs, consulter l’historique des versions (cahier des charges §10 ; réunion du 07/10/2026 : Super-administrateur de la DOSTS seul)',
   },
   {
     code: PERMISSIONS.ASCP_STATS_READ,
@@ -286,6 +294,7 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.ASCP_REGISTER,
     PERMISSIONS.ASCP_CONFIRM,
     PERMISSIONS.ASCP_IMPORT,
+    PERMISSIONS.FORMULAIRE_MANAGE,
     PERMISSIONS.ASCP_STATS_READ,
     PERMISSIONS.USER_CREATE,
     PERMISSIONS.USER_READ,
@@ -441,6 +450,15 @@ export const MENU_CATALOGUE: {
     ordre: 3,
     parentCode: null,
     permissionCode: PERMISSIONS.ASCP_IMPORT,
+  },
+  {
+    code: 'FORMULAIRE',
+    libelle: 'Formulaire de la fiche',
+    icone: 'form',
+    route: '/admin/formulaire',
+    ordre: 6,
+    parentCode: null,
+    permissionCode: PERMISSIONS.FORMULAIRE_MANAGE,
   },
   {
     code: 'LOCALITES',

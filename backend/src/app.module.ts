@@ -15,6 +15,7 @@ import { GeographieModule } from './geographie/geographie.module';
 import { ReferentielsModule } from './referentiels/referentiels.module';
 import { AscpModule } from './ascp/ascp.module';
 import { GouvernanceModule } from './gouvernance/gouvernance.module';
+import { FormulaireModule } from './formulaire/formulaire.module';
 import { AuditModule } from './audit/audit.module';
 import { HealthController } from './common/health.controller';
 
@@ -53,6 +54,7 @@ import { HealthController } from './common/health.controller';
     ReferentielsModule,
     AscpModule,
     GouvernanceModule,
+    FormulaireModule,
     AuditModule,
   ],
 })

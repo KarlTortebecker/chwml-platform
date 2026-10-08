@@ -87,6 +87,7 @@
       "requestCreated_other": "Fiche validée : votre modification a été soumise pour approbation — {{count}} demandes créées",
       "created": "ASC créé avec succès",
       "updateError": "Erreur lors de la mise à jour",
+      "customFieldsInvalid": "Certains champs ajoutés au formulaire sont à corriger (voir les écrans signalés).",
       "createError": "Erreur lors de la création"
     },
     "photo": {

@@ -183,6 +183,17 @@
 - Fichiers d'essai : `tools/import/generer-fichiers-test.py` (31 887 agents, anomalies volontaires, version finale, cp1252)
 - Reste : sections contrat et formations selon le fichier reçu, export des rejets en Excel, import borné au périmètre pour les rôles territoriaux
 
+### Formulaire modifiable (2026-10-08)
+- Écran « Formulaire de la fiche » (`/admin/formulaire`, permission `FORMULAIRE_MANAGE`, Gestionnaire national seul) : ajouter, modifier, désactiver, réordonner des champs ; 7 types ; listes de valeurs ; obligatoire ; unique ; condition d'affichage ; « destiné au reporting » ; libellés fr/en ; historique de toutes les versions
+- Valeurs dans `ascp.champsPersonnalises` (JSON) et `ascp.versionFormulaire` ; tables `champs_formulaire` et `formulaire_versions` ; migration `FormulaireModifiable`
+- Le serveur valide tout (type, liste, obligatoire à la création, unicité, condition ; un champ masqué est effacé) ; un champ n'est jamais supprimé, ses données non plus ; une valeur de liste en usage ne se retire pas ; état en mémoire avec expiration de 30 s
+- Fiche validée : champs personnalisés appliqués directement, avec audit (question 40) ; l'import n'est pas bloqué par un champ obligatoire
+- Saisie et fiche détaillée : bloc « Informations complémentaires » à chaque écran ; erreurs du serveur remontées sur le champ ; copie locale de la définition pour le hors ligne
+- Reporting : `GET /ascp/analytics/champs` et section du tableau de bord (répartitions, statistiques des nombres), dans le périmètre et avec les filtres géographiques
+- Tests : 17 (règles de validation) + 7 (miroir client) + garde-fou de permission ; vérifié contre l'API (champs, conditions, unicité, fiche validée, désactivation, versions) et dans le navigateur
+- Pages à la largeur de l'écran (import, rôles, référentiel, audit) ; formulaire de fiche à 1200 px ; préfixe d'identifiant ASC
+- Reste : droits par profil, champs de base configurables (dont les 18 organisations), colonnes d'import, export croisé
+
 ## À faire — Backlog priorisé
 
 ### S12.1 — Paramétrage du régime de gouvernance ✅

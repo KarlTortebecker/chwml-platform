@@ -9,6 +9,12 @@ import { QueryAnalyticsDto } from './dto/query-analytics.dto';
 import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 import { PerimetreGeo, appliquerPerimetre } from './perimetre-geo';
 import { PerimetreService } from './perimetre.service';
+import { FormulaireService } from '../formulaire/formulaire.service';
+import {
+  CLE_VALIDE,
+  OptionChamp,
+  TypeChamp,
+} from '../formulaire/champs-personnalises';
 
 /** Colonne dénormalisée (voir Adresse) derrière chaque niveau géographique exposé au frontend. */
 const COLONNE_GEO: Record<string, string> = {
@@ -34,6 +40,28 @@ export interface PointModule {
   module: string;
   demandeurs: number;
   total: number;
+}
+
+/** Répartition d'un champ personnalisé « destiné au reporting » sur les fiches du périmètre. */
+export interface IndicateurChampPersonnalise {
+  cle: string;
+  libelle: string;
+  libelleEn: string | null;
+  type: TypeChamp;
+  options: OptionChamp[];
+  /** Fiches du périmètre et des filtres. */
+  total: number;
+  /** Parmi elles, celles dont le champ est renseigné. */
+  renseignes: number;
+  /** Listes et oui/non : nombre de fiches par valeur (une fiche compte pour chaque valeur d'une liste multiple). */
+  repartition?: { valeur: string; count: number }[];
+  /** Nombres : somme, moyenne, minimum et maximum des valeurs renseignées. */
+  statistiques?: {
+    somme: number;
+    moyenne: number;
+    minimum: number;
+    maximum: number;
+  };
 }
 
 export interface IndicateursTableauDeBord {
@@ -65,6 +93,7 @@ export class AnalyticsService {
     @InjectRepository(BesoinRenforcement)
     private readonly besoinRepo: Repository<BesoinRenforcement>,
     private readonly perimetres: PerimetreService,
+    private readonly formulaire: FormulaireService,
   ) {}
 
   async obtenirIndicateurs(
@@ -96,6 +125,110 @@ export class AnalyticsService {
       contractualisesParGeo,
       besoinRenforcementParModule,
     };
+  }
+
+  /**
+   * Champs ajoutés au formulaire et « destinés au reporting » (décision DOSTS du
+   * 07/10/2026) : répartition de chacun sur les fiches du périmètre de
+   * l'utilisateur, avec les mêmes filtres géographiques que les autres
+   * indicateurs. Seuls les types qui se ventilent sont retenus (listes,
+   * oui/non, nombres) ; un texte libre ou une date n'a pas de répartition lisible.
+   */
+  async champsPersonnalises(
+    query: QueryAnalyticsDto,
+    utilisateur?: AuthenticatedUser,
+  ): Promise<IndicateurChampPersonnalise[]> {
+    const { champs } = await this.formulaire.lire();
+    const retenus = champs.filter(
+      (c) =>
+        c.reporting &&
+        [
+          TypeChamp.LISTE,
+          TypeChamp.LISTE_MULTIPLE,
+          TypeChamp.OUI_NON,
+          TypeChamp.NOMBRE,
+        ].includes(c.type),
+    );
+    if (!retenus.length) return [];
+
+    const perimetre = await this.perimetres.de(utilisateur);
+    const base = this.ascpRepo
+      .createQueryBuilder('a')
+      .select('a.id', 'id')
+      .where('a."fusionneVersId" IS NULL');
+    this.appliquerFiltresGeo(base, query, perimetre);
+    const [sqlBase, parametres] = base.getQueryAndParameters();
+
+    const [{ total }] = await this.ascpRepo.query<{ total: number }[]>(
+      `SELECT count(*)::int AS total FROM (${sqlBase}) f`,
+      parametres,
+    );
+
+    const resultat: IndicateurChampPersonnalise[] = [];
+    for (const c of retenus) {
+      // La clé est inscrite dans le SQL : elle ne vient que de la définition du formulaire,
+      // contrôlée à la création, mais on re-vérifie ici plutôt que de faire confiance à la base.
+      if (!CLE_VALIDE.test(c.cle)) continue;
+      const cle = c.cle;
+      const joint = `FROM ascp a2 JOIN (${sqlBase}) f ON f.id = a2.id`;
+      const present = `jsonb_exists(a2."champsPersonnalises", '${cle}')`;
+      const entete = {
+        cle,
+        libelle: c.libelle,
+        libelleEn: c.libelleEn,
+        type: c.type,
+        options: c.options,
+        total,
+      };
+
+      const [{ n }] = await this.ascpRepo.query<{ n: number }[]>(
+        `SELECT count(*)::int AS n ${joint} WHERE ${present}`,
+        parametres,
+      );
+
+      if (c.type === TypeChamp.NOMBRE) {
+        const [s] = await this.ascpRepo.query<
+          {
+            somme: string | null;
+            moyenne: string | null;
+            minimum: string | null;
+            maximum: string | null;
+          }[]
+        >(
+          `SELECT sum(v) AS somme, avg(v) AS moyenne, min(v) AS minimum, max(v) AS maximum
+             FROM (SELECT (a2."champsPersonnalises" ->> '${cle}')::numeric AS v ${joint} WHERE ${present}) t`,
+          parametres,
+        );
+        resultat.push({
+          ...entete,
+          renseignes: n,
+          statistiques: {
+            somme: Number(s.somme ?? 0),
+            moyenne: Number(s.moyenne ?? 0),
+            minimum: Number(s.minimum ?? 0),
+            maximum: Number(s.maximum ?? 0),
+          },
+        });
+        continue;
+      }
+
+      const lignes =
+        c.type === TypeChamp.LISTE_MULTIPLE
+          ? await this.ascpRepo.query<{ valeur: string; count: number }[]>(
+              `SELECT e.valeur AS valeur, count(*)::int AS count ${joint}
+                 CROSS JOIN LATERAL jsonb_array_elements_text(a2."champsPersonnalises" -> '${cle}') AS e(valeur)
+                WHERE jsonb_typeof(a2."champsPersonnalises" -> '${cle}') = 'array'
+                GROUP BY e.valeur ORDER BY count DESC`,
+              parametres,
+            )
+          : await this.ascpRepo.query<{ valeur: string; count: number }[]>(
+              `SELECT a2."champsPersonnalises" ->> '${cle}' AS valeur, count(*)::int AS count ${joint}
+                WHERE ${present} GROUP BY 1 ORDER BY count DESC`,
+              parametres,
+            );
+      resultat.push({ ...entete, renseignes: n, repartition: lignes });
+    }
+    return resultat;
   }
 
   /** Applique les filtres géo exacts (§ "Filtres" de la spec) sur un alias `a` d'Ascp. */

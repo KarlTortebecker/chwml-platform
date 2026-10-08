@@ -87,6 +87,7 @@
       "requestCreated_other": "Record validated: your change was submitted for approval — {{count}} requests created",
       "created": "ASCp created successfully",
       "updateError": "Error while updating",
+      "customFieldsInvalid": "Some fields added to the form need correcting (see the flagged screens).",
       "createError": "Error while creating"
     },
     "photo": {

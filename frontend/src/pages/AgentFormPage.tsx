@@ -13,6 +13,9 @@ import { useTranslation } from 'react-i18next';
 
 const { useBreakpoint } = Grid;
 import { useAgentsStore, estEnFile } from '../store/agents.store';
+import { ChampsPersonnalises } from '../components/ChampsPersonnalises';
+import { useFormulaire } from '../store/formulaire.store';
+import { SECTIONS_FORMULAIRE, conditionRemplie, estVide, nomChamp } from '../utils/champsPersonnalises';
 import { api } from '../lib/api';
 import { db } from '../offline/db';
 import { estErreurReseau } from '../offline/connectivity';
@@ -122,6 +125,8 @@ export function AgentFormPage() {
 
   const { selected, isLoading, fetchOne, createAgent, updateAgent, ficheIndisponible } = useAgentsStore();
   const [form]         = Form.useForm();
+  const champsPerso    = useFormulaire((e) => e.champs);
+  const chargerFormulaire = useFormulaire((e) => e.charger);
   const [current, setCurrent]     = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [allValues, setAllValues] = useState<Record<string, unknown>>({});
@@ -295,12 +300,30 @@ export function AgentFormPage() {
       .catch(() => setStructures([]));
   }, []);
 
+  // Champs ajoutés par l'administrateur : définition en vigueur (copie locale hors ligne).
+  useEffect(() => { void chargerFormulaire(); }, [chargerFormulaire]);
+
   // In edit mode, load the existing record and pre-fill
   useEffect(() => {
     if (isEdit && id) {
       fetchOne(id).then(() => {/* selectedが更新される */});
     }
   }, [id]);
+
+  // Valeurs des champs personnalisés d'une fiche en édition (les dates redeviennent des dayjs).
+  useEffect(() => {
+    const a = selected as { id?: string; champsPersonnalises?: Record<string, unknown> } | null;
+    if (!isEdit || !a || a.id !== id) return;
+    const valeurs: Record<string, unknown> = {};
+    for (const c of champsPerso) {
+      const v = a.champsPersonnalises?.[c.cle];
+      if (v === undefined || v === null) continue;
+      valeurs[nomChamp(c.cle)] = c.type === 'DATE' && typeof v === 'string' ? dayjs(v) : v;
+    }
+    form.setFieldsValue(valeurs);
+    setAllValues((prev) => ({ ...prev, ...valeurs }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, champsPerso, id, isEdit]);
 
   // Pré-remplissage complet en édition : les sections I à V sont toutes
   // modifiables, il faut donc restituer aussi les collections liées renvoyées
@@ -466,6 +489,7 @@ export function AgentFormPage() {
     let domicileLat: number | undefined, domicileLng: number | undefined;
     let travailLat: number | undefined, travailLng: number | undefined;
     for (const [k, valeurBrute] of Object.entries(merged)) {
+      if (k.startsWith('cp_')) continue; // champs personnalisés : traités plus bas
       if (valeurBrute === undefined || valeurBrute === null) continue;
       // En édition, un champ vidé doit réellement effacer la valeur : sans
       // cela l'utilisateur corrige un téléphone erroné, lit « Fiche mise à
@@ -505,6 +529,25 @@ export function AgentFormPage() {
 
     if (Object.keys(adresse).length) dto.adresse = adresse;
     if (Object.keys(bg).length) dto.backgroundProfessionnel = bg;
+
+    // Champs personnalisés : seuls ceux qui s'affichent comptent. En édition, un champ
+    // vidé part en null pour effacer la valeur ; en création, il n'a rien à dire.
+    {
+      const saisies: Record<string, unknown> = {};
+      for (const c of champsPerso) saisies[c.cle] = merged[nomChamp(c.cle)];
+      const perso: Record<string, unknown> = {};
+      for (const c of champsPerso) {
+        if (!c.actif || !conditionRemplie(c.condition, saisies)) continue;
+        let v = saisies[c.cle];
+        if (dayjs.isDayjs(v)) v = (v as ReturnType<typeof dayjs>).format('YYYY-MM-DD');
+        if (estVide(v)) {
+          if (isEdit) perso[c.cle] = null;
+          continue;
+        }
+        perso[c.cle] = v;
+      }
+      if (Object.keys(perso).length) dto.champsPersonnalises = perso;
+    }
 
     if (fosaId) dto.structureRattachementActuelleId = fosaId;
     // Liste vide envoyée en édition : retirer toutes les localités couvertes
@@ -616,7 +659,15 @@ export function AgentFormPage() {
         navigate(`/agents/${created.id}`);
       }
     } catch (err: unknown) {
-      const msg = (err as any)?.response?.data?.message;
+      const donnees = (err as any)?.response?.data;
+      const fautifs = donnees?.champsPersonnalises as { cle: string; message: string }[] | undefined;
+      if (fautifs?.length) {
+        // Le serveur nomme les champs personnalisés fautifs : on les signale sur le champ.
+        form.setFields(fautifs.map((f) => ({ name: nomChamp(f.cle), errors: [f.message] })));
+        message.error(t('form.messages.customFieldsInvalid'));
+        return;
+      }
+      const msg = donnees?.message;
       message.error(msg ?? (isEdit ? t('form.messages.updateError') : t('form.messages.createError')));
     } finally {
       setIsSubmitting(false);
@@ -1351,6 +1402,11 @@ export function AgentFormPage() {
           />
         )}
         {sections[current]}
+        <ChampsPersonnalises
+          section={SECTIONS_FORMULAIRE[current]}
+          form={form}
+          autres={allValues}
+        />
 
         <div style={{
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',

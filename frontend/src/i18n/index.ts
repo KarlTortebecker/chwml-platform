@@ -16,6 +16,7 @@ import auditFr from './locales/fr/audit.json';
 import analyticsFr from './locales/fr/analytics.json';
 import syncFr from './locales/fr/sync.json';
 import importFr from './locales/fr/import.json';
+import formulaireFr from './locales/fr/formulaire.json';
 
 import commonEn from './locales/en/common.json';
 import layoutEn from './locales/en/layout.json';
@@ -31,6 +32,7 @@ import auditEn from './locales/en/audit.json';
 import analyticsEn from './locales/en/analytics.json';
 import syncEn from './locales/en/sync.json';
 import importEn from './locales/en/import.json';
+import formulaireEn from './locales/en/formulaire.json';
 
 // Espace de noms par domaine fonctionnel plutôt qu'un seul fichier géant,
 // pour que chaque page ne charge/édite que ce qui la concerne.
@@ -51,6 +53,7 @@ export const resources = {
     analytics: analyticsFr,
     sync: syncFr,
     import: importFr,
+    formulaire: formulaireFr,
   },
   en: {
     common: commonEn,
@@ -67,6 +70,7 @@ export const resources = {
     analytics: analyticsEn,
     sync: syncEn,
     import: importEn,
+    formulaire: formulaireEn,
   },
 } as const;
 

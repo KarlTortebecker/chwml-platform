@@ -1,0 +1,120 @@
+{
+  "fill": {
+    "title": "Informations complémentaires",
+    "select": "Choisir",
+    "yes": "Oui",
+    "no": "Non",
+    "required": "Champ obligatoire",
+    "notFilled": "Non renseigné"
+  },
+  "reporting": {
+    "title": "Champs du formulaire destinés au reporting",
+    "filled": "{{n}} renseigné(s) sur {{total}} fiche(s)",
+    "agents": "Agents",
+    "empty": "Aucune valeur renseignée pour le moment.",
+    "stats": { "somme": "Somme", "moyenne": "Moyenne", "minimum": "Minimum", "maximum": "Maximum" }
+  },
+  "admin": {
+    "title": "Formulaire de la fiche",
+    "subtitle": "Ajoutez, modifiez ou désactivez des champs sans passer par un développeur. Chaque modification s'applique aussitôt et crée une version.",
+    "version": "Version {{numero}}",
+    "add": "Ajouter un champ",
+    "locked": "Les champs de base du formulaire (identifiant national, nom et prénom, catégorie et statut, localisation, champs de validation) sont protégés et ne se modifient pas ici. Un champ désactivé disparaît du formulaire, mais ses données sont conservées et restent consultables dans le journal d'audit.",
+    "tabs": { "fields": "Champs", "history": "Historique des versions" },
+    "sections": {
+      "IDENTIFICATION": "Identification",
+      "LOCALISATION": "Localisation",
+      "PROFESSIONNEL": "Parcours professionnel",
+      "FORMATION": "Formation",
+      "SUIVI": "Suivi et contrat"
+    },
+    "types": {
+      "TEXTE": "Texte court",
+      "TEXTE_LONG": "Texte long",
+      "NOMBRE": "Nombre",
+      "DATE": "Date",
+      "LISTE": "Liste (un choix)",
+      "LISTE_MULTIPLE": "Liste (plusieurs choix)",
+      "OUI_NON": "Oui / non"
+    },
+    "columns": {
+      "label": "Libellé",
+      "key": "Identifiant",
+      "type": "Type",
+      "flags": "Règles",
+      "status": "État",
+      "actions": "Actions"
+    },
+    "flags": {
+      "required": "Obligatoire",
+      "unique": "Unique",
+      "reporting": "Reporting",
+      "condition": "Conditionnel"
+    },
+    "status": { "active": "Actif", "inactive": "Désactivé" },
+    "empty": "Aucun champ ajouté dans cet écran.",
+    "actions": {
+      "edit": "Modifier",
+      "deactivate": "Désactiver",
+      "activate": "Réactiver",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "confirmDeactivate": "Désactiver ce champ ?",
+      "confirmDeactivateText": "Il disparaît du formulaire ; ses données sont conservées.",
+      "save": "Enregistrer",
+      "cancel": "Annuler"
+    },
+    "form": {
+      "createTitle": "Ajouter un champ",
+      "editTitle": "Modifier le champ",
+      "label": "Libellé (français)",
+      "labelEn": "Libellé (anglais, facultatif)",
+      "key": "Identifiant",
+      "keyHelp": "Minuscules, chiffres et _ ; fixé à la création et jamais modifié.",
+      "section": "Écran du formulaire",
+      "type": "Type",
+      "typeLocked": "Le type ne change plus une fois le champ créé.",
+      "help": "Aide affichée sous le champ (facultatif)",
+      "required": "Obligatoire",
+      "requiredHelp": "À la création d'une fiche ; une fiche existante reste modifiable sans ce champ.",
+      "unique": "Valeur unique",
+      "uniqueHelp": "Deux fiches ne peuvent pas porter la même valeur.",
+      "reporting": "Destiné au reporting",
+      "reportingHelp": "Le champ pourra alimenter les tableaux de bord et les exports.",
+      "options": "Valeurs de la liste",
+      "optionLabel": "Libellé",
+      "optionLabelEn": "Libellé (anglais)",
+      "optionCode": "Code",
+      "addOption": "Ajouter une valeur",
+      "optionLocked": "Valeur déjà utilisée : le code ne change plus.",
+      "condition": "S'affiche seulement si",
+      "conditionField": "Le champ",
+      "conditionValues": "prend l'une de ces valeurs",
+      "conditionNone": "Toujours affiché",
+      "reason": "Motif ou référence de la décision (facultatif)",
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "history": {
+      "version": "Version",
+      "date": "Date",
+      "author": "Auteur",
+      "change": "Modification",
+      "reason": "Motif",
+      "view": "Voir les champs",
+      "snapshot": "Champs à la version {{numero}}",
+      "empty": "Aucune modification pour le moment."
+    },
+    "messages": {
+      "created": "Champ ajouté",
+      "updated": "Champ modifié",
+      "activated": "Champ réactivé",
+      "deactivated": "Champ désactivé",
+      "reordered": "Ordre enregistré",
+      "error": "Opération impossible",
+      "labelRequired": "Le libellé est obligatoire",
+      "keyRequired": "L'identifiant est obligatoire",
+      "optionsRequired": "Ajoutez au moins une valeur"
+    }
+  }
+}

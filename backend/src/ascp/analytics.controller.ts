@@ -17,6 +17,15 @@ import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
 
+  @Get('champs')
+  @RequirePermissions(PERMISSIONS.ASCP_STATS_READ)
+  champsPersonnalises(
+    @Query() query: QueryAnalyticsDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.analyticsService.champsPersonnalises(query, user);
+  }
+
   @Get()
   @RequirePermissions(PERMISSIONS.ASCP_STATS_READ)
   obtenirIndicateurs(

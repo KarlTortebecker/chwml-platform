@@ -8,6 +8,7 @@ import {
   IsUUID,
   IsArray,
   IsBoolean,
+  IsObject,
   IsNumber,
   Min,
   Max,
@@ -511,4 +512,12 @@ export class CreateAscpDto {
     message: i18nValidationMessage('validation.isUuid'),
   })
   zonesInterventionLocaliteIds?: string[];
+
+  @ApiPropertyOptional({
+    description:
+      'Valeurs des champs ajoutés au formulaire (clé du champ → valeur) ; validées contre la définition en vigueur',
+  })
+  @IsOptional()
+  @IsObject({ message: i18nValidationMessage('validation.isObject') })
+  champsPersonnalises?: Record<string, unknown>;
 }

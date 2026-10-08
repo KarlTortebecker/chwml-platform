@@ -8,6 +8,9 @@
     "DEMANDES": "Demandes de modification",
     "LOCALITES": "Référentiel géographique",
     "GOUVERNANCE": "Gouvernance des attributs",
+    "IMPORT_ASCP": "Import des agents",
+    "FORMULAIRE": "Formulaire de la fiche",
+    "DOUBLONS": "Doublons",
     "AUDIT": "Journal d'audit",
     "REGISTRE": "Registre ASC"
   },

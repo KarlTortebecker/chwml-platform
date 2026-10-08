@@ -89,6 +89,13 @@ describe('matrice des profils — manuel de gouvernance', () => {
     expect(detenteurs).toEqual([RoleCode.ADMIN_NATIONAL]);
   });
 
+  it('seul le gestionnaire national (Super-administrateur DOSTS) modifie le formulaire', () => {
+    const detenteurs = ROLE_CATALOGUE.filter((r) =>
+      a(r.code, PERMISSIONS.FORMULAIRE_MANAGE),
+    ).map((r) => r.code);
+    expect(detenteurs).toEqual([RoleCode.ADMIN_NATIONAL]);
+  });
+
   it('l’utilisateur en lecture ne voit que des données agrégées, masquées', () => {
     expect(ROLE_PERMISSIONS_MATRIX[RoleCode.PARTENAIRE_TECHNIQUE]).toEqual([
       PERMISSIONS.ASCP_STATS_READ,

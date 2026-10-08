@@ -433,6 +433,7 @@ export class ImportAscpService implements OnModuleInit {
               await this.ascpService.create(
                 dto as unknown as CreateAscpDto,
                 utilisateur.id,
+                { sansChampsObligatoires: true },
               )
             ).id;
           else if (modifiee)

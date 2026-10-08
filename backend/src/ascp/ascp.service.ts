@@ -57,6 +57,11 @@ import { UpdateAscpDto } from './dto/update-ascp.dto';
 import { QueryAscpDto } from './dto/query-ascp.dto';
 import { QueryHistoriqueDto } from './dto/query-historique.dto';
 import { FiltresGeoDto } from './dto/query-ascp.dto';
+import { FormulaireService } from '../formulaire/formulaire.service';
+import {
+  fusionnerValeurs,
+  validerChampsPersonnalises,
+} from '../formulaire/champs-personnalises';
 import { QuerySyncDto } from './dto/query-sync.dto';
 import {
   COLONNES_GEO,
@@ -85,6 +90,8 @@ const CLES_WORKFLOW = [
   'motif',
   'dateValiditeTemporelle',
   'baseUpdatedAt',
+  // Traités à part : ce sont des valeurs de champs personnalisés, validées contre le formulaire.
+  'champsPersonnalises',
 ] as const;
 
 /**
@@ -204,6 +211,7 @@ export class AscpService {
     private readonly perimetres: PerimetreService,
     private readonly demandesService: DemandesModificationService,
     private readonly parametres: GouvernanceParametresService,
+    private readonly formulaire: FormulaireService,
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly i18n: I18nService,
@@ -213,7 +221,11 @@ export class AscpService {
   // Création
   // ---------------------------------------------------------------------
 
-  async create(dto: CreateAscpDto, creeParId: string): Promise<Ascp> {
+  async create(
+    dto: CreateAscpDto,
+    creeParId: string,
+    options: { sansChampsObligatoires?: boolean } = {},
+  ): Promise<Ascp> {
     const lang = I18nContext.current()?.lang;
 
     // Rejeu d'une création hors ligne dont la réponse s'est perdue : on rend la
@@ -236,6 +248,13 @@ export class AscpService {
 
     const champs = this.champsScalairesSansGeometrie(dto);
     const points = this.extraireGeometries(dto);
+    const personnalises = await this.preparerChampsPersonnalises(
+      dto.champsPersonnalises ?? {},
+      {},
+      !options.sansChampsObligatoires,
+    );
+    champs.champsPersonnalises = personnalises.valeurs;
+    champs.versionFormulaire = personnalises.version;
 
     return this.creerFiche(dto, champs, points, creeParId).catch(
       async (erreur) => {
@@ -252,6 +271,45 @@ export class AscpService {
         throw erreur;
       },
     );
+  }
+
+  /**
+   * Valide les champs personnalisés envoyés contre le formulaire en vigueur et
+   * renvoie l'état final à enregistrer. `obligatoires` : à la création, tout
+   * champ obligatoire affiché doit être renseigné ; l'import des agents d'un
+   * fichier source en est dispensé (il ne peut pas connaître des champs
+   * ajoutés après coup). Refuse avec la liste des champs fautifs.
+   */
+  private async preparerChampsPersonnalises(
+    envoyes: Record<string, unknown>,
+    existants: Record<string, unknown>,
+    creation: boolean,
+    ficheId?: string,
+  ): Promise<{ valeurs: Record<string, unknown>; version: number }> {
+    const definitions = await this.formulaire.definitions();
+    const resultat = validerChampsPersonnalises(
+      definitions,
+      envoyes,
+      existants,
+      creation,
+    );
+    const erreurs = [
+      ...resultat.erreurs,
+      ...(await this.formulaire.verifierUnicite(
+        definitions,
+        resultat.valeurs,
+        ficheId,
+      )),
+    ];
+    if (erreurs.length)
+      throw new BadRequestException({
+        message: erreurs.map((e) => `${e.cle} : ${e.message}`),
+        champsPersonnalises: erreurs,
+      });
+    return {
+      valeurs: fusionnerValeurs(existants, resultat.valeurs),
+      version: await this.formulaire.versionCourante(),
+    };
   }
 
   /** Fiche déjà créée sous ce `clientRef` — à condition que ce soit par le même utilisateur. */
@@ -840,8 +898,36 @@ export class AscpService {
     // que d'écraser le travail d'un autre agent ; le client arbitre.
     this.verifierVersion(dto.baseUpdatedAt, ascp.updatedAt, lang);
 
+    // Champs personnalisés : validés contre le formulaire, et appliqués sans demande même
+    // sur une fiche validée (journal d'audit à l'appui) — sinon un champ ajouté après coup
+    // ne pourrait jamais être renseigné pour les agents déjà validés, c'est-à-dire presque
+    // tous après la reprise.
+    const personnalises =
+      dto.champsPersonnalises !== undefined
+        ? await this.preparerChampsPersonnalises(
+            dto.champsPersonnalises,
+            ascp.champsPersonnalises ?? {},
+            false,
+            ascp.id,
+          )
+        : null;
+
     if (ascp.valide) {
-      return this.soumettreDemandes(ascp, dto, utilisateurId);
+      const autres = Object.keys(dto).filter(
+        (cle) =>
+          dto[cle as keyof UpdateAscpDto] !== undefined &&
+          !(CLES_WORKFLOW as readonly string[]).includes(cle),
+      );
+      const reponse = autres.length
+        ? await this.soumettreDemandes(ascp, dto, utilisateurId)
+        : null;
+      if (personnalises) {
+        ascp.champsPersonnalises = personnalises.valeurs;
+        ascp.versionFormulaire = personnalises.version;
+        await this.repo.save(ascp);
+        reponse?.attributsAppliques.push('champsPersonnalises');
+      }
+      return reponse ?? ascp;
     }
 
     if (dto.numeroCNI && dto.numeroCNI !== ascp.numeroCNI) {
@@ -878,6 +964,11 @@ export class AscpService {
           ...ascp.backgroundProfessionnel,
           ...backgroundProfessionnel,
         };
+
+      if (personnalises) {
+        ascp.champsPersonnalises = personnalises.valeurs;
+        ascp.versionFormulaire = personnalises.version;
+      }
 
       await manager.save(ascp);
       await this.ecrireCollections(manager, ascp.id, dto, true);

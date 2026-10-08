@@ -8,6 +8,9 @@
     "DEMANDES": "Change requests",
     "LOCALITES": "Geographic reference data",
     "GOUVERNANCE": "Attribute governance",
+    "IMPORT_ASCP": "Agent import",
+    "FORMULAIRE": "Record form",
+    "DOUBLONS": "Duplicates",
     "AUDIT": "Audit log",
     "REGISTRE": "CHW Register"
   },

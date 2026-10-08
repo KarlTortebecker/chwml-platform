@@ -21,9 +21,11 @@ import {
   UsergroupDeleteOutlined,
   BarChartOutlined,
   UploadOutlined,
+  FormOutlined,
   PlusCircleOutlined,
   CloudSyncOutlined,
 } from '@ant-design/icons';
+import { useFormulaire } from '../store/formulaire.store';
 import { useAuthStore } from '../store/auth.store';
 import { api } from '../lib/api';
 import { BRAND } from '../theme/brand';
@@ -72,6 +74,7 @@ const ICONES: Record<string, React.ReactNode> = {
   'usergroup-delete': <UsergroupDeleteOutlined />,
   'bar-chart': <BarChartOutlined />,
   upload: <UploadOutlined />,
+  form: <FormOutlined />,
 };
 
 const iconeDe = (code: string | null) =>
@@ -105,6 +108,10 @@ export function AppLayout() {
   // RBAC, et une permission ajoutée en base apparaît sans redéploiement.
   const [noeuds, setNoeuds] = useState<MenuNode[]>(MENU_REPLI);
   const [demandesEnAttente, setDemandesEnAttente] = useState(0);
+
+  // Champs ajoutés au formulaire par l'administrateur : la saisie et la fiche en ont besoin.
+  const chargerFormulaire = useFormulaire((e) => e.charger);
+  useEffect(() => { void chargerFormulaire(); }, [chargerFormulaire]);
 
   useEffect(() => {
     api

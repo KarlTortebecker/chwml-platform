@@ -11,6 +11,7 @@ import {
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAgentsStore, type Ascp } from '../store/agents.store';
+import { ChampsPersonnalisesLecture } from '../components/ChampsPersonnalisesLecture';
 import { useAuthStore } from '../store/auth.store';
 import { HistoriqueAscp } from '../components/HistoriqueAscp';
 import { useConnectivite } from '../offline/connectivity';
@@ -553,7 +554,12 @@ export function AgentDetailPage() {
           {isMobile ? t('detail.tabs.identification.short') : t('detail.tabs.identification.full')}
         </span>
       ),
-      children: <TabIdentification a={a} />,
+      children: (
+        <>
+          <TabIdentification a={a} />
+          <ChampsPersonnalisesLecture valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['IDENTIFICATION', 'LOCALISATION']} />
+        </>
+      ),
     },
     {
       key: 'background',
@@ -563,7 +569,12 @@ export function AgentDetailPage() {
           {isMobile ? t('detail.tabs.background.short') : t('detail.tabs.background.full')}
         </span>
       ),
-      children: <TabBackground a={a} />,
+      children: (
+        <>
+          <TabBackground a={a} />
+          <ChampsPersonnalisesLecture valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['PROFESSIONNEL']} />
+        </>
+      ),
     },
     {
       key: 'formation',
@@ -573,7 +584,12 @@ export function AgentDetailPage() {
           {isMobile ? t('detail.tabs.formation.short') : t('detail.tabs.formation.full')}
         </span>
       ),
-      children: <TabFormation a={a} />,
+      children: (
+        <>
+          <TabFormation a={a} />
+          <ChampsPersonnalisesLecture valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['FORMATION']} />
+        </>
+      ),
     },
     {
       key: 'suivi',
@@ -583,7 +599,12 @@ export function AgentDetailPage() {
           {isMobile ? t('detail.tabs.suivi.short') : t('detail.tabs.suivi.full')}
         </span>
       ),
-      children: <TabSuivi a={a} />,
+      children: (
+        <>
+          <TabSuivi a={a} />
+          <ChampsPersonnalisesLecture valeurs={a.champsPersonnalises as Record<string, unknown> | undefined} sections={['SUIVI']} />
+        </>
+      ),
     },
     {
       key: 'historique',

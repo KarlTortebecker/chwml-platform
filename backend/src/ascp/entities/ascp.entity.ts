@@ -210,6 +210,18 @@ export class Ascp {
   @Column({ type: 'uuid', nullable: true })
   fusionneVersId: string | null;
 
+  /**
+   * Valeurs des champs ajoutés au formulaire par l'administrateur (voir le module
+   * `formulaire`), clé du champ → valeur. Rien ne se perd quand un champ est
+   * désactivé : la valeur reste ici.
+   */
+  @Column({ type: 'jsonb', default: () => "'{}'" })
+  champsPersonnalises: Record<string, unknown>;
+
+  /** Version du formulaire en vigueur au dernier enregistrement des champs personnalisés. */
+  @Column({ type: 'int', nullable: true })
+  versionFormulaire: number | null;
+
   @Column({ type: 'boolean', default: false })
   valide: boolean;
 

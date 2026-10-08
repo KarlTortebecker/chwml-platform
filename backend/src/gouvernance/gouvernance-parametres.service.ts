@@ -29,6 +29,9 @@ const ATTRIBUTS_VERROUILLES = new Set([
   'creeParId',
   'codeAscp',
   'referenceExterne',
+  // Appliqués sans demande (voir AscpService.update) : jamais soumis au régime d'approbation.
+  'champsPersonnalises',
+  'versionFormulaire',
   'cheminHierarchique',
 ]);
 

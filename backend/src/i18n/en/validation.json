@@ -12,5 +12,6 @@
   "min": "The value is below the allowed minimum",
   "max": "The value exceeds the allowed maximum",
   "minLength": "This field is too short",
-  "maxLength": "This field is too long"
+  "maxLength": "This field is too long",
+  "isObject": "This field must be an object"
 }

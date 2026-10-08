@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { BRAND, SERIE_CATEGORIELLE } from '../theme/brand';
 import { useAnalyticsStore } from '../store/analytics.store';
 import { CarteChoroplete, carteDisponiblePour } from '../components/CarteChoroplete';
+import { ChampsReporting } from '../components/ChampsReporting';
 
 const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -338,6 +339,8 @@ export function AnalyticsPage() {
           />
         </Col>
       </Row>
+
+      <ChampsReporting region={region} />
     </div>
   );
 }

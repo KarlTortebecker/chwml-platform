@@ -19,6 +19,7 @@ import { Localite } from '../geographie/entities/localite.entity';
 import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entity';
 import { ModuleFormation } from '../referentiels/entities/module-formation.entity';
 import { GouvernanceModule } from '../gouvernance/gouvernance.module';
+import { FormulaireModule } from '../formulaire/formulaire.module';
 import { AscpService } from './ascp.service';
 import { AscpController } from './ascp.controller';
 import { DoublonsService } from './doublons.service';
@@ -67,6 +68,7 @@ import { ImportAscpController } from './import/import-ascp.controller';
       ImportAscp,
     ]),
     GouvernanceModule,
+    FormulaireModule,
   ],
   providers: [
     AscpService,

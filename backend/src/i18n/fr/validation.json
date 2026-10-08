@@ -12,5 +12,6 @@
   "min": "La valeur est inférieure au minimum autorisé",
   "max": "La valeur dépasse le maximum autorisé",
   "minLength": "Ce champ est trop court",
-  "maxLength": "Ce champ est trop long"
+  "maxLength": "Ce champ est trop long",
+  "isObject": "Ce champ doit être un objet"
 }

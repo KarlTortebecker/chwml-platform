@@ -71,7 +71,8 @@ export const COLONNES = {
   region: ['region'],
   departement: ['departement'],
   district: ['district', 'district de sante', 'ds'],
-  arrondissement: ['arrondissement', 'commune'],
+  arrondissement: ['arrondissement'],
+  commune: ['commune'],
   aireSante: ['aire de sante', 'aire sante', 'as'],
   quartier: ['quartier', 'village', 'localite', 'quartier village'],
   categorie: ['categorie', 'categories', 'categorie asc', 'type asc'],
@@ -106,6 +107,7 @@ export const LIBELLES_GABARIT: Record<CleColonne, string> = {
   district: 'District',
   arrondissement: 'Arrondissement',
   aireSante: 'Aire de santé',
+  commune: 'Commune',
   quartier: 'Quartier',
   categorie: 'Catégorie',
   anneeDebut: 'Année de début',
@@ -296,6 +298,7 @@ export interface FicheImportee {
     departement?: string;
     district?: string;
     arrondissement?: string;
+    commune?: string;
     aireSante?: string;
     quartier?: string;
   };
@@ -411,6 +414,7 @@ export function analyserLigne(
         departement: texte(valeurs.departement),
         district: texte(valeurs.district),
         arrondissement: texte(valeurs.arrondissement),
+        commune: texte(valeurs.commune),
         aireSante: texte(valeurs.aireSante),
         quartier: texte(valeurs.quartier),
       },

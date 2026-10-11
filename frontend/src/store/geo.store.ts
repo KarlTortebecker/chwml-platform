@@ -10,6 +10,9 @@ export const NIVEAUX_LOCALITE = [
   'DEPARTEMENT',
   'DISTRICT',
   'ARRONDISSEMENT',
+  // Réunion du 09/10/2026 : placée avant l'aire de santé pour que la feuille de la
+  // cascade (dernier niveau renseigné) reste, quand il y en a une, celle de la branche sanitaire.
+  'COMMUNE',
   'AIRE_DE_SANTE',
   'QUARTIER',
 ] as const;
@@ -21,6 +24,7 @@ export const LIBELLE_NIVEAU: Record<TypeLocalite, string> = {
   DEPARTEMENT: 'Département',
   DISTRICT: 'District de santé',
   ARRONDISSEMENT: 'Arrondissement',
+  COMMUNE: 'Commune',
   AIRE_DE_SANTE: 'Aire de santé',
   QUARTIER: 'Quartier / village',
 };
@@ -38,7 +42,11 @@ export const PARENT_DU_NIVEAU: Record<TypeLocalite, TypeLocalite | null> = {
   REGION: null,
   DEPARTEMENT: 'REGION',
   ARRONDISSEMENT: 'DEPARTEMENT',
-  DISTRICT: 'DEPARTEMENT',
+  // Les districts de santé du référentiel (shapefile de la DOSTS) sont rattachés à leur région.
+  DISTRICT: 'REGION',
+  // Une commune dépend d'un arrondissement ; sans arrondissement choisi, d'un département
+  // (voir `parentCommune` dans LocalisationCascade).
+  COMMUNE: 'ARRONDISSEMENT',
   AIRE_DE_SANTE: 'DISTRICT',
   QUARTIER: 'ARRONDISSEMENT',
 };
@@ -53,8 +61,9 @@ export const PARENT_DU_NIVEAU: Record<TypeLocalite, TypeLocalite | null> = {
  */
 export const ENFANTS_DU_NIVEAU: Record<TypeLocalite, TypeLocalite[]> = {
   REGION: ['DEPARTEMENT', 'DISTRICT'],
-  DEPARTEMENT: ['ARRONDISSEMENT', 'DISTRICT'],
-  ARRONDISSEMENT: ['QUARTIER'],
+  DEPARTEMENT: ['ARRONDISSEMENT', 'COMMUNE', 'DISTRICT'],
+  ARRONDISSEMENT: ['COMMUNE', 'QUARTIER'],
+  COMMUNE: ['QUARTIER'],
   DISTRICT: ['AIRE_DE_SANTE'],
   AIRE_DE_SANTE: ['QUARTIER'],
   QUARTIER: [],
@@ -65,6 +74,7 @@ export const ARTICLE_NIVEAU: Record<TypeLocalite, string> = {
   REGION: 'une',
   DEPARTEMENT: 'un',
   ARRONDISSEMENT: 'un',
+  COMMUNE: 'une',
   DISTRICT: 'un',
   AIRE_DE_SANTE: 'une',
   QUARTIER: 'un',
@@ -107,6 +117,7 @@ export interface NomsAdresse {
   departement?: string | null;
   district?: string | null;
   arrondissement?: string | null;
+  commune?: string | null;
   aireSante?: string | null;
 }
 
@@ -235,12 +246,15 @@ export const useGeoStore = create<GeoState>((set, get) => ({
       ['DEPARTEMENT', noms.departement],
       ['DISTRICT', noms.district],
       ['ARRONDISSEMENT', noms.arrondissement],
+      ['COMMUNE', noms.commune],
       ['AIRE_DE_SANTE', noms.aireSante],
     ];
     const trouvees: Partial<Record<TypeLocalite, Localite>> = {};
     for (const [type, nom] of niveaux) {
       if (!nom) continue;
-      const typeParent = PARENT_DU_NIVEAU[type];
+      // Une commune sans arrondissement dépend directement du département.
+      const typeParent =
+        type === 'COMMUNE' && !trouvees.ARRONDISSEMENT ? 'DEPARTEMENT' : PARENT_DU_NIVEAU[type];
       const parent = typeParent ? trouvees[typeParent] : null;
       if (typeParent && !parent) continue;
       const options = await get().chargerNiveau(type, parent?.id);

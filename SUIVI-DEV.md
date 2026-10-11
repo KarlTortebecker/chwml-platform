@@ -205,6 +205,15 @@
 - **Reconnexion** nécessaire après le déploiement pour voir les nouveaux droits
 - **T5 toujours ouvert** : les migrations `ChaineValidation`, `ImportAscp`, `PrefixeCodeAsc`, `FormulaireModifiable` et `ChampsBase` décrivent les évolutions mais n'ont jamais été rejouées sur une base vierge, la chaîne s'arrêtant dès `CreateAuditTables`
 
+### Réunion du 09/10/2026 (2026-10-11)
+- **Menu** : « Formulaire de la fiche » devient **« Outil de collecte »** (catalogue des menus, libellés fr/en, titre de la page)
+- **Logos** : les deux logos de gauche sont **inversés** sur toutes les pages (armoiries MINSANTE en haut, mains « santé communautaire » en bas) : connexion, changement de mot de passe, bandeau de l'application
+- **Communes** : nouveau niveau du référentiel, **adossé à un arrondissement ou, à défaut, à un département** (jamais à une région). Colonne `adresse_commune` sur la fiche, colonne « Commune » à l'import, liste en cascade dans la saisie, ligne sur la fiche détaillée. Le référentiel est vide : il faut la **liste officielle des communes** et la règle de rattachement. Filtres et tableaux de bord par commune : reportés à l'arrivée de cette liste
+- **Districts de santé** : correctif de la cascade (ils dépendent de la région, comme dans le shapefile de la DOSTS, et non d'un département)
+- **Page de connexion** : audit fr/en. Sous-titre français qui était en anglais, sigle **LMASC** en français (CHWML en anglais), messages d'erreur homogènes (e-mail requis / invalide, mot de passe requis), séparateur des milliers selon la langue, langue du document (`<html lang>`) et titre de l'onglet suivant la langue
+- **Chef d'aire et chef de district** : le chef d'aire est l'autorité habilitée à enregistrer un ASC ; en son absence, le chef de district y est autorisé (déjà le cas : droits de création et de modification du profil district, voir `docs/pyramide-profils-manuel-gouvernance.md`, note ¹). Aucun mécanisme technique d'« indisponibilité » : le droit du district est permanent
+- **À faire côté équipe** : images des graphiques et indicateurs du tableau de bord pour le rapport préliminaire, **avant le mercredi 21/10/2026** ; réunion en ligne du **21/10/2026** pour consolider ce rapport ; concertation avec Dr Yves Wasnyo pour intégrer son WebGIS (accès réservé aux utilisateurs de la LMASC)
+
 ## À faire — Backlog priorisé
 
 ### S12.1 — Paramétrage du régime de gouvernance ✅

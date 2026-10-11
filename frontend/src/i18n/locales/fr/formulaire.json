@@ -57,7 +57,7 @@
     "stats": { "somme": "Somme", "moyenne": "Moyenne", "minimum": "Minimum", "maximum": "Maximum" }
   },
   "admin": {
-    "title": "Formulaire de la fiche",
+    "title": "Outil de collecte",
     "subtitle": "Ajoutez, modifiez ou désactivez des champs sans passer par un développeur. Chaque modification s'applique aussitôt et crée une version.",
     "version": "Version {{numero}}",
     "add": "Ajouter un champ",

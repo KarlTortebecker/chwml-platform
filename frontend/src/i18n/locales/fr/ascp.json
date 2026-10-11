@@ -369,7 +369,7 @@
       },
       "localisationGeo": {
         "title": "Localisation géographique",
-        "fields": { "regionResidence": "Région de résidence", "quartierDomicile": "Quartier de domicile" }
+        "fields": { "regionResidence": "Région de résidence", "departement": "Département", "district": "District de santé", "arrondissement": "Arrondissement", "commune": "Commune", "aireSante": "Aire de santé", "quartierDomicile": "Quartier de domicile" }
       },
       "statutFosa": {
         "title": "Statut fonctionnel & FOSA",

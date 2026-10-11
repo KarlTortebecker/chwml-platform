@@ -22,6 +22,7 @@ const CLES_ADRESSE = [
   'departement',
   'district',
   'arrondissement',
+  'commune',
   'aireSante',
   'quartierDomicile',
 ] as const;

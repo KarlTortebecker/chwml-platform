@@ -4,6 +4,7 @@
     "DEPARTEMENT": "Département",
     "DISTRICT": "District de santé",
     "ARRONDISSEMENT": "Arrondissement",
+    "COMMUNE": "Commune",
     "AIRE_DE_SANTE": "Aire de santé",
     "QUARTIER": "Quartier / village"
   },

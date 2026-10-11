@@ -71,7 +71,7 @@
       "departement": "Département",
       "district": "District",
       "arrondissement": "Arrondissement",
-      "aireSante": "Aire de santé",
+      "commune": "Commune", "aireSante": "Aire de santé",
       "quartier": "Quartier",
       "categorie": "Catégorie",
       "anneeDebut": "Année de début"

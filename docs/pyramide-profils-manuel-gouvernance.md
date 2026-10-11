@@ -48,6 +48,7 @@ L'import en masse et le formulaire modifiable ne figurent pas dans le tableau 2 
 ¹ Le manuel (tableau 2) ne cite pour le district que consulter, approuver/rejeter et
 exporter. La création, la modification et la fusion qu'il avait déjà sont conservées
 faute de contre-indication explicite : **à confirmer avec la DOSTS**.
+  *Confirmé à la réunion du 09/10/2026 : le chef d'aire est l'autorité habilitée à enregistrer un ASC ; en son absence, le chef de district y est autorisé.*
 ² Sur une fiche déjà validée, toute modification passe par une demande examinée
 (workflow §10), jamais en direct.
 

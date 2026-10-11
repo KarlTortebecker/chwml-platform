@@ -102,6 +102,20 @@ Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'
 
 *Tranché le 03/10/2026* : la chaîne en trois étapes est obligatoire pour chaque fiche.
 
+### 4 ter. Réunion du 09/10/2026
+
+| Point du compte rendu | Suite donnée |
+|---|---|
+| Menu « Formulaire de la fiche » | Renommé **« Outil de collecte »** |
+| Chef d'aire : autorité habilitée à enregistrer un ASC ; à défaut, le chef de district | Conforme à la matrice des droits en place : le profil district peut créer et modifier. Le droit est permanent, sans notion d'indisponibilité |
+| Communes dans le référentiel, adossées aux arrondissements mais pas toujours | **Livré** : niveau « Commune » rattachable à un arrondissement ou à un département, saisie, import et fiche détaillée. **Référentiel vide** : voir la question ci-dessous |
+| Inversion des deux logos de gauche | **Faite** sur toutes les pages |
+| Images des graphiques et indicateurs avant le mercredi 21/10 | À produire à partir des données réelles (la base de développement ne contient que des fiches de test) |
+| Réunion en ligne du 21/10 | Consolidation du rapport préliminaire |
+| WebGIS du Dr Yves Wasnyo | Concertation à engager ; accès à la plateforme imbriquée réservé aux utilisateurs de la LMASC (voir `docs/integration-webgis-wasnyo.md` quand il sera rédigé) |
+
+**Nouvelles questions pour la DOSTS** : (1) fournir la **liste officielle des communes** (code, nom, arrondissement ou département de rattachement) ; (2) confirmer la règle : une commune appartient-elle à un seul arrondissement, ou peut-elle en couvrir plusieurs ? (3) les filtres et indicateurs doivent-ils pouvoir se décliner par commune ?
+
 ## 5. Questions encore ouvertes
 
 Les questions 2 à 10 et 17 à 19 sont à porter aux réunions hebdomadaires ; elles ne bloquent

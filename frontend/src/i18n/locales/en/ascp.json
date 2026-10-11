@@ -369,7 +369,7 @@
       },
       "localisationGeo": {
         "title": "Geographic location",
-        "fields": { "regionResidence": "Region of residence", "quartierDomicile": "Home neighborhood" }
+        "fields": { "regionResidence": "Region of residence", "departement": "Department", "district": "Health district", "arrondissement": "Subdivision", "commune": "Commune", "aireSante": "Health area", "quartierDomicile": "Home neighbourhood" }
       },
       "statutFosa": {
         "title": "Functional status & health facility",

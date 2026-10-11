@@ -520,11 +520,19 @@ export function AgentFormPage() {
     // clair — ils portent les filtres et les statistiques du registre sans
     // remontée récursive dans le référentiel — et `quartierId` (27) rattache
     // la fiche au référentiel géographique.
-    const [nomRegion, nomDepartement, nomDistrict, nomArrondissement, nomAireSante] = localisation.noms;
+    // Lus par type et non par position : l'ordre des niveaux a déjà changé (commune) et peut encore.
+    const nomDe = (type: (typeof NIVEAUX_LOCALITE)[number]) => localisation.noms[NIVEAUX_LOCALITE.indexOf(type)];
+    const nomRegion = nomDe('REGION');
+    const nomDepartement = nomDe('DEPARTEMENT');
+    const nomDistrict = nomDe('DISTRICT');
+    const nomArrondissement = nomDe('ARRONDISSEMENT');
+    const nomCommune = nomDe('COMMUNE');
+    const nomAireSante = nomDe('AIRE_DE_SANTE');
     if (nomRegion) adresse.region = nomRegion;
     if (nomDepartement) adresse.departement = nomDepartement;
     if (nomDistrict) adresse.district = nomDistrict;
     if (nomArrondissement) adresse.arrondissement = nomArrondissement;
+    if (nomCommune) adresse.commune = nomCommune;
     if (nomAireSante) adresse.aireSante = nomAireSante;
     const feuille = feuilleDe(localisation);
     if (feuille) adresse.quartierId = feuille;

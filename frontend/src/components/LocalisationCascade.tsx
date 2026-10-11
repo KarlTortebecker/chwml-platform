@@ -43,7 +43,7 @@ interface Props {
 
 /**
  * Selects en cascade Région → Département → District → Arrondissement →
- * Aire de santé → Quartier (§9 champs 22 à 27), alimentés par
+ * Commune → Aire de santé → Quartier (§9 champs 22 à 27), alimentés par
  * `GET /geographie/localites?type=&parentId=`.
  *
  * Remplace la liste de régions codée en dur : les libellés viennent désormais
@@ -60,11 +60,18 @@ export function LocalisationCascade({
   const { chargerNiveau, optionsDe, estEnChargement } = useGeoStore();
   const libelleNiveau = (type: TypeLocalite) => t(`levels.${type}`);
 
-  /** Identifiant sélectionné au niveau dont ce type dépend (voir PARENT_DU_NIVEAU). */
+  const idAu = (type: TypeLocalite) => value.ids[NIVEAUX_LOCALITE.indexOf(type)] ?? null;
+
+  /**
+   * Identifiant sélectionné au niveau dont ce type dépend (voir PARENT_DU_NIVEAU).
+   * Une commune est adossée à un arrondissement, mais pas toujours : sans
+   * arrondissement choisi, elle se cherche directement sous le département.
+   */
   const parentDe = (type: TypeLocalite): string | null => {
+    if (type === 'COMMUNE') return idAu('ARRONDISSEMENT') ?? idAu('DEPARTEMENT');
     const typeParent = PARENT_DU_NIVEAU[type];
     if (!typeParent) return null;
-    return value.ids[NIVEAUX_LOCALITE.indexOf(typeParent)] ?? null;
+    return idAu(typeParent);
   };
 
   // Charge chaque niveau dès que le niveau dont il dépend est renseigné.
@@ -72,6 +79,7 @@ export function LocalisationCascade({
     NIVEAUX_LOCALITE.forEach((type) => {
       const parentId = parentDe(type);
       if (!PARENT_DU_NIVEAU[type] || parentId) chargerNiveau(type, parentId);
+      // Le cache d'une commune est indexé par son parent : arrondissement ou département.
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value.ids, chargerNiveau]);
@@ -90,8 +98,9 @@ export function LocalisationCascade({
     while (ajout) {
       ajout = false;
       for (const type of NIVEAUX_LOCALITE) {
-        const parent = PARENT_DU_NIVEAU[type];
-        if (parent && aVider.has(parent) && !aVider.has(type)) {
+        // Une commune dépend de l'arrondissement comme du département : changer l'un ou l'autre l'invalide.
+        const parents = type === 'COMMUNE' ? ['ARRONDISSEMENT', 'DEPARTEMENT'] : [PARENT_DU_NIVEAU[type]];
+        if (parents.some((p) => p && aVider.has(p as TypeLocalite)) && !aVider.has(type)) {
           aVider.add(type);
           ajout = true;
         }
@@ -135,7 +144,10 @@ export function LocalisationCascade({
                 onChange={(id?: string) => selectionner(niveau, id, options)}
                 placeholder={
                   bloque && typeParent
-                    ? t('cascade.selectFirst', { level: libelleNiveau(typeParent) })
+                    ? t('cascade.selectFirst', {
+                        // Sans département, une commune ne peut être choisie : c'est lui qu'on demande d'abord.
+                        level: libelleNiveau(type === 'COMMUNE' ? 'DEPARTEMENT' : typeParent),
+                      })
                     : t('cascade.selectPlaceholder', {
                         level: libelleNiveau(type).toLowerCase(),
                       })

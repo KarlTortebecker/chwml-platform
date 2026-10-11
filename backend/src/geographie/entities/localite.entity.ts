@@ -16,6 +16,9 @@ export enum TypeLocalite {
   DEPARTEMENT = 'DEPARTEMENT',
   DISTRICT = 'DISTRICT',
   ARRONDISSEMENT = 'ARRONDISSEMENT',
+  // Réunion du 09/10/2026 : les communes s'ajoutent au découpage ; adossées aux
+  // arrondissements le plus souvent, mais pas toujours (voir hierarchie.ts).
+  COMMUNE = 'COMMUNE',
   AIRE_DE_SANTE = 'AIRE_DE_SANTE',
   QUARTIER = 'QUARTIER',
 }

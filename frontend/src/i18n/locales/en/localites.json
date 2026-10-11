@@ -4,6 +4,7 @@
     "DEPARTEMENT": "Department",
     "DISTRICT": "Health district",
     "ARRONDISSEMENT": "Subdivision",
+    "COMMUNE": "Commune",
     "AIRE_DE_SANTE": "Health area",
     "QUARTIER": "Neighborhood / village"
   },

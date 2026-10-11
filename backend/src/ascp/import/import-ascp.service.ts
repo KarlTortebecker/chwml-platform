@@ -498,6 +498,7 @@ export class ImportAscpService implements OnModuleInit {
           TypeLocalite.DEPARTEMENT,
           TypeLocalite.DISTRICT,
           TypeLocalite.ARRONDISSEMENT,
+          TypeLocalite.COMMUNE,
           TypeLocalite.AIRE_DE_SANTE,
         ]),
       },

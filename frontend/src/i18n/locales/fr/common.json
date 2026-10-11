@@ -1,5 +1,5 @@
 {
-  "appName": "CHWML — Registre des ASC",
+  "appName": "LMASC — Registre des ASC",
   "actions": {
     "save": "Enregistrer",
     "cancel": "Annuler",
@@ -59,6 +59,6 @@
     "recordsCount_one": "{{count}} enregistrement",
     "recordsCount_other": "{{count}} enregistrements",
     "exportedOn": "Exporté le {{date}}",
-    "footer": "Plateforme CHWML"
+    "footer": "Plateforme LMASC"
   }
 }

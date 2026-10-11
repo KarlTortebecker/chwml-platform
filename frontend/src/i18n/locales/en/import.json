@@ -71,7 +71,7 @@
       "departement": "Department",
       "district": "District",
       "arrondissement": "Subdivision",
-      "aireSante": "Health area",
+      "commune": "Commune", "aireSante": "Health area",
       "quartier": "Neighbourhood",
       "categorie": "Category",
       "anneeDebut": "Start year"

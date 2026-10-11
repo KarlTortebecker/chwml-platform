@@ -453,7 +453,7 @@ export const MENU_CATALOGUE: {
   },
   {
     code: 'FORMULAIRE',
-    libelle: 'Formulaire de la fiche',
+    libelle: 'Outil de collecte',
     icone: 'form',
     route: '/admin/formulaire',
     ordre: 6,

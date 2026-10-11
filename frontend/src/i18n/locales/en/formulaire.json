@@ -57,7 +57,7 @@
     "stats": { "somme": "Sum", "moyenne": "Average", "minimum": "Minimum", "maximum": "Maximum" }
   },
   "admin": {
-    "title": "Record form",
+    "title": "Collection tool",
     "subtitle": "Add, edit or deactivate fields without a developer. Every change applies immediately and creates a version.",
     "version": "Version {{numero}}",
     "add": "Add a field",

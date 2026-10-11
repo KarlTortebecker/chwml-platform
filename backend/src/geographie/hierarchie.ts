@@ -13,6 +13,10 @@ import { TypeLocalite } from './entities/localite.entity';
  * Modéliser une chaîne linéaire ferait rejeter en bloc tout import issu de la
  * MFL, chaque district et chaque aire de santé étant déclaré « incohérent ».
  *
+ * Une **commune** est le plus souvent adossée à un arrondissement, mais pas
+ * toujours : elle se rattache alors directement au département (réunion du
+ * 09/10/2026).
+ *
  * Un quartier est rattachable à l'une ou l'autre branche selon la source de
  * données ; le district de santé se rattache à la région, ou au département
  * quand la MFL le précise.
@@ -22,9 +26,14 @@ export const PARENTS_AUTORISES: Record<TypeLocalite, TypeLocalite[]> = {
   [TypeLocalite.DEPARTEMENT]: [TypeLocalite.REGION],
   [TypeLocalite.ARRONDISSEMENT]: [TypeLocalite.DEPARTEMENT],
   [TypeLocalite.DISTRICT]: [TypeLocalite.REGION, TypeLocalite.DEPARTEMENT],
+  [TypeLocalite.COMMUNE]: [
+    TypeLocalite.ARRONDISSEMENT,
+    TypeLocalite.DEPARTEMENT,
+  ],
   [TypeLocalite.AIRE_DE_SANTE]: [TypeLocalite.DISTRICT],
   [TypeLocalite.QUARTIER]: [
     TypeLocalite.ARRONDISSEMENT,
+    TypeLocalite.COMMUNE,
     TypeLocalite.AIRE_DE_SANTE,
   ],
 };

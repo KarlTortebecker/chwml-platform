@@ -57,6 +57,10 @@ export class AdresseDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString({ message: i18nValidationMessage('validation.isString') })
+  commune?: string; // réunion du 09/10/2026
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
   aireSante?: string; // §9 champ 26
   @ApiPropertyOptional()
   @IsOptional()

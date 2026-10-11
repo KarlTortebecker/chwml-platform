@@ -90,4 +90,14 @@ i18n
     interpolation: { escapeValue: false },
   });
 
+// Lecteurs d'écran et correcteurs orthographiques suivent la langue affichée, pas celle du index.html.
+const appliquerLangue = (lng: string) => {
+  const en = lng.startsWith('en');
+  document.documentElement.lang = en ? 'en' : 'fr';
+  // Sigle de la plateforme : LMASC en français (Liste Maîtresse des Agents de Santé Communautaire), CHWML en anglais.
+  document.title = en ? 'CHWML' : 'LMASC';
+};
+appliquerLangue(i18n.language ?? 'fr');
+i18n.on('languageChanged', appliquerLangue);
+
 export default i18n;

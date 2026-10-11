@@ -30,6 +30,9 @@ export class Adresse {
   @Column({ type: 'varchar', nullable: true, name: 'adresse_arrondissement' })
   arrondissement: string | null;
 
+  @Column({ type: 'varchar', nullable: true, name: 'adresse_commune' })
+  commune: string | null;
+
   @Column({ type: 'varchar', nullable: true, name: 'adresse_aire_sante' })
   aireSante: string | null;
 

@@ -28,8 +28,8 @@ export default defineConfig(({ mode }) => {
         injectRegister: null, // enregistrement explicite dans main.tsx
         includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
         manifest: {
-          name: 'CHWML — Liste maîtresse des ASC',
-          short_name: 'CHWML',
+          name: 'LMASC — Liste maîtresse des ASC',
+          short_name: 'LMASC',
           description: 'Plateforme nationale Community Health Worker Master List',
           lang: 'fr',
           start_url: '/',

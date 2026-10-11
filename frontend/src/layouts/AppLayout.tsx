@@ -217,14 +217,15 @@ export function AppLayout() {
         gap: 10,
         borderBottom: `1px solid ${BRAND.filet}`,
       }}>
-        <LogoSanteCommunautaire size={showText ? 56 : 38} small />
+        {/* Réunion du 09/10/2026 : le logo du ministère en haut, celui des mains en bas. */}
+        <LogoMinsante size={showText ? 56 : 38} />
       </div>
     </div>
   );
 
   const ministereEl = (
     <div style={{ padding: 12, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
-      <LogoMinsante size={64} />
+      <LogoSanteCommunautaire size={64} small />
     </div>
   );
 

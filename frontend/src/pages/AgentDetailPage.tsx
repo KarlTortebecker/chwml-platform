@@ -114,6 +114,11 @@ function TabIdentification({ a }: { a: ReturnType<typeof castDetail> }) {
       <SectionCard title={t('detail.sections.localisationGeo.title')}>
         <Descriptions {...descProps}>
           <Descriptions.Item label={g.regionResidence}>{adresse.region ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={g.departement}>{adresse.departement ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={g.district}>{adresse.district ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={g.arrondissement}>{adresse.arrondissement ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={g.commune}>{adresse.commune ?? dash}</Descriptions.Item>
+          <Descriptions.Item label={g.aireSante}>{adresse.aireSante ?? dash}</Descriptions.Item>
           <Descriptions.Item label={g.quartierDomicile}>{adresse.quartierDomicile ?? dash}</Descriptions.Item>
         </Descriptions>
       </SectionCard>

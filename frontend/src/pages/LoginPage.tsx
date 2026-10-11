@@ -14,7 +14,7 @@ const { useBreakpoint } = Grid;
 
 export function LoginPage() {
   const navigate  = useNavigate();
-  const { t } = useTranslation('auth');
+  const { t, i18n } = useTranslation('auth');
   const { login, isLoading } = useAuthStore();
   const [error, setError] = useState<string | null>(null);
   const screens = useBreakpoint();
@@ -24,7 +24,7 @@ export function LoginPage() {
   // Chiffres réels du registre ; rien n'est affiché tant qu'on ne les connaît pas.
   const stats = chiffres
     ? [
-        { icon: <TeamOutlined />, label: t('login.stats.agents', { count: chiffres.agents, nombre: chiffres.agents.toLocaleString('fr-FR') }), sub: t('login.stats.agentsSub') },
+        { icon: <TeamOutlined />, label: t('login.stats.agents', { count: chiffres.agents, nombre: chiffres.agents.toLocaleString(i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR') }), sub: t('login.stats.agentsSub') },
         { icon: <GlobalOutlined />, label: t('login.stats.regions', { count: chiffres.regions }), sub: t('login.stats.regionsSub') },
       ]
     : [];
@@ -57,7 +57,8 @@ export function LoginPage() {
           padding: isMobile ? '20px 20px 0' : '32px 48px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         }}>
-          <LogoSanteCommunautaire size={isMobile ? 48 : 60} small />
+          {/* Réunion du 09/10/2026 : le logo du ministère en haut, celui des mains en bas. */}
+          <LogoMinsante size={isMobile ? 48 : 60} />
           {/* Seul point d'accès à la langue avant authentification — le
               switcher du header n'existe que dans AppLayout, côté connecté. */}
           <LanguageSwitcher />
@@ -92,7 +93,10 @@ export function LoginPage() {
               <Form.Item
                 name="email"
                 label={<span style={{ fontWeight: 600, fontSize: 13, color: '#374151' }}>{t('login.emailLabel')}</span>}
-                rules={[{ required: true, type: 'email', message: t('login.emailRequired') }]}
+                rules={[
+                  { required: true, message: t('login.emailRequired') },
+                  { type: 'email', message: t('login.emailInvalid') },
+                ]}
                 style={{ marginBottom: 16 }}
               >
                 <Input
@@ -156,7 +160,7 @@ export function LoginPage() {
         {/* Bottom footer */}
         <div style={{ padding: isMobile ? '16px 20px' : '24px 48px' }}>
           <div style={{ marginBottom: 14 }}>
-            <LogoMinsante size={isMobile ? 56 : 68} />
+            <LogoSanteCommunautaire size={isMobile ? 56 : 68} small />
           </div>
           <Text style={{ color: '#d1d5db', fontSize: 11 }}>
             {t('login.footer')}

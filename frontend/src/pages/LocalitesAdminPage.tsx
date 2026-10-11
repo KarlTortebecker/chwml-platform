@@ -58,6 +58,7 @@ const COULEUR_NIVEAU: Record<TypeLocalite, string> = {
   DEPARTEMENT: 'blue',
   DISTRICT: 'blue',
   ARRONDISSEMENT: 'geekblue',
+  COMMUNE: 'purple',
   AIRE_DE_SANTE: 'green',
   QUARTIER: 'gold',
 };

@@ -385,7 +385,7 @@ async function toutesLesPages<T>(url: string, params: Record<string, unknown>): 
   return tout;
 }
 
-const NIVEAUX_LOCALITE = ['REGION', 'DEPARTEMENT', 'DISTRICT', 'ARRONDISSEMENT', 'AIRE_DE_SANTE', 'QUARTIER'];
+const NIVEAUX_LOCALITE = ['REGION', 'DEPARTEMENT', 'DISTRICT', 'ARRONDISSEMENT', 'COMMUNE', 'AIRE_DE_SANTE', 'QUARTIER'];
 
 /** Ce dont le formulaire de saisie a besoin pour fonctionner sans connexion. */
 export async function telechargerReferentiels(): Promise<void> {

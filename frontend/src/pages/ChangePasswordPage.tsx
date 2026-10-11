@@ -4,7 +4,7 @@ import { Form, Input, Button, Typography, Grid } from 'antd';
 import { LockOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
-import { LogoSanteCommunautaire } from '../components/BrandLogos';
+import { LogoMinsante } from '../components/BrandLogos';
 import { useAuthStore } from '../store/auth.store';
 import { BRAND } from '../theme/brand';
 
@@ -65,7 +65,7 @@ export function ChangePasswordPage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
-          <LogoSanteCommunautaire size={56} small />
+          <LogoMinsante size={56} />
         </div>
 
         <Text style={{ color: '#6b7280', fontSize: 14, display: 'block', marginBottom: 6 }}>

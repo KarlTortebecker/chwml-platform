@@ -41,6 +41,7 @@ export interface AdresseResolue {
   departement?: string;
   district?: string;
   arrondissement?: string;
+  commune?: string;
   aireSante?: string;
   quartierDomicile?: string;
 }
@@ -164,6 +165,24 @@ export class IndexGeo {
           `Arrondissement non reconnu : « ${geo.arrondissement} »`,
         );
         adresse.arrondissement = geo.arrondissement;
+      }
+    }
+
+    if (geo.commune) {
+      // Une commune se rattache à un arrondissement ou, à défaut, à un département : on la cherche
+      // sous la région, qui les domine tous.
+      const trouvees = this.sous(
+        region,
+        this.candidats(TypeLocalite.COMMUNE, geo.commune),
+      );
+      if (trouvees.length === 1) adresse.commune = trouvees[0].nom;
+      else {
+        avertissements.push(
+          trouvees.length
+            ? `Commune ambiguë : « ${geo.commune} »`
+            : `Commune non reconnue : « ${geo.commune} »`,
+        );
+        adresse.commune = geo.commune;
       }
     }
 

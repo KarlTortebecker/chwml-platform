@@ -1,7 +1,7 @@
 {
   "title": "Analytics dashboards",
-  "subtitle": "Steering indicators — 1st version (S17), specifications received on 2026-09-14",
-  "mapNotice": "Map available at every level: region, department, subdivision, health district and health area.",
+  "subtitle": "Steering indicators: the 16 indicators of the specifications received on 14/09/2026",
+  "mapNotice": "Map available at region, department, subdivision, health district and health area level. At commune level (no base map), values are shown as bars.",
   "filters": {
     "niveauGeo": "Geographic level",
     "region": "Region",
@@ -16,11 +16,14 @@
       "departement": "Department",
       "district": "Health district",
       "arrondissement": "Subdivision",
-      "aireSante": "Health area"
+      "aireSante": "Health area",
+      "commune": "Commune"
     },
     "typeContrat": "Contract type",
     "categorie": "Agent category",
-    "reset": "Reset"
+    "reset": "Reset",
+    "partenaire": "Partner",
+    "geographie": "Geographic filters (region, department, district, subdivision, commune, health area)"
   },
   "charts": {
     "nouveaux": {
@@ -52,5 +55,79 @@
     "tooltipTotal": "total",
     "tooltipDemandeurs": "requesters"
   },
-  "noData": "No data for these filters"
+  "noData": "No data for these filters",
+  "complements": {
+    "indicateur": "Indicator {{n}}",
+    "tooltipTaux": "%",
+    "carteSousTitre": "Proportion (%), by {{niveau}}",
+    "carteElement": "Map: {{element}}",
+    "parPartenaire": "By partner",
+    "parTypeContrat": "By contract type",
+    "sections": {
+      "demographie": "Demographic characteristics",
+      "contrats": "Contracts and financial incentives",
+      "qualite": "Data quality",
+      "formation": "Training",
+      "dotations": "Equipment and supplies",
+      "supervision": "Supervision",
+      "activites": "Activities carried out"
+    },
+    "demographie": {
+      "sexe": "CHWs by sex",
+      "age": "CHWs by age group and sex"
+    },
+    "echeance": {
+      "title": "Contracts expiring within 90 days",
+      "subtitle": "Indicator 7: by {{niveau}}",
+      "court": "Contract expiries"
+    },
+    "motivation": {
+      "title": "Workers receiving a financial incentive",
+      "subtitle": "Indicator 8: by {{niveau}}",
+      "court": "Financial incentive"
+    },
+    "completude": {
+      "title": "Completeness rate of key variables",
+      "subtitle": "Indicator 9: CHWs with a value out of all CHWs",
+      "carte": "Completeness: {{variable}}"
+    },
+    "variables": {
+      "nui": "Unique identifier number (NUI)",
+      "derniereSupervision": "Date of last supervision",
+      "gps": "GPS coordinates",
+      "anneeEnrolement": "Year of enrolment"
+    },
+    "formation": {
+      "title": "Training completion rate, by module",
+      "subtitle": "Indicator 10: CHWs who completed the module out of all CHWs",
+      "choisir": "Module to map"
+    },
+    "equipements": {
+      "title": "Equipment coverage",
+      "subtitle": "Indicator 12: CHWs equipped out of all CHWs",
+      "choisir": "Equipment to map"
+    },
+    "intrants": {
+      "title": "Basic supplies coverage",
+      "subtitle": "Indicator 13: CHWs supplied out of all CHWs",
+      "choisir": "Supply to map"
+    },
+    "supervision": {
+      "title": "Regular supervision coverage",
+      "detail": "{{reguliers}} CHWs supervised on time, out of {{total}}",
+      "regle": "A CHW is regularly supervised if the last supervision is more recent than the delay for their frequency (quarterly, six-monthly or yearly; quarterly by default).",
+      "carte": "Regular supervision"
+    },
+    "curatives": {
+      "title": "Curative activities by disease (overall: {{taux}} %)",
+      "subtitle": "Indicator 15: CHWs carrying out the activity out of all CHWs"
+    },
+    "preventives": {
+      "title": "Preventive activities by disease (overall: {{taux}} %)",
+      "subtitle": "Indicator 16: CHWs carrying out the activity out of all CHWs"
+    },
+    "maladie": {
+      "choisir": "Disease to map"
+    }
+  }
 }

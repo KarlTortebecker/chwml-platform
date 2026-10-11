@@ -1,7 +1,7 @@
 {
   "title": "Tableaux de bord analytiques",
-  "subtitle": "Indicateurs de pilotage — 1ère version (S17), spécifications reçues le 14/09/2026",
-  "mapNotice": "Carte disponible à tous les niveaux : région, département, arrondissement, district de santé et aire de santé.",
+  "subtitle": "Indicateurs de pilotage : les 16 indicateurs des spécifications reçues le 14/09/2026",
+  "mapNotice": "Carte disponible aux niveaux région, département, arrondissement, district de santé et aire de santé. Au niveau commune (aucun fond de carte), les valeurs sont présentées en barres.",
   "filters": {
     "niveauGeo": "Niveau géographique",
     "region": "Région",
@@ -16,11 +16,14 @@
       "departement": "Département",
       "district": "District de santé",
       "arrondissement": "Arrondissement",
-      "aireSante": "Aire de santé"
+      "aireSante": "Aire de santé",
+      "commune": "Commune"
     },
     "typeContrat": "Type de contrat",
     "categorie": "Catégorie d'agent",
-    "reset": "Réinitialiser"
+    "reset": "Réinitialiser",
+    "partenaire": "Partenaire",
+    "geographie": "Filtres géographiques (région, département, district, arrondissement, commune, aire de santé)"
   },
   "charts": {
     "nouveaux": {
@@ -52,5 +55,79 @@
     "tooltipTotal": "total",
     "tooltipDemandeurs": "demandeurs"
   },
-  "noData": "Aucune donnée pour ces filtres"
+  "noData": "Aucune donnée pour ces filtres",
+  "complements": {
+    "indicateur": "Indicateur {{n}}",
+    "tooltipTaux": "%",
+    "carteSousTitre": "Proportion (%), par {{niveau}}",
+    "carteElement": "Carte : {{element}}",
+    "parPartenaire": "Par partenaire",
+    "parTypeContrat": "Par type de contrat",
+    "sections": {
+      "demographie": "Caractéristiques démographiques",
+      "contrats": "Contrats et motivation financière",
+      "qualite": "Qualité des données",
+      "formation": "Formation",
+      "dotations": "Équipements et intrants",
+      "supervision": "Supervision",
+      "activites": "Activités menées"
+    },
+    "demographie": {
+      "sexe": "ASC par sexe",
+      "age": "ASC par groupe d'âge et par sexe"
+    },
+    "echeance": {
+      "title": "Contrats arrivant à échéance dans moins de 90 jours",
+      "subtitle": "Indicateur 7 : par {{niveau}}",
+      "court": "Échéances de contrat"
+    },
+    "motivation": {
+      "title": "Agents bénéficiant d’une motivation financière",
+      "subtitle": "Indicateur 8 : par {{niveau}}",
+      "court": "Motivation financière"
+    },
+    "completude": {
+      "title": "Taux de complétude des variables clés",
+      "subtitle": "Indicateur 9 : ASC renseignés sur le total",
+      "carte": "Complétude : {{variable}}"
+    },
+    "variables": {
+      "nui": "Numéro d'identifiant unique (NUI)",
+      "derniereSupervision": "Date de la dernière supervision",
+      "gps": "Coordonnées GPS",
+      "anneeEnrolement": "Année d'enrôlement"
+    },
+    "formation": {
+      "title": "Taux de complétion de la formation, par module",
+      "subtitle": "Indicateur 10 : ASC ayant validé le module sur le total",
+      "choisir": "Module à cartographier"
+    },
+    "equipements": {
+      "title": "Couverture en équipements",
+      "subtitle": "Indicateur 12 : ASC dotés sur le total",
+      "choisir": "Équipement à cartographier"
+    },
+    "intrants": {
+      "title": "Couverture en intrants de base",
+      "subtitle": "Indicateur 13 : ASC dotés sur le total",
+      "choisir": "Intrant à cartographier"
+    },
+    "supervision": {
+      "title": "Couverture de supervision régulière",
+      "detail": "{{reguliers}} ASC supervisés dans les délais, sur {{total}}",
+      "regle": "Un ASC est supervisé régulièrement si sa dernière supervision est plus récente que le délai de sa fréquence (trimestrielle, semestrielle ou annuelle ; trimestrielle par défaut).",
+      "carte": "Supervision régulière"
+    },
+    "curatives": {
+      "title": "Activités curatives par maladie (global : {{taux}} %)",
+      "subtitle": "Indicateur 15 : ASC menant l’activité sur le total"
+    },
+    "preventives": {
+      "title": "Activités préventives par maladie (global : {{taux}} %)",
+      "subtitle": "Indicateur 16 : ASC menant l’activité sur le total"
+    },
+    "maladie": {
+      "choisir": "Maladie à cartographier"
+    }
+  }
 }

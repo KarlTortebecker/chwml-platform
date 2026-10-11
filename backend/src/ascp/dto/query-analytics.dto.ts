@@ -9,7 +9,16 @@ const NIVEAUX_GEO = [
   'departement',
   'district',
   'arrondissement',
+  'commune',
   'aireSante',
+] as const;
+
+/** Variables clés de l'indicateur 9 (taux de complétude), spécifications du 14/09/2026. */
+export const VARIABLES_COMPLETUDE = [
+  'nui',
+  'derniereSupervision',
+  'gps',
+  'anneeEnrolement',
 ] as const;
 
 /**
@@ -48,6 +57,10 @@ export class QueryAnalyticsDto {
   @IsOptional()
   @IsString({ message: i18nValidationMessage('validation.isString') })
   arrondissement?: string;
+  @ApiPropertyOptional({ description: 'Commune (réunion du 09/10/2026)' })
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  commune?: string;
   @ApiPropertyOptional()
   @IsOptional()
   @IsString({ message: i18nValidationMessage('validation.isString') })
@@ -78,4 +91,57 @@ export class QueryAnalyticsDto {
     message: i18nValidationMessage('validation.isEnum'),
   })
   categorie?: TypeCategorieAscp;
+
+  @ApiPropertyOptional({
+    description: 'Partenaire (organisation contractuelle), indicateurs 7 et 8',
+  })
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  partenaire?: string;
+
+  @ApiPropertyOptional({
+    enum: VARIABLES_COMPLETUDE,
+    default: 'nui',
+    description: "Variable cartographiée pour l'indicateur 9",
+  })
+  @IsOptional()
+  @IsIn(VARIABLES_COMPLETUDE, {
+    message: i18nValidationMessage('validation.isEnum'),
+  })
+  variable?: (typeof VARIABLES_COMPLETUDE)[number] = 'nui';
+
+  @ApiPropertyOptional({
+    description: 'Module de formation cartographié (indicateur 10)',
+  })
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  module?: string;
+
+  @ApiPropertyOptional({
+    description: 'Équipement cartographié (indicateur 12)',
+  })
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  equipement?: string;
+
+  @ApiPropertyOptional({
+    description: 'Intrant cartographié (indicateur 13)',
+  })
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  intrant?: string;
+
+  @ApiPropertyOptional({
+    description: 'Maladie cartographiée, activités curatives (indicateur 15)',
+  })
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  maladieCurative?: string;
+
+  @ApiPropertyOptional({
+    description: 'Maladie cartographiée, activités préventives (indicateur 16)',
+  })
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  maladiePreventive?: string;
 }

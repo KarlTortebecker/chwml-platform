@@ -1,7 +1,7 @@
 # Formulaire modifiable
 
 Réponse à la demande de la réunion du 02/10/2026 (« pouvoir ajouter, enlever ou éditer des champs »)
-et aux décisions de celle du 07/10/2026. Écran **Formulaire de la fiche** (menu, route
+et aux décisions de celle du 07/10/2026. Écran **Outil de collecte** (anciennement « Formulaire de la fiche », renommé après la réunion du 09/10/2026 ; menu, route
 `/admin/formulaire`), réservé à la permission `FORMULAIRE_MANAGE`, donnée au seul Gestionnaire
 national (le Super-administrateur de la DOSTS).
 

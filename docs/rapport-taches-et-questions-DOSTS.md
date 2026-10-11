@@ -110,9 +110,11 @@ Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'
 | Chef d'aire : autorité habilitée à enregistrer un ASC ; à défaut, le chef de district | Conforme à la matrice des droits en place : le profil district peut créer et modifier. Le droit est permanent, sans notion d'indisponibilité |
 | Communes dans le référentiel, adossées aux arrondissements mais pas toujours | **Livré** : niveau « Commune » rattachable à un arrondissement ou à un département, saisie, import et fiche détaillée. **Référentiel vide** : voir la question ci-dessous |
 | Inversion des deux logos de gauche | **Faite** sur toutes les pages |
-| Images des graphiques et indicateurs avant le mercredi 21/10 | À produire à partir des données réelles (la base de développement ne contient que des fiches de test) |
+| Images des graphiques et indicateurs avant le mercredi 21/10 | **Script de capture prêt** (une image par graphique et par carte). **Les 16 indicateurs de la spécification du 14/09 sont maintenant livrés.** Les images actuelles reposent sur des données de test : à refaire sur des données réelles |
 | Réunion en ligne du 21/10 | Consolidation du rapport préliminaire |
 | WebGIS du Dr Yves Wasnyo | Concertation à engager ; accès à la plateforme imbriquée réservé aux utilisateurs de la LMASC (voir `docs/integration-webgis-wasnyo.md` quand il sera rédigé) |
+
+**Tableaux de bord : règles retenues faute de précision, à confirmer** : (a) un module de formation est « complété » dès qu'une validation existe pour l'agent ; (b) un agent est supervisé régulièrement si sa dernière supervision est plus récente que le délai de sa fréquence (trimestrielle : 3 mois, semestrielle : 6, annuelle : 12), trimestrielle par défaut ; (c) la « maladie » des indicateurs 15 et 16 est le libellé de l'activité saisie, il faudrait une liste fermée de maladies ; (d) quels sont les quatre équipements et les quatre intrants traceurs pour les indicateurs 12 et 13 ? (e) le contrat « arrive à échéance » si sa fin est dans les 90 jours à venir.
 
 **Nouvelles questions pour la DOSTS** : (1) fournir la **liste officielle des communes** (code, nom, arrondissement ou département de rattachement) ; (2) confirmer la règle : une commune appartient-elle à un seul arrondissement, ou peut-elle en couvrir plusieurs ? (3) les filtres et indicateurs doivent-ils pouvoir se décliner par commune ?
 

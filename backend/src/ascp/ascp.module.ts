@@ -25,6 +25,7 @@ import { AscpController } from './ascp.controller';
 import { DoublonsService } from './doublons.service';
 import { DoublonsController } from './doublons.controller';
 import { AnalyticsService } from './analytics.service';
+import { IndicateursComplementairesService } from './indicateurs-complementaires.service';
 import { PerimetreService } from './perimetre.service';
 import { AnalyticsController } from './analytics.controller';
 import { PublicStatsController } from './public-stats.controller';
@@ -74,6 +75,7 @@ import { ImportAscpController } from './import/import-ascp.controller';
     AscpService,
     DoublonsService,
     AnalyticsService,
+    IndicateursComplementairesService,
     PerimetreService,
     ImportAscpService,
   ],

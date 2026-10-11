@@ -22,7 +22,7 @@ interface IndicateurChamp {
 
 interface Props {
   /** Filtres géographiques du tableau de bord, passés tels quels au serveur. */
-  region?: string;
+  filtres?: Record<string, string | undefined>;
 }
 
 /**
@@ -30,18 +30,19 @@ interface Props {
  * (décision DOSTS du 07/10/2026). Rien n'est à développer quand l'administrateur
  * en ajoute un : il apparaît ici dès qu'il est marqué pour le reporting.
  */
-export function ChampsReporting({ region }: Props) {
+export function ChampsReporting({ filtres }: Props) {
   const { t, i18n } = useTranslation('formulaire');
   const [indicateurs, setIndicateurs] = useState<IndicateurChamp[] | null>(null);
 
   useEffect(() => {
     let annule = false;
     api
-      .get<IndicateurChamp[]>('/ascp/analytics/champs', { params: { region } })
+      .get<IndicateurChamp[]>('/ascp/analytics/champs', { params: filtres })
       .then(({ data }) => { if (!annule) setIndicateurs(data); })
       .catch(() => { if (!annule) setIndicateurs([]); });
     return () => { annule = true; };
-  }, [region]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(filtres)]);
 
   if (indicateurs === null) return <Skeleton active />;
   if (!indicateurs.length) return null;

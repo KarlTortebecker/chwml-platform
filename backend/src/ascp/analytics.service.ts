@@ -7,7 +7,13 @@ import { Contrat } from './entities/contrat.entity';
 import { BesoinRenforcement } from './entities/besoin-renforcement.entity';
 import { QueryAnalyticsDto } from './dto/query-analytics.dto';
 import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
-import { PerimetreGeo, appliquerPerimetre } from './perimetre-geo';
+import { PerimetreGeo } from './perimetre-geo';
+import { COLONNE_GEO, appliquerFiltresGeo } from './analytics-filtres';
+import {
+  IndicateursComplementaires,
+  IndicateursComplementairesService,
+  PointGeo,
+} from './indicateurs-complementaires.service';
 import { PerimetreService } from './perimetre.service';
 import { FormulaireService } from '../formulaire/formulaire.service';
 import {
@@ -15,20 +21,6 @@ import {
   OptionChamp,
   TypeChamp,
 } from '../formulaire/champs-personnalises';
-
-/** Colonne dénormalisée (voir Adresse) derrière chaque niveau géographique exposé au frontend. */
-const COLONNE_GEO: Record<string, string> = {
-  region: 'adresse_region',
-  departement: 'adresse_departement',
-  district: 'adresse_district',
-  arrondissement: 'adresse_arrondissement',
-  aireSante: 'adresse_aire_sante',
-};
-
-export interface PointGeo {
-  label: string;
-  count: number;
-}
 
 export interface PointCategorie {
   categorie: string;
@@ -64,7 +56,7 @@ export interface IndicateurChampPersonnalise {
   };
 }
 
-export interface IndicateursTableauDeBord {
+export interface IndicateursTableauDeBord extends IndicateursComplementaires {
   nouveaux: PointGeo[];
   totalParGeo: PointGeo[];
   actifsParCategorie: PointCategorie[];
@@ -94,6 +86,7 @@ export class AnalyticsService {
     private readonly besoinRepo: Repository<BesoinRenforcement>,
     private readonly perimetres: PerimetreService,
     private readonly formulaire: FormulaireService,
+    private readonly complementaires: IndicateursComplementairesService,
   ) {}
 
   async obtenirIndicateurs(
@@ -108,6 +101,7 @@ export class AnalyticsService {
       parCategorie,
       contractualisesParGeo,
       besoinRenforcementParModule,
+      complements,
     ] = await Promise.all([
       this.nouveaux(query, perimetre),
       this.totalParGeo(query, perimetre),
@@ -115,6 +109,7 @@ export class AnalyticsService {
       this.parCategorie(query, perimetre),
       this.contractualisesParGeo(query, perimetre),
       this.besoinRenforcementParModule(query, perimetre),
+      this.complementaires.calculer(query, perimetre),
     ]);
 
     return {
@@ -124,6 +119,7 @@ export class AnalyticsService {
       parCategorie,
       contractualisesParGeo,
       besoinRenforcementParModule,
+      ...complements,
     };
   }
 
@@ -156,7 +152,7 @@ export class AnalyticsService {
       .createQueryBuilder('a')
       .select('a.id', 'id')
       .where('a."fusionneVersId" IS NULL');
-    this.appliquerFiltresGeo(base, query, perimetre);
+    appliquerFiltresGeo(base, query, perimetre);
     const [sqlBase, parametres] = base.getQueryAndParameters();
 
     const [{ total }] = await this.ascpRepo.query<{ total: number }[]>(
@@ -231,31 +227,6 @@ export class AnalyticsService {
     return resultat;
   }
 
-  /** Applique les filtres géo exacts (§ "Filtres" de la spec) sur un alias `a` d'Ascp. */
-  private appliquerFiltresGeo(
-    qb: SelectQueryBuilder<any>,
-    query: QueryAnalyticsDto,
-    perimetre: PerimetreGeo,
-    alias = 'a',
-  ): void {
-    appliquerPerimetre(qb, perimetre);
-    (
-      [
-        'region',
-        'departement',
-        'district',
-        'arrondissement',
-        'aireSante',
-      ] as const
-    ).forEach((niveau) => {
-      const valeur = query[niveau];
-      if (valeur)
-        qb.andWhere(`${alias}.${COLONNE_GEO[niveau]} = :${niveau}`, {
-          [niveau]: valeur,
-        });
-    });
-  }
-
   private colonneAxe(query: QueryAnalyticsDto): string {
     return COLONNE_GEO[query.niveauGeo ?? 'region'];
   }
@@ -275,7 +246,7 @@ export class AnalyticsService {
       .andWhere('a."createdAt" >= :depuis', { depuis })
       .groupBy(`a.${colonne}`)
       .orderBy('count', 'DESC');
-    this.appliquerFiltresGeo(qb, query, perimetre);
+    appliquerFiltresGeo(qb, query, perimetre);
     return this.versPointsGeo(qb);
   }
 
@@ -292,7 +263,7 @@ export class AnalyticsService {
       .where('a."fusionneVersId" IS NULL')
       .groupBy(`a.${colonne}`)
       .orderBy('count', 'DESC');
-    this.appliquerFiltresGeo(qb, query, perimetre);
+    appliquerFiltresGeo(qb, query, perimetre);
     return this.versPointsGeo(qb);
   }
 
@@ -312,7 +283,7 @@ export class AnalyticsService {
       .addSelect('COUNT(*)', 'total')
       .groupBy('c.type')
       .orderBy('total', 'DESC');
-    this.appliquerFiltresGeo(qb, query, perimetre, 'a');
+    appliquerFiltresGeo(qb, query, perimetre, 'a');
     const lignes = await qb.getRawMany<{
       categorie: string;
       actifs: string;
@@ -337,7 +308,7 @@ export class AnalyticsService {
       .addSelect('COUNT(*)', 'count')
       .groupBy('c.type')
       .orderBy('count', 'DESC');
-    this.appliquerFiltresGeo(qb, query, perimetre, 'a');
+    appliquerFiltresGeo(qb, query, perimetre, 'a');
     const lignes = await qb.getRawMany<{ categorie: string; count: string }>();
     return lignes.map((l) => ({
       categorie: l.categorie,
@@ -371,7 +342,7 @@ export class AnalyticsService {
         { categorie: query.categorie },
       );
     }
-    this.appliquerFiltresGeo(qb, query, perimetre, 'a');
+    appliquerFiltresGeo(qb, query, perimetre, 'a');
     return this.versPointsGeo(qb);
   }
 
@@ -388,7 +359,7 @@ export class AnalyticsService {
       .addSelect('COUNT(DISTINCT br."ascpId")', 'demandeurs')
       .groupBy('mf.libelle')
       .orderBy('demandeurs', 'DESC');
-    this.appliquerFiltresGeo(qb, query, perimetre, 'a');
+    appliquerFiltresGeo(qb, query, perimetre, 'a');
     const lignes = await qb.getRawMany<{
       module: string;
       demandeurs: string;
@@ -399,7 +370,7 @@ export class AnalyticsService {
     const totalQb = this.ascpRepo
       .createQueryBuilder('a')
       .where('a."fusionneVersId" IS NULL');
-    this.appliquerFiltresGeo(totalQb, query, perimetre);
+    appliquerFiltresGeo(totalQb, query, perimetre);
     const total = await totalQb.getCount();
 
     return lignes.map((l) => ({

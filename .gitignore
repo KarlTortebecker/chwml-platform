@@ -35,3 +35,6 @@ coverage/
 
 # Fichiers synthétiques d'essai de l'import (tools/import/generer-fichiers-test.py)
 donnees-test/
+
+# Captures des tableaux de bord pour le rapport (frontend/scripts/capturer-tableaux-de-bord.mjs)
+captures-rapport/

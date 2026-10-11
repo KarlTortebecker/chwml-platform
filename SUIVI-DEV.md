@@ -272,12 +272,18 @@
 - Dépend du référentiel géographique (S11)
 - Rapport de migration (comptage, rejets, anomalies)
 
-### S17 — Tableaux de bord analytiques (dashboards de pilotage) ✅ (6/16 indicateurs — 1ère version)
+### S17 — Tableaux de bord analytiques (dashboards de pilotage) ✅ (16/16 indicateurs)
 - Spécifications de reporting reçues le 2026-09-14 (16 indicateurs, voir `docs/gestion-projet/CHWML_Artefacts_PM.xlsx` onglet « Indicateurs Tableau de bord ») — les 6 marqués « à retenir » sont livrés : 1 nouveaux ASCp par période, 2 total ASCp, 3 proportion d'actifs par catégorie, 4 total par catégorie, 6 agents contractualisés, 11 besoin de renforcement par module
 - Backend : endpoint unique `GET /ascp/analytics` (mêmes permissions que `/ascp/stats`), filtres géo (région/département/district/arrondissement/aire de santé), période, type de contrat, catégorie
 - Frontend `/analytique` : `recharts` pour les indicateurs sans géographie (3, 4, 11) ; **vraie carte choroplèthe** (react-leaflet) pour 1, 2, 6 aux niveaux région et département — `frontend/public/geo/{regions,departements}.geojson`, dérivés de fichiers fournis par le client et simplifiés (département→région déduit par confinement spatial, cf. commit)
 - District, arrondissement et aire de santé restent en barres (pas de fond de carte à ces niveaux dans les fichiers reçus)
-- Reste au backlog : les 10 indicateurs non retenus dans la 1ère version (échéance de contrat, motivation financière, complétude des variables clés, formation, équipements/intrants, supervision, activités curatives/préventives) ; export des indicateurs (cf. `ExportModal.tsx`)
+- **Les 10 indicateurs restants sont livrés (2026-10-11)** : 5 sexe et âge ; 7 contrats arrivant à échéance dans moins de 90 jours ; 8 motivation financière ; 9 complétude des quatre variables clés (NUI, dernière supervision, GPS, année d'enrôlement) ; 10 formation complétée par module ; 12 équipements ; 13 intrants ; 14 supervision régulière ; 15 activités curatives par maladie ; 16 activités préventives par maladie. Même endpoint `GET /ascp/analytics` (service `IndicateursComplementairesService`), mêmes filtres et même périmètre géographique ; les proportions sont données avec leur effectif et leur total
+- **Filtres** : région, département, district, arrondissement, **commune**, aire de santé (cascade repliable) ; période ; type de contrat ; catégorie ; **partenaire** (organisation contractuelle). Niveau d'affichage : région à aire de santé et commune. Pas de fond de carte au niveau commune : barres
+- **Cartes par élément** : pour les indicateurs 10, 12, 13, 15 et 16, la carte porte sur un module, un équipement, un intrant ou une maladie choisi dans une liste (le plus couvert par défaut) ; les barres à côté montrent la proportion de chacun
+- **Règles retenues faute de précision dans la spécification (à confirmer par la DOSTS)** : module « complété » = une validation existe pour l'agent ; supervision régulière = dernière supervision plus récente que le délai de sa fréquence (trimestrielle 3 mois, semestrielle 6, annuelle 12 ; trimestrielle si la fréquence n'est pas renseignée) ; « maladie » = libellé de l'activité saisie ; échéance de contrat = fin de contrat entre aujourd'hui et +90 jours ; équipements et intrants traceurs : tous sont affichés tant que les quatre de chaque famille ne sont pas choisis
+- **Données de démonstration** : `tools/tableaux-de-bord/donnees-demo.sql` ajoute des lignes synthétiques (contrats, supervisions, formations, dotations, activités, GPS) aux fiches de test de la base de développement, sans rien supprimer ; `retirer-donnees-demo.sql` les retire. À ne pas lancer sur des données réelles
+- **Captures pour le rapport** : `frontend/scripts/capturer-tableaux-de-bord.mjs` produit une image par carte et par graphique (dossier `captures-rapport/`, ignoré par git)
+- Reste : export des indicateurs (cf. `ExportModal.tsx`) ; filtres de la liste des agents par commune ; carte à plusieurs niveaux sur les mêmes données
 
 ### S18 — Intégration DHIS2 / IASO-Superset / ISS
 - Spécification des échanges avec DHIS2 (tracker/agrégats) et le Système d'Information Sanitaire (ISS)

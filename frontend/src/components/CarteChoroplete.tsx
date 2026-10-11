@@ -51,6 +51,8 @@ interface Props {
   isLoading: boolean;
   hauteur?: number;
   onSelectionner?: (label: string) => void;
+  /** Unité affichée après la valeur dans l'infobulle (par exemple « % »). */
+  unite?: string;
 }
 
 /** true si ce niveau géo a un fond de carte disponible (voir SOURCES_GEOJSON). */
@@ -58,7 +60,7 @@ export function carteDisponiblePour(niveauGeo: string): boolean {
   return niveauGeo in SOURCES_GEOJSON;
 }
 
-export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, onSelectionner }: Props) {
+export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, onSelectionner, unite = '' }: Props) {
   const { t } = useTranslation('analytics');
   const [geojson, setGeojson] = useState<FeatureCollection | null>(null);
   const [chargementCarte, setChargementCarte] = useState(true);
@@ -109,7 +111,7 @@ export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, 
   const onEachFeature = (feature: Feature<Geometry, GeoJsonProperties>, layer: Layer) => {
     const nom = (feature.properties?.[cleProp] as string) ?? '';
     const valeur = parLabel.get(normaliser(nom)) ?? 0;
-    layer.bindTooltip(`${nom} — ${valeur}`, { sticky: true, direction: 'top' });
+    layer.bindTooltip(`${nom} — ${valeur}${unite}`, { sticky: true, direction: 'top' });
     if (onSelectionner) {
       layer.on('click', () => onSelectionner(nom));
     }

@@ -62,6 +62,18 @@ services:
       PORT: 3000
       API_PREFIX: api/v1
       CORS_ORIGINS: ${CORS_ORIGINS}
+      # Synchronisation MFL (docs/mfl-tests-reels.md) : vide tant que l'accès n'est pas accordé.
+      MFL_BASE_URL: ${MFL_BASE_URL:-}
+      MFL_OPENHIM_USER: ${MFL_OPENHIM_USER:-}
+      MFL_OPENHIM_PASSWORD: ${MFL_OPENHIM_PASSWORD:-}
+      MFL_USER: ${MFL_USER:-}
+      MFL_PASSWORD: ${MFL_PASSWORD:-}
+      MFL_TIMEOUT_MS: ${MFL_TIMEOUT_MS:-}
+      MFL_STATUT_VALIDATION: ${MFL_STATUT_VALIDATION-Validee}
+      MFL_COORDONNEES: ${MFL_COORDONNEES:-}
+      MFL_ATTRIBUTS_JSON: ${MFL_ATTRIBUTS_JSON:-}
+      MFL_SYNC_INTERVALLE_HEURES: ${MFL_SYNC_INTERVALLE_HEURES:-}
+      NODE_EXTRA_CA_CERTS: ${NODE_EXTRA_CA_CERTS:-}
     volumes:
       # Photos ASCp : hors de l'image, pour survivre aux reconstructions.
       - uploads:/app/uploads

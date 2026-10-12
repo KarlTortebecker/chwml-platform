@@ -17,6 +17,7 @@ import { AscpModule } from './ascp/ascp.module';
 import { GouvernanceModule } from './gouvernance/gouvernance.module';
 import { FormulaireModule } from './formulaire/formulaire.module';
 import { AuditModule } from './audit/audit.module';
+import { MflModule } from './mfl/mfl.module';
 import { HealthController } from './common/health.controller';
 
 @Module({
@@ -56,6 +57,7 @@ import { HealthController } from './common/health.controller';
     GouvernanceModule,
     FormulaireModule,
     AuditModule,
+    MflModule,
   ],
 })
 export class AppModule {}

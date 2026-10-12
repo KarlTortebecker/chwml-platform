@@ -92,10 +92,24 @@ Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'
 - **Dire à la DOSTS** si une date complète de formation est souhaitée à la place de l'année (écart signalé au §4 bis).
 - **Reconnexion** : les permissions étant lues à la connexion, les utilisateurs déjà connectés doivent se reconnecter pour voir les boutons de la chaîne de validation, l'import des agents et le formulaire de la fiche.
 
+### Synchronisation MFL : client livré, accès à obtenir
+
+Le client de la MFL est codé et éprouvé sur un simulateur reproduisant le manuel de Fassi. Pour l'essayer sur la
+vraie MFL, il me faut (détail dans `docs/mfl-tests-reels.md`) :
+
+1. l'**adresse de l'OpenHIM** (recette de préférence) ;
+2. des **identifiants OpenHIM** et des **identifiants MFL** de niveau Central, lecture seule suffisante ;
+3. la **joignabilité réseau** : l'OpenHIM est-il accessible depuis Internet, ou faut-il autoriser l'adresse du serveur de test / un VPN ? ;
+4. le **certificat TLS** (public, ou certificat racine du MINSANTE) ;
+5. **un échantillon réel** de l'export DHIS2 et FHIR (quelques dizaines de FOSA) pour confirmer le niveau de chaque unité de la hiérarchie et les identifiants d'attributs ;
+6. un **contact chez Fassi**, par M. Metouke.
+
+Deux décisions à prendre : que faire des FOSA non validées, non fonctionnelles ou illégales de la MFL (par défaut : les non validées sont ignorées ; les autres restent proposées et sont signalées), et la synchronisation doit-elle être planifiée ou lancée à la demande ?
+
 ### Ce qui me débloque encore, par ordre de priorité
 
 1. **Fichier des ~31 887 agents (version test)** : à envoyer dès que possible. **L'outil d'import est prêt** ; il me faut le fichier pour l'éprouver, avec la clé qui identifie un agent d'une version à l'autre (question 36), la date de gel et la présence ou non du GPS. Le choix « validés » est fait (question 37) : test en brouillons, fichier final validé.
-2. **Accès MFL** : le contact de Fassi pour l'export, l'accès à l'OpenHIM, un compte de niveau central et un environnement de recette. Sans eux, pas de synchro S16 (les polygones des aires sont désormais reçus).
+2. **Accès MFL** : adresse de l'OpenHIM, identifiants OpenHIM et MFL de niveau central, réseau, certificat, échantillon d'export, contact chez Fassi (voir plus haut). Le client est prêt et éprouvé sur simulateur ; sans ces accès, pas d'essai sur la vraie MFL.
 3. **Cellule informatique** : un contact, le système du serveur, Docker autorisé ou non, l'accès pour déployer et les sauvegardes. Sans cela, pas de déploiement final.
 4. **Chaîne de validation, points de détail** : destination d'un rejet et qui agit si le district reste inactif (questions 2 et 29 à 32). Cela ne bloque plus le code, mais fixe le comportement définitif.
 5. ~~**Formulaire modifiable**~~ **Construit le 08/10/2026** (§4 bis). Plus rien n'est attendu de la DOSTS ; restent les questions 40 à 42 pour les réunions hebdomadaires.
@@ -113,6 +127,20 @@ Points divers : l'onglet historique de chaque fiche existe déjà ; les tests d'
 | Images des graphiques et indicateurs avant le mercredi 21/10 | **Script de capture prêt** (une image par graphique et par carte). **Les 16 indicateurs de la spécification du 14/09 sont maintenant livrés.** Les images actuelles reposent sur des données de test : à refaire sur des données réelles |
 | Réunion en ligne du 21/10 | Consolidation du rapport préliminaire |
 | WebGIS du Dr Yves Wasnyo | Concertation à engager ; accès à la plateforme imbriquée réservé aux utilisateurs de la LMASC (voir `docs/integration-webgis-wasnyo.md` quand il sera rédigé) |
+
+**Points du compte rendu officiel (reçu le 11/10/2026) en plus du résumé initial**
+
+| Point | Suite |
+|---|---|
+| Photo d'ASC en activité à gauche de la page d'accueil ; logo du MINSANTE en haut de toutes les pages | Logo : en place. **Photo : à faire, il faut l'image** (celle du document du forum, recadrée) |
+| Base d'environ **44 000 enregistrements** à nettoyer (semaine du 12/10), puis à charger ; prudence sur les homonymes | Outil d'import prêt (simulation, rapport créés / mis à jour / rejetés). Il faut le fichier nettoyé ; la clé d'identification d'un agent d'une version à l'autre reste à fixer (question 36). *Le chiffre de 31 887 agents avancé jusqu'ici est remplacé par 44 000* |
+| Création des accès par le chef d'aire (cadre de gouvernance) ; harmoniser les documents | À trancher : aujourd'hui seuls l'administrateur système et le gestionnaire national créent les comptes. Un circuit de demande ou de création par le chef d'aire dans son périmètre est à spécifier (POS-05) |
+| Ajouter des champs plutôt que modifier les existants | Conforme à l'outil de collecte : champs de base verrouillés, ajout libre. Géolocalisation du domicile et FOSA de rattachement : déjà au formulaire |
+| Tablette et mode hors connexion à vérifier avant l'atelier d'implantation | Socle PWA livré, **à valider sur appareils** |
+| Présenter la plateforme du niveau le plus bas au plus élevé | Démonstration à préparer par profil (ASC, district, région, national) |
+| Rapport : chaque indicateur avec capture et commentaire | Captures générées ; les commentaires restent à rédiger après le choix des indicateurs clés par le groupe de travail |
+| Module géospatial intégré : section dédiée, passerelle API, charte harmonisée, accès réservé aux utilisateurs connectés | Note d'intégration à rédiger ; réalisable (confirmé par l'équipe technique) |
+| **MFL** | **La MFL est livrée ; son interopérabilité est possible dès maintenant** (Dr Sonfack, 11/10). Seule manque la liste des FOSA avec identifiant MFL, après la mise à jour de la carte sanitaire. Il reste à demander à M. Metouke : URL de l'OpenHIM, identifiants OpenHIM et MFL de niveau central, environnement de recette |
 
 **Tableaux de bord : règles retenues faute de précision, à confirmer** : (a) un module de formation est « complété » dès qu'une validation existe pour l'agent ; (b) un agent est supervisé régulièrement si sa dernière supervision est plus récente que le délai de sa fréquence (trimestrielle : 3 mois, semestrielle : 6, annuelle : 12), trimestrielle par défaut ; (c) la « maladie » des indicateurs 15 et 16 est le libellé de l'activité saisie, il faudrait une liste fermée de maladies ; (d) quels sont les quatre équipements et les quatre intrants traceurs pour les indicateurs 12 et 13 ? (e) le contrat « arrive à échéance » si sa fin est dans les 90 jours à venir.
 

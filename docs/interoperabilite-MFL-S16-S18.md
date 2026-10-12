@@ -5,6 +5,31 @@ Sources : *MFL – Manuel d'interopérabilité* (Fassi, v2.0 du 21/04/2026, 20 p
 « Interopérabilité » lu ; modules 1 à 7 parcourus par leur sommaire). Rien ci-dessous
 n'a été testé contre une MFL réelle : les points marqués **(à confirmer)** le sont.
 
+## 0. Mise à jour du 11/10/2026 : la MFL est livrée, rien ne bloque l'interopérabilité
+
+Précision de la DOSTS (Dr Sonfack, 11/10/2026), qui corrige ce que nous avions compris :
+
+- La MFL est **une application finalisée et livrée**. Il lui manque, de l'avis de la DOSTS,
+  des modules importants, mais cela **n'empêche ni son utilisation ni son interopérabilité**
+  avec le reste du système. Nous ne sommes donc **pas en attente de la finalisation de la MFL**.
+- Le manuel d'interopérabilité déjà transmis (§1 et §2 ci-dessous) est **le document de référence** :
+  il contient ce qu'il faut pour développer. Si un point manque, M. Metouke contacte le
+  consultant qui a développé la MFL.
+- Ce qui n'existe pas encore : la **liste des FOSA avec leur identifiant MFL**. Elle viendra après
+  la mise à jour de la carte sanitaire : la DOSTS remettra la liste des FOSA, qui sera importée
+  dans la MFL, laquelle attribuera un identifiant MFL à chacune.
+
+Conséquences pour le développement :
+
+1. Le **client MFL** (§4, étape 1) peut être écrit dès maintenant d'après le manuel, avec un
+   simulateur local (réponses DHIS2 enregistrées) pour l'éprouver.
+2. Le **rapprochement des FOSA** (étape 3) ne peut être complet qu'après la mise à jour de la carte
+   sanitaire : en attendant, `StructureSanitaire.codeMfl` reste vide et le rattachement des agents se
+   fait sur le libellé. La synchro devra rapprocher par nom (et localisation) puis renseigner `codeMfl`.
+3. Il reste malgré tout à obtenir pour tester contre la vraie MFL : l'URL de l'OpenHIM, les
+   identifiants OpenHIM (client) et MFL (compte applicatif de niveau central). Le manuel dit comment
+   s'en servir, pas comment les obtenir : à demander à M. Metouke avec les questions du §6.
+
 ## 1. Ce que la MFL est et comment on lui parle
 
 - Application Fassi : back-end .NET 8 (CQRS/MediatR), base **SQL Server**, front Angular.
@@ -57,6 +82,13 @@ L'export **DHIS2** est la meilleure source : il porte la hiérarchie (`Parent.Id
 FOSA. L'export FHIR n'a ni département ni aire de santé.
 
 ## 4. S16 — synchronisation MFL et reprise du registre
+
+> **État au 12/10/2026 :** les étapes 1 à 4 ci-dessous sont **codées et éprouvées contre un simulateur**
+> (`backend/src/mfl`, `tools/mfl-simulateur`), pas encore contre la vraie MFL. Deux écarts avec le plan :
+> la synchronisation **n'écrit pas la géographie** (elle compare la hiérarchie de la MFL à notre référentiel et
+> le dit dans le rapport, pour ne pas toucher aux identifiants qui portent les périmètres) et elle clé les FOSA
+> sur l'identifiant DHIS2 puis sur le code. Détails, configuration et besoins pour l'essai réel :
+> `docs/mfl-tests-reels.md`. L'étape 5 (reprise des agents) reste à faire.
 
 Prérequis : accès OpenHIM + compte MFL de niveau Central, réponse aux questions du §6.
 

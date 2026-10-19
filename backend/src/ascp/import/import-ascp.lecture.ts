@@ -1,4 +1,5 @@
 import * as ExcelJS from 'exceljs';
+import { Readable } from 'stream';
 import { lireCsv } from '../../geographie/csv.util';
 import {
   COLONNE_OBLIGATOIRE,
@@ -58,7 +59,54 @@ function valeurDeCellule(v: ExcelJS.CellValue): Cellule {
   return null; // erreur de formule (#N/A…)
 }
 
+/** Une ligne de la feuille : ses cellules, à partir de la colonne A. */
+function cellulesDe(valeurs: ExcelJS.CellValue[]): Cellule[] {
+  const cellules: Cellule[] = [];
+  for (let c = 1; c < valeurs.length; c++)
+    cellules.push(valeurDeCellule(valeurs[c]));
+  return cellules;
+}
+
+/**
+ * Lecture en flux de la première feuille : la base de la DOSTS (40 000 lignes,
+ * 110 colonnes, 27 Mo) chargée d'un bloc occupe 1,3 Go de mémoire ; en flux,
+ * moins de 200 Mo. `null` quand le lecteur en flux ne sait pas lire le
+ * classeur (il exige que la description du classeur précède les feuilles dans
+ * l'archive, ce que tous les logiciels ne font pas).
+ */
+async function lireExcelEnFlux(tampon: Buffer): Promise<Cellule[][] | null> {
+  const lignes: Cellule[][] = [];
+  try {
+    const lecteur = new ExcelJS.stream.xlsx.WorkbookReader(
+      Readable.from(tampon),
+      {
+        sharedStrings: 'cache',
+        styles: 'cache', // nécessaire pour reconnaître les cellules de type date
+        hyperlinks: 'ignore',
+        worksheets: 'emit',
+        entries: 'emit',
+      },
+    );
+    for await (const feuille of lecteur) {
+      // `numero` d'une ligne = son numéro dans la feuille : on conserve les trous
+      // pour que le rapport renvoie à la ligne que voit l'utilisateur dans Excel.
+      for await (const ligne of feuille)
+        lignes[ligne.number - 1] = cellulesDe(
+          ligne.values as ExcelJS.CellValue[],
+        );
+      return lignes;
+    }
+    throw new FichierIllisible('Le classeur ne contient aucune feuille');
+  } catch (e) {
+    if (e instanceof FichierIllisible) throw e;
+    return null;
+  }
+}
+
 async function lireExcel(tampon: Buffer): Promise<Cellule[][]> {
+  const enFlux = await lireExcelEnFlux(tampon);
+  if (enFlux) return enFlux;
+
   const classeur = new ExcelJS.Workbook();
   try {
     await classeur.xlsx.load(tampon as unknown as ExcelJS.Buffer);
@@ -70,15 +118,9 @@ async function lireExcel(tampon: Buffer): Promise<Cellule[][]> {
   const feuille = classeur.worksheets[0];
   if (!feuille)
     throw new FichierIllisible('Le classeur ne contient aucune feuille');
-  const largeur = feuille.columnCount;
   const lignes: Cellule[][] = [];
-  // `numero` d'une ligne = son numéro dans la feuille : on conserve les trous
-  // pour que le rapport renvoie à la ligne que voit l'utilisateur dans Excel.
   feuille.eachRow({ includeEmpty: true }, (ligne, numero) => {
-    const cellules: Cellule[] = [];
-    for (let c = 1; c <= largeur; c++)
-      cellules.push(valeurDeCellule(ligne.getCell(c).value));
-    lignes[numero - 1] = cellules;
+    lignes[numero - 1] = cellulesDe(ligne.values as ExcelJS.CellValue[]);
   });
   return lignes;
 }

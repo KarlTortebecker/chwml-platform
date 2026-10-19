@@ -37,6 +37,9 @@
       "PERE_EDUCATEUR": "Père éducateur",
       "MERE_NAVIGATEUR": "Mère navigateur",
       "RELAIS_COMMUNAUTAIRE": "Relais communautaire",
+      "DISTRIBUTEUR_COMMUNAUTAIRE": "Distributeur communautaire",
+      "MENTOR_COMMUNAUTAIRE_TB": "Mentor communautaire TB",
+      "PAPA_CHAMPION": "Papa champion",
       "AUTRE": "Autre"
     },
     "activiteType": {

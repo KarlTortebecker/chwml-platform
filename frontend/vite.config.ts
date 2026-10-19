@@ -1,6 +1,7 @@
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
@@ -15,6 +16,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
+      // Utilitaires Tailwind du module géospatial (SIG-ASC) seulement : voir src/geospatial/sig-asc/sig-asc.css.
+      tailwindcss(),
       // PWA (S14) : l'application s'installe et démarre sans réseau. Le Service
       // Worker ne met en cache que la coquille de l'application et des ressources
       // statiques ; les DONNÉES hors ligne vivent dans IndexedDB (src/offline),

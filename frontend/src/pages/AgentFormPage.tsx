@@ -219,6 +219,10 @@ export function AgentFormPage() {
     { value: 'PERE_EDUCATEUR', label: t('options.categoriesAsc.PERE_EDUCATEUR') },
     { value: 'MERE_NAVIGATEUR', label: t('options.categoriesAsc.MERE_NAVIGATEUR') },
     { value: 'RELAIS_COMMUNAUTAIRE', label: t('options.categoriesAsc.RELAIS_COMMUNAUTAIRE') },
+    // Catégories de l'outil de collecte de la DOSTS (base nettoyée, octobre 2026).
+    { value: 'DISTRIBUTEUR_COMMUNAUTAIRE', label: t('options.categoriesAsc.DISTRIBUTEUR_COMMUNAUTAIRE') },
+    { value: 'MENTOR_COMMUNAUTAIRE_TB', label: t('options.categoriesAsc.MENTOR_COMMUNAUTAIRE_TB') },
+    { value: 'PAPA_CHAMPION', label: t('options.categoriesAsc.PAPA_CHAMPION') },
     { value: 'AUTRE', label: t('options.categoriesAsc.AUTRE') },
   ];
 

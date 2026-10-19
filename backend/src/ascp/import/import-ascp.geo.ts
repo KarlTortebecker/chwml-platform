@@ -36,6 +36,61 @@ const cle = (nom: string) => {
   return ALIAS.get(n) ?? n;
 };
 
+/** Variantes d'écriture relevées dans la base de la DOSTS (district → nom du référentiel). */
+const ALIAS_DISTRICTS = new Map<string, string>([
+  ['makary', 'makari'],
+  ['eyumodjock', 'eyumojock'],
+]);
+
+const ROMAINS: Record<string, string> = {
+  i: '1',
+  ii: '2',
+  iii: '3',
+  iv: '4',
+  v: '5',
+  vi: '6',
+};
+
+/**
+ * Seconde chance pour un nom que la clé exacte ne retrouve pas : sans le
+ * préfixe de l'outil de collecte (« District Mokolo », « AS Minawao »), sans la
+ * précision entre parenthèses (« Mokolo 1 (Mokolo) »), chiffres romains en
+ * chiffres (« Garoua I »), et sans espaces (« Sa'a » / « Saa »).
+ */
+function cleSouple(type: TypeLocalite, nom: string): string {
+  let n = normaliser(nom.replace(/\([^)]*\)/g, ' '));
+  if (type === TypeLocalite.DISTRICT)
+    n = n.replace(/^(district de sante|district|ds)\s+/, '');
+  if (type === TypeLocalite.AIRE_DE_SANTE)
+    n = n.replace(/^(aire de sante|aire|as)\s+/, '');
+  n = n.replace(/\b(i{1,3}|iv|vi?)$/, (r) => ROMAINS[r] ?? r);
+  n = ALIAS_DISTRICTS.get(n) ?? n;
+  return n.replace(/ /g, '');
+}
+
+/** Distance d'édition (Levenshtein), bornée : au-delà de `max`, renvoie `max + 1`. */
+function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let precedente = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const courante = [i];
+    let minimum = i;
+    for (let j = 1; j <= b.length; j++) {
+      courante[j] = Math.min(
+        precedente[j] + 1,
+        courante[j - 1] + 1,
+        precedente[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+      minimum = Math.min(minimum, courante[j]);
+    }
+    if (minimum > max) return max + 1;
+    precedente = courante;
+  }
+  return precedente[b.length];
+}
+
+const chiffres = (cle: string) => cle.replace(/\D/g, '');
+
 export interface AdresseResolue {
   region?: string;
   departement?: string;
@@ -55,19 +110,31 @@ export interface Resolution {
 export class IndexGeo {
   private readonly parId = new Map<string, Noeud>();
   private readonly parTypeEtNom = new Map<string, Noeud[]>();
+  private readonly parTypeEtCleSouple = new Map<string, Noeud[]>();
 
   constructor(noeuds: Noeud[]) {
+    const ajouter = (index: Map<string, Noeud[]>, k: string, n: Noeud) => {
+      const liste = index.get(k);
+      if (liste) liste.push(n);
+      else index.set(k, [n]);
+    };
     for (const n of noeuds) {
       this.parId.set(n.id, n);
-      const k = `${n.type}|${cle(n.nom)}`;
-      const liste = this.parTypeEtNom.get(k);
-      if (liste) liste.push(n);
-      else this.parTypeEtNom.set(k, [n]);
+      ajouter(this.parTypeEtNom, `${n.type}|${cle(n.nom)}`, n);
+      ajouter(
+        this.parTypeEtCleSouple,
+        `${n.type}|${cleSouple(n.type, n.nom)}`,
+        n,
+      );
     }
   }
 
   private candidats(type: TypeLocalite, nom: string): Noeud[] {
-    return this.parTypeEtNom.get(`${type}|${cle(nom)}`) ?? [];
+    return (
+      this.parTypeEtNom.get(`${type}|${cle(nom)}`) ??
+      this.parTypeEtCleSouple.get(`${type}|${cleSouple(type, nom)}`) ??
+      []
+    );
   }
 
   /** Remonte la hiérarchie jusqu'au nœud d'un type donné. */
@@ -78,6 +145,27 @@ export class IndexGeo {
       courant = courant.parentId ? this.parId.get(courant.parentId) : undefined;
     }
     return null;
+  }
+
+  /**
+   * Aire écrite autrement dans le fichier (« Gado Badzere » / « Gado Badjere »,
+   * « Amchedire » / « Amchidire ») : la seule aire du même district à une ou deux
+   * lettres près. Jamais entre deux numéros différents (« Pagui 2 » n'est pas
+   * « Pagui ») ni pour un nom court, où deux lettres font un autre lieu.
+   */
+  private aireApprochee(district: Noeud, nom: string): Noeud | null {
+    const cible = cleSouple(TypeLocalite.AIRE_DE_SANTE, nom);
+    if (cible.length < 6) return null;
+    const max = cible.length < 10 ? 1 : 2;
+    const proches = [...this.parId.values()].filter((n) => {
+      if (n.type !== TypeLocalite.AIRE_DE_SANTE || n.parentId !== district.id)
+        return false;
+      const cle = cleSouple(n.type, n.nom);
+      return (
+        chiffres(cle) === chiffres(cible) && distance(cle, cible, max) <= max
+      );
+    });
+    return proches.length === 1 ? proches[0] : null;
   }
 
   private sous(noeud: Noeud | null, candidats: Noeud[]) {
@@ -103,6 +191,16 @@ export class IndexGeo {
       else erreurs.push(`Région non reconnue : « ${geo.region} »`);
     }
 
+    // « Region Littoral » saisi dans la colonne du district : c'est la région.
+    const regionEnDistrict = /^r[eé]gion\s+(.+)$/i.exec(geo.district ?? '');
+    if (regionEnDistrict && !region) {
+      const c = this.candidats(TypeLocalite.REGION, regionEnDistrict[1]);
+      if (c.length === 1) {
+        region = c[0];
+        geo = { ...geo, district: undefined };
+      }
+    }
+
     if (geo.district) {
       const trouves = this.sous(
         region,
@@ -124,6 +222,16 @@ export class IndexGeo {
     if (geo.aireSante) {
       let trouves = this.candidats(TypeLocalite.AIRE_DE_SANTE, geo.aireSante);
       trouves = this.sous(district ?? region, trouves);
+      const approchee =
+        !trouves.length && district
+          ? this.aireApprochee(district, geo.aireSante)
+          : null;
+      if (approchee) {
+        trouves = [approchee];
+        avertissements.push(
+          `Aire de santé « ${geo.aireSante} » lue comme « ${approchee.nom} »`,
+        );
+      }
       if (trouves.length === 1) {
         adresse.aireSante = trouves[0].nom;
         // District et région se déduisent de l'aire quand ils manquent.
@@ -188,7 +296,12 @@ export class IndexGeo {
 
     if (district) adresse.district = district.nom;
     if (region) adresse.region = region.nom;
-    else if (!erreurs.length) erreurs.push('Région absente');
+    else if (!erreurs.length)
+      erreurs.push(
+        geo.district || geo.aireSante
+          ? `Région absente et impossible à déduire : ni le district (« ${geo.district ?? ''} ») ni l’aire de santé (« ${geo.aireSante ?? ''} ») ne figurent au référentiel`
+          : 'Région absente',
+      );
     return { adresse, erreurs, avertissements };
   }
 }

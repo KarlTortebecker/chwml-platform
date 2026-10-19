@@ -4,7 +4,8 @@
 // Usage (API et front déjà démarrés, comme pour les tests e2e) :
 //   CHWML_EMAIL=... CHWML_PASSWORD=... node scripts/capturer-tableaux-de-bord.mjs [dossier] [url]
 // Par défaut : dossier ../captures-rapport (ignoré par git), url http://localhost:5173.
-// Option : CHWML_LANGUE=en pour les captures en anglais.
+// Options : CHWML_LANGUE=en pour les captures en anglais ; CHWML_NAVIGATEUR=chrome (ou msedge)
+// pour utiliser le navigateur installé quand celui de Playwright n'est pas téléchargé.
 //
 // Les images reflètent les données de la base visée : sur un environnement de
 // développement, ce sont des fiches de test. Relancer sur les données réelles
@@ -38,7 +39,9 @@ const slug = (texte) =>
     .slice(0, 60);
 
 mkdirSync(dossier, { recursive: true });
-const navigateur = await chromium.launch();
+const navigateur = await chromium.launch(
+  process.env.CHWML_NAVIGATEUR ? { channel: process.env.CHWML_NAVIGATEUR } : {},
+);
 const contexte = await navigateur.newContext({
   viewport: { width: 1600, height: 1000 },
   deviceScaleFactor: 2,

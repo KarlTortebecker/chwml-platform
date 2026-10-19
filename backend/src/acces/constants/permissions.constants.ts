@@ -399,6 +399,17 @@ export const MENU_CATALOGUE: {
     parentCode: null,
     permissionCode: PERMISSIONS.ASCP_STATS_READ,
   },
+  {
+    // Intégration du SIG-ASC du Dr Wasnyo (réunion DOSTS du 09/10/2026) :
+    // section dédiée, réservée aux utilisateurs connectés, droits des tableaux de bord.
+    code: 'GEOSPATIAL',
+    libelle: 'Analyse géospatiale',
+    icone: 'global',
+    route: '/geospatial',
+    ordre: 2,
+    parentCode: null,
+    permissionCode: PERMISSIONS.ASCP_STATS_READ,
+  },
   // Les routes ci-dessous sont celles du routeur React (frontend/src/App.tsx),
   // qui consomme ce catalogue depuis GET /acces/menu : toute divergence rend
   // l'entrée de menu muette (redirection vers /dashboard par la route `*`).

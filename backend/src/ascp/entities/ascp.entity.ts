@@ -95,6 +95,15 @@ export class Ascp {
   @Column({ type: 'varchar', length: 100, nullable: true })
   referenceExterne: string | null;
 
+  /**
+   * Empreinte des sections II à V telles que le dernier import les a écrites.
+   * Rejouer le même fichier ne les réécrit pas (pas de « modification » vide au
+   * journal), et une correction faite à l'écran depuis n'est pas écrasée tant que
+   * le fichier, lui, ne change pas pour cet agent. Jamais exposée ni saisie.
+   */
+  @Column({ type: 'varchar', length: 64, nullable: true, select: false })
+  empreinteImport: string | null;
+
   @Index({ unique: true, where: '"numeroCNI" IS NOT NULL' })
   @Column({ nullable: true })
   numeroCNI: string;

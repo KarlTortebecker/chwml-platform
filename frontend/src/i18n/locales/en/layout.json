@@ -2,6 +2,7 @@
   "menu": {
     "DASHBOARD": "Dashboard",
     "ANALYTIQUE": "Analytics dashboards",
+    "GEOSPATIAL": "Geospatial analysis",
     "ASCP": "CHW Register",
     "UTILISATEURS": "Users",
     "ROLES": "Roles & Permissions",
@@ -14,5 +15,11 @@
     "AUDIT": "Audit log",
     "REGISTRE": "CHW Register"
   },
-  "logout": "Log out"
+  "logout": "Log out",
+  "geospatial": {
+    "titre": "Geospatial analysis",
+    "credit": "CHW-GIS mapping module (Dr Y. Wasnyo, DOSTS) • LMASC registry workforce • WorldPop population • AccessMod accessibility",
+    "exporter": "Export / print the map",
+    "exporterAide": "A4 map (300 DPI), with legend and sources"
+  }
 }

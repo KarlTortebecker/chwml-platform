@@ -23,7 +23,8 @@ const nomAu = (selection: SelectionLocalisation, type: (typeof NIVEAUX_LOCALITE)
 const PERIODES = ['mois', 'trimestre', 'annee'] as const;
 const TYPES_CONTRAT = ['PERMANENT', 'TEMPORAIRE'] as const;
 const CATEGORIES = [
-  'ASCP', 'ACCRA', 'APS', 'PERE_EDUCATEUR', 'MERE_NAVIGATEUR', 'RELAIS_COMMUNAUTAIRE', 'AUTRE',
+  'ASCP', 'ACCRA', 'APS', 'PERE_EDUCATEUR', 'MERE_NAVIGATEUR', 'RELAIS_COMMUNAUTAIRE',
+  'DISTRIBUTEUR_COMMUNAUTAIRE', 'MENTOR_COMMUNAUTAIRE_TB', 'PAPA_CHAMPION', 'AUTRE',
 ] as const;
 
 export function AnalyticsPage() {

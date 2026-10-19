@@ -11,6 +11,8 @@ import {
 } from './import-ascp.format';
 import { modificationsPour } from './import-ascp.diff';
 import { IndexGeo, Noeud } from './import-ascp.geo';
+import { choix, organisation } from './import-ascp.sections';
+import { CatalogueSections, sectionsPourDto } from './import-ascp.catalogue';
 import {
   FichierIllisible,
   analyserFichier,
@@ -115,10 +117,26 @@ describe('analyse d’une ligne', () => {
         'Nom absent',
         expect.stringContaining('Sexe non reconnu'),
         expect.stringContaining('Date de naissance illisible'),
-        expect.stringContaining('Courriel invalide'),
-        expect.stringContaining('Catégorie non reconnue'),
       ]),
     );
+    // Champs secondaires : écartés avec un avertissement, sans rejeter l'agent.
+    expect(l.avertissements).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('Courriel ignoré'),
+        expect.stringContaining('enregistrée comme « Autre »'),
+      ]),
+    );
+    expect(l.fiche.categories).toEqual([{ type: TypeCategorieAscp.AUTRE }]);
+  });
+
+  it('écarte les CNI de remplissage sans rejeter l’agent', () => {
+    for (const cni of ['Kit 248', 'kit339', '000000000', 'NEANT']) {
+      const l = analyserLigne(2, { nomComplet: 'A', numeroCNI: cni });
+      expect(l.erreurs).toEqual([]);
+      expect(l.fiche.champs.numeroCNI).toBeUndefined();
+    }
+    const l = analyserLigne(2, { nomComplet: 'A', numeroCNI: '102028828' });
+    expect(l.fiche.champs.numeroCNI).toBe('102028828');
   });
 
   it('ne dédouble pas une catégorie répétée', () => {
@@ -263,6 +281,254 @@ describe('rapprochement géographique', () => {
   it('refuse un district d’une autre région comme non reconnu', () => {
     const r = index.resoudre({ region: 'Centre', district: 'Bamusso' });
     expect(r.avertissements[0]).toContain('District non reconnu');
+  });
+
+  it('lit les noms de l’outil de collecte : préfixes, parenthèses, chiffres romains', () => {
+    const idx = new IndexGeo([
+      n('r', 'Nord', TypeLocalite.REGION, null),
+      n('g1', 'Garoua 1', TypeLocalite.DISTRICT, 'r'),
+      n('a', 'Mokolo 1', TypeLocalite.AIRE_DE_SANTE, 'g1'),
+      n('c', 'Centre', TypeLocalite.REGION, null),
+      n('s', 'Saa', TypeLocalite.DISTRICT, 'c'),
+    ]);
+    const r = idx.resoudre({
+      district: 'District Garoua I',
+      aireSante: 'AS Mokolo 1 (Mokolo)',
+    });
+    expect(r.avertissements).toEqual([]);
+    expect(r.adresse).toMatchObject({
+      region: 'Nord',
+      district: 'Garoua 1',
+      aireSante: 'Mokolo 1',
+    });
+    expect(idx.resoudre({ district: "District Sa'a" }).adresse.district).toBe(
+      'Saa',
+    );
+  });
+
+  it('rapproche une aire mal orthographiée, jamais deux numéros différents', () => {
+    const idx = new IndexGeo([
+      n('r', 'Est', TypeLocalite.REGION, null),
+      n('d', 'Garoua Boulaï', TypeLocalite.DISTRICT, 'r'),
+      n('a1', 'Gado Badjere', TypeLocalite.AIRE_DE_SANTE, 'd'),
+      n('a2', 'Pagui', TypeLocalite.AIRE_DE_SANTE, 'd'),
+    ]);
+    const lue = idx.resoudre({
+      district: 'District Garoua Boulaï',
+      aireSante: 'AS Gado Badzere',
+    });
+    expect(lue.adresse.aireSante).toBe('Gado Badjere');
+    expect(lue.avertissements[0]).toContain('lue comme');
+    const autre = idx.resoudre({
+      district: 'District Garoua Boulaï',
+      aireSante: 'AS Pagui 2',
+    });
+    expect(autre.adresse.aireSante).toBe('AS Pagui 2');
+    expect(autre.avertissements[0]).toContain('non reconnue');
+  });
+
+  it('lit « Region X » saisi dans la colonne du district comme la région', () => {
+    const r = index.resoudre({ district: 'Region Centre' });
+    expect(r.erreurs).toEqual([]);
+    expect(r.adresse.region).toBe('Centre');
+  });
+
+  it('explique une région impossible à déduire', () => {
+    const r = index.resoudre({ district: 'Inconnu', aireSante: 'Nulle part' });
+    expect(r.erreurs[0]).toContain('ne figurent au référentiel');
+  });
+});
+
+describe('export de l’outil de collecte (base de la DOSTS)', () => {
+  const entetes = [
+    'Org unit',
+    'LOCALITE',
+    'AIRE DE SANTE',
+    'DISTRICT DE SANTE',
+    'cni',
+    'nom_complet',
+    'prenom_complet',
+    'date_naissance',
+    'SEXE',
+    'REGION_DE_NAISSANCE',
+    'STATUT_MATRIMONIAL',
+    'NOMBRE_DENFANTS',
+    'CATEGORIE_DASC',
+    'NOMBRE_DANNEES_DANCIENNETE_DANS_CHACUNE_DES_CATEGORIES',
+    'QUARTIER_DU_DOMICILE',
+    'NIVEAU_SCOLAIRE',
+    'COORDONEES_GPS_DU_LIEU_DE_TRAVAIL_PRINCIPAL',
+    'COMPETANCES_LINGUSTIQUE',
+    'ANNEE_DENROLEMENT',
+    'MODULES_RECUS_EN_FORMATION_INITIALE_OU_EN_RECYCLAGE_avant_2020',
+    'MODULES_RECUS_EN_RECYCLAGE_2024_2025',
+    'EQUIPEMENTS',
+    'ACTIVITES_CURATIVES_MENEES',
+    'STATUT_FONCTIONEL_DE_LASC',
+    'FREQUENCE_DE_SUPERVISION',
+    'PROFIL_DU_SUPERVISEUR_DE_LA_DERNIERE_SUPERVISION',
+    'MOTIVATION_FINANCIERE',
+    'SI_OUI_ORGANISATION_CONTRACTUELLE',
+    'DIFFICULTES_PARTICULIERES_RENCONTREES_DANS_LEXERCICE',
+    'AUTRE_DIFFICULTE',
+    'instanceID',
+  ];
+
+  it('reconnaît les colonnes, le quartier du domicile passant avant la localité', () => {
+    const { reconnues, parIndice } = reconnaitreColonnes(entetes);
+    expect(reconnues).toEqual(
+      expect.arrayContaining([
+        'referenceExterne',
+        'prenom',
+        'categorie',
+        'statutFonctionnel',
+        'nombreEnfants',
+        'anciennete',
+        'formationAvant2020',
+        'recyclage2024',
+        'equipements',
+        'activitesCuratives',
+      ]),
+    );
+    expect(parIndice.get(entetes.indexOf('QUARTIER_DU_DOMICILE'))).toBe(
+      'quartier',
+    );
+    expect(parIndice.has(entetes.indexOf('LOCALITE'))).toBe(false);
+  });
+
+  it('convertit une ligne : valeurs codées, choix multiples, sections', () => {
+    const l = analyserLigne(2, {
+      referenceExterne: 'uuid:0eef7c61',
+      nomComplet: 'DJOUMAI',
+      prenom: 'Marie',
+      regionNaissance: 'extreme_nord',
+      statutMatrimonial: 'Veuf_ve',
+      statutFonctionnel: 'Non_actif',
+      categorie: 'ASCp RELAIS_COMMUNAUTAIRE',
+      anciennete: '4',
+      niveauScolaire: 'Baccalauréat',
+      gpsTravail: '10.4092705 14.4340361 402.08 2.45',
+      competencesLinguistiques: 'Lire_le_francais Parler_langlais',
+      anneeEnrolement: '2022',
+      formationAvant2020: 'Wash Diarrhee',
+      recyclage2024: 'Wash',
+      equipements: 'Bic_bleus Thermometre aucun',
+      activitesCuratives:
+        'Prise_en_charge_\ncommunautaire_du_\npaludisme__ Nutrition',
+      frequenceSupervision: 'Trimestriel Semestriel',
+      profilSuperviseur: 'Aire_de_sante OSCD',
+      motivationFinanciere: 'yes',
+      organisationContractuelle: 'PLAN CAMEROUN',
+      difficultes: 'Rupture_des_stocks Autres_a_preciser',
+      autreDifficulte: 'Pluies',
+    });
+    expect(l.erreurs).toEqual([]);
+    expect(l.fiche.champs).toMatchObject({
+      regionNaissance: 'Extrême-Nord',
+      statutMatrimonial: 'VEUF',
+      statutFonctionnel: StatutASC.INACTIF,
+    });
+    const annee = `${new Date().getUTCFullYear() - 4}-01-01`;
+    expect(l.fiche.categories).toEqual([
+      { type: TypeCategorieAscp.ASCP, anneeDebut: annee },
+      { type: TypeCategorieAscp.RELAIS_COMMUNAUTAIRE, anneeDebut: annee },
+    ]);
+    const s = l.fiche.sections;
+    expect(s?.backgroundProfessionnel).toMatchObject({
+      niveauScolaire: 'BACCALAUREAT',
+      geolocalisationTravail: { lat: 10.4092705, lng: 14.4340361 },
+      competencesLinguistiques: ['Lire le français', "Parler l'anglais"],
+    });
+    expect(s?.anneeEnrolement).toBe(2022);
+    expect(s?.modules).toEqual([
+      { code: 'Wash Diarrhee', annee: null },
+      { code: 'Wash', annee: 2025 },
+    ]);
+    expect(s?.ressources).toEqual(['Bic_bleus Thermometre aucun']);
+    expect(s?.activites).toEqual([
+      {
+        type: 'CURATIVE',
+        libelle: 'Prise en charge communautaire du paludisme',
+      },
+      { type: 'CURATIVE', libelle: 'Nutrition' },
+    ]);
+    expect(s?.supervision).toMatchObject({
+      frequence: 'Trimestrielle',
+      profilSuperviseur: 'Aire de santé, OSCD',
+    });
+    expect(s?.contrat).toMatchObject({
+      motivationFinanciere: true,
+      organisationContractuelle: 'Plan International Cameroon',
+    });
+    expect(s?.difficultes).toEqual([
+      { type: 'Rupture des stocks' },
+      { type: 'Autres (à préciser)', descriptif: 'Pluies' },
+    ]);
+  });
+
+  it('rapproche modules et ressources du catalogue, pluriels et coquilles compris', () => {
+    const catalogue = new CatalogueSections(
+      [
+        { id: 'm1', libelle: 'Wash' },
+        { id: 'm2', libelle: 'Prévention de la Covid-19' },
+      ],
+      [
+        { id: 'r1', nom: 'Bics bleus' },
+        { id: 'r2', nom: 'Taille-crayon' },
+      ],
+    );
+    const avertissements: string[] = [];
+    const { dto, empreinte } = sectionsPourDto(
+      {
+        // Avant 2020 puis recyclé en 2024-2025 : la période la plus récente.
+        modules: [
+          { code: 'Wash Prevention_de_la_covid_18 Inconnu', annee: null },
+          { code: 'Wash', annee: 2025 },
+        ],
+        // « Bics bleus » saisi à la main reste entier ; les codes de l'outil de collecte sont éclatés.
+        ressources: ['Bics bleus', 'Bic_bleus Taille_crayons Velo aucun'],
+      },
+      catalogue,
+      avertissements,
+    );
+    expect(dto.parcoursFormation?.validations).toEqual([
+      { moduleFormationId: 'm1', anneeValidation: 2025 },
+      { moduleFormationId: 'm2' },
+    ]);
+    expect(dto.dotations).toEqual([
+      { ressourceId: 'r1' },
+      { ressourceId: 'r2' },
+    ]);
+    expect(avertissements).toHaveLength(2);
+    expect(empreinte).toHaveLength(64);
+    // Même contenu → même empreinte : un rejeu ne réécrit rien ; un module de plus la change.
+    const wash = { modules: [{ code: 'Wash', annee: 2025 }] };
+    expect(sectionsPourDto(wash, catalogue, []).empreinte).toBe(
+      sectionsPourDto(wash, catalogue, []).empreinte,
+    );
+    expect(sectionsPourDto(wash, catalogue, []).empreinte).not.toBe(empreinte);
+  });
+
+  it('range une organisation écrite librement dans la liste de la DOSTS', () => {
+    expect(organisation('JH PIEGO').organisationContractuelle).toBe('Jhpiego');
+    expect(organisation('Plan international').organisationContractuelle).toBe(
+      'Plan International Cameroon',
+    );
+    expect(organisation('GIC MASSA')).toEqual({
+      organisationContractuelle: 'Autres',
+      organisationAutrePrecision: 'GIC MASSA',
+    });
+  });
+
+  it('lit les choix multiples d’une saisie manuelle et écarte « aucun »', () => {
+    expect(choix('Wash; Nutrition ;aucun')).toEqual(['Wash', 'Nutrition']);
+    expect(choix('ASAQ/AL TDR_Palu', () => undefined)).toEqual([
+      'ASAQ/AL',
+      'TDR_Palu',
+    ]);
+    expect(
+      choix('Bics bleus', (c) => (c === 'Bics bleus' ? c : undefined)),
+    ).toEqual(['Bics bleus']);
   });
 });
 

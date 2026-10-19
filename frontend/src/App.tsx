@@ -22,6 +22,7 @@ import { DoublonsPage } from './pages/DoublonsPage';
 import { ImportAgentsPage } from './pages/ImportAgentsPage';
 import { FormulaireAdminPage } from './pages/FormulaireAdminPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { GeospatialPage } from './pages/GeospatialPage';
 import { BRAND } from './theme/brand';
 import { SynchronisationPage } from './pages/SynchronisationPage';
 import { useAuthStore } from './store/auth.store';
@@ -107,6 +108,7 @@ export default function App() {
             <Route path="import-agents" element={<ImportAgentsPage />} />
             <Route path="admin/formulaire" element={<FormulaireAdminPage />} />
             <Route path="analytique" element={<AnalyticsPage />} />
+            <Route path="geospatial" element={<GeospatialPage />} />
             <Route path="synchronisation" element={<SynchronisationPage />} />
             <Route path="audit" element={<AuditPage />} />
           </Route>

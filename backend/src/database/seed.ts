@@ -288,6 +288,8 @@ const MODULES_FORMATION_BASE: string[] = [
   'Soins mère kangourou en communauté',
   'Égalité de genre et droits humains',
   'RMAC',
+  // Module de l'outil de collecte de la DOSTS, absent de la liste du CdC.
+  'Diagnostic communautaire',
   'Autres (à préciser)',
 ];
 
@@ -336,6 +338,13 @@ const EQUIPEMENTS_BASE: string[] = [
   'MUAC',
   'Poche kangourou',
   'Tablette',
+  // Choix de l'outil de collecte de la DOSTS, absents de la liste du CdC.
+  'Registre de communication',
+  'Registre de consultation',
+  'Manuel de formation',
+  'Pénis artificiel',
+  'Vélo',
+  'Moto',
   'Autres (à préciser)',
 ];
 
@@ -353,6 +362,12 @@ const INTRANTS_BASE: string[] = [
   'ASAQ/AL',
   'Artésunate 100 mg suppositoire',
   'Paracétamol',
+  // Choix de l'outil de collecte de la DOSTS, absents de la liste du CdC.
+  'Artésunate 50 mg suppositoire',
+  'Artésunate 200 mg suppositoire',
+  'Préservatifs masculins',
+  'Cache-nez',
+  'Gants de soins',
 ];
 
 async function seedRessources() {

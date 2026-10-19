@@ -2,6 +2,7 @@
   "menu": {
     "DASHBOARD": "Tableau de bord",
     "ANALYTIQUE": "Tableaux de bord analytiques",
+    "GEOSPATIAL": "Analyse géospatiale",
     "ASCP": "Registre ASC",
     "UTILISATEURS": "Utilisateurs",
     "ROLES": "Rôles & Permissions",
@@ -14,5 +15,11 @@
     "AUDIT": "Journal d'audit",
     "REGISTRE": "Registre ASC"
   },
-  "logout": "Se déconnecter"
+  "logout": "Se déconnecter",
+  "geospatial": {
+    "titre": "Analyse géospatiale",
+    "credit": "Module cartographique SIG-ASC (Dr Y. Wasnyo, DOSTS) • effectifs du registre LMASC • population WorldPop • accessibilité AccessMod",
+    "exporter": "Exporter / imprimer la carte",
+    "exporterAide": "Carte au format A4 (300 DPI), légende et sources comprises"
+  }
 }

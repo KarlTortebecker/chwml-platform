@@ -24,6 +24,7 @@ import {
   FormOutlined,
   PlusCircleOutlined,
   CloudSyncOutlined,
+  GlobalOutlined,
 } from '@ant-design/icons';
 import { useFormulaire } from '../store/formulaire.store';
 import { useAuthStore } from '../store/auth.store';
@@ -73,6 +74,7 @@ const ICONES: Record<string, React.ReactNode> = {
   audit: <AuditOutlined />,
   'usergroup-delete': <UsergroupDeleteOutlined />,
   'bar-chart': <BarChartOutlined />,
+  global: <GlobalOutlined />,
   upload: <UploadOutlined />,
   form: <FormOutlined />,
 };

@@ -16,6 +16,11 @@ export enum TypeCategorieAscp {
   PERE_EDUCATEUR = 'PERE_EDUCATEUR',
   MERE_NAVIGATEUR = 'MERE_NAVIGATEUR',
   RELAIS_COMMUNAUTAIRE = 'RELAIS_COMMUNAUTAIRE',
+  // Choix de l'outil de collecte de la DOSTS, absents du cahier des charges mais
+  // portés par plus de 2 000 agents de la base nettoyée (octobre 2026).
+  DISTRIBUTEUR_COMMUNAUTAIRE = 'DISTRIBUTEUR_COMMUNAUTAIRE',
+  MENTOR_COMMUNAUTAIRE_TB = 'MENTOR_COMMUNAUTAIRE_TB',
+  PAPA_CHAMPION = 'PAPA_CHAMPION',
   AUTRE = 'AUTRE',
 }
 

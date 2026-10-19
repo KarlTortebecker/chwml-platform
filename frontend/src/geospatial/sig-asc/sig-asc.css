@@ -1,0 +1,123 @@
+/*
+ * Styles du module SIG-ASC (Dr Wasnyo, DOSTS) dans le LMASC.
+ *
+ * Le code d'origine est écrit en classes Tailwind. On n'en charge que le thème
+ * et les utilitaires — pas la remise à zéro globale (« preflight ») qui
+ * changerait l'apparence des écrans Ant Design du reste de l'application —, et
+ * seulement les classes que le module emploie (source limitée à ce dossier).
+ * La remise à zéro dont ces classes ont besoin est appliquée sous `.sig-asc`.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './';
+@source '../../pages/GeospatialPage.tsx';
+
+@layer base {
+  .sig-asc {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #131b2e;
+    line-height: 1.5;
+  }
+
+  .sig-asc *,
+  .sig-asc ::after,
+  .sig-asc ::before {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+
+  .sig-asc h1,
+  .sig-asc h2,
+  .sig-asc h3,
+  .sig-asc h4,
+  .sig-asc h5,
+  .sig-asc h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .sig-asc ol,
+  .sig-asc ul,
+  .sig-asc menu {
+    list-style: none;
+  }
+
+  .sig-asc img,
+  .sig-asc svg,
+  .sig-asc canvas {
+    display: block;
+    vertical-align: middle;
+  }
+
+  .sig-asc img {
+    max-width: 100%;
+  }
+
+  .sig-asc button,
+  .sig-asc input,
+  .sig-asc select,
+  .sig-asc textarea {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    background-color: transparent;
+    border-radius: 0;
+  }
+
+  .sig-asc button {
+    cursor: pointer;
+  }
+
+  .sig-asc a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  .sig-asc table {
+    border-collapse: collapse;
+  }
+
+  /* Leaflet garde ses propres règles : ses images de tuiles ne doivent pas être contraintes. */
+  .sig-asc .leaflet-container img {
+    max-width: none;
+  }
+}
+
+/* Fenêtre d'information de la carte Couverture ASC (repris du SIG-ASC). */
+.coverage-custom-popup .leaflet-popup-content-wrapper {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(203, 213, 225, 0.75) !important;
+  border-radius: 1.25rem !important;
+  box-shadow:
+    0 12px 30px -4px rgba(0, 0, 0, 0.12),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.coverage-custom-popup .leaflet-popup-tip {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(203, 213, 225, 0.75) !important;
+}
+
+.coverage-custom-popup .leaflet-popup-content {
+  margin: 0 !important;
+  line-height: inherit !important;
+}
+
+.coverage-custom-popup a.leaflet-popup-close-button {
+  top: 10px !important;
+  right: 10px !important;
+  color: #64748b !important;
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 14px !important;
+  padding: 0 !important;
+}

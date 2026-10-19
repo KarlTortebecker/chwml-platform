@@ -8,7 +8,7 @@ Réservé au profil qui détient la permission `ASCP_IMPORT` (Gestionnaire natio
 1. Télécharger le **modèle** (CSV) ou préparer un fichier **.csv / .xlsx** (une ligne par agent, 60 000 lignes au plus, 30 Mo au plus).
 2. Choisir le **mode** et laisser **Simuler d'abord** activé : le fichier est contrôlé et compté, rien n'est écrit.
 3. Lire le résultat : créées, mises à jour, déjà conformes, ignorées, rejetées, avertissements. Le détail des anomalies se télécharge en CSV (numéro de ligne comme dans le fichier).
-4. Corriger le fichier, resimuler, puis **lancer l'import réel**. Le traitement se poursuit en arrière-plan (environ 140 fiches créées par seconde) ; la page affiche l'avancement.
+4. Corriger le fichier, resimuler, puis **lancer l'import réel**. Le traitement se poursuit en arrière-plan ; la page affiche l'avancement. Un classeur Excel volumineux est lu en flux (moins de 200 Mo de mémoire pour la base de la DOSTS).
 
 ## Colonnes
 
@@ -25,7 +25,27 @@ Les colonnes sont reconnues par leur intitulé, sans tenir compte de la casse, d
 | Statut | Statut (Actif, Inactif, Décédé), Date d'effet du statut |
 | Autres | Petit nom, Ville de naissance, Nom de la mère, Statut matrimonial, Nombre d'enfants, Condition physique |
 | Localisation | Région, Département, District, Arrondissement, Aire de santé, Quartier |
-| Catégorie | Catégorie (une ou plusieurs, séparées par `;`), Année de début |
+| Catégorie | Catégorie (une ou plusieurs, séparées par `;`), Année de début ou Ancienneté (en années) |
+| Sections II à V | Niveau scolaire, Profession, Lieu et GPS du lieu de travail, Compétences, Langue locale · Année d'enrôlement, modules suivis par période (formation et recyclage) · Équipements, Intrants · Activités (curatives, préventives, promotionnelles, de réhabilitation, de rapportage, de référence) · Besoin et modules de renforcement · Fréquence, date et profil de la dernière supervision · Motivation, montant, contractualisation, organisation, dates et type de contrat · Difficultés |
+
+Les choix multiples se séparent par `;` (saisie manuelle) ou par des espaces (codes de l'outil de collecte, `Bic_bleus Thermometre`). Modules, équipements et intrants sont rapprochés des référentiels de la plateforme sans tenir compte des accents, de la ponctuation ni du pluriel ; un choix qui n'y figure pas est signalé et non repris.
+
+## Base de la DOSTS (export de l'outil de collecte)
+
+L'export ODK livré par la DOSTS (`base ASC nettoyees format import.xlsx`, 40 854 lignes, 110 colonnes) **se charge tel quel**, sans renommer ses colonnes :
+
+- `instanceID` sert de **référence externe** : stable d'un export à l'autre, c'est lui qui rend la version finale réimportable ;
+- valeurs codées reconnues (`Non_actif`, `Veuf_ve`, `extreme_nord`, `ASCp RELAIS_COMMUNAUTAIRE`, `yes`/`no`…) ; trois catégories de l'outil de collecte ont été ajoutées au référentiel : distributeur communautaire, mentor communautaire TB, papa champion ;
+- noms de lieux de l'outil (`District Garoua I`, `AS Mokolo 1 (Mokolo)`, `Region Littoral` dans la colonne du district) rapprochés du référentiel ; une aire écrite à une ou deux lettres près (« Gado Badzere » / « Gado Badjere ») est rattachée à l'aire du même district, avec un avertissement, jamais entre deux numéros différents ;
+- **CNI de remplissage** (`Kit 248`, `000000000`…) non enregistrées, l'agent l'est ; une CNI répétée sur une autre ligne qui a sa propre référence n'est pas enregistrée non plus (« doublon possible à examiner ») ;
+- organisation contractuelle écrite librement (« PLAN CAMEROUN », « JH PIEGO ») rangée dans la liste fermée de la DOSTS, sinon « Autres » avec la réponse d'origine en précision ;
+- une valeur secondaire illisible (date de délivrance de la CNI, courriel, nombre d'enfants, montant…) est écartée avec un avertissement, sans rejeter l'agent.
+
+Résultat de la simulation du 18/10/2026 : **40 611 agents acceptés sur 40 854**. 243 rejets : 153 lignes sans nom, 90 lignes dont ni le district ni l'aire ne figurent au référentiel (« Ministère de la Santé Publique » saisi comme district, district de Nkolafamba absent). 5 891 lignes portent une aire de santé absente du référentiel 2024 (aires découpées depuis, comme « Mballa 4 » ou « Pagui 2 ») : l'agent est repris avec son district et sa région, l'aire gardée telle quelle.
+
+Colonnes non reprises : formation sanitaire et GPS de la FOSA (le rattachement à une formation sanitaire attend la liste des FOSA de la MFL), zone d'intervention, photo (le fichier ne porte que le nom de l'image), précisions « autre » des modules, équipements et activités, bailleurs.
+
+Les sections importées portent une empreinte : réimporter le même fichier ne les réécrit pas, et une correction faite à l'écran n'est écrasée que si le fichier change pour cet agent.
 
 ## L'identifiant national est toujours généré
 
@@ -53,11 +73,11 @@ Une cellule vide **n'efface jamais** une valeur existante. Seul ce qui diffère 
 
 ## Géographie
 
-La **région** est obligatoire et doit être reconnue (« North West » et « Nord-Ouest » sont équivalents). Le **district** et l'**aire de santé** se déduisent l'un de l'autre quand l'un manque. Un district, une aire, un département ou un arrondissement non reconnu est conservé tel quel avec un avertissement : on ne rejette pas un agent pour une orthographe.
+La **région** est obligatoire et doit être reconnue (« North West » et « Nord-Ouest » sont équivalents) ; sans colonne région, elle se déduit du district ou de l'aire. Le **district** et l'**aire de santé** se déduisent l'un de l'autre quand l'un manque. Un district, une aire, un département ou un arrondissement non reconnu est conservé tel quel avec un avertissement : on ne rejette pas un agent pour une orthographe.
 
 ## Lignes rejetées
 
-Date illisible, sexe ou catégorie non reconnus, courriel invalide, nom absent, région absente ou inconnue, référence ou CNI répétée dans le fichier, CNI déjà portée par une autre fiche, agent déjà présent en mode « création seulement », absent en mode « mise à jour seulement », hors du périmètre de l'utilisateur.
+Date de naissance illisible, sexe ou statut non reconnu, nom absent, région absente ou inconnue, référence répétée dans le fichier, CNI répétée dans un fichier sans référence, CNI déjà portée par une autre fiche, agent déjà présent en mode « création seulement », absent en mode « mise à jour seulement », hors du périmètre de l'utilisateur.
 
 ## Reprise validée par la DOSTS
 

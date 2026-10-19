@@ -17,6 +17,7 @@ import { AscpAuditLog } from './entities/ascp-audit-log.entity';
 import { Role } from '../acces/entities/role.entity';
 import { Localite } from '../geographie/entities/localite.entity';
 import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entity';
+import { Ressource } from '../referentiels/entities/ressource.entity';
 import { ModuleFormation } from '../referentiels/entities/module-formation.entity';
 import { GouvernanceModule } from '../gouvernance/gouvernance.module';
 import { FormulaireModule } from '../formulaire/formulaire.module';
@@ -66,6 +67,7 @@ import { ImportAscpController } from './import/import-ascp.controller';
       Localite,
       UserRoleAssignment,
       ModuleFormation,
+      Ressource,
       ImportAscp,
     ]),
     GouvernanceModule,
@@ -89,6 +91,6 @@ import { ImportAscpController } from './import/import-ascp.controller';
     AscpController,
     PublicStatsController,
   ],
-  exports: [TypeOrmModule],
+  exports: [TypeOrmModule, PerimetreService],
 })
 export class AscpModule {}

@@ -102,13 +102,14 @@ const CONDITION_VARIABLE: Record<string, string> = {
 
 /**
  * Délai attendu entre deux supervisions, d'après la fréquence saisie sur la
- * fiche (trimestrielle, semestrielle, annuelle — valeur enregistrée dans la
+ * fiche (mensuelle, trimestrielle, semestrielle, annuelle — valeur enregistrée dans la
  * langue de saisie). Sans fréquence renseignée, on retient le trimestre :
  * hypothèse à confirmer avec la DOSTS (indicateur 14).
  */
 const DELAI_SUPERVISION = `(CASE
   WHEN lower(coalesce(dl.frequence, '')) ~ '^(annuel|annual|year)' THEN interval '12 months'
   WHEN lower(coalesce(dl.frequence, '')) ~ '^(semestr|semi|biannual|half)' THEN interval '6 months'
+  WHEN lower(coalesce(dl.frequence, '')) ~ '^(mensu|month)' THEN interval '1 month'
   ELSE interval '3 months'
 END)`;
 

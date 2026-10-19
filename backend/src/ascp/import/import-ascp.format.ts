@@ -5,6 +5,8 @@ import {
   StatutASC,
   StatutMatrimonial,
 } from '../entities/ascp.entity';
+import { normaliser } from './import-ascp.normaliser';
+import { SectionsImportees, analyserSections } from './import-ascp.sections';
 
 /**
  * Lecture d'un fichier d'agents (CSV ou Excel) : reconnaissance des colonnes et
@@ -18,7 +20,16 @@ import {
 
 export type Cellule = string | number | boolean | Date | null | undefined;
 
-/** Intitulés acceptés pour chaque colonne (déjà normalisés par `normaliser`). */
+/**
+ * Intitulés acceptés pour chaque colonne (déjà normalisés par `normaliser`).
+ * Ils couvrent le gabarit de la plateforme et l'export de l'outil de collecte
+ * de la DOSTS (ODK : `nom_complet`, `CATEGORIE_DASC`, `instanceID`…), pour que la
+ * base nettoyée se charge telle qu'elle est livrée.
+ *
+ * Quand deux colonnes du fichier désignent la même donnée, celle dont l'intitulé
+ * vient le plus tôt dans la liste l'emporte (le quartier du domicile avant la
+ * localité, par exemple) ; à égalité, la première colonne du fichier.
+ */
 export const COLONNES = {
   referenceExterne: [
     'reference externe',
@@ -27,6 +38,9 @@ export const COLONNES = {
     'identifiant externe',
     'id source',
     'matricule',
+    // Identifiant de la soumission dans l'outil de collecte : stable d'un export à l'autre.
+    'instanceid',
+    'instance id',
   ],
   codeAscp: [
     'code asc',
@@ -36,9 +50,19 @@ export const COLONNES = {
     'identifiant unique',
   ],
   numeroCNI: ['cni', 'numero cni', 'n cni', 'numero de cni'],
-  numeroMinfi: ['numero minfi', 'matricule minfi', 'minfi'],
+  dateDelivranceCNI: [
+    'date de delivrance cni',
+    'date de delivrance de la cni',
+    'date delivrance cni',
+  ],
+  numeroMinfi: [
+    'numero minfi',
+    'matricule minfi',
+    'minfi',
+    'numero identifiant unique minfi',
+  ],
   nomComplet: ['nom', 'noms', 'nom complet'],
-  prenom: ['prenom', 'prenoms'],
+  prenom: ['prenom', 'prenoms', 'prenom complet'],
   petitNomLocal: ['petit nom', 'petit nom local', 'surnom'],
   dateNaissance: ['date de naissance', 'date naissance', 'naissance'],
   sexe: ['sexe', 'genre'],
@@ -50,22 +74,40 @@ export const COLONNES = {
     'telephone principal',
     'contact',
   ],
-  telephoneSecondaire: ['telephone secondaire', 'telephone 2', 'tel 2'],
+  telephoneSecondaire: [
+    'telephone secondaire',
+    'telephone 2',
+    'tel 2',
+    'telephone secondaire ou dun proche',
+  ],
   email: ['email', 'e mail', 'courriel', 'adresse email'],
   villeNaissance: ['ville de naissance', 'lieu de naissance'],
+  regionNaissance: ['region de naissance'],
   nomMere: ['nom de la mere', 'nom mere', 'mere'],
+  regionOrigineDuPere: [
+    'region d origine du pere',
+    'region dorigine du pere',
+    'region origine du pere',
+  ],
   statutMatrimonial: [
     'statut matrimonial',
     'situation matrimoniale',
     'etat civil',
   ],
-  nombreEnfants: ['nombre d enfants', 'nombre enfants', 'enfants'],
+  nombreEnfants: [
+    'nombre d enfants',
+    'nombre enfants',
+    'enfants',
+    'nombre denfants',
+  ],
   conditionPhysique: ['condition physique', 'handicap'],
   statutFonctionnel: [
     'statut',
     'statut fonctionnel',
     'statut asc',
     'situation',
+    'statut fonctionnel de l asc',
+    'statut fonctionel de lasc',
   ],
   dateEffetStatut: ['date effet statut', 'date de statut', 'date du statut'],
   region: ['region'],
@@ -74,9 +116,159 @@ export const COLONNES = {
   arrondissement: ['arrondissement'],
   commune: ['commune'],
   aireSante: ['aire de sante', 'aire sante', 'as'],
-  quartier: ['quartier', 'village', 'localite', 'quartier village'],
-  categorie: ['categorie', 'categories', 'categorie asc', 'type asc'],
+  quartier: [
+    'quartier',
+    'quartier du domicile',
+    'village',
+    'localite',
+    'quartier village',
+  ],
+  categorie: [
+    'categorie',
+    'categories',
+    'categorie asc',
+    'type asc',
+    'categorie d asc',
+    'categorie dasc',
+  ],
   anneeDebut: ['annee de debut', 'annee debut', 'debut categorie'],
+  /** Ancienneté en années, convertie en année de début (l'outil de collecte la demande ainsi). */
+  anciennete: [
+    'anciennete',
+    'nombre d annees d anciennete',
+    'nombre dannees danciennete dans chacune des categories',
+  ],
+
+  // -- Section II : parcours --------------------------------------------------
+  niveauScolaire: ['niveau scolaire', 'niveau d etude', 'niveau d etudes'],
+  professionPrincipale: ['profession principale', 'profession'],
+  lieuTravailPrincipal: ['lieu de travail principal', 'lieu de travail'],
+  gpsTravail: [
+    'gps du lieu de travail',
+    'coordonnees gps du lieu de travail principal',
+    'coordonees gps du lieu de travail principal',
+  ],
+  competencesInformatiques: [
+    'competences informatiques',
+    'competences',
+    'competances',
+  ],
+  competencesLinguistiques: [
+    'competences linguistiques',
+    'competences linguistique',
+    'competances lingustique',
+  ],
+  langueLocale: ['langue locale', 'langue locale parlee'],
+
+  // -- Section III : formation ------------------------------------------------
+  anneeEnrolement: ['annee d enrolement', 'annee denrolement'],
+  formationAvant2020: [
+    'modules formation avant 2020',
+    'modules recus en formation initiale ou en recyclage avant 2020',
+  ],
+  formation2020: [
+    'modules formation 2020 2021',
+    'modules recus en formation initiale ou en recyclage 2020 2021',
+  ],
+  formation2022: [
+    'modules formation 2022 2023',
+    'modules recus en formation initiale ou en recyclage 2022 2023',
+  ],
+  formation2024: [
+    'modules formation 2024 2025',
+    'modules recus en formation initiale ou en recyclage 2024 2025',
+  ],
+  recyclageAvant2020: [
+    'modules recyclage avant 2020',
+    'modules recus en recyclage avant 2020',
+  ],
+  recyclage2020: [
+    'modules recyclage 2020 2021',
+    'modules recus en recyclage 2020 2021',
+  ],
+  recyclage2022: [
+    'modules recyclage 2022 2023',
+    'modules recus en recyclage 2022 2023',
+  ],
+  recyclage2024: [
+    'modules recyclage 2024 2025',
+    'modules recus en recyclage 2024 2025',
+  ],
+
+  // -- Section IV : dotations et activités ------------------------------------
+  equipements: ['equipements'],
+  intrants: [
+    'intrants',
+    'intrants et medicaments',
+    'intrants et medicaments de base fournis a l asc',
+    'intrants et medicaments de base fournis a lasc',
+  ],
+  activitesCuratives: ['activites curatives', 'activites curatives menees'],
+  activitesPreventives: [
+    'activites preventives',
+    'activites preventives menees',
+    'activites preventives mennees',
+  ],
+  activitesPromotionnelles: [
+    'activites promotionnelles',
+    'activites promotionnelles menees',
+    'activites promotionnelles mennees',
+  ],
+  activitesRehabilitation: [
+    'activites de rehabilitation',
+    'activites de rehabilitation menees',
+    'activites de rehabilitation mennees',
+  ],
+  activitesRapportage: [
+    'activites de rapportage',
+    'activites de rapportage menees',
+    'activites de rapportage mennees',
+  ],
+  activitesReference: [
+    'activites de reference',
+    'activites de reference des cas menees',
+    'activites de reference des cas mennees',
+  ],
+  besoinRenforcement: [
+    'besoin de renforcement',
+    'besoins en renforcement de capacites',
+  ],
+  modulesBesoin: ['modules de renforcement souhaites', 'si oui quels modules'],
+
+  // -- Section V : supervision, contrat, difficultés --------------------------
+  frequenceSupervision: [
+    'frequence de supervision',
+    'frequence de la supervision',
+  ],
+  dateDerniereSupervision: [
+    'date de la derniere supervision',
+    'date derniere supervision',
+  ],
+  profilSuperviseur: [
+    'profil du superviseur',
+    'profil du superviseur de la derniere supervision',
+  ],
+  entiteSuperviseuse: ['entite superviseuse', 'partenaire superviseur'],
+  motivationFinanciere: ['motivation financiere'],
+  montantMensuel: ['montant mensuel'],
+  contractualise: ['contractualise'],
+  organisationContractuelle: [
+    'organisation contractuelle',
+    'si oui organisation contractuelle',
+  ],
+  debutPriseEnCharge: [
+    'debut de prise en charge',
+    'debut de la prise en charge',
+  ],
+  finContrat: ['fin de contrat', 'fin du contrat'],
+  typeContrat: ['type de contrat'],
+  difficultes: [
+    'difficultes',
+    'difficultes rencontrees',
+    'difficultes particulieres rencontrees dans l exercice',
+    'difficultes particulieres rencontrees dans lexercice',
+  ],
+  autreDifficulte: ['autre difficulte', 'precision difficulte'],
 } as const;
 
 export type CleColonne = keyof typeof COLONNES;
@@ -111,27 +303,67 @@ export const LIBELLES_GABARIT: Record<CleColonne, string> = {
   quartier: 'Quartier',
   categorie: 'Catégorie',
   anneeDebut: 'Année de début',
+  anciennete: 'Ancienneté',
+  dateDelivranceCNI: 'Date de délivrance de la CNI',
+  regionNaissance: 'Région de naissance',
+  regionOrigineDuPere: 'Région d’origine du père',
+  niveauScolaire: 'Niveau scolaire',
+  professionPrincipale: 'Profession principale',
+  lieuTravailPrincipal: 'Lieu de travail principal',
+  gpsTravail: 'GPS du lieu de travail',
+  competencesInformatiques: 'Compétences informatiques',
+  competencesLinguistiques: 'Compétences linguistiques',
+  langueLocale: 'Langue locale',
+  anneeEnrolement: 'Année d’enrôlement',
+  formationAvant2020: 'Modules formation avant 2020',
+  formation2020: 'Modules formation 2020-2021',
+  formation2022: 'Modules formation 2022-2023',
+  formation2024: 'Modules formation 2024-2025',
+  recyclageAvant2020: 'Modules recyclage avant 2020',
+  recyclage2020: 'Modules recyclage 2020-2021',
+  recyclage2022: 'Modules recyclage 2022-2023',
+  recyclage2024: 'Modules recyclage 2024-2025',
+  equipements: 'Équipements',
+  intrants: 'Intrants',
+  activitesCuratives: 'Activités curatives',
+  activitesPreventives: 'Activités préventives',
+  activitesPromotionnelles: 'Activités promotionnelles',
+  activitesRehabilitation: 'Activités de réhabilitation',
+  activitesRapportage: 'Activités de rapportage',
+  activitesReference: 'Activités de référence',
+  besoinRenforcement: 'Besoin de renforcement',
+  modulesBesoin: 'Modules de renforcement souhaités',
+  frequenceSupervision: 'Fréquence de supervision',
+  dateDerniereSupervision: 'Date de la dernière supervision',
+  profilSuperviseur: 'Profil du superviseur',
+  entiteSuperviseuse: 'Entité superviseuse',
+  motivationFinanciere: 'Motivation financière',
+  montantMensuel: 'Montant mensuel',
+  contractualise: 'Contractualisé',
+  organisationContractuelle: 'Organisation contractuelle',
+  debutPriseEnCharge: 'Début de prise en charge',
+  finContrat: 'Fin de contrat',
+  typeContrat: 'Type de contrat',
+  difficultes: 'Difficultés',
+  autreDifficulte: 'Autre difficulté',
 };
 
 /** Colonnes d'identification, dans l'ordre où elles servent à retrouver une fiche. */
 export const COLONNE_OBLIGATOIRE: CleColonne = 'nomComplet';
 
-/** Sans accents, en minuscules, la ponctuation devenant un espace. */
-export function normaliser(texte: string): string {
-  return texte
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
+export { normaliser };
 
-const CLE_PAR_INTITULE: Map<string, CleColonne> = new Map(
-  (Object.entries(COLONNES) as [CleColonne, readonly string[]][]).flatMap(
-    ([cle, intitules]) =>
-      intitules.map((i) => [i, cle] as [string, CleColonne]),
-  ),
-);
+/** Intitulé normalisé → clé, et rang de l'intitulé dans la liste de sa clé (priorité). */
+const CLE_PAR_INTITULE: Map<string, { cle: CleColonne; rang: number }> =
+  new Map(
+    (Object.entries(COLONNES) as [CleColonne, readonly string[]][]).flatMap(
+      ([cle, intitules]) =>
+        intitules.map(
+          (i, rang) =>
+            [i, { cle, rang }] as [string, { cle: CleColonne; rang: number }],
+        ),
+    ),
+  );
 
 export interface ColonnesReconnues {
   /** Indice de colonne → clé reconnue. */
@@ -142,22 +374,26 @@ export interface ColonnesReconnues {
 }
 
 export function reconnaitreColonnes(entetes: string[]): ColonnesReconnues {
-  const parIndice = new Map<number, CleColonne>();
-  const vues = new Set<CleColonne>();
-  const ignorees: string[] = [];
+  // Pour chaque clé, la colonne retenue : intitulé le plus prioritaire, puis la première du fichier.
+  const retenue = new Map<CleColonne, { indice: number; rang: number }>();
+  const intitules: string[] = [];
   entetes.forEach((entete, i) => {
     const brut = (entete ?? '').trim();
+    intitules[i] = brut;
     if (!brut) return;
-    const cle = CLE_PAR_INTITULE.get(normaliser(brut));
-    // Deux colonnes pour la même donnée : la première fait foi.
-    if (cle && !vues.has(cle)) {
-      vues.add(cle);
-      parIndice.set(i, cle);
-    } else {
-      ignorees.push(brut);
-    }
+    const trouve = CLE_PAR_INTITULE.get(normaliser(brut));
+    if (!trouve) return;
+    const deja = retenue.get(trouve.cle);
+    if (!deja || trouve.rang < deja.rang)
+      retenue.set(trouve.cle, { indice: i, rang: trouve.rang });
   });
-  return { parIndice, reconnues: [...vues], ignorees };
+  const parIndice = new Map<number, CleColonne>();
+  for (const [cle, { indice }] of retenue) parIndice.set(indice, cle);
+  const ignorees = intitules.filter((brut, i) => brut && !parIndice.has(i));
+  const reconnues = [...parIndice.keys()]
+    .sort((a, b) => a - b)
+    .map((i) => parIndice.get(i) as CleColonne);
+  return { parIndice, reconnues, ignorees };
 }
 
 // ---------------------------------------------------------------------------
@@ -236,6 +472,8 @@ const STATUTS_MATRIMONIAUX: Record<string, StatutMatrimonial> = {
   separee: StatutMatrimonial.SEPARE,
   veuf: StatutMatrimonial.VEUF,
   veuve: StatutMatrimonial.VEUF,
+  'veuf ve': StatutMatrimonial.VEUF,
+  'veuf veuve': StatutMatrimonial.VEUF,
 };
 
 const STATUTS: Record<string, StatutASC> = {
@@ -243,6 +481,8 @@ const STATUTS: Record<string, StatutASC> = {
   active: StatutASC.ACTIF,
   inactif: StatutASC.INACTIF,
   inactive: StatutASC.INACTIF,
+  'non actif': StatutASC.INACTIF,
+  'non active': StatutASC.INACTIF,
   decede: StatutASC.DECEDE,
   decedee: StatutASC.DECEDE,
 };
@@ -268,9 +508,77 @@ export const CATEGORIES: Record<string, TypeCategorieAscp> = {
   'meres navigatrices': TypeCategorieAscp.MERE_NAVIGATEUR,
   'relais communautaire': TypeCategorieAscp.RELAIS_COMMUNAUTAIRE,
   relais: TypeCategorieAscp.RELAIS_COMMUNAUTAIRE,
+  'distributeur communautaire': TypeCategorieAscp.DISTRIBUTEUR_COMMUNAUTAIRE,
+  'distributeurs communautaires': TypeCategorieAscp.DISTRIBUTEUR_COMMUNAUTAIRE,
+  'mentor communautaire tb': TypeCategorieAscp.MENTOR_COMMUNAUTAIRE_TB,
+  'mentors communautaires tb': TypeCategorieAscp.MENTOR_COMMUNAUTAIRE_TB,
+  'papa champion': TypeCategorieAscp.PAPA_CHAMPION,
+  'papas champions': TypeCategorieAscp.PAPA_CHAMPION,
   autre: TypeCategorieAscp.AUTRE,
   autres: TypeCategorieAscp.AUTRE,
+  other: TypeCategorieAscp.AUTRE,
 };
+
+/** Les dix régions, pour écrire la région de naissance comme le formulaire de saisie. */
+const REGIONS = [
+  'Adamaoua',
+  'Centre',
+  'Est',
+  'Extrême-Nord',
+  'Littoral',
+  'Nord',
+  'Nord-Ouest',
+  'Ouest',
+  'Sud',
+  'Sud-Ouest',
+];
+const REGION_PAR_CLE = new Map(REGIONS.map((r) => [normaliser(r), r]));
+
+/**
+ * CNI de remplissage relevées dans la base de la DOSTS : « Kit 248 » (numéro du
+ * kit de l'agent), « 000000000 »… Partagées par des milliers de lignes, elles
+ * ne désignent personne : on les écarte au lieu de rejeter l'agent.
+ */
+export function cniFictive(cni: string): boolean {
+  const n = normaliser(cni).replace(/ /g, '');
+  return (
+    n.length < 5 ||
+    /^kit\d*$/.test(n) ||
+    /^0+$/.test(n) ||
+    /^(.)\1+$/.test(n) ||
+    ['neant', 'aucun', 'aucune', 'na', 'nd', 'inconnu', 'pasdecni'].includes(n)
+  );
+}
+
+/**
+ * Catégories d'une cellule : une ou plusieurs, séparées par « ; », « , », « / »
+ * ou « | » ; l'outil de collecte les sépare par des espaces (`ASCp
+ * RELAIS_COMMUNAUTAIRE`). Une réponse hors liste devient « Autre » avec un
+ * avertissement : on ne rejette pas un agent pour l'intitulé de sa catégorie.
+ */
+function lireCategories(
+  brut: string,
+  avertissements: string[],
+): TypeCategorieAscp[] {
+  const types: TypeCategorieAscp[] = [];
+  for (const part of brut.split(/[;,/|]/)) {
+    const t = texte(part);
+    if (!t) continue;
+    const entiere = CATEGORIES[normaliser(t)];
+    if (entiere) {
+      types.push(entiere);
+      continue;
+    }
+    const mots = t.split(/\s+/).map((m) => CATEGORIES[normaliser(m)]);
+    if (mots.length > 1 && mots.every(Boolean)) {
+      types.push(...mots);
+      continue;
+    }
+    avertissements.push(`Catégorie « ${t} » enregistrée comme « Autre »`);
+    types.push(TypeCategorieAscp.AUTRE);
+  }
+  return [...new Set(types)];
+}
 
 function enumerer<T>(
   cellule: Cellule,
@@ -303,6 +611,8 @@ export interface FicheImportee {
     quartier?: string;
   };
   categories?: { type: TypeCategorieAscp; anneeDebut?: string }[];
+  /** Sections II à V, quand le fichier les porte (export de l'outil de collecte). */
+  sections?: SectionsImportees;
 }
 
 export interface LigneAnalysee {
@@ -344,7 +654,6 @@ export function analyserLigne(
     else if (v !== undefined) champs[cle] = v;
   };
 
-  poser('numeroCNI');
   poser('numeroMinfi');
   poser('nomComplet');
   poser('prenom');
@@ -360,16 +669,38 @@ export function analyserLigne(
   poserEnum('statutFonctionnel', STATUTS, 'Statut');
   poserEnum('conditionPhysique', CONDITIONS, 'Condition physique');
 
+  const cni = texte(valeurs.numeroCNI);
+  if (cni !== undefined) {
+    if (cniFictive(cni))
+      avertissements.push(
+        `CNI « ${cni} » non enregistrée : valeur de remplissage`,
+      );
+    else champs.numeroCNI = cni;
+  }
+
+  // Champs secondaires : une valeur illisible est écartée avec un avertissement, l'agent est repris.
+  const delivrance = lireDate(valeurs.dateDelivranceCNI);
+  if (delivrance === null)
+    avertissements.push(
+      `Date de délivrance de la CNI ignorée : « ${texte(valeurs.dateDelivranceCNI)} »`,
+    );
+  else if (delivrance !== undefined) champs.dateDelivranceCNI = delivrance;
+
+  for (const cle of ['regionNaissance', 'regionOrigineDuPere'] as const) {
+    const t = texte(valeurs[cle]);
+    if (t) champs[cle] = REGION_PAR_CLE.get(normaliser(t)) ?? t;
+  }
+
   const email = texte(valeurs.email);
   if (email !== undefined) {
     if (COURRIEL.test(email)) champs.email = email.toLowerCase();
-    else erreurs.push(`Courriel invalide : « ${email} »`);
+    else avertissements.push(`Courriel ignoré, invalide : « ${email} »`);
   }
 
   const enfants = texte(valeurs.nombreEnfants);
   if (enfants !== undefined) {
     if (/^\d{1,2}$/.test(enfants)) champs.nombreEnfants = Number(enfants);
-    else erreurs.push(`Nombre d’enfants invalide : « ${enfants} »`);
+    else avertissements.push(`Nombre d’enfants ignoré : « ${enfants} »`);
   }
 
   if (champs.nomComplet === undefined) erreurs.push('Nom absent');
@@ -378,29 +709,25 @@ export function analyserLigne(
   if (telephone && telephone.replace(/\D/g, '').length < 8)
     avertissements.push(`Téléphone peu plausible : « ${telephone} »`);
 
-  // Catégories : une ou plusieurs, séparées par « ; », « , », « / » ou « | ».
   let categories: FicheImportee['categories'];
   const brutCategorie = texte(valeurs.categorie);
   if (brutCategorie) {
-    const annee = lireAnnee(valeurs.anneeDebut);
+    let annee = lireAnnee(valeurs.anneeDebut);
     if (annee === null)
       erreurs.push(
         `Année de début illisible : « ${texte(valeurs.anneeDebut)} »`,
       );
-    const vues = new Set<TypeCategorieAscp>();
-    categories = [];
-    for (const part of brutCategorie.split(/[;,/|]/)) {
-      const t = texte(part);
-      if (!t) continue;
-      const type = CATEGORIES[normaliser(t)];
-      if (!type) {
-        erreurs.push(`Catégorie non reconnue : « ${t} »`);
-        continue;
-      }
-      if (vues.has(type)) continue;
-      vues.add(type);
-      categories.push({ type, ...(annee ? { anneeDebut: annee } : {}) });
+    // Ancienneté (en années) quand le fichier ne donne pas l'année de début.
+    const anciennete = texte(valeurs.anciennete);
+    if (annee === undefined && anciennete !== undefined) {
+      if (/^\d{1,2}$/.test(anciennete))
+        annee = `${new Date().getUTCFullYear() - Number(anciennete)}-01-01`;
+      else avertissements.push(`Ancienneté ignorée : « ${anciennete} »`);
     }
+    categories = lireCategories(brutCategorie, avertissements).map((type) => ({
+      type,
+      ...(annee ? { anneeDebut: annee } : {}),
+    }));
   }
 
   return {
@@ -419,6 +746,7 @@ export function analyserLigne(
         quartier: texte(valeurs.quartier),
       },
       categories: categories?.length ? categories : undefined,
+      sections: analyserSections(valeurs, avertissements),
     },
     erreurs,
     avertissements,

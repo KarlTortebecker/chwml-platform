@@ -18,6 +18,7 @@ import { GouvernanceModule } from './gouvernance/gouvernance.module';
 import { FormulaireModule } from './formulaire/formulaire.module';
 import { AuditModule } from './audit/audit.module';
 import { MflModule } from './mfl/mfl.module';
+import { GeospatialModule } from './geospatial/geospatial.module';
 import { HealthController } from './common/health.controller';
 
 @Module({
@@ -58,6 +59,7 @@ import { HealthController } from './common/health.controller';
     FormulaireModule,
     AuditModule,
     MflModule,
+    GeospatialModule,
   ],
 })
 export class AppModule {}

@@ -32,10 +32,13 @@ import {
 import { AscpService } from '../ascp.service';
 import { PerimetreService } from '../perimetre.service';
 import type { CreateAscpDto } from '../dto/create-ascp.dto';
+import { ModuleFormation } from '../../referentiels/entities/module-formation.entity';
+import { Ressource } from '../../referentiels/entities/ressource.entity';
 import { LigneAnalysee, cleIdentite } from './import-ascp.format';
 import { modificationsPour } from './import-ascp.diff';
 import { IndexGeo } from './import-ascp.geo';
 import { BOM, FichierIllisible, analyserFichier } from './import-ascp.lecture';
+import { CatalogueSections, sectionsPourDto } from './import-ascp.catalogue';
 
 /** Au-delà, le rapport ne détaille plus les lignes (les compteurs restent exacts). */
 const RAPPORT_MAX = 20_000;
@@ -91,6 +94,10 @@ export class ImportAscpService implements OnModuleInit {
     private readonly ascps: Repository<Ascp>,
     @InjectRepository(Localite)
     private readonly localites: Repository<Localite>,
+    @InjectRepository(ModuleFormation)
+    private readonly modules: Repository<ModuleFormation>,
+    @InjectRepository(Ressource)
+    private readonly ressources: Repository<Ressource>,
     private readonly ascpService: AscpService,
     private readonly perimetres: PerimetreService,
   ) {}
@@ -204,6 +211,10 @@ export class ImportAscpService implements OnModuleInit {
     utilisateur: AuthenticatedUser,
   ): Promise<void> {
     const index = new IndexGeo(await this.noeuds());
+    const catalogue = new CatalogueSections(
+      await this.modules.find({ select: { id: true, libelle: true } }),
+      await this.ressources.find({ select: { id: true, nom: true } }),
+    );
     const perimetre = await this.perimetres.de(utilisateur);
     const existants = await this.chargerExistants(lignes);
     const referencesVues = new Map<string, number>();
@@ -227,6 +238,7 @@ export class ImportAscpService implements OnModuleInit {
         ligne,
         {
           index,
+          catalogue,
           perimetre,
           existants,
           referencesVues,
@@ -265,6 +277,7 @@ export class ImportAscpService implements OnModuleInit {
     ligne: LigneAnalysee,
     ctx: {
       index: IndexGeo;
+      catalogue: CatalogueSections;
       perimetre: Awaited<ReturnType<PerimetreService['de']>>;
       existants: Existants;
       referencesVues: Map<string, number>;
@@ -285,10 +298,11 @@ export class ImportAscpService implements OnModuleInit {
     });
     const { fiche } = ligne;
     if (ligne.erreurs.length) return rejet(ligne.erreurs.join(' ; '));
+    const avertissements = [...ligne.avertissements];
 
     // Doublons à l'intérieur du fichier : la seconde occurrence est refusée.
     const reference = fiche.referenceExterne;
-    const cni = fiche.champs.numeroCNI as string | undefined;
+    let cni = fiche.champs.numeroCNI as string | undefined;
     if (reference) {
       const vue = ctx.referencesVues.get(reference);
       if (vue)
@@ -297,8 +311,17 @@ export class ImportAscpService implements OnModuleInit {
     }
     if (cni) {
       const vue = ctx.cnisVues.get(cni);
-      if (vue) return rejet(`CNI « ${cni} » déjà utilisée ligne ${vue}`);
-      ctx.cnisVues.set(cni, ligne.numero);
+      if (vue) {
+        // Une référence identifie déjà la ligne : la CNI répétée (erreur de saisie
+        // ou doublon) n'est pas enregistrée, l'agent l'est, et le doublon signalé.
+        if (!reference)
+          return rejet(`CNI « ${cni} » déjà utilisée ligne ${vue}`);
+        avertissements.push(
+          `CNI « ${cni} » déjà portée ligne ${vue} : non enregistrée, doublon possible à examiner`,
+        );
+        delete fiche.champs.numeroCNI;
+        cni = undefined;
+      } else ctx.cnisVues.set(cni, ligne.numero);
     }
 
     let parIdentite = false;
@@ -310,7 +333,6 @@ export class ImportAscpService implements OnModuleInit {
 
     // Secours : nom, prénom et date de naissance. Un seul agent correspond → c'est lui ;
     // plusieurs → on ne devine pas, la ligne est rejetée.
-    const avertissements = [...ligne.avertissements];
     const identite = cleIdentite(
       fiche.champs.nomComplet,
       fiche.champs.prenom,
@@ -393,6 +415,16 @@ export class ImportAscpService implements OnModuleInit {
       delete champs.dateNaissance;
     }
 
+    // Sections II à V : rapprochées du catalogue, résumées par une empreinte qui
+    // dit si elles ont changé depuis le dernier import de cet agent.
+    const sections = fiche.sections
+      ? sectionsPourDto(fiche.sections, ctx.catalogue, avertissements)
+      : null;
+    const sectionsAEcrire =
+      sections && sections.empreinte !== existante?.empreinteImport
+        ? sections
+        : null;
+
     let dto: Record<string, unknown> = { ...champs };
     if (adresse) dto.adresse = adresse;
     if (fiche.categories) dto.categories = fiche.categories;
@@ -408,17 +440,24 @@ export class ImportAscpService implements OnModuleInit {
         fiche.categories,
         reference,
       );
-      if (!diff && !options.valider)
+      if (!diff && !sectionsAEcrire && !options.valider)
         return {
           resultat: ResultatLigne.INCHANGE,
           message: '',
           avertissements: false,
         };
-      modifiee = diff !== null;
+      modifiee = diff !== null || sectionsAEcrire !== null;
       dto = { ...(diff?.champs ?? {}) };
       if (diff?.adresse) dto.adresse = diff.adresse;
       if (diff?.categories) dto.categories = diff.categories;
       if (diff?.referenceExterne) dto.referenceExterne = diff.referenceExterne;
+    }
+    if (sectionsAEcrire) {
+      const { backgroundProfessionnel, ...collections } = sectionsAEcrire.dto;
+      Object.assign(dto, collections);
+      // Le parcours est un sous-objet de la fiche : il complète ce que la fiche porte déjà.
+      if (backgroundProfessionnel)
+        dto.backgroundProfessionnel = backgroundProfessionnel;
     }
 
     const resultat = existante ? ResultatLigne.MIS_A_JOUR : ResultatLigne.CREE;
@@ -438,6 +477,10 @@ export class ImportAscpService implements OnModuleInit {
             ).id;
           else if (modifiee)
             await this.ascpService.update(existante.id, dto, utilisateur.id);
+          if (sectionsAEcrire && id)
+            await this.ascps.update(id, {
+              empreinteImport: sectionsAEcrire.empreinte,
+            });
           if (options.valider && id) await this.marquerValidee(id, utilisateur);
         });
       } catch (e) {
@@ -568,6 +611,28 @@ export class ImportAscpService implements OnModuleInit {
         const deja = resultat.parIdentite.get(cle);
         if (deja) deja.push(f);
         else resultat.parIdentite.set(cle, [f]);
+      }
+    }
+
+    // Empreinte des sections du dernier import (colonne masquée des lectures ordinaires).
+    const fiches = new Map<string, Ascp>();
+    for (const carte of [
+      resultat.parReference,
+      resultat.parCode,
+      resultat.parCni,
+    ])
+      for (const f of carte.values()) fiches.set(f.id, f);
+    for (const liste of resultat.parIdentite.values())
+      for (const f of liste) fiches.set(f.id, f);
+    const ids = [...fiches.keys()];
+    for (let i = 0; i < ids.length; i += LOT_REQUETE) {
+      const lignes = await this.ascps.find({
+        where: { id: In(ids.slice(i, i + LOT_REQUETE)) },
+        select: { id: true, empreinteImport: true },
+      });
+      for (const l of lignes) {
+        const f = fiches.get(l.id);
+        if (f) f.empreinteImport = l.empreinteImport;
       }
     }
     return resultat;

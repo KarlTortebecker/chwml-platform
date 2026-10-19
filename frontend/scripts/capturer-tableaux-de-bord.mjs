@@ -64,8 +64,6 @@ for (const { chemin, prefixe } of PAGES) {
   await page.waitForFunction(() => !document.querySelector('.ant-skeleton-active'), null, { timeout: 30_000 }).catch(() => {});
   await page.waitForTimeout(3000);
 
-  await page.screenshot({ path: join(dossier, `${prefixe}-page-entiere.png`), fullPage: true });
-  journal.push(`${prefixe}-page-entiere.png`);
 
   const cartes = page.locator('.ant-card');
   const total = await cartes.count();
@@ -84,9 +82,15 @@ for (const { chemin, prefixe } of PAGES) {
     rang += 1;
     const nom = `${prefixe}-${String(rang).padStart(2, '0')}-${slug(titre) || 'carte'}.png`;
     await carte.scrollIntoViewIfNeeded();
-    await carte.screenshot({ path: join(dossier, nom) });
+    await carte.screenshot({ path: join(dossier, nom), timeout: 120_000 });
     journal.push(nom);
   }
+
+  // Page entière en dernier : les graphiques ont fini leur animation (prise trop tôt, les barres manquaient).
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(2000);
+  await page.screenshot({ path: join(dossier, `${prefixe}-page-entiere.png`), fullPage: true, timeout: 120_000 });
+  journal.push(`${prefixe}-page-entiere.png`);
 }
 
 writeFileSync(

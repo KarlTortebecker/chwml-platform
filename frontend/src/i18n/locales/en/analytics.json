@@ -115,7 +115,7 @@
     "supervision": {
       "title": "Regular supervision coverage",
       "detail": "{{reguliers}} CHWs supervised on time, out of {{total}}",
-      "regle": "A CHW is regularly supervised if the last supervision is more recent than the delay for their frequency (quarterly, six-monthly or yearly; quarterly by default).",
+      "regle": "A CHW is regularly supervised if the last supervision is more recent than the delay for their frequency (monthly, quarterly, six-monthly or yearly; quarterly by default).",
       "carte": "Regular supervision"
     },
     "curatives": {

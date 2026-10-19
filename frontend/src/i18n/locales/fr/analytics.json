@@ -115,7 +115,7 @@
     "supervision": {
       "title": "Couverture de supervision régulière",
       "detail": "{{reguliers}} ASC supervisés dans les délais, sur {{total}}",
-      "regle": "Un ASC est supervisé régulièrement si sa dernière supervision est plus récente que le délai de sa fréquence (trimestrielle, semestrielle ou annuelle ; trimestrielle par défaut).",
+      "regle": "Un ASC est supervisé régulièrement si sa dernière supervision est plus récente que le délai de sa fréquence (mensuelle, trimestrielle, semestrielle ou annuelle ; trimestrielle par défaut).",
       "carte": "Supervision régulière"
     },
     "curatives": {

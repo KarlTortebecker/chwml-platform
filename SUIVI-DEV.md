@@ -153,6 +153,7 @@
 - **Régression de la v2** : les distributeurs communautaires (2 116), mentors TB (51) et papas champions (13) ont été rangés sous « Autre » (4 001 « Autre » contre 1 818) ; leur intitulé reste dans la colonne `AUTRE_CAT_ASC`
 - **Import** : la précision de « Autre » est lue et conservée (`ascp_categories.precisionAutre`, migration `PrecisionCategorie`, affichée sur la fiche) ; les trois catégories sont reprises quand la précision les nomme sans ambiguïté. 4 tests de plus (49)
 - **Pas encore importée** : les fiches de la v1 sont validées donc intouchables par l'import ; charger la v2 suppose de vider les fiches du poste de développement (sauvegarde faite : `chwml-sauvegardes/chwml_dev_avant_v2_2026-10-20.dump`)
+- **Tableau « ASC par DS, AS, catégorie, statut » reçu le 20/10** : identique à la v2 ligne à ligne (40 764) ; les feuilles PAR_AIRE et PAR_DISTRICT omettent 61 agents (catégorie et statut non renseignés) ; compte un agent une seule fois (priorité ASCp), la plateforme dans chacune de ses catégories. Sert de contrôle de réception de l'import (`docs/bilan-base-v2-2026-10-20.md` §5)
 - **SIG-ASC du Dr Wasnyo, vérifié** : effectifs de l'API identiques au registre au niveau région ; 85,3 % des fiches rattachées aux aires et départements (aires inconnues du référentiel) ; accès, liste fermée des fichiers et page sans erreur
 
 ### Parité serveur / local (2026-10-03)

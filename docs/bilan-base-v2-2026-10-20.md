@@ -130,3 +130,31 @@ Effectuées sur la base de la v1 (40 606 fiches validées) du poste de développ
 
 Points toujours ouverts (voir `docs/integration-webgis-wasnyo.md`) : correspondance des catégories PE/MM, source de
 population, licence de l'imagerie ArcGIS, nouvelles couches pour les districts et aires récents.
+
+## 5. « Tableau ASC par DS AS catégorie statut » (reçu le 20/10/2026)
+
+Classeur de trois feuilles : `TABLEAU` (une ligne par district, aire, catégorie et statut), `PAR_AIRE` et `PAR_DISTRICT`
+(mêmes chiffres en colonnes). Source annoncée : « base des ASC nettoyée v5 (40 764 ASC uniques) ». Règle : un agent
+qui déclare plusieurs catégories est compté **une seule fois**, par ordre de priorité ASCp, relais, ACCRA, APS, pair
+éducateur, mère mentor, autre.
+
+Contrôle (recalcul depuis la v2, même règle) :
+
+| Vérification | Résultat |
+|---|---|
+| `TABLEAU` contre la v2 | **Identique** : 5 297 lignes sur 5 297 égales, total 40 764. Le tableau a donc été produit avec un contenu équivalent à la v2 (le « v5 » de la note n'est pas notre « v2 » : demander ce qui les distingue) |
+| Régions des districts (`PAR_DISTRICT`) | Concordent avec la colonne `REGION` de la v2 pour les 207 districts |
+| **`PAR_AIRE` et `PAR_DISTRICT`** | **Omettent 61 agents** (somme 40 703) : la catégorie « non renseignée » avec un statut « non renseigné » n'a pas de colonne. `TABLEAU` est complet |
+| Statuts | Actif 37 826, non actif 2 366, non renseigné 572 : égaux à la v2 |
+
+Ce que le tableau ne dit pas, à écrire dans le rapport :
+- **« Autre » (4 001) contient 2 155 distributeurs communautaires, 51 mentors TB et 13 papas champions**, que le
+  tableau ne distingue pas ; la plateforme, elle, les distingue après l'import de la v2.
+- Les 4 001 « Autre » ne sont donc pas à lire comme « catégorie inconnue ».
+- **Le tableau compte chaque agent une fois ; les tableaux de bord de la plateforme comptent un agent dans chacune de ses
+  catégories** (47 agents en ont plusieurs) : relais 21 345 contre 21 308, ACCRA 156 contre 155, pères éducateurs 151
+  contre 148, mères navigatrices 110 contre 109. À préciser sous chaque figure pour éviter de croire à une erreur.
+- 207 districts et 2 159 aires, dont les 3 districts et 367 aires absents du référentiel 2024.
+
+Usage : ce tableau sert de **contrôle de réception de l'import** : une fois la v2 importée, le croisement district ×
+aire × catégorie × statut du registre doit lui être égal (aux « Autre » récupérés près).

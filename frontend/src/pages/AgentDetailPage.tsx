@@ -158,7 +158,12 @@ function TabBackground({ a }: { a: ReturnType<typeof castDetail> }) {
     {
       title: catCol.categorie,
       dataIndex: 'type',
-      render: (v: string) => t(`options.categoriesAsc.${v}`, v),
+      render: (v: string, c: AscpCategorie) => (
+        <>
+          {t(`options.categoriesAsc.${v}`, v)}
+          {c.precisionAutre && <Text type="secondary"> : {c.precisionAutre}</Text>}
+        </>
+      ),
     },
     {
       title: catCol.debut,
@@ -449,7 +454,7 @@ function TabSuivi({ a }: { a: ReturnType<typeof castDetail> }) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Types locaux pour les données enrichies
 // ─────────────────────────────────────────────────────────────────────────────
-interface AscpCategorie { id: string; type: string; anneeDebut: string | null; anneeFin: string | null; }
+interface AscpCategorie { id: string; type: string; anneeDebut: string | null; anneeFin: string | null; precisionAutre?: string | null; }
 interface AscpValidationModule {
   id: string;
   anneeValidation: number | null;

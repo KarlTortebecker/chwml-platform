@@ -13,6 +13,7 @@ import {
   Min,
   Max,
   ValidateNested,
+  MaxLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -147,6 +148,11 @@ export class CategorieAscpDto {
     { message: i18nValidationMessage('validation.isDateString') },
   )
   anneeFin?: string;
+  @ApiPropertyOptional({ description: 'Précision de la catégorie « Autre »' })
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  @MaxLength(200, { message: i18nValidationMessage('validation.maxLength') })
+  precisionAutre?: string;
 }
 
 /** §9 section IV, champ 44 — un module de formation validé, avec son année. */

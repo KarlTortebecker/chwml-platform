@@ -50,4 +50,12 @@ export class CategorieAscp {
 
   @Column({ type: 'date', nullable: true })
   anneeFin: string | null;
+
+  /**
+   * Précision de la catégorie « Autre » telle que l'a écrite l'agent ou l'outil de collecte
+   * (« Mobilisateur », « Infirmière »…). Conservée pour que la DOSTS puisse décider quelles
+   * catégories ajouter, au lieu de la perdre dans un « Autre » muet.
+   */
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  precisionAutre: string | null;
 }

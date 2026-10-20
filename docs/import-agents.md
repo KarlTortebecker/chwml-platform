@@ -25,7 +25,7 @@ Les colonnes sont reconnues par leur intitulé, sans tenir compte de la casse, d
 | Statut | Statut (Actif, Inactif, Décédé), Date d'effet du statut |
 | Autres | Petit nom, Ville de naissance, Nom de la mère, Statut matrimonial, Nombre d'enfants, Condition physique |
 | Localisation | Région, Département, District, Arrondissement, Aire de santé, Quartier |
-| Catégorie | Catégorie (une ou plusieurs, séparées par `;`), Année de début ou Ancienneté (en années) |
+| Catégorie | Catégorie (une ou plusieurs, séparées par `;`), Autre catégorie (précision de « Autre »), Année de début ou Ancienneté (en années) |
 | Sections II à V | Niveau scolaire, Profession, Lieu et GPS du lieu de travail, Compétences, Langue locale · Année d'enrôlement, modules suivis par période (formation et recyclage) · Équipements, Intrants · Activités (curatives, préventives, promotionnelles, de réhabilitation, de rapportage, de référence) · Besoin et modules de renforcement · Fréquence, date et profil de la dernière supervision · Motivation, montant, contractualisation, organisation, dates et type de contrat · Difficultés |
 
 Les choix multiples se séparent par `;` (saisie manuelle) ou par des espaces (codes de l'outil de collecte, `Bic_bleus Thermometre`). Modules, équipements et intrants sont rapprochés des référentiels de la plateforme sans tenir compte des accents, de la ponctuation ni du pluriel ; un choix qui n'y figure pas est signalé et non repris.
@@ -35,7 +35,7 @@ Les choix multiples se séparent par `;` (saisie manuelle) ou par des espaces (c
 L'export ODK livré par la DOSTS (`base ASC nettoyees format import.xlsx`, 40 854 lignes, 110 colonnes) **se charge tel quel**, sans renommer ses colonnes :
 
 - `instanceID` sert de **référence externe** : stable d'un export à l'autre, c'est lui qui rend la version finale réimportable ;
-- valeurs codées reconnues (`Non_actif`, `Veuf_ve`, `extreme_nord`, `ASCp RELAIS_COMMUNAUTAIRE`, `yes`/`no`…) ; trois catégories de l'outil de collecte ont été ajoutées au référentiel : distributeur communautaire, mentor communautaire TB, papa champion ;
+- valeurs codées reconnues (`Non_actif`, `Veuf_ve`, `extreme_nord`, `ASCp RELAIS_COMMUNAUTAIRE`, `yes`/`no`…) ; trois catégories de l'outil de collecte ont été ajoutées au référentiel : distributeur communautaire, mentor communautaire TB, papa champion ; quand une ligne dit « Autre » mais que la colonne « Autre catégorie » nomme sans ambiguïté l'une d'elles (cas de la v2 de la base de la DOSTS, 2 100 agents), c'est cette catégorie qui est retenue, sinon « Autre » garde sa précision (`precisionAutre`, affichée sur la fiche) ;
 - noms de lieux de l'outil (`District Garoua I`, `AS Mokolo 1 (Mokolo)`, `Region Littoral` dans la colonne du district) rapprochés du référentiel ; une aire écrite à une ou deux lettres près (« Gado Badzere » / « Gado Badjere ») est rattachée à l'aire du même district, avec un avertissement, jamais entre deux numéros différents ;
 - **CNI de remplissage** (`Kit 248`, `000000000`…) non enregistrées, l'agent l'est ; une CNI répétée sur une autre ligne qui a sa propre référence n'est pas enregistrée non plus (« doublon possible à examiner ») ;
 - organisation contractuelle écrite librement (« PLAN CAMEROUN », « JH PIEGO ») rangée dans la liste fermée de la DOSTS, sinon « Autres » avec la réponse d'origine en précision ;

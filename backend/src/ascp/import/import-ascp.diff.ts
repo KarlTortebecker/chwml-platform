@@ -32,10 +32,16 @@ function memeValeur(a: unknown, b: unknown): boolean {
 }
 
 function signature(
-  categories: { type: string; anneeDebut?: string | null }[] | undefined,
+  categories:
+    | {
+        type: string;
+        anneeDebut?: string | null;
+        precisionAutre?: string | null;
+      }[]
+    | undefined,
 ): string {
   return (categories ?? [])
-    .map((c) => `${c.type}|${c.anneeDebut ?? ''}`)
+    .map((c) => `${c.type}|${c.anneeDebut ?? ''}|${c.precisionAutre ?? ''}`)
     .sort()
     .join(';');
 }
@@ -83,6 +89,7 @@ export function modificationsPour(
         existante.categories?.map((c) => ({
           type: c.type,
           anneeDebut: c.anneeDebut,
+          precisionAutre: c.precisionAutre,
         })),
       )
   ) {

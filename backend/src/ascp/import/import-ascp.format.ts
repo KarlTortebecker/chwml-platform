@@ -131,6 +131,13 @@ export const COLONNES = {
     'categorie d asc',
     'categorie dasc',
   ],
+  /** Précision de la catégorie « Autre » (« Distributeur communautaire », « ASC »…). */
+  autreCategorie: [
+    'autre categorie',
+    'autre cat asc',
+    'autre categorie asc',
+    'precision autre categorie',
+  ],
   anneeDebut: ['annee de debut', 'annee debut', 'debut categorie'],
   /** Ancienneté en années, convertie en année de début (l'outil de collecte la demande ainsi). */
   anciennete: [
@@ -302,6 +309,7 @@ export const LIBELLES_GABARIT: Record<CleColonne, string> = {
   commune: 'Commune',
   quartier: 'Quartier',
   categorie: 'Catégorie',
+  autreCategorie: 'Autre catégorie (précision)',
   anneeDebut: 'Année de début',
   anciennete: 'Ancienneté',
   dateDelivranceCNI: 'Date de délivrance de la CNI',
@@ -551,16 +559,36 @@ export function cniFictive(cni: string): boolean {
 }
 
 /**
+ * Précisions de « Autre » qui désignent en réalité une catégorie que nous avons : l'outil de
+ * collecte de la DOSTS n'a pas ces choix dans sa liste, la saisie les range sous « Autre »
+ * et l'agent les écrit en clair (« Distributeur communautaire », 2 100 agents dans la v2).
+ * Seules les écritures sans ambiguïté sont reprises : « ASC », « DC » ou « Mobidist »
+ * restent « Autre », précision gardée, en attendant la décision de la DOSTS.
+ */
+const PRECISIONS_CONNUES: Record<string, TypeCategorieAscp> = {
+  'distributeur communautaire': TypeCategorieAscp.DISTRIBUTEUR_COMMUNAUTAIRE,
+  'distributeurs communautaires': TypeCategorieAscp.DISTRIBUTEUR_COMMUNAUTAIRE,
+  'mentor communautaire tb': TypeCategorieAscp.MENTOR_COMMUNAUTAIRE_TB,
+  'mentors communautaires tb': TypeCategorieAscp.MENTOR_COMMUNAUTAIRE_TB,
+  'papa champion': TypeCategorieAscp.PAPA_CHAMPION,
+  'papas champions': TypeCategorieAscp.PAPA_CHAMPION,
+};
+
+/**
  * Catégories d'une cellule : une ou plusieurs, séparées par « ; », « , », « / »
  * ou « | » ; l'outil de collecte les sépare par des espaces (`ASCp
  * RELAIS_COMMUNAUTAIRE`). Une réponse hors liste devient « Autre » avec un
  * avertissement : on ne rejette pas un agent pour l'intitulé de sa catégorie.
+ * « Autre » garde sa précision (colonne dédiée, ou l'intitulé inconnu) ; si elle désigne une
+ * catégorie connue sans ambiguïté, c'est cette catégorie qui est retenue.
  */
 function lireCategories(
   brut: string,
   avertissements: string[],
-): TypeCategorieAscp[] {
+  precision?: string,
+): { type: TypeCategorieAscp; precisionAutre?: string }[] {
   const types: TypeCategorieAscp[] = [];
+  const inconnus: string[] = [];
   for (const part of brut.split(/[;,/|]/)) {
     const t = texte(part);
     if (!t) continue;
@@ -575,9 +603,30 @@ function lireCategories(
       continue;
     }
     avertissements.push(`Catégorie « ${t} » enregistrée comme « Autre »`);
+    inconnus.push(t);
     types.push(TypeCategorieAscp.AUTRE);
   }
-  return [...new Set(types)];
+
+  const uniques = [...new Set(types)];
+  if (!uniques.includes(TypeCategorieAscp.AUTRE)) {
+    return uniques.map((type) => ({ type }));
+  }
+  const dite = precision?.trim() || inconnus.join(' / ') || undefined;
+  const connue = dite ? PRECISIONS_CONNUES[normaliser(dite)] : undefined;
+  const sortie: { type: TypeCategorieAscp; precisionAutre?: string }[] = [];
+  for (const type of uniques) {
+    if (type !== TypeCategorieAscp.AUTRE) sortie.push({ type });
+    else if (connue) sortie.push({ type: connue });
+    else
+      sortie.push({
+        type,
+        ...(dite ? { precisionAutre: dite.slice(0, 200) } : {}),
+      });
+  }
+  // Une même catégorie ne se répète pas (« Autre » lu comme une catégorie déjà présente).
+  return sortie.filter(
+    (c, i) => sortie.findIndex((d) => d.type === c.type) === i,
+  );
 }
 
 function enumerer<T>(
@@ -610,7 +659,11 @@ export interface FicheImportee {
     aireSante?: string;
     quartier?: string;
   };
-  categories?: { type: TypeCategorieAscp; anneeDebut?: string }[];
+  categories?: {
+    type: TypeCategorieAscp;
+    anneeDebut?: string;
+    precisionAutre?: string;
+  }[];
   /** Sections II à V, quand le fichier les porte (export de l'outil de collecte). */
   sections?: SectionsImportees;
 }
@@ -724,8 +777,12 @@ export function analyserLigne(
         annee = `${new Date().getUTCFullYear() - Number(anciennete)}-01-01`;
       else avertissements.push(`Ancienneté ignorée : « ${anciennete} »`);
     }
-    categories = lireCategories(brutCategorie, avertissements).map((type) => ({
-      type,
+    categories = lireCategories(
+      brutCategorie,
+      avertissements,
+      texte(valeurs.autreCategorie),
+    ).map((c) => ({
+      ...c,
       ...(annee ? { anneeDebut: annee } : {}),
     }));
   }

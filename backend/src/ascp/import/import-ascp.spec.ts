@@ -126,7 +126,10 @@ describe('analyse d’une ligne', () => {
         expect.stringContaining('enregistrée comme « Autre »'),
       ]),
     );
-    expect(l.fiche.categories).toEqual([{ type: TypeCategorieAscp.AUTRE }]);
+    // L'intitulé hors liste est gardé comme précision de « Autre ».
+    expect(l.fiche.categories).toEqual([
+      { type: TypeCategorieAscp.AUTRE, precisionAutre: 'Inconnue' },
+    ]);
   });
 
   it('écarte les CNI de remplissage sans rejeter l’agent', () => {
@@ -137,6 +140,55 @@ describe('analyse d’une ligne', () => {
     }
     const l = analyserLigne(2, { nomComplet: 'A', numeroCNI: '102028828' });
     expect(l.fiche.champs.numeroCNI).toBe('102028828');
+  });
+
+  it('reprend la catégorie que « Autre » précise sans ambiguïté', () => {
+    for (const precision of [
+      'Distributeur communautaire',
+      'distributeur communautaire',
+      'Distributeurs  communautaires',
+    ]) {
+      const l = analyserLigne(2, {
+        nomComplet: 'A',
+        categorie: 'AUTRE',
+        autreCategorie: precision,
+      });
+      expect(l.fiche.categories).toEqual([
+        { type: TypeCategorieAscp.DISTRIBUTEUR_COMMUNAUTAIRE },
+      ]);
+    }
+    expect(
+      analyserLigne(2, {
+        nomComplet: 'A',
+        categorie: 'AUTRE',
+        autreCategorie: 'Papa champion',
+      }).fiche.categories,
+    ).toEqual([{ type: TypeCategorieAscp.PAPA_CHAMPION }]);
+  });
+
+  it('garde « Autre » et sa précision quand elle est ambiguë ou inconnue', () => {
+    // « ASC » peut vouloir dire ASCp ou relais : la DOSTS tranchera, la précision est conservée.
+    const l = analyserLigne(2, {
+      nomComplet: 'A',
+      categorie: 'AUTRE',
+      autreCategorie: 'ASC',
+    });
+    expect(l.fiche.categories).toEqual([
+      { type: TypeCategorieAscp.AUTRE, precisionAutre: 'ASC' },
+    ]);
+    expect(l.erreurs).toEqual([]);
+  });
+
+  it('une précision ne touche pas les autres catégories de la cellule', () => {
+    const l = analyserLigne(2, {
+      nomComplet: 'A',
+      categorie: 'RELAIS_COMMUNAUTAIRE AUTRE',
+      autreCategorie: 'Mobilisateur',
+    });
+    expect(l.fiche.categories).toEqual([
+      { type: TypeCategorieAscp.RELAIS_COMMUNAUTAIRE },
+      { type: TypeCategorieAscp.AUTRE, precisionAutre: 'Mobilisateur' },
+    ]);
   });
 
   it('ne dédouble pas une catégorie répétée', () => {
@@ -587,6 +639,43 @@ describe('écarts avec une fiche existante', () => {
     expect(
       modificationsPour(existante, {}, undefined, undefined, undefined),
     ).toBeNull();
+  });
+});
+
+describe('écarts de catégories avec une fiche existante', () => {
+  const existante = {
+    id: 'x',
+    adresse: {},
+    categories: [
+      {
+        type: TypeCategorieAscp.AUTRE,
+        anneeDebut: null,
+        precisionAutre: 'ASC',
+      },
+    ],
+  } as never;
+
+  it('ne renvoie rien quand la précision est la même', () => {
+    expect(
+      modificationsPour(
+        existante,
+        {},
+        undefined,
+        [{ type: TypeCategorieAscp.AUTRE, precisionAutre: 'ASC' }],
+        undefined,
+      ),
+    ).toBeNull();
+  });
+
+  it('voit un changement de précision', () => {
+    const diff = modificationsPour(
+      existante,
+      {},
+      undefined,
+      [{ type: TypeCategorieAscp.AUTRE, precisionAutre: 'Mobilisateur' }],
+      undefined,
+    );
+    expect(diff?.categories).toHaveLength(1);
   });
 });
 

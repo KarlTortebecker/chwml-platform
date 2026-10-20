@@ -737,7 +737,10 @@ export function analyserLigne(
     avertissements.push(
       `Date de délivrance de la CNI ignorée : « ${texte(valeurs.dateDelivranceCNI)} »`,
     );
-  else if (delivrance !== undefined) champs.dateDelivranceCNI = delivrance;
+  else if (delivrance !== undefined && champs.numeroCNI !== undefined)
+    champs.dateDelivranceCNI = delivrance;
+  // Une date de délivrance sans CNI ne désigne rien : la base de la DOSTS (v2) a vidé les CNI de
+  // remplissage mais gardé leur date (10 246 lignes, 2020 à 2024), qui n'est elle-même qu'un remplissage.
 
   for (const cle of ['regionNaissance', 'regionOrigineDuPere'] as const) {
     const t = texte(valeurs[cle]);

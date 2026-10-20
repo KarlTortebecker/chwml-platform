@@ -172,7 +172,9 @@ export class IndicateursComplementairesService {
     ] = await Promise.all([
       this.demographie(lire, f),
       this.contrats(lire, f, prochain, query, {
-        condition: `ct."finContrat" BETWEEN current_date AND current_date + 90`,
+        // Un contrat à échéance n'est un contrat que si l'agent est dit contractualisé (1 977 lignes de la base
+        // de la DOSTS portent un type ou des dates de contrat avec « contractualisé : non »).
+        condition: `ct.contractualise = true AND ct."finContrat" BETWEEN current_date AND current_date + 90`,
       }),
       this.contrats(lire, f, prochain, query, {
         condition: 'ct."motivationFinanciere" = true',

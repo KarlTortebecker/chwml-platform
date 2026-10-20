@@ -72,6 +72,49 @@ avertissement, sans rejet.
 8. **Les 90 lignes retirées** de la v1 : 58 portaient une CNI présente sur une autre ligne, 7 étaient identiques à
    une ligne conservée. Confirmer qu'il s'agit de doublons supprimés.
 
+## 3 bis. Contrôle de cohérence complet (hors les cinq points)
+
+Classeur à transmettre à la DOSTS : `donnees-test/anomalies-base-v2.xlsx` (onglet Synthèse : une ligne par type
+d'anomalie, avec la gravité et l'action demandée ; onglet Détail : l'`instanceID` de chaque ligne concernée, sans
+donnée nominative).
+
+**Verdict : la v2 est importable et exploitable pour le rapport du 21/10, mais elle n'est pas une base de
+référence.** Aucun défaut ne bloque l'import (0 ligne rejetée pour région, nom ou format). En revanche
+**15 974 agents (39 %) portent au moins une anomalie à corriger**, 1 481 en cumulent trois ou plus.
+
+À signaler en priorité (les chiffres de l'import et des tableaux de bord en dépendent) :
+
+| Constat | Lignes | Conséquence |
+|---|---:|---|
+| **Année d'enrôlement 2026 pour 35 % des agents** (14 323 ; 2 195 en 2025, 3 178 en 2024) | 14 323 | Pic anormal : année par défaut de l'outil de collecte ou recrutement massif ? À confirmer avant de lire une évolution des enregistrements |
+| **Dates de délivrance de CNI sans CNI** : la v2 a vidé les CNI de remplissage mais gardé leur date (2020 à 2024) | 10 246 | Dates de remplissage. L'import les ignore désormais quand il n'y a pas de CNI |
+| **Contrat ou dates de contrat avec « contractualisé : non »** (1 778) ou vide (199) | 1 977 | Contradiction. Le tableau de bord ne compte plus ces contrats à l'indicateur 7 |
+| **Besoin de renforcement « oui » sans aucun module cité** | 4 661 (15 % des « oui ») | L'indicateur 11 est sous-estimé |
+| **Fréquence de supervision sans date de dernière supervision** | 4 211 | Comptés « non supervisés » à l'indicateur 14 |
+| Dit formé mais aucun module de formation initiale | 1 349 | Indicateur 10 sous-estimé |
+| Année d'enrôlement absente | 3 099 | Indicateur 9 (complétude) |
+| Date de naissance absente (2 331) ou au 1er janvier (4 956) | 7 287 | Pyramide des âges approximative |
+| Motivation financière sans montant | 1 396 | Montants incomplets |
+| Contractualisé sans organisation (721), sans type (44), sans début (119), temporaire sans fin (175) | 721 + … | Indicateurs 6, 7 et 8 par partenaire incomplets |
+| Contrats déjà expirés | 902 | À renouveler ou à clore |
+| CNI répétée (320 lignes, 149 valeurs) ; même nom, prénom et naissance (24 lignes) | 344 | Doublons à confirmer |
+| 933 agents « inactifs » supervisés dans les 90 derniers jours | 933 | Statut ou date à vérifier |
+| Supervision antérieure à l'enrôlement (794), contrat antérieur à l'enrôlement (612), enrôlement avant 18 ans (876) | 2 282 | Années contradictoires |
+| GPS de la FOSA (198) ou du lieu de travail (136) hors de la région déclarée | 334 | Coordonnées fausses |
+| Père éducateur de sexe féminin (30), mère navigatrice de sexe masculin (12) | 42 | Sexe ou catégorie erronés |
+| Même téléphone sur 5 agents ou plus (12 numéros, 83 lignes, chacun dans une seule aire) | 83 | Probablement le numéro du superviseur |
+| Sexe absent 143 ; statut absent 572 ; catégorie absente 341 ; formation sanitaire absente 59 | 1 115 | Agents hors de certains indicateurs |
+| Aucun moyen d'identifier l'agent (ni CNI exploitable ni téléphone) | 2 097 (222 sans date de naissance non plus) | Doublons impossibles à détecter |
+
+Plus bas, à titre d'information : 8 399 fréquences « mensuelles » hors cahier des charges ; 80 photos au format
+HEIC (non affichables dans un navigateur) ; 13 colonnes entièrement vides ; 9 aires de santé comptent plus
+de 100 agents (Logbessou 1 : 204, Takasko : 161, Mambanda : 147), ce qui peut être réel en zone urbaine ou
+révéler des agents tous rattachés à une seule aire. Aucun caractère corrompu, aucun instanceID en double,
+aucune date future, aucune fin de contrat antérieure à son début.
+
+Deux corrections côté plateforme à la suite de ce contrôle : l'import ignore une date de délivrance sans CNI, et
+l'indicateur 7 (échéances à 90 jours) ne compte que les agents contractualisés.
+
 ## 4. Intégration du travail du Dr Wasnyo : vérifications (20/10/2026)
 
 Effectuées sur la base de la v1 (40 606 fiches validées) du poste de développement :

@@ -196,6 +196,24 @@ describe('analyse d’une ligne', () => {
     expect(l.fiche.categories).toHaveLength(1);
   });
 
+  it('ne garde pas une date de délivrance sans CNI', () => {
+    for (const numeroCNI of [undefined, 'Kit 248', '000000000']) {
+      const l = analyserLigne(2, {
+        nomComplet: 'A',
+        numeroCNI,
+        dateDelivranceCNI: '12/03/2023',
+      });
+      expect(l.erreurs).toEqual([]);
+      expect(l.fiche.champs.dateDelivranceCNI).toBeUndefined();
+    }
+    const l = analyserLigne(2, {
+      nomComplet: 'A',
+      numeroCNI: '102028828',
+      dateDelivranceCNI: '12/03/2023',
+    });
+    expect(l.fiche.champs.dateDelivranceCNI).toBe('2023-03-12');
+  });
+
   it('avertit d’un téléphone peu plausible sans rejeter la ligne', () => {
     const l = analyserLigne(2, { nomComplet: 'A', telephone: '123' });
     expect(l.erreurs).toEqual([]);

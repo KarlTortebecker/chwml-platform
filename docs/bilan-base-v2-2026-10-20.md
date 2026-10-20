@@ -158,3 +158,47 @@ Ce que le tableau ne dit pas, à écrire dans le rapport :
 
 Usage : ce tableau sert de **contrôle de réception de l'import** : une fois la v2 importée, le croisement district ×
 aire × catégorie × statut du registre doit lui être égal (aux « Autre » récupérés près).
+
+## 6. La v3 (`base ASC nettoyees format import v3.xlsx`, 20/10/2026, 15 h 45)
+
+Mêmes 40 764 lignes, mêmes `instanceID`, même ordre ; 113 colonnes (deux de plus : `DEPARTEMENT`, `ARRONDISSEMENT`).
+Le tableau « ASC par DS, AS, catégorie, statut » du §5 reste valable : district, aire, catégorie et statut n'ont pas bougé.
+Classeur à transmettre : `donnees-test/anomalies-base-v3.xlsx` (il remplace celui de la v2).
+
+**Ce que la v3 corrige :**
+
+| Constat de la v2 | v3 |
+|---|---|
+| Dates de délivrance de CNI sans CNI (10 246) | **0** : 10 425 dates vidées |
+| CNI de remplissage restantes (57) | **0** (195 CNI vidées : « Jit 411 », « Kut412 », « Nw32 »…) |
+| Téléphones qui n'ont pas 9 chiffres (374) ou sans préfixe 6 ou 2 (52) | **0** (654 corrigés ou vidés ; `a/b` réduit au premier numéro) |
+| E-mails invalides (247) | **0** (1 055 passés en minuscules, corrigés ou vidés) |
+| Plusieurs fréquences de supervision (17) | **0** |
+| Département, arrondissement absents du fichier | **colonnes ajoutées** : département renseigné à 96,9 % (58 valeurs), arrondissement à 88,9 % (348 valeurs) |
+
+**Ce que la v3 ne corrige pas** : tout le reste du §3 bis (année d'enrôlement 2026 pour 35 % des agents, aires inconnues,
+catégories rangées sous « Autre », besoins sans module, supervision sans date, doublons de CNI : 302 lignes, etc.).
+
+**Ce qu'elle dégrade :** 199 agents dont « contractualisé » était vide sont passés à « oui », sans que leur contrat
+soit plus complet : contractualisés sans organisation 721 → 920, sans date de début 119 → 243, temporaires sans date
+de fin 175 → 279. Les 1 778 agents « non contractualisés » portant un contrat restent.
+
+### Département et arrondissement : à ne pas prendre tels quels
+
+- **Le département est souvent contredit par l'arrondissement** : « Yaoundé I » classé dans la Lékié (409 agents), « Yaoundé VII »
+  (332), « Yaoundé V » dans la Mefou-et-Afamba (320), « Mokolo » dans le Diamaré (97), « Guider » dans la Bénoué (53)…
+  59 arrondissements figurent dans plusieurs départements ; 107 districts sur 207 en ont plusieurs. Ce n'est donc pas
+  une correspondance district → département. Au total, 2 065 agents ont un département que leur arrondissement contredit.
+- **20 agents** ont un département d'une autre région que leur district (Vina pour le Nord, Mbéré pour l'Est).
+- **Orthographes** : « Kadei » (714 agents), « Kupe-Manenguba » (138), « Nyong-et-So » (136) pour Kadey, Koupé-Manengouba,
+  Nyong-et-So'o ; arrondissements « Tabati » pour Tibati (363), « Nkong-Zem », « Bourha », « Guémé », « Mouloundou »… :
+  71 noms, 3 642 agents.
+- 1 245 agents sans département, 4 522 sans arrondissement (2 643 en Extrême-Nord).
+
+**Ce que l'import en fait désormais** (rapprochement sur le référentiel de 58 départements et 360 arrondissements) :
+les départements écrits autrement sont reconnus (3 alias) ; « Yaoundé VII » et les chiffres romains jusqu'à VIII sont lus ;
+quand le département contredit l'arrondissement, **c'est le département de l'arrondissement qui est retenu** (avertissement
+dans le rapport d'import : 2 065 lignes) ; un département d'une autre région est ignoré (20 lignes) ; un nom inconnu partout
+est gardé en clair. Résultat attendu : 0 département non reconnu, 32 600 arrondissements rattachés sur 36 242,
+3 642 gardés en clair.
+**Ce choix donne priorité à l'arrondissement ; la DOSTS doit confirmer, ou fournir la source du département.**

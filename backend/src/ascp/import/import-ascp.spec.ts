@@ -409,6 +409,81 @@ describe('rapprochement géographique', () => {
   });
 });
 
+describe('département et arrondissement de la base de la DOSTS (v3)', () => {
+  const n = (
+    id: string,
+    nom: string,
+    type: TypeLocalite,
+    parentId: string | null,
+  ): Noeud => ({ id, nom, type, parentId });
+  const index = new IndexGeo([
+    n('r1', 'Centre', TypeLocalite.REGION, null),
+    n('r2', 'Adamaoua', TypeLocalite.REGION, null),
+    n('r3', 'Est', TypeLocalite.REGION, null),
+    n('r4', 'Nord', TypeLocalite.REGION, null),
+    n('dp1', 'Mfoundi', TypeLocalite.DEPARTEMENT, 'r1'),
+    n('dp2', 'Lekié', TypeLocalite.DEPARTEMENT, 'r1'),
+    n('dp3', 'Vina', TypeLocalite.DEPARTEMENT, 'r2'),
+    n('dp4', 'Kadey', TypeLocalite.DEPARTEMENT, 'r3'),
+    n('dp5', 'Nyong-et-So’o', TypeLocalite.DEPARTEMENT, 'r1'),
+    n('ar1', 'Yaoundé 1', TypeLocalite.ARRONDISSEMENT, 'dp1'),
+    n('ar7', 'Yaoundé 7', TypeLocalite.ARRONDISSEMENT, 'dp1'),
+    n('ar2', 'Monatélé', TypeLocalite.ARRONDISSEMENT, 'dp2'),
+    n('ar3', 'Batouri', TypeLocalite.ARRONDISSEMENT, 'dp4'),
+    n('di1', 'Yaoundé 1', TypeLocalite.DISTRICT, 'r1'),
+    n('di2', 'Garoua', TypeLocalite.DISTRICT, 'r4'),
+  ]);
+
+  it('corrige le département d’après l’arrondissement, plus précis', () => {
+    const r = index.resoudre({
+      region: 'Centre',
+      departement: 'Lekie',
+      arrondissement: 'Yaoundé I',
+    });
+    expect(r.adresse.departement).toBe('Mfoundi');
+    expect(r.adresse.arrondissement).toBe('Yaoundé 1');
+    expect(r.avertissements.join(' ')).toContain('remplacé par « Mfoundi »');
+  });
+
+  it('lit « Yaoundé VII » comme « Yaoundé 7 »', () => {
+    const r = index.resoudre({
+      region: 'Centre',
+      departement: 'Mfoundi',
+      arrondissement: 'Yaoundé VII',
+    });
+    expect(r.adresse.arrondissement).toBe('Yaoundé 7');
+    expect(r.avertissements).toEqual([]);
+  });
+
+  it('reconnaît les départements écrits autrement', () => {
+    expect(
+      index.resoudre({ region: 'Est', departement: 'Kadei' }).adresse
+        .departement,
+    ).toBe('Kadey');
+    expect(
+      index.resoudre({ region: 'Centre', departement: 'Nyong-et-So' }).adresse
+        .departement,
+    ).toBe('Nyong-et-So’o');
+  });
+
+  it('ne garde pas un département qui appartient à une autre région', () => {
+    const r = index.resoudre({ region: 'Nord', departement: 'Vina' });
+    expect(r.adresse.departement).toBeUndefined();
+    expect(r.avertissements.join(' ')).toContain('absent de la région Nord');
+  });
+
+  it('garde en clair un département ou un arrondissement inconnu partout', () => {
+    const r = index.resoudre({
+      region: 'Centre',
+      departement: 'Pays imaginaire',
+      arrondissement: 'Lieu inventé',
+    });
+    expect(r.adresse.departement).toBe('Pays imaginaire');
+    expect(r.adresse.arrondissement).toBe('Lieu inventé');
+    expect(r.erreurs).toEqual([]);
+  });
+});
+
 describe('export de l’outil de collecte (base de la DOSTS)', () => {
   const entetes = [
     'Org unit',

@@ -29,6 +29,10 @@ const ALIAS = new Map<string, string>([
   ['west', 'ouest'],
   ['far north', 'extreme nord'],
   ['adamawa', 'adamaoua'],
+  // Départements écrits autrement dans la base de la DOSTS (v3).
+  ['kadei', 'kadey'],
+  ['kupe manenguba', 'koupe manengouba'],
+  ['nyong et so', 'nyong et so o'],
 ]);
 
 const cle = (nom: string) => {
@@ -49,6 +53,8 @@ const ROMAINS: Record<string, string> = {
   iv: '4',
   v: '5',
   vi: '6',
+  vii: '7',
+  viii: '8',
 };
 
 /**
@@ -63,7 +69,7 @@ function cleSouple(type: TypeLocalite, nom: string): string {
     n = n.replace(/^(district de sante|district|ds)\s+/, '');
   if (type === TypeLocalite.AIRE_DE_SANTE)
     n = n.replace(/^(aire de sante|aire|as)\s+/, '');
-  n = n.replace(/\b(i{1,3}|iv|vi?)$/, (r) => ROMAINS[r] ?? r);
+  n = n.replace(/\b(i{1,3}|iv|vi{0,3})$/, (r) => ROMAINS[r] ?? r);
   n = ALIAS_DISTRICTS.get(n) ?? n;
   return n.replace(/ /g, '');
 }
@@ -256,6 +262,15 @@ export class IndexGeo {
       if (trouves.length === 1) {
         departement = trouves[0];
         adresse.departement = departement.nom;
+      } else if (
+        region &&
+        this.candidats(TypeLocalite.DEPARTEMENT, geo.departement).length
+      ) {
+        // Connu, mais d'une autre région que celle du district (« Vina » pour un district du Nord) :
+        // une valeur fausse vaut moins que pas de valeur, elle fausserait les répartitions.
+        avertissements.push(
+          `Département « ${geo.departement} » absent de la région ${region.nom} : ignoré`,
+        );
       } else {
         avertissements.push(`Département non reconnu : « ${geo.departement} »`);
         adresse.departement = geo.departement;
@@ -263,10 +278,31 @@ export class IndexGeo {
     }
 
     if (geo.arrondissement) {
-      const trouves = this.sous(
+      let trouves = this.sous(
         departement ?? region,
         this.candidats(TypeLocalite.ARRONDISSEMENT, geo.arrondissement),
       );
+      if (trouves.length !== 1 && region) {
+        // Le département du fichier peut être faux (« Yaoundé I » classé dans la Lékié) : l'arrondissement,
+        // plus précis, fait foi quand son nom est unique dans la région.
+        const dansLaRegion = this.sous(
+          region,
+          this.candidats(TypeLocalite.ARRONDISSEMENT, geo.arrondissement),
+        );
+        const sonDepartement =
+          dansLaRegion.length === 1
+            ? this.ancetre(dansLaRegion[0], TypeLocalite.DEPARTEMENT)
+            : null;
+        if (sonDepartement) {
+          if (geo.departement && sonDepartement.id !== departement?.id)
+            avertissements.push(
+              `Département « ${geo.departement} » remplacé par « ${sonDepartement.nom} » d'après l'arrondissement « ${geo.arrondissement} »`,
+            );
+          departement = sonDepartement;
+          adresse.departement = sonDepartement.nom;
+          trouves = dansLaRegion;
+        }
+      }
       if (trouves.length === 1) adresse.arrondissement = trouves[0].nom;
       else {
         avertissements.push(

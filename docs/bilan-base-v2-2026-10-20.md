@@ -202,3 +202,28 @@ dans le rapport d'import : 2 065 lignes) ; un département d'une autre région e
 est gardé en clair. Résultat attendu : 0 département non reconnu, 32 600 arrondissements rattachés sur 36 242,
 3 642 gardés en clair.
 **Ce choix donne priorité à l'arrondissement ; la DOSTS doit confirmer, ou fournir la source du département.**
+
+## 7. La v4 (`base ASC nettoyees format import v4.xlsx`, 21/10/2026, 8 h 36)
+
+40 724 lignes (40 de moins que la v3 : 28 portaient une CNI présente sur une autre ligne), 113 colonnes. **Meilleure version
+reçue jusqu'ici ; importable.** Classeur à transmettre : `donnees-test/anomalies-base-v4.xlsx` (remplace celui de la v3).
+
+| Constat de la v3 | v4 |
+|---|---|
+| CNI répétée (302 lignes) | **0** (259 CNI vidées, 40 lignes retirées) |
+| Même nom, prénom, naissance (24) | **2** |
+| Contrat décrit alors que « contractualisé » vaut non (1 778) | **0** : type, début et fin vidés pour ces agents ; les 199 « oui » ajoutés par la v3 sont revenus à vide |
+| Contrats expirés (902) | 665 |
+| **Département** : contredit par l'arrondissement (2 065 agents), 20 hors région, 3 orthographes | **Renseigné pour 100 % des agents, 0 inconnu, 0 hors région.** Reste « Maga » classé dans le Mayo-Sava (186 agents ; Maga est dans le Mayo-Danay), que l'import corrige |
+| **Arrondissement** : 88,9 % renseigné, 71 noms inconnus, 59 arrondissements dans plusieurs départements | **54,2 % renseigné** (22 055), écrit comme le référentiel (« Yaoundé 1 », « Douala 5 »), 1 seul nom inconnu (« Dikome Balue », 34 agents). La DOSTS n'a gardé que les arrondissements sûrs : 18 669 agents n'en ont plus |
+
+**Inchangé :** année d'enrôlement 2026 pour 35 % des agents (14 314), 5 963 agents dans 367 aires absentes du référentiel 2024
+et 236 dans 3 districts absents, naissances au 1er janvier (4 945) ou absentes (2 330), besoin de renforcement sans module
+(4 656), supervision sans date (4 204), catégories rangées sous « Autre » (récupérables à l'import pour 2 218 agents ;
+« ASC » 739, « Dc », « Mobidist », « Mobilisateur » restent en « Autre »), fréquence « mensuelle » (8 392), organisations
+hors liste (644 lignes), commune absente.
+
+**Tableau « ASC par DS, AS, catégorie, statut » (§5)** : il date de la v3 et ne correspond plus à la v4 : 40 agents de moins,
+36 cellules et 2 lignes à revoir. À refaire par la DOSTS, ou à remplacer par l'export de la plateforme après import.
+
+Verdict : 35,9 % des agents (14 608) portent encore au moins une anomalie à corriger, contre 39 % pour la v2.

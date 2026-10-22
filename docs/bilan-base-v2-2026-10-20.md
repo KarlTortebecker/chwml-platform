@@ -259,3 +259,23 @@ d'être importée.
 
 **Tableau « ASC par DS, AS, catégorie, statut » (§5)** : district, aire, catégorie, statut inchangés depuis la v4, donc le
 constat de la v4 demeure (40 agents d'écart avec le tableau de la v3).
+
+### La v5 corrigée par la plateforme (`donnees-test/base ASC nettoyees format import v5 corrigee.xlsx`)
+
+Fichier d'origine intact ; feuille `instances` à importer, feuille `Corrections` (10 946 lignes : agent, avant, après, motif)
+à faire valider par la DOSTS. Seules six colonnes changent, mêmes lignes et même ordre.
+
+- **Arrondissements déduits : 7 030 agents** (62,2 % → 79,5 % renseignés). Contour de l'aire de santé (couche du SIG-ASC)
+  croisé avec les contours des arrondissements ; retenu si au moins 90 % de l'aire est dans un même arrondissement et que
+  son département est celui du fichier. **Fiabilité mesurée à environ 95 %** sur les 941 aires déjà renseignées par la DOSTS
+  (89 % sans les deux garde-fous). Les écarts viennent des arrondissements récents (Ngong, Elak, Hina…) absents du
+  référentiel, que la couche rattache à l'arrondissement d'origine. Pas de déduction par le district seul : 5 332 des
+  agents vides sont dans des districts où une seule aire est renseignée, ce serait deviner.
+- **Orthographes alignées sur le référentiel : 3 916 agents** (accents et traits d'union : Méri, Tokombéré, Kaélé, Garoua
+  Boulaï…, et Dikome Balue → Dikoume-Balue, Mayo-Darlé → Mayo-Darley, Ngoyla → Ngoila, Edzendouan → Edzendoum, Akom 2 →
+  Akom II).
+- **Espaces parasites retirés** : Org unit 4 189, formation sanitaire 1 243, localité 184, aire de santé 138, nom 2.
+- Après correction, l'import rattache 32 177 arrondissements au référentiel et en garde 189 en clair (8 noms : Ngong 75,
+  Elak 21, Fokoue 21, Fonfuka 20, Njimom 17, Menji 17, Benakuma 9, Nkor 9).
+- **Non corrigeable sans la DOSTS** : années d'enrôlement manquantes, naissances, aires et districts hors référentiel,
+  9 167 arrondissements restants (aires absentes de la couche ou trop partagées), commune.

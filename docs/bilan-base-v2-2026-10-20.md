@@ -227,3 +227,35 @@ hors liste (644 lignes), commune absente.
 36 cellules et 2 lignes à revoir. À refaire par la DOSTS, ou à remplacer par l'export de la plateforme après import.
 
 Verdict : 35,9 % des agents (14 608) portent encore au moins une anomalie à corriger, contre 39 % pour la v2.
+
+## 8. La v5 (`base ASC nettoyees format import v5.xlsx`, 22/10/2026)
+
+Mêmes 40 724 lignes, mêmes `instanceID`, même ordre, mêmes 113 colonnes que la v4. **Trois colonnes seulement changent.
+Importable.** Classeur à transmettre : `donnees-test/anomalies-base-v5.xlsx` (remplace celui de la v4).
+
+| Colonne | Changement v4 → v5 |
+|---|---|
+| `ANNEE_DENROLEMENT` | **11 271 années « 2026 » vidées** (valeur par défaut de l'outil). Il reste 3 043 enrôlements en 2026, plausibles (3 175 en 2024, 2 193 en 2025). Une cellule « 2020\n » nettoyée. L'ancienneté incohérente avec l'enrôlement passe de 15 649 à 4 528 ; supervisions antérieures à l'enrôlement 794 → 120 |
+| `ARRONDISSEMENT` | **3 281 arrondissements ajoutés** (aucun modifié, aucun retiré) : 62,2 % renseignés contre 54,2 %. Foumban, Meiganga, Yagoua, Pitoa, Batouri… |
+| `DEPARTEMENT` | **186 agents de Maga corrigés** : Mayo-Sava → Mayo-Danay |
+
+Contrôle sur le référentiel : département reconnu et cohérent pour 100 % des agents (0 remplacé, 0 hors région, 0 inconnu),
+**25 039 arrondissements rattachés sur 25 336**, 297 gardés en clair (12 noms : Ngong 75, Mayo-Darlé 38, Ngoyla 34,
+Dikome Balue 34, Elak 21, Fokoue 21, Fonfuka 20, Njimom 17, Menji 17, Benakuma 9, Nkor 9, Edzendouan 2), dont 28 agents
+(Balikumbat, Babessi) que le référentiel range hors du Ngoketunjia.
+
+**Inchangé :** aires absentes du référentiel (5 963 agents, 367 aires) et districts absents (236), naissances au 1er janvier
+(4 945) ou absentes (2 330), besoin de renforcement sans module (4 656), supervision sans date (4 204), catégories sous
+« Autre » (2 218 récupérées à l'import ; « ASC » 739, « Dc », « Mobidist », « Mobilisateur » restent en « Autre »),
+fréquence « mensuelle » (8 392), organisations hors liste (644), commune absente.
+
+**Lecture du verdict.** La part d'agents à corriger monte (55,4 % contre 35,9 %) uniquement parce que l'année d'enrôlement
+vidée est désormais comptée comme absente (14 367 agents). Hors enrôlement : 13 355 agents (32,8 %), en baisse. Mieux vaut
+un vide qu'une année fausse ; l'année réelle est à retrouver dans les fiches ODK.
+
+**Arrondissement.** La DOSTS précise que la localisation a porté sur région, district, aire de santé ; les départements sont
+arrangés, les communes seulement pour certains agents. L'arrondissement reste facultatif dans l'import : il n'empêche aucune fiche
+d'être importée.
+
+**Tableau « ASC par DS, AS, catégorie, statut » (§5)** : district, aire, catégorie, statut inchangés depuis la v4, donc le
+constat de la v4 demeure (40 agents d'écart avec le tableau de la v3).

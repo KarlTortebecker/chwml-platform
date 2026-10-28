@@ -545,7 +545,13 @@ export class ImportAscpService implements OnModuleInit {
           TypeLocalite.AIRE_DE_SANTE,
         ]),
       },
-      select: { id: true, nom: true, type: true, parentId: true },
+      select: {
+        id: true,
+        nom: true,
+        type: true,
+        parentId: true,
+        commune: true,
+      },
     });
   }
 

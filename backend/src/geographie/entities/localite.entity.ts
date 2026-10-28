@@ -80,6 +80,14 @@ export class Localite {
   })
   geometrie: string | null; // centroïde ; polygone de zone à modéliser séparément si besoin
 
+  // Aires de santé seulement (liste de la DOSTS) : commune de l'aire, utilisée pour les agents dont le
+  // fichier n'en porte pas, et classification rural / semi-urbain / urbain.
+  @Column({ type: 'varchar', nullable: true })
+  commune: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  classification: string | null;
+
   @Column({ type: 'date', nullable: true })
   validiteDebut: string | null;
 

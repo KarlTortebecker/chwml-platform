@@ -17,6 +17,8 @@ export interface Noeud {
   nom: string;
   type: TypeLocalite;
   parentId: string | null;
+  /** Aires de santé : commune de l'aire (liste de la DOSTS), reprise quand le fichier n'en porte pas. */
+  commune?: string | null;
 }
 
 /** Appellations anglaises des régions, courantes dans les fichiers anglophones. */
@@ -190,6 +192,7 @@ export class IndexGeo {
     let region: Noeud | null = null;
     let district: Noeud | null = null;
     let departement: Noeud | null = null;
+    let aire: Noeud | null = null;
 
     if (geo.region) {
       const c = this.candidats(TypeLocalite.REGION, geo.region);
@@ -238,7 +241,27 @@ export class IndexGeo {
           `Aire de santé « ${geo.aireSante} » lue comme « ${approchee.nom} »`,
         );
       }
+      if (!trouves.length && district) {
+        // L'aire a changé de district (liste de la DOSTS) alors que le fichier suit l'ancien découpage : si son nom
+        // est unique dans la région, c'est elle ; son district du référentiel remplace celui du fichier.
+        const ailleurs = this.sous(
+          region ?? this.ancetre(district, TypeLocalite.REGION),
+          this.candidats(TypeLocalite.AIRE_DE_SANTE, geo.aireSante),
+        );
+        const sonDistrict =
+          ailleurs.length === 1
+            ? this.ancetre(ailleurs[0], TypeLocalite.DISTRICT)
+            : null;
+        if (sonDistrict) {
+          trouves = ailleurs;
+          avertissements.push(
+            `Aire de santé « ${geo.aireSante} » rattachée au district ${sonDistrict.nom} du référentiel (le fichier indique ${district.nom})`,
+          );
+          district = sonDistrict;
+        }
+      }
       if (trouves.length === 1) {
+        aire = trouves[0];
         adresse.aireSante = trouves[0].nom;
         // District et région se déduisent de l'aire quand ils manquent.
         if (!district)
@@ -328,6 +351,9 @@ export class IndexGeo {
         );
         adresse.commune = geo.commune;
       }
+    } else if (aire?.commune) {
+      // Pas de commune dans le fichier : celle de l'aire de santé, fournie par la DOSTS.
+      adresse.commune = aire.commune;
     }
 
     if (district) adresse.district = district.nom;

@@ -59,7 +59,7 @@ describe('fichiers d’amorçage du référentiel géographique', () => {
     expect(nombre(TypeLocalite.REGION)).toBe(10);
     expect(nombre(TypeLocalite.DEPARTEMENT)).toBe(58);
     expect(nombre(TypeLocalite.ARRONDISSEMENT)).toBe(360);
-    expect(nombre(TypeLocalite.DISTRICT)).toBe(205);
+    expect(nombre(TypeLocalite.DISTRICT)).toBe(211);
     expect(nombre(TypeLocalite.AIRE_DE_SANTE)).toBe(1922);
   });
 

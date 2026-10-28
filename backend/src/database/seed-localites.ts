@@ -20,9 +20,10 @@ dotenv.config();
  *
  * Contenu, lu depuis data/ :
  *  - localites-cameroun.csv : 10 régions, 58 départements, 360 arrondissements ;
- *  - districts-aires-sante.csv : 205 districts et 1 922 aires de santé, issus du
- *    shapefile AIRE_SANTE_2024 remis par la DOSTS (voir
- *    tools/geo/convertir-aires-sante.py).
+ *  - districts-aires-sante.csv : 211 districts et 1 922 aires de santé, issus du
+ *    shapefile AIRE_SANTE_2024 remis par la DOSTS (tools/geo/convertir-aires-sante.py)
+ *    puis de la liste du Dr Wasnyo, qui corrige noms et districts et porte la commune et
+ *    la classification de chaque aire (tools/geo/appliquer-liste-dosts.py).
  * Idempotent — le rapprochement se fait sur `codeSource`, rejouer le script ne
  * crée pas de doublon.
  *
@@ -54,6 +55,8 @@ interface LigneCsv {
   codeSource: string;
   parentCodeSource: string | null;
   validiteDebut: string | null;
+  commune: string | null;
+  classification: string | null;
 }
 
 function lireFichier(chemin: string): LigneCsv[] {
@@ -72,6 +75,8 @@ function lireFichier(chemin: string): LigneCsv[] {
       codeSource: valeur('codeSource'),
       parentCodeSource: valeur('parentCodeSource') || null,
       validiteDebut: valeur('validiteDebut') || null,
+      commune: valeur('commune') || null,
+      classification: valeur('classification') || null,
     });
   }
   return resultat;
@@ -123,6 +128,8 @@ async function seedLocalites(): Promise<void> {
         existante.id,
       );
       if (ligne.validiteDebut) existante.validiteDebut = ligne.validiteDebut;
+      existante.commune = ligne.commune;
+      existante.classification = ligne.classification;
       await repo.save(existante);
       parCode.set(ligne.codeSource, existante);
       misAJour++;
@@ -140,6 +147,8 @@ async function seedLocalites(): Promise<void> {
         cheminHierarchique: construireChemin(parent?.cheminHierarchique, id),
         validiteDebut: ligne.validiteDebut,
         validiteFin: null,
+        commune: ligne.commune,
+        classification: ligne.classification,
       }),
     );
     parCode.set(ligne.codeSource, creee);

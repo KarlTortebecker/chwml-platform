@@ -341,6 +341,38 @@ describe('rapprochement géographique', () => {
     expect(deuxRegions.avertissements[0]).toContain('ambiguë');
   });
 
+  it('reprend la commune de l’aire quand le fichier n’en porte pas, et déplace une aire changée de district', () => {
+    const idx = new IndexGeo([
+      n('r1', 'Adamaoua', TypeLocalite.REGION, null),
+      n('d1', 'Meiganga', TypeLocalite.DISTRICT, 'r1'),
+      n('d2', 'Djohong', TypeLocalite.DISTRICT, 'r1'),
+      {
+        ...n('a1', 'Ngam', TypeLocalite.AIRE_DE_SANTE, 'd1'),
+        commune: 'Meiganga',
+      },
+    ]);
+    // Le fichier suit l'ancien découpage (Ngam à Djohong) : l'aire du référentiel est à Meiganga.
+    const r = idx.resoudre({
+      region: 'Adamaoua',
+      district: 'Djohong',
+      aireSante: 'Ngam',
+    });
+    expect(r.erreurs).toEqual([]);
+    expect(r.adresse).toMatchObject({
+      district: 'Meiganga',
+      aireSante: 'Ngam',
+      commune: 'Meiganga',
+    });
+    expect(r.avertissements[0]).toContain('rattachée au district Meiganga');
+    // La commune du fichier l'emporte sur celle de l'aire.
+    const avecCommune = idx.resoudre({
+      district: 'Meiganga',
+      aireSante: 'Ngam',
+      commune: 'Autre',
+    });
+    expect(avecCommune.adresse.commune).toBe('Autre');
+  });
+
   it('garde un lieu inconnu en clair avec un avertissement, sans rejeter', () => {
     const r = index.resoudre({ region: 'Centre', aireSante: 'Introuvable' });
     expect(r.erreurs).toEqual([]);

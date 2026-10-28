@@ -279,3 +279,22 @@ Fichier d'origine intact ; feuille `instances` à importer, feuille `Corrections
   Elak 21, Fokoue 21, Fonfuka 20, Njimom 17, Menji 17, Benakuma 9, Nkor 9).
 - **Non corrigeable sans la DOSTS** : années d'enrôlement manquantes, naissances, aires et districts hors référentiel,
   9 167 arrondissements restants (aires absentes de la couche ou trop partagées), commune.
+
+### La liste du Dr Wasnyo chargée au référentiel (« Classification des aires de santé - FINAL.xlsx », 28/10/2026)
+
+Sa liste (1 922 aires, 215 districts écrits, commune et classification Rural / Semi-urbain / Urbain pour chaque aire, 174
+corrections de noms ou de districts) est appliquée au référentiel par `tools/geo/appliquer-liste-dosts.py` : 78 aires
+renommées ou déplacées, 38 déplacées d'après la liste, 6 districts ajoutés (Mayo-Baleo, Nkolafamba, Ngambé-Tikar, Makak,
+Kai-kai, Kumba) ; **211 districts, 1 922 aires**, les codes du shapefile sont conservés. Ses doubles orthographes
+(Garoua I / 1, Eyumodjock / Eyumojock, Nkolafamaba / Nkolafamba…) sont fusionnées.
+
+À l'import : la commune de l'aire est reprise pour les agents sans commune ; une aire dont le district a changé reste reconnue
+quand son nom est unique dans la région (avertissement « rattachée au district… »), car la base de la DOSTS suit encore par
+endroits l'ancien découpage (626 agents).
+
+**Effet sur la v5 corrigée** : agents rattachés (district et aire) 34 540 → **35 342** (86,8 %) ; aires inconnues 367 → **327**
+(5 963 → 5 237 agents) ; districts inconnus 3 → 1 (Niete, 145 agents) ; commune obtenue pour 35 487 agents (87 %, la base n'en
+avait aucune). Les 327 aires restantes sont absentes de toutes les sources : tableau à renvoyer à la DOSTS,
+`donnees-test/aires-et-districts-a-confirmer-DOSTS.xlsx` (trié par nombre d'agents, avec l'aire proche quand il y en a une).
+Le fichier du Dr Wasnyo ne vient pas de notre registre : sa liste est celle de la DOSTS.
+

@@ -134,7 +134,9 @@ export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, 
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <GeoJSON
-          key={niveauGeo}
+          // Le style est figé à la création de la couche : sans les données dans la clé, un changement de niveau
+          // dessinait les polygones avant l'arrivée des effectifs et les laissait gris.
+          key={`${niveauGeo}|${geojson.features.length}|${parLabel.size}|${max}`}
           data={geojson}
           style={style}
           onEachFeature={onEachFeature}

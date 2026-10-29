@@ -1757,7 +1757,7 @@ export async function exportCiblageAscMapPng(options: {
 
   const legendClasses = [
     { color: '#2a7b41', label: language === 'fr' ? '≥ 90 % — Excellente couverture' : '≥ 90% — Excellent coverage' },
-    { color: '#22c55e', label: language === 'fr' ? '80–89 % — Cible OMS atteinte' : '80–89% — WHO target met' },
+    { color: '#22c55e', label: language === 'fr' ? '80–89 % — Cible SND30 atteinte' : '80–89% — SND30 target met' },
     { color: '#eab308', label: language === 'fr' ? '65–79 % — Déficit modéré' : '65–79% — Moderate gap' },
     { color: '#f97316', label: language === 'fr' ? '50–64 % — Déficit élevé' : '50–64% — High deficit' },
     { color: '#dc2626', label: language === 'fr' ? '< 50 % — Déficit critique' : '< 50% — Critical deficit' },

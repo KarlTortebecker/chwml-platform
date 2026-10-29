@@ -1150,7 +1150,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
               <>
                 <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7] shrink-0 animate-pulse"></span>
                 <Users className="w-4 h-4 text-[#2a7b41] shrink-0" />
-                <span className="font-bold text-[#0f172a]">{language === 'fr' ? '1. Effectifs Actifs :' : '1. Active CHWs:'}</span>
+                <span className="font-bold text-[#0f172a]">{language === 'fr' ? 'Effectifs Actifs :' : 'Active CHWs:'}</span>
                 <span className="px-2 py-0.5 rounded-lg bg-[#e0f2fe] text-[#0369a1] font-bold text-[11px]">
                   {language === 'fr' ? activeCategory.shortLabel : activeCategory.shortLabelEn}
                 </span>
@@ -1160,7 +1160,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
               <>
                 <span className="w-2.5 h-2.5 rounded-full bg-[#16a34a] shrink-0 animate-pulse"></span>
                 <ShieldCheck className="w-4 h-4 text-[#16a34a] shrink-0" />
-                <span className="font-bold text-[#0f172a]">{language === 'fr' ? '2a. Couverture Normative ASCp' : '2a. Normative CHWp Coverage'}</span>
+                <span className="font-bold text-[#0f172a]">{language === 'fr' ? 'Couverture Normative ASCp' : 'Normative CHWp Coverage'}</span>
                 <span className="text-[#64748b] text-[10px] hidden sm:inline">{language === 'fr' ? '(1 ASCp pour ≤ 1 000 hab.)' : '(1 CHWp per ≤ 1,000 pop.)'}</span>
               </>
             )}
@@ -1168,7 +1168,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
               <>
                 <span className="w-2.5 h-2.5 rounded-full bg-[#8b5cf6] shrink-0 animate-pulse"></span>
                 <BarChart3 className="w-4 h-4 text-[#8b5cf6] shrink-0" />
-                <span className="font-bold text-[#0f172a]">{language === 'fr' ? '2b. Ratios Toutes Catégories' : '2b. All-Category Ratios'}</span>
+                <span className="font-bold text-[#0f172a]">{language === 'fr' ? 'Ratios Toutes Catégories' : 'All-Category Ratios'}</span>
                 <span className="text-[#64748b] text-[10px] hidden sm:inline">{language === 'fr' ? '(1 ASC pour X hab.)' : '(1 CHW per X pop.)'}</span>
               </>
             )}

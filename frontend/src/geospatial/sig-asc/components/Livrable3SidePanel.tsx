@@ -227,10 +227,10 @@ export const CiblageAscSidePanel: React.FC<CiblageAscSidePanelProps> = ({
               </div>
               <div className="flex items-center justify-between text-[10px] font-mono text-[#64748b]">
                 <span>0 %</span>
-                <span className="text-[#16a34a] font-bold">{isFr ? 'Cible OMS : 80 %' : 'WHO target: 80%'}</span>
+                <span className="text-[#16a34a] font-bold">{isFr ? 'Cible SND30 : 80 %' : 'SND30 target: 80%'}</span>
                 <span>100 %</span>
               </div>
-              {/* WHO target marker */}
+              {/* SND30 target marker */}
               <div className="relative h-1 -mt-1">
                 <div className="absolute top-0 w-0.5 h-3 bg-[#16a34a] rounded" style={{ left: '80%', transform: 'translateX(-50%)' }} />
               </div>
@@ -341,11 +341,11 @@ export const CiblageAscSidePanel: React.FC<CiblageAscSidePanelProps> = ({
                   </div>
                   <div className="h-2.5 w-full bg-[#dcfce7] rounded-full overflow-hidden relative">
                     <div className="h-full bg-[#2a7b41] rounded-full transition-all duration-500" style={{ width: `${Math.min(territoryStats.popCoveredPercent, 100)}%` }} />
-                    <div className="absolute top-0 bottom-0 w-0.5 bg-[#16a34a]" style={{ left: '80%' }} title="Cible OMS 80%" />
+                    <div className="absolute top-0 bottom-0 w-0.5 bg-[#16a34a]" style={{ left: '80%' }} title="Cible SND30 80%" />
                   </div>
                   <div className="flex items-center justify-between text-[10px] font-mono text-[#166534] font-semibold">
                     <span>{Math.round(territoryStats.popCovered).toLocaleString(locale)} {isFr ? 'hab.' : 'pop.'}</span>
-                    <span>{isFr ? 'Cible OMS : ≥ 80 %' : 'WHO target: ≥ 80%'}</span>
+                    <span>{isFr ? 'Cible SND30 : ≥ 80 %' : 'SND30 target: ≥ 80%'}</span>
                   </div>
                 </div>
 
@@ -452,8 +452,8 @@ export const CiblageAscSidePanel: React.FC<CiblageAscSidePanelProps> = ({
                 <CheckCircle2 className="w-5 h-5 text-[#16a34a] shrink-0" />
                 <p className="text-[11px] font-semibold text-[#166534]">
                   {isFr
-                    ? 'Toutes les zones atteignent la cible OMS (≥ 80 %).'
-                    : 'All zones meet the WHO target (≥ 80%).'}
+                    ? 'Toutes les zones atteignent la cible SND30 (≥ 80 %).'
+                    : 'All zones meet the SND30 target (≥ 80%).'}
                 </p>
               </div>
             )}

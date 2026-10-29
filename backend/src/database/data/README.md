@@ -11,10 +11,11 @@ internes lisibles, pas des codes INS. Chargés par `npm run seed:geo` (idempoten
 
 ## Ce que contient `districts-aires-sante.csv`
 
-Les **211 districts de santé** et les **1 922 aires de santé** du shapefile
+Les **214 districts de santé** et les **2 239 aires de santé** du shapefile
 `AIRE_SANTE_2024` remis par la DOSTS (reçu le 05/10/2026), corrigés par la liste du Dr Wasnyo
 (`tools/geo/appliquer-liste-dosts.py`, qui ajoute la commune et la classification de chaque aire ;
-à relancer après `convertir-aires-sante.py`, qui écrase ces apports). Chaque district se
+à relancer après `convertir-aires-sante.py`, qui écrase ces apports), puis par la réponse de la DOSTS aux aires à
+confirmer (`tools/geo/appliquer-retour-dosts.py`). Chaque district se
 rattache à sa région, chaque aire à son district. Généré par
 `tools/geo/convertir-aires-sante.py` (le shapefile de 66 Mo n'est pas versionné).
 

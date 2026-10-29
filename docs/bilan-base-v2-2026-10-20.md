@@ -298,3 +298,20 @@ avait aucune). Les 327 aires restantes sont absentes de toutes les sources : tab
 `donnees-test/aires-et-districts-a-confirmer-DOSTS.xlsx` (trié par nombre d'agents, avec l'aire proche quand il y en a une).
 Le fichier du Dr Wasnyo ne vient pas de notre registre : sa liste est celle de la DOSTS.
 
+### Réponse de la DOSTS au tableau des aires à confirmer (29/10/2026)
+
+Le tableau renvoyé (`aires-et-districts-a-confirmer-DOSTS - corrigé.xlsx`) répond à 312 lignes sur 327 (5 116 agents sur 5 237),
+d'après la note de service qui fixe les aires par district. Appliqué par `tools/geo/appliquer-retour-dosts.py` (idempotent) :
+**317 aires et 3 districts ajoutés** (Mokong, Gawar, Niete avec ses 6 aires) ; 214 districts, 2 239 aires.
+
+**Effet sur la v5 corrigée** : agents rattachés (district et aire) 35 342 → **40 579 sur 40 724 (99,6 %)** ; districts inconnus 1 → 0 ;
+aires inconnues 327 → **17 (145 agents)** ; commune obtenue pour 38 031 agents (93,4 %).
+
+**Ce qui reste incomplet dans leur réponse :**
+- **Classification** (rural / semi-urbain / urbain) : renseignée pour 1 seule des 317 aires nouvelles. Elle reste vide pour les autres.
+- **Commune** : 146 réponses ; pour la plupart des autres la DOSTS écrit « Commune à préciser parmi : A, B, C ». Comme on ne peut pas
+  choisir, la commune reste vide pour ces aires (elle sera reprise du fichier si l'agent en porte une).
+- **17 aires, 145 agents**, absentes de la note de service (Ndjole 2 à Yoko 25, Bonis-Nkolbikon à Bertoua 19, Zamay Publique à Mokolo 16,
+  Ndele à Ayos 14, Guinadji Founangueo à Bogo 13, plusieurs aires du district de Makary…).
+- « Nyasoso » (10 agents) : la réponse donne « Nyassosso (Tombel) » comme déjà connue ; l'écriture diffère d'une lettre.
+

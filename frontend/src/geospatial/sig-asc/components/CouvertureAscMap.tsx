@@ -3,9 +3,8 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { 
   Users, 
-  ShieldCheck, 
-  AlertTriangle, 
-  Layers, 
+  ShieldCheck,
+  Layers,
   MapPin, 
   UserMinus, 
   Percent, 
@@ -1129,14 +1128,6 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
 
   return (
     <div className="relative w-full h-full flex flex-col bg-[#f8fafc] overflow-hidden">
-      {/* 1. Bandeau Données Factices (Configurable) */}
-      {COVERAGE_CONFIG.SHOW_MOCK_BANNER && (
-        <div className="bg-amber-500/90 text-amber-950 px-4 py-1 text-center font-mono font-bold text-xs uppercase tracking-wider shadow-xs flex items-center justify-center gap-2 z-20">
-          <AlertTriangle className="w-3.5 h-3.5" />
-          <span>{COVERAGE_CONFIG.MOCK_BANNER_TEXT}</span>
-        </div>
-      )}
-
       {/* 2. Barre Supérieure Épurée : Carte Active & Filtres Territoriaux */}
       <div className="bg-white/95 backdrop-blur-md border-b border-[#cbd5e1]/70 px-4 py-2 flex flex-wrap items-center justify-between gap-3 z-10 shadow-2xs">
         {/* Module Title & Active Thematic Map Badge */}
@@ -1176,7 +1167,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
               <>
                 <span className="w-2.5 h-2.5 rounded-full bg-[#ea580c] shrink-0 animate-pulse"></span>
                 <UserMinus className="w-4 h-4 text-[#ea580c] shrink-0" />
-                <span className="font-bold text-[#0f172a]">{language === 'fr' ? '3a. ASC Inactifs à Remplacer' : '3a. Inactive CHWs to Replace'}</span>
+                <span className="font-bold text-[#0f172a]">{language === 'fr' ? 'ASC Inactifs à Remplacer' : 'Inactive CHWs to Replace'}</span>
                 <span className="text-[#ea580c] font-bold text-[11px] hidden sm:inline">{language === 'fr' ? "(Volume d'inactifs)" : '(Inactive volume)'}</span>
               </>
             )}
@@ -1184,7 +1175,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
               <>
                 <span className="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 animate-pulse"></span>
                 <Percent className="w-4 h-4 text-[#dc2626] shrink-0" />
-                <span className="font-bold text-[#0f172a]">{language === 'fr' ? "3b. Part d'ASC Inactifs" : '3b. Inactive CHW Share'}</span>
+                <span className="font-bold text-[#0f172a]">{language === 'fr' ? "Part d'ASC Inactifs" : 'Inactive CHW Share'}</span>
                 <span className="text-[#dc2626] font-bold text-[11px] hidden sm:inline">(%)</span>
               </>
             )}
@@ -1733,11 +1724,11 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                 <div className="flex justify-between">
                   <span className="text-[#64748b]">{language === 'fr' ? 'Carte active :' : 'Active map:'}</span>
                   <strong className="text-[#0f172a]">
-                    {activeMap === 'map-1' && `${language === 'fr' ? '1. Effectifs' : '1. CHW Count'} (${language === 'fr' ? activeCategory.shortLabel : activeCategory.shortLabelEn})`}
-                    {activeMap === 'map-2a' && (language === 'fr' ? '2a. Couverture normative ASCp' : '2a. Normative CHWp coverage')}
-                    {activeMap === 'map-2b' && (language === 'fr' ? '2b. Ratios toutes catégories' : '2b. All-category ratios')}
-                    {activeMap === 'map-3a' && (language === 'fr' ? '3a. ASC inactifs à remplacer' : '3a. Inactive CHWs to replace')}
-                    {activeMap === 'map-3b' && (language === 'fr' ? "3b. Part d'inactifs (%)" : '3b. Inactive share (%)')}
+                    {activeMap === 'map-1' && `${language === 'fr' ? 'Effectifs' : 'CHW Count'} (${language === 'fr' ? activeCategory.shortLabel : activeCategory.shortLabelEn})`}
+                    {activeMap === 'map-2a' && (language === 'fr' ? 'Couverture normative ASCp' : 'Normative CHWp coverage')}
+                    {activeMap === 'map-2b' && (language === 'fr' ? 'Ratios toutes catégories' : 'All-category ratios')}
+                    {activeMap === 'map-3a' && (language === 'fr' ? 'ASC inactifs à remplacer' : 'Inactive CHWs to replace')}
+                    {activeMap === 'map-3b' && (language === 'fr' ? "Part d'inactifs (%)" : 'Inactive share (%)')}
                   </strong>
                 </div>
                 <div className="flex justify-between">
@@ -1787,7 +1778,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       }`}
                     >
                       <span>Small Multiples</span>
-                      <span className="text-[10px] text-[#64748b] font-normal">{language === 'fr' ? 'Planche 2x3 (6 catégories)' : '2×3 sheet (6 categories)'}</span>
+                      <span className="text-[10px] text-[#64748b] font-normal">{language === 'fr' ? 'Planche 2x4 (8 catégories)' : '2×4 sheet (8 categories)'}</span>
                     </button>
                   </div>
                 </div>

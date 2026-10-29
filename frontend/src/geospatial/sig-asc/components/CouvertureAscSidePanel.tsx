@@ -97,14 +97,13 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
     let totInact = 0;
     let totPop = 0;
 
-    const catSums: Record<string, number> = {
-      EFF_ASCP_A: 0,
-      EFF_ACC_A: 0,
-      EFF_APS_A: 0,
-      EFF_PE_A: 0,
-      EFF_MM_A: 0,
-      EFF_RC_A: 0,
-    };
+    const catSums = COVERAGE_CONFIG.ASC_CATEGORIES.reduce<Record<string, number>>(
+      (sums, category) => {
+        sums[category.field] = 0;
+        return sums;
+      },
+      {}
+    );
 
     filteredAires.forEach((f) => {
       const p = f.properties || {};

@@ -35,6 +35,7 @@ const ligne = (
   pereEducateur: 0,
   mereNavigatrice: 0,
   relais: 0,
+  autres: 0,
 });
 
 describe('classe de couverture (norme : 1 ASCp pour 1 000 habitants)', () => {
@@ -62,6 +63,7 @@ describe('champs calculés', () => {
         pereEducateur: 0,
         mereNavigatrice: 0,
         relais: 4,
+        autres: 2,
       },
       6000,
     );
@@ -69,6 +71,7 @@ describe('champs calculés', () => {
       EFF_TOT_A: 9,
       EFF_ASCP_A: 4,
       EFF_RC_A: 4,
+      EFF_OTH_A: 2,
       EFF_TOT_I: 1,
       PCT_INACT: 10,
       RATIO_ASCP: 1500,
@@ -84,6 +87,7 @@ describe('champs calculés', () => {
         pereEducateur: 0,
         mereNavigatrice: 0,
         relais: 0,
+        autres: 0,
       },
       1000,
     );

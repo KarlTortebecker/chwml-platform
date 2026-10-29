@@ -6,10 +6,9 @@
  * - Format PNG A4 300 DPI (2480 x 3508 px portrait / 3508 x 2480 px paysage)
  * - Intégration du fond de carte tuilé (OSM / OSM HOT / Satellite / CartoDB) avec CORS
  * - Légendes en position VERTICALE avec cartouches cartographiques clairs
- * - Pour les Small Multiples (grille 2x3) : fond de carte et légende verticale individuelle sur chacune des 6 cartes
+ * - Pour les Small Multiples (grille 2x4) : fond de carte et légende verticale individuelle sur chacune des 8 cartes
  * - Rendu vectoriel natif précis au pixel près (sans flou ni dépendance externe)
  * - Titrage institutionnel, échelle en km, flèche du nord, sources officielles
- * - Filigrane diagonal "DONNÉES FACTICES" si activé en configuration
  * - Export CSV UTF-8 avec BOM et séparateur point-virgule pour Excel français
  */
 
@@ -570,22 +569,6 @@ function drawScaleBar(
   ctx.fillText(`${Math.round(kmValue / 2)}`, x + segW, y - 3);
   ctx.fillText(`${kmValue} km`, x + scaleLengthPx, y - 3);
 
-  ctx.restore();
-}
-
-// Dessin du filigrane diagonal "DONNÉES FACTICES"
-function drawMockWatermark(ctx: CanvasRenderingContext2D, width: number, height: number) {
-  ctx.save();
-  ctx.translate(width / 2, height / 2);
-  ctx.rotate(-Math.PI / 4);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  
-  ctx.fillStyle = 'rgba(220, 38, 38, 0.12)';
-  ctx.font = 'bold 130px sans-serif';
-  ctx.fillText('DONNÉES FACTICES', 0, -80);
-  ctx.font = 'bold 64px sans-serif';
-  ctx.fillText('NE PAS DIFFUSER — SIMULATION MINSANTE / DOSTS', 0, 40);
   ctx.restore();
 }
 
@@ -1235,11 +1218,6 @@ export async function exportSingleMapPng(options: {
   ctx.fillText(`Atlas A4 (300 DPI) — DOSTS/MINSANTE — Exporté le ${nowStr}`, canvasWidth - marginX, footerY);
   ctx.restore();
 
-  // 11. Filigrane diagonal si données factices
-  if (COVERAGE_CONFIG.SHOW_MOCK_BANNER) {
-    drawMockWatermark(ctx, canvasWidth, canvasHeight);
-  }
-
   onProgress?.(95, 'Finalisation du fichier image PNG...');
   await new Promise((r) => setTimeout(r, 20));
 
@@ -1256,7 +1234,7 @@ export async function exportSingleMapPng(options: {
 }
 
 /**
- * 2. SMALL MULTIPLES (CARTE 1 : PLANCHE DES 6 CATÉGORIES EN GRILLE 2x3 SUR A4)
+ * 2. SMALL MULTIPLES (CARTE 1 : PLANCHE DES CATÉGORIES EN GRILLE 2x4 SUR A4)
  * Chaque panneau intègre son fond de carte et sa propre LÉGENDE VERTICALE INDIVIDUELLE
  */
 export async function exportSmallMultiplesPng(options: {
@@ -1314,7 +1292,7 @@ export async function exportSmallMultiplesPng(options: {
   const gridH = canvasHeight - headerH - footerH;
 
   const cols = 2;
-  const rows = 3;
+  const rows = Math.ceil(categories.length / cols);
   const gapX = 50;
   const gapY = 40;
 
@@ -1338,7 +1316,7 @@ export async function exportSmallMultiplesPng(options: {
 
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 36px sans-serif';
-  ctx.fillText("Cartographie Comparative des 6 Catégories d'ASC Actifs", canvasWidth / 2, 145);
+  ctx.fillText(`Cartographie Comparative des ${categories.length} Catégories d'ASC Actifs`, canvasWidth / 2, 145);
 
   const levelName = {
     regions: 'Régions',
@@ -1362,7 +1340,7 @@ export async function exportSmallMultiplesPng(options: {
   ctx.stroke();
   ctx.restore();
 
-  // Rendu de chacun des 6 panneaux
+  // Rendu de chacun des panneaux
   for (let idx = 0; idx < categories.length; idx++) {
     const cat = categories[idx];
     const col = idx % cols;
@@ -1371,7 +1349,7 @@ export async function exportSmallMultiplesPng(options: {
     const cellX = marginX + col * (cellW + gapX);
     const cellY = headerH + row * (cellH + gapY);
 
-    onProgress?.(15 + Math.round((idx / 6) * 70), `Rendu du panneau ${idx + 1}/6 : ${cat.shortLabel} avec fond de carte...`);
+    onProgress?.(15 + Math.round((idx / categories.length) * 70), `Rendu du panneau ${idx + 1}/${categories.length} : ${cat.shortLabel} avec fond de carte...`);
     await new Promise((r) => setTimeout(r, 20));
 
     // Cadre de la cellule
@@ -1576,11 +1554,6 @@ export async function exportSmallMultiplesPng(options: {
   ctx.font = '15px monospace';
   ctx.fillText(`Planche comparative A4 300 DPI — DOSTS/MINSANTE — ${nowStr}`, canvasWidth - marginX, footerY);
   ctx.restore();
-
-  // Filigrane si activé
-  if (COVERAGE_CONFIG.SHOW_MOCK_BANNER) {
-    drawMockWatermark(ctx, canvasWidth, canvasHeight);
-  }
 
   onProgress?.(95, 'Finalisation de la planche Small Multiples...');
   await new Promise((r) => setTimeout(r, 20));
@@ -1891,10 +1864,6 @@ export async function exportCiblageAscMapPng(options: {
   ctx.fillText(`Atlas A4 (300 DPI) — DOSTS/MINSANTE — ${language === 'fr' ? 'Exporté le' : 'Exported'} ${nowStr}`, canvasWidth - marginX, footerY);
   ctx.restore();
 
-  if (COVERAGE_CONFIG.SHOW_MOCK_BANNER) {
-    drawMockWatermark(ctx, canvasWidth, canvasHeight);
-  }
-
   onProgress?.(95, 'Finalisation du fichier image PNG...');
   await new Promise((r) => setTimeout(r, 20));
 
@@ -1936,9 +1905,10 @@ export function exportCoverageCsv(options: {
     'ASC polyvalents (ASCp)',
     'ACCRA',
     'APS',
-    'Pairs Éducateurs',
-    'Mères Mentors',
+    'Pères éducateurs',
+    'Mères navigatrices',
     'Relais Communautaires',
+    'Autre',
     'ASC inactifs',
     "Part d'ASC inactifs (%)",
     'Ratio (1 ASCp pour X hab.)',
@@ -1982,6 +1952,7 @@ export function exportCoverageCsv(options: {
       escapeCsv(p.EFF_PE_A),
       escapeCsv(p.EFF_MM_A),
       escapeCsv(p.EFF_RC_A),
+      escapeCsv(p.EFF_OTH_A),
       escapeCsv(p.EFF_TOT_I),
       escapeCsv(p.PCT_INACT),
       escapeCsv(p.RATIO_ASCP),

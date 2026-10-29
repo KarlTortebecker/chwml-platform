@@ -67,40 +67,18 @@ Le champ `CLASSE_CVG` pilote la sémiologie graphique de la **Carte 2a**. Seules
 
 ---
 
-## 2. Procédure de remplacement des données factices par les données réelles
+## 2. Données cartographiques intégrées
 
-Le passage aux données réelles de l'enquête nationale ou de la base MINSANTE ne requiert **aucune modification de code TypeScript / React**.
-
-### Étape 1 : Préparation et vérification des fichiers GeoJSON
-Avant le dépôt, exécuter les contrôles de qualité suivants sur les fichiers réels :
-1. **Unicité et exactitude des totaux** :
-   - Vérifier que `sum(EFF_TOT_A)`, `sum(EFF_ASCP_A)` et `sum(EFF_TOT_I)` sont strictement identiques sur les 4 couches : `aires_sante_5km.geojson`, `districts_sante_5km.geojson`, `departements_5km.geojson` et `regions_5km.geojson`.
-2. **Conformité des calculs** :
-   - Vérifier que `RATIO_ASCP = round(Population / EFF_ASCP_A)`.
-   - Vérifier que `CLASSE_CVG` respecte scrupuleusement les 5 libellés énumérés ci-dessus.
-3. **Absence de valeurs textuelles erronées** :
-   - Aucune chaîne `"NaN"`, `"null"`, `"undefined"` ne doit être présente dans les propriétés (utiliser `null` natif en JSON).
-
-### Étape 2 : Dépose des fichiers
-Remplacer les fichiers dans le répertoire public du projet :
+Les couches territoriales sont chargées depuis les fichiers GeoJSON du répertoire `public/data/` :
 ```text
 public/data/
 ├── aires_sante_5km.geojson
 ├── districts_sante_5km.geojson
 ├── departements_5km.geojson
 ├── regions_5km.geojson
-└── arrondissements_5km.geojson (lorsque disponible)
+└── arrondissements_5km.geojson
 ```
-
-### Étape 3 : Désactivation du bandeau et du filigrane « Données factices »
-Ouvrir le fichier de configuration centralisé [`src/config/coverageConfig.ts`](file:///d:/Courses%20and%20trainings/WebGIS/SIG_ASC_DOSTS/src/config/coverageConfig.ts) et passer le paramètre :
-```typescript
-// Passer de true à false :
-SHOW_MOCK_BANNER: false,
-```
-Cette modification unique :
-- Masque automatiquement le bandeau d'alerte orange au sommet de la carte web.
-- Retire automatiquement le filigrane diagonal *"DONNÉES FACTICES : NE PAS DIFFUSER"* sur tous les exports haute définition (PNG A4 300 DPI, cartes uniques et planches comparatives).
+La catégorie `Autre` est fournie par le champ `EFF_OTH_A` et figure dans les effectifs actifs, les graphiques, les sélecteurs et les exports CSV.
 
 ---
 
@@ -110,13 +88,11 @@ Le fichier [`src/config/coverageConfig.ts`](file:///d:/Courses%20and%20trainings
 
 | Clé de configuration | Type | Valeur par défaut | Effet / Description |
 | :--- | :--- | :--- | :--- |
-| `SHOW_MOCK_BANNER` | `boolean` | `true` | Active/désactive le bandeau d'alerte UI et le filigrane d'export. |
-| `MOCK_BANNER_TEXT` | `string` | `"DONNÉES FACTICES..."` | Texte affiché dans le bandeau et le filigrane. |
 | `ENABLE_ARRONDISSEMENTS` | `boolean` | `false` | Masque (`false`) ou active (`true`) le niveau administratif Arrondissement. |
 | `MIN_TOTAL_ASC_FOR_PCT` | `number` | `5` | Seuil d'effectif minimum (actifs + inactifs). Si total < 5, la zone est hachurée clair sur la carte 3b pour éviter les pourcentages trompeurs (ex: 1 inactif sur 1 ASC = 100%). |
 | `FIELDS` | `object` | *(Mapping)* | Centralise les noms exacts des champs attributaires dans les GeoJSON. |
 | `GEOJSON_FILES` | `object` | *(Chemins)* | Chemins relatifs d'accès aux fichiers GeoJSON dans `/data/`. |
-| `ASC_CATEGORIES` | `array` | *(7 catégories)* | Liste, libellés, infobulles et codes couleurs des types d'ASC (Carte 1). |
+| `ASC_CATEGORIES` | `array` | *(8 catégories)* | Liste, libellés, infobulles et codes couleurs des types d'ASC (Carte 1). |
 | `NORMATIVE_CLASSES` | `object` | *(5 classes)* | Définition des paliers et couleurs de la Carte 2a (daltonien-compatibles). |
 | `RATIO_TOT_PALETTE` | `string[]` | *(5 bleus)* | Dégradé séquentiel pour la classification par quantiles (Carte 2b). |
 | `PCT_INACT_CLASSES` | `array` | *(5 seuils)* | Seuils fixes et palette pour la part d'inactifs (Carte 3b). |

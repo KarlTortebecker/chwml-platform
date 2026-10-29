@@ -26,6 +26,8 @@ export interface Effectifs {
   pereEducateur: number;
   mereNavigatrice: number;
   relais: number;
+  /** Autres acteurs : distributeurs communautaires, mentors TB, papas champions et « Autre » (EFF_OTH_A du SIG-ASC). */
+  autres: number;
 }
 
 /** Effectifs du registre pour une adresse (région, district, aire) telle que la fiche la porte. */
@@ -62,6 +64,7 @@ const VIDE: Effectifs = {
   pereEducateur: 0,
   mereNavigatrice: 0,
   relais: 0,
+  autres: 0,
 };
 
 /** Texte d'une propriété GeoJSON (chaîne ou nombre), vide sinon. */
@@ -101,6 +104,7 @@ function ajouter(a: Effectifs, b: Effectifs): Effectifs {
     pereEducateur: a.pereEducateur + b.pereEducateur,
     mereNavigatrice: a.mereNavigatrice + b.mereNavigatrice,
     relais: a.relais + b.relais,
+    autres: a.autres + b.autres,
   };
 }
 
@@ -144,6 +148,7 @@ export function champsCalcules(
     EFF_PE_A: e.pereEducateur,
     EFF_MM_A: e.mereNavigatrice,
     EFF_RC_A: e.relais,
+    EFF_OTH_A: e.autres,
     EFF_TOT_I: e.inactifs,
     PCT_INACT:
       totalAscPourPct >= MIN_POUR_POURCENTAGE

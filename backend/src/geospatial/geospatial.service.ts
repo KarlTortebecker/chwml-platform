@@ -106,9 +106,9 @@ export class GeospatialService {
   private async effectifs(
     utilisateur: AuthenticatedUser,
   ): Promise<LigneEffectifs[]> {
-    const categorie = (type: TypeCategorieAscp) =>
+    const categorie = (...types: TypeCategorieAscp[]) =>
       `count(*) FILTER (WHERE a."statutFonctionnel" = '${StatutASC.ACTIF}' AND EXISTS (
-         SELECT 1 FROM ascp_categories c WHERE c."ascpId" = a.id AND c.type = '${type}'))::int`;
+         SELECT 1 FROM ascp_categories c WHERE c."ascpId" = a.id AND c.type IN (${types.map((t) => `'${t}'`).join(', ')})))::int`;
     const qb = this.ascps
       .createQueryBuilder('a')
       .select('a.adresse_region', 'region')
@@ -131,6 +131,15 @@ export class GeospatialService {
         'mereNavigatrice',
       )
       .addSelect(categorie(TypeCategorieAscp.RELAIS_COMMUNAUTAIRE), 'relais')
+      .addSelect(
+        categorie(
+          TypeCategorieAscp.DISTRIBUTEUR_COMMUNAUTAIRE,
+          TypeCategorieAscp.MENTOR_COMMUNAUTAIRE_TB,
+          TypeCategorieAscp.PAPA_CHAMPION,
+          TypeCategorieAscp.AUTRE,
+        ),
+        'autres',
+      )
       .where('a."fusionneVersId" IS NULL')
       .groupBy('a.adresse_region')
       .addGroupBy('a.adresse_district')

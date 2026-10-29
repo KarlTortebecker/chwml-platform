@@ -26,10 +26,6 @@ export interface AscCategoryDef {
 }
 
 export const COVERAGE_CONFIG = {
-  // Bandeau d'alerte sur données factices (activable / désactivable ici)
-  SHOW_MOCK_BANNER: false,
-  MOCK_BANNER_TEXT: "DONNÉES FACTICES : ne pas diffuser",
-
   // Paramètre d'activation du niveau arrondissement (Instruction 7 : désactivé par défaut)
   ENABLE_ARRONDISSEMENTS: false,
 
@@ -43,6 +39,7 @@ export const COVERAGE_CONFIG = {
     EFF_PE_A: 'EFF_PE_A',
     EFF_MM_A: 'EFF_MM_A',
     EFF_RC_A: 'EFF_RC_A',
+    EFF_OTH_A: 'EFF_OTH_A',
 
     // Inactifs
     EFF_TOT_I: 'EFF_TOT_I',
@@ -147,6 +144,16 @@ export const COVERAGE_CONFIG = {
       shortLabelEn: 'Community relays',
       description: 'Mobilisation et orientation communautaire',
       color: '#64748b',
+    },
+    {
+      field: 'EFF_OTH_A',
+      // LMASC : distributeurs communautaires, mentors TB, papas champions et « Autre » du registre.
+      label: 'Autre',
+      labelEn: 'Other',
+      shortLabel: 'Autre',
+      shortLabelEn: 'Other',
+      description: 'Autres acteurs de santé communautaire actifs',
+      color: '#a855f7',
     },
   ] as AscCategoryDef[],
 

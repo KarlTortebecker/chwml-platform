@@ -8,7 +8,7 @@ Cadre fixé à la réunion DOSTS du 09/10/2026 : section dédiée du LMASC, char
 
 | Module | Contenu | Source des données |
 |---|---|---|
-| Couverture en ASC | 5 cartes : effectifs actifs par catégorie (symboles proportionnels), classe de couverture normative en ASCp, habitants par ASC, effectif et part d'inactifs | Effectifs : **registre LMASC**, calculés à chaque requête. Population : WorldPop (couches du SIG-ASC) |
+| Couverture en ASC | 5 cartes : effectifs actifs par catégorie, « Autre » comprise (symboles proportionnels), classe de couverture normative en ASCp, habitants par ASC, effectif et part d'inactifs | Effectifs : **registre LMASC**, calculés à chaque requête. Population : WorldPop (couches du SIG-ASC) |
 | Ciblage du besoin en ASC | Population à plus de 5 km d'une formation sanitaire, raster de population non couverte | AccessMod (fichiers du SIG-ASC, servis tels quels) |
 
 Niveaux : régions, départements, districts de santé, aires de santé (arrondissements calculés, désactivés comme dans l'original). Export A4 300 DPI et CSV, interface bilingue (langue du LMASC), tour guidé.
@@ -16,7 +16,7 @@ Niveaux : régions, départements, districts de santé, aires de santé (arrondi
 ## Architecture
 
 - **API** (`backend/src/geospatial`), permission `ASCP_STATS_READ` (celle des tableaux de bord : de l'agrégat, jamais une fiche nominative) :
-  - `GET /geospatial/couverture?niveau=regions|departements|arrondissements|districts_sante|aires_sante` : la couche du SIG-ASC avec les champs du contrat de données (§4 de sa documentation) calculés depuis le registre pour le **périmètre de l'utilisateur** : `EFF_TOT_A`, `EFF_ASCP_A`, `EFF_ACC_A`, `EFF_APS_A`, `EFF_PE_A`, `EFF_MM_A`, `EFF_RC_A`, `EFF_TOT_I`, `PCT_INACT`, `RATIO_ASCP`, `RATIO_TOT`, `CLASSE_CVG`, `NB_AIRES`. Un membre `meta` donne le nombre de fiches prises en compte et rattachées à la couche ;
+  - `GET /geospatial/couverture?niveau=regions|departements|arrondissements|districts_sante|aires_sante` : la couche du SIG-ASC avec les champs du contrat de données (§4 de sa documentation) calculés depuis le registre pour le **périmètre de l'utilisateur** : `EFF_TOT_A`, `EFF_ASCP_A`, `EFF_ACC_A`, `EFF_APS_A`, `EFF_PE_A`, `EFF_MM_A`, `EFF_RC_A`, `EFF_OTH_A`, `EFF_TOT_I`, `PCT_INACT`, `RATIO_ASCP`, `RATIO_TOT`, `CLASSE_CVG`, `NB_AIRES`. Un membre `meta` donne le nombre de fiches prises en compte et rattachées à la couche ;
   - `GET /geospatial/ciblage/:fichier` : données AccessMod (liste fermée de fichiers).
 - **Couches** (`backend/src/geospatial/couches`) : préparées par `node tools/geo/preparer-couches-sig.mjs <public/data du SIG-ASC>`, qui retire les effectifs **fictifs** du livrable et garde géométrie, noms, codes, population et résultats AccessMod. À relancer quand le Dr Wasnyo livre de nouvelles couches.
 - **Interface** (`frontend/src/geospatial/sig-asc`) : le code du SIG-ASC repris tel quel, à ces adaptations près :
@@ -29,7 +29,7 @@ Niveaux : régions, départements, districts de santé, aires de santé (arrondi
 ## Règles de calcul
 
 - **Actifs** : statut fonctionnel « Actif ». **Inactifs** (« à remplacer ») : « Inactif » et « Décédé ». Fiches fusionnées exclues.
-- **Catégories** : un agent à plusieurs catégories compte dans chacune, une seule fois dans le total. Les distributeurs communautaires, mentors TB, papas champions et « Autre » comptent dans le total sans carte propre.
+- **Catégories** : un agent à plusieurs catégories compte dans chacune, une seule fois dans le total. Depuis le 29/10/2026, les distributeurs communautaires, mentors TB, papas champions et « Autre » du registre forment la carte **« Autre »** (`EFF_OTH_A`).
 - **Correspondance des catégories** (à confirmer avec la DOSTS) : `EFF_PE_A` = « Père éducateur » du registre (le SIG-ASC dit « Pairs éducateurs »), `EFF_MM_A` = « Mère navigateur » (« Mères mentors » dans le SIG-ASC). Les libellés des cartes suivent le registre.
 - **Classe de couverture** : habitants par ASCp actif ≤ 1 000 : couverte ; 1 000 à 2 499 : conforme en milieu urbain ; ≥ 2 500 : sous-couverte ; aucun ASCp actif ; population manquante.
 - **Part d'inactifs** : seulement au-delà de 5 ASC (actifs + inactifs), comme dans le SIG-ASC.
@@ -43,3 +43,26 @@ Niveaux : régions, départements, districts de santé, aires de santé (arrondi
 3. Fonds de carte : OpenStreetMap, OSM Humanitaire et imagerie ArcGIS sont chargés depuis Internet ; vérifier la licence ArcGIS pour un usage institutionnel et prévoir le cas hors connexion.
 4. Districts et aires récents absents du référentiel 2024 (Nkolafamba, Mayo Baléo, Niete, aires découpées) : nouvelles couches à demander.
 5. Mise à jour des résultats AccessMod quand la liste des FOSA de la MFL sera disponible.
+
+## Mise à jour du 29/10/2026 (`SIG_ASC_DOSTS (2).zip`)
+
+Comparée à la livraison du 18/10 (même dépôt, mêmes dépendances, `package.json` identique).
+
+**Code** : `CouvertureAscMap`, `CouvertureAscSidePanel`, `Sidebar`, `Header`, `Livrable3SidePanel`, `Livrable3RealNeed`, `GuidedTour`, `FloatingBasemapSwitcher`, `coverageConfig`, `coverageExportUtils` modifiés ; `data/mockGisData.ts` renommé `data/translations.ts`.
+
+| Changement chez le Dr Wasnyo | Reprise dans le LMASC |
+|---|---|
+| Catégorie **« Autre »** (`EFF_OTH_A`, couleur violette) : 8 cartes d'effectifs, planche d'export 2×4, colonne CSV « Autre » | Reprise. L'API calcule `EFF_OTH_A` (distributeurs communautaires, mentors TB, papas champions, « Autre » du registre) |
+| Bandeau et filigrane « données factices » supprimés (`SHOW_MOCK_BANNER`) | Repris (code mort retiré) |
+| Numéros « 1., 2a., 2b., 3a., 3b. » retirés des libellés (barre, titres, exports) | Repris partout (la barre horizontale l'était déjà chez nous) |
+| Total des catégories du panneau latéral calculé depuis la configuration (le « Total actifs » n'était pas sommé) | Repris |
+| Couleur d'interface orange/jaune `#f6ae12`, textes sombres sur fond jaune | **Non repris** : charte verte du LMASC |
+| « Cible OMS » (80 %) inchangé chez lui | Inchangé chez nous : « Cible SND30 » |
+| Couches : classification `Classification` (Rural / Semi-Urbain / Urbain) et `Categorie_AS` (Rurale / Urbaine) par aire ; `popTotal` nouvelle population (30,2 M), ancienne en `popTot_2020` (26,1 M), `pctCov_2020`, `popTot_ZS1` ; AccessMod à 60 minutes (`popTravelTime_60`, `popCoveredPercent_60`) ; `NB_DISTRICTS`, `NB_AIRES_COUVERTES`, `TAUX_COUVERTURE`, `NB_AIRES_NON_RESOLUES`, `match_quality` | Couches rechargées par l'outil. Géométrie, noms, codes, populations, classification, AccessMod conservés ; **tous les effectifs et indicateurs dérivés retirés** (y compris `EFF_OTH_A`, `TAUX_COUVERTURE`, `match_quality`) |
+| `Access5km_aires_sante.json` allégé (noms de district, région, etc. retirés) | Repris tel quel ; l'interface ne le lit pas |
+
+**Ses effectifs ne sont plus fictifs** en apparence : 34 996 agents actifs, par catégorie (ASCp 12 155, ACCRA 407, APS 521, PE 244, MM 213, RC 17 284, Autre 3 457), 0 inactif, avec un champ `match_quality` de rapprochement avec les aires. Ils ne sont pas repris : la LMASC calcule les siens depuis son registre, pour le périmètre de l'utilisateur. Ils serviront de point de comparaison quand le registre sera chargé.
+
+**Cohérence avec le référentiel** : sa classification concorde avec la nôtre pour 1 896 des 1 900 aires rapprochées par code (99,8 %). Ses couches restent celles de 2024 (1 922 aires, 211 districts, 1 908 codes `Code_AS` distincts) : 351 aires du référentiel (2 251) n'y figurent pas.
+
+Points ouverts nouveaux : contenu exact de sa catégorie « Autre » ; source et année de sa nouvelle `popTotal` (et de `Pop_2026` des districts, 31,9 M) ; utilisation de la classification pour une norme rural / urbain par aire ; `TAUX_COUVERTURE` (part d'aires conformes, non affichée dans son interface) ; nouvelles couches pour les 351 aires et 3 districts récents.

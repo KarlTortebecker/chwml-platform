@@ -16,7 +16,7 @@ import {
   BookOpen
 } from 'lucide-react';
 import { type ActiveModule, type Language, type SubdivisionLevel, type BasemapType, type CoverageMapType } from '../types';
-import { TRANSLATIONS } from '../data/mockGisData';
+import { TRANSLATIONS } from '../data/translations';
 import { COVERAGE_CONFIG } from '../config/coverageConfig';
 
 interface SidebarProps {

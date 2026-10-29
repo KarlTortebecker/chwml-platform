@@ -1,2522 +1,2522 @@
 [
 	{
-		"cat": 17,
-		"NAME_3": "Ngaoundéré 2",
-		"popTotal": 5532.08751382529,
-		"popTravelTime_60": 0,
-		"popCoveredPercent_60": 0
-	},
-	{
-		"cat": 217,
-		"NAME_3": "Kontcha",
-		"popTotal": 0,
-		"popTravelTime_60": 0,
-		"popCoveredPercent_60": 0
-	},
-	{
-		"cat": 357,
-		"NAME_3": "Kombo Abedimo",
-		"popTotal": 1237.01270018446,
-		"popTravelTime_60": 0,
-		"popCoveredPercent_60": 0
-	},
-	{
-		"cat": 133,
-		"NAME_3": "Darrak",
-		"popTotal": 20474.9841902543,
-		"popTravelTime_60": 561.138024440244,
-		"popCoveredPercent_60": 2.740602968120165
-	},
-	{
-		"cat": 358,
-		"NAME_3": "Kombo Etindi",
-		"popTotal": 2152.51278459767,
-		"popTravelTime_60": 213.792139766527,
-		"popCoveredPercent_60": 9.932212310018278
-	},
-	{
-		"cat": 51,
-		"NAME_3": "Assamba",
-		"popTotal": 1687.14993680852,
-		"popTravelTime_60": 270.260244998058,
-		"popCoveredPercent_60": 16.0187449320179
-	},
-	{
-		"cat": 13,
-		"NAME_3": "Martap",
-		"popTotal": 90107.8907624733,
-		"popTravelTime_60": 19007.9925879955,
-		"popCoveredPercent_60": 21.09470372367394
-	},
-	{
-		"cat": 26,
-		"NAME_3": "Nsem",
-		"popTotal": 9757.13286398246,
-		"popTravelTime_60": 2235.54489279651,
-		"popCoveredPercent_60": 22.91190377297017
-	},
-	{
-		"cat": 242,
-		"NAME_3": "Furu Awa",
-		"popTotal": 10805.4765392517,
-		"popTravelTime_60": 2810.08948374028,
-		"popCoveredPercent_60": 26.00615968701075
-	},
-	{
-		"cat": 204,
-		"NAME_3": "Bachéo",
-		"popTotal": 87959.8728220563,
-		"popTravelTime_60": 25058.9873493417,
-		"popCoveredPercent_60": 28.48911275717312
-	},
-	{
-		"cat": 84,
-		"NAME_3": "Akoéman",
-		"popTotal": 10941.0507801491,
-		"popTravelTime_60": 3323.7182119093,
-		"popCoveredPercent_60": 30.37841866102742
-	},
-	{
-		"cat": 46,
-		"NAME_3": "Ngambé Tikar",
-		"popTotal": 29248.2268039587,
-		"popTravelTime_60": 9087.00701048621,
-		"popCoveredPercent_60": 31.06857407593782
-	},
-	{
-		"cat": 343,
-		"NAME_3": "Akwaya",
-		"popTotal": 83378.6339914479,
-		"popTravelTime_60": 28241.8676196283,
-		"popCoveredPercent_60": 33.87182815027295
-	},
-	{
-		"cat": 8,
-		"NAME_3": "Mayo Darlé",
-		"popTotal": 39725.0514200679,
-		"popTravelTime_60": 13898.4821385906,
-		"popCoveredPercent_60": 34.98669389152636
-	},
-	{
-		"cat": 265,
-		"NAME_3": "Bakou",
-		"popTotal": 7477.61789303537,
-		"popTravelTime_60": 2725.36549905757,
-		"popCoveredPercent_60": 36.44697466550099
-	},
-	{
-		"cat": 137,
-		"NAME_3": "Logone Birni",
-		"popTotal": 105285.283046775,
-		"popTravelTime_60": 38428.6024043524,
-		"popCoveredPercent_60": 36.49950049265647
-	},
-	{
-		"cat": 306,
-		"NAME_3": "Oveng",
-		"popTotal": 8518.48275269654,
-		"popTravelTime_60": 3135.33347138604,
-		"popCoveredPercent_60": 36.80624311170372
-	},
-	{
-		"cat": 139,
-		"NAME_3": "Waza",
-		"popTotal": 41025.2185852068,
-		"popTravelTime_60": 15303.7748328725,
-		"popCoveredPercent_60": 37.3033352670322
-	},
-	{
-		"cat": 53,
-		"NAME_3": "Edzendouan",
-		"popTotal": 4210.36143613796,
-		"popTravelTime_60": 1628.57541406373,
-		"popCoveredPercent_60": 38.68018075801051
-	},
-	{
-		"cat": 352,
-		"NAME_3": "Bamuso",
-		"popTotal": 14052.6606419405,
-		"popTravelTime_60": 5507.41511914197,
-		"popCoveredPercent_60": 39.19126249092616
-	},
-	{
-		"cat": 91,
-		"NAME_3": "Moloundou",
-		"popTotal": 38885.6424491812,
-		"popTravelTime_60": 15464.6983956433,
-		"popCoveredPercent_60": 39.76968727173217
-	},
-	{
-		"cat": 134,
-		"NAME_3": "Goulfey",
-		"popTotal": 73703.3348210759,
-		"popTravelTime_60": 29513.3056807305,
-		"popCoveredPercent_60": 40.04337897651138
-	},
-	{
-		"cat": 7,
-		"NAME_3": "Banyo",
-		"popTotal": 156162.934032448,
-		"popTravelTime_60": 63174.4325728312,
-		"popCoveredPercent_60": 40.45417881281907
-	},
-	{
-		"cat": 5,
-		"NAME_3": "Tignère",
-		"popTotal": 43384.5497209941,
-		"popTravelTime_60": 17623.0631262932,
-		"popCoveredPercent_60": 40.62059705500475
-	},
-	{
-		"cat": 19,
-		"NAME_3": "Nyambaka",
-		"popTotal": 90278.8684002563,
-		"popTravelTime_60": 36737.2439643197,
-		"popCoveredPercent_60": 40.69307094262981
-	},
-	{
-		"cat": 49,
-		"NAME_3": "Yoko",
-		"popTotal": 21802.4893281902,
-		"popTravelTime_60": 8945.964044183,
-		"popCoveredPercent_60": 41.03184691215989
-	},
-	{
-		"cat": 138,
-		"NAME_3": "Makari",
-		"popTotal": 121853.894309751,
-		"popTravelTime_60": 50376.90203453,
-		"popCoveredPercent_60": 41.34205338277706
-	},
-	{
-		"cat": 9,
-		"NAME_3": "Dir",
-		"popTotal": 61642.6349314063,
-		"popTravelTime_60": 25610.3540165462,
-		"popCoveredPercent_60": 41.54649463807717
+		"cat": 1,
+		"NAME_3": "Ngaoundal",
+		"popTotal": 78026.0815378362,
+		"popTravelTime_60": 61451.065938722,
+		"popCoveredPercent_60": 78.75708317983816
 	},
 	{
 		"cat": 2,
 		"NAME_3": "Tibati",
-		"popTotal": 159291.616690602,
-		"popTravelTime_60": 66961.2842296903,
-		"popCoveredPercent_60": 42.03691670714328
-	},
-	{
-		"cat": 23,
-		"NAME_3": "Minta",
-		"popTotal": 17040.871013051,
-		"popTravelTime_60": 7309.35588137193,
-		"popCoveredPercent_60": 42.89308847989022
-	},
-	{
-		"cat": 140,
-		"NAME_3": "Zina",
-		"popTotal": 22988.2722809762,
-		"popTravelTime_60": 10308.8323216764,
-		"popCoveredPercent_60": 44.84387602372105
-	},
-	{
-		"cat": 346,
-		"NAME_3": "Upper Bayang",
-		"popTotal": 30509.9797761421,
-		"popTravelTime_60": 13893.8972647437,
-		"popCoveredPercent_60": 45.53886094545469
-	},
-	{
-		"cat": 12,
-		"NAME_3": "Belel",
-		"popTotal": 41731.6001223632,
-		"popTravelTime_60": 19170.6446541222,
-		"popCoveredPercent_60": 45.93795732229545
-	},
-	{
-		"cat": 225,
-		"NAME_3": "Touboro",
-		"popTotal": 169777.115913676,
-		"popTravelTime_60": 78426.3446758348,
-		"popCoveredPercent_60": 46.19370770540775
-	},
-	{
-		"cat": 90,
-		"NAME_3": "Gari Gombo",
-		"popTotal": 14473.1854777781,
-		"popTravelTime_60": 6739.85308836491,
-		"popCoveredPercent_60": 46.56786233212566
-	},
-	{
-		"cat": 227,
-		"NAME_3": "Bum",
-		"popTotal": 22873.0694713434,
-		"popTravelTime_60": 10672.0332149778,
-		"popCoveredPercent_60": 46.6576347715303
-	},
-	{
-		"cat": 218,
-		"NAME_3": "Poli",
-		"popTotal": 43755.5292803715,
-		"popTravelTime_60": 20625.8805716524,
-		"popCoveredPercent_60": 47.13891229492009
-	},
-	{
-		"cat": 118,
-		"NAME_3": "Bétaré Oya",
-		"popTotal": 88648.014950278,
-		"popTravelTime_60": 42742.6657043516,
-		"popCoveredPercent_60": 48.21615659225493
-	},
-	{
-		"cat": 305,
-		"NAME_3": "Mintom 2",
-		"popTotal": 6662.22521200176,
-		"popTravelTime_60": 3263.72964716273,
-		"popCoveredPercent_60": 48.98858179221018
-	},
-	{
-		"cat": 82,
-		"NAME_3": "Mengang",
-		"popTotal": 11231.9687236526,
-		"popTravelTime_60": 5517.83671052606,
-		"popCoveredPercent_60": 49.126175884967
-	},
-	{
-		"cat": 328,
-		"NAME_3": "Ma'an",
-		"popTotal": 23522.3226398373,
-		"popTravelTime_60": 11646.0920810582,
-		"popCoveredPercent_60": 49.5108083473629
-	},
-	{
-		"cat": 79,
-		"NAME_3": "Akonolinga",
-		"popTotal": 51211.5658971023,
-		"popTravelTime_60": 25504.7571895691,
-		"popCoveredPercent_60": 49.80272862738656
+		"popTotal": 151659.746139918,
+		"popTravelTime_60": 101187.39014563,
+		"popCoveredPercent_60": 66.72000495917797
 	},
 	{
 		"cat": 3,
 		"NAME_3": "Galim Tignère",
-		"popTotal": 48683.5566494208,
-		"popTravelTime_60": 24571.1923244505,
-		"popCoveredPercent_60": 50.47123508537421
-	},
-	{
-		"cat": 92,
-		"NAME_3": "Salapoumbé",
-		"popTotal": 21859.8188614994,
-		"popTravelTime_60": 11107.1120226976,
-		"popCoveredPercent_60": 50.8106315659367
-	},
-	{
-		"cat": 38,
-		"NAME_3": "Deuk",
-		"popTotal": 10175.4041220295,
-		"popTravelTime_60": 5175.27085034922,
-		"popCoveredPercent_60": 50.86059274191269
-	},
-	{
-		"cat": 21,
-		"NAME_3": "Lembé Yézoum",
-		"popTotal": 10518.6563375266,
-		"popTravelTime_60": 5450.03808108194,
-		"popCoveredPercent_60": 51.81306343889437
-	},
-	{
-		"cat": 353,
-		"NAME_3": "Dikome value",
-		"popTotal": 10880.4936853835,
-		"popTravelTime_60": 5637.98151790237,
-		"popCoveredPercent_60": 51.81733183188415
-	},
-	{
-		"cat": 24,
-		"NAME_3": "Nanga Eboko",
-		"popTotal": 28566.1685788704,
-		"popTravelTime_60": 14863.5486441041,
-		"popCoveredPercent_60": 52.03199933188888
-	},
-	{
-		"cat": 317,
-		"NAME_3": "Akom 2",
-		"popTotal": 15606.0144729968,
-		"popTravelTime_60": 8212.22598077432,
-		"popCoveredPercent_60": 52.62218611282204
+		"popTotal": 53609.207932804,
+		"popTravelTime_60": 31120.3424411444,
+		"popCoveredPercent_60": 58.05036791469094
 	},
 	{
 		"cat": 4,
 		"NAME_3": "Mayo Baléo",
-		"popTotal": 29632.3763169919,
-		"popTravelTime_60": 15643.8168953526,
-		"popCoveredPercent_60": 52.79298807494581
+		"popTotal": 27864.158144971,
+		"popTravelTime_60": 16598.6658632194,
+		"popCoveredPercent_60": 59.56995282922328
 	},
 	{
-		"cat": 104,
-		"NAME_3": "Messok",
-		"popTotal": 6865.90592572518,
-		"popTravelTime_60": 3626.56926468765,
-		"popCoveredPercent_60": 52.81996729811893
-	},
-	{
-		"cat": 1,
-		"NAME_3": "Ngaoundal",
-		"popTotal": 60935.8824902459,
-		"popTravelTime_60": 32252.2946268639,
-		"popCoveredPercent_60": 52.92824737875351
-	},
-	{
-		"cat": 313,
-		"NAME_3": "Efoulan",
-		"popTotal": 14190.1918673839,
-		"popTravelTime_60": 7543.06411699917,
-		"popCoveredPercent_60": 53.15688602024383
-	},
-	{
-		"cat": 322,
-		"NAME_3": "Lokoundje",
-		"popTotal": 31582.3444468676,
-		"popTravelTime_60": 16811.5827248951,
-		"popCoveredPercent_60": 53.2309523543383
-	},
-	{
-		"cat": 224,
-		"NAME_3": "Tcholliré",
-		"popTotal": 206610.141118404,
-		"popTravelTime_60": 110969.464371051,
-		"popCoveredPercent_60": 53.70959226413611
-	},
-	{
-		"cat": 223,
-		"NAME_3": "Rey Bouba",
-		"popTotal": 261451.422655584,
-		"popTravelTime_60": 141948.412379149,
-		"popCoveredPercent_60": 54.2924612677059
-	},
-	{
-		"cat": 318,
-		"NAME_3": "Bipindi",
-		"popTotal": 22186.8053318052,
-		"popTravelTime_60": 12151.9035757956,
-		"popCoveredPercent_60": 54.77085769700976
-	},
-	{
-		"cat": 314,
-		"NAME_3": "Mengong",
-		"popTotal": 19409.084393053,
-		"popTravelTime_60": 10664.1732897717,
-		"popCoveredPercent_60": 54.94423680072552
-	},
-	{
-		"cat": 114,
-		"NAME_3": "Ndem Nam",
-		"popTotal": 8318.91735180679,
-		"popTravelTime_60": 4575.10571378371,
-		"popCoveredPercent_60": 54.99640782931977
-	},
-	{
-		"cat": 95,
-		"NAME_3": "Atok",
-		"popTotal": 19390.8800494485,
-		"popTravelTime_60": 10799.2284366389,
-		"popCoveredPercent_60": 55.69230694584201
-	},
-	{
-		"cat": 15,
-		"NAME_3": "Nganha",
-		"popTotal": 43792.6570114875,
-		"popTravelTime_60": 24753.3015342087,
-		"popCoveredPercent_60": 56.52386318490682
-	},
-	{
-		"cat": 324,
-		"NAME_3": "Mvengué",
-		"popTotal": 34233.4504144621,
-		"popTravelTime_60": 19428.2494538104,
-		"popCoveredPercent_60": 56.75223858125278
-	},
-	{
-		"cat": 99,
-		"NAME_3": "Doumétang",
-		"popTotal": 16468.8003827333,
-		"popTravelTime_60": 9348.62043798357,
-		"popCoveredPercent_60": 56.76564303848824
-	},
-	{
-		"cat": 78,
-		"NAME_3": "Nguibassal",
-		"popTotal": 4528.85830290354,
-		"popTravelTime_60": 2578.21914010366,
-		"popCoveredPercent_60": 56.92867755325251
-	},
-	{
-		"cat": 241,
-		"NAME_3": "Fungom",
-		"popTotal": 54396.1283835824,
-		"popTravelTime_60": 31137.7804557221,
-		"popCoveredPercent_60": 57.24264093971799
-	},
-	{
-		"cat": 215,
-		"NAME_3": "Touroua",
-		"popTotal": 121966.166278556,
-		"popTravelTime_60": 71696.8834479102,
-		"popCoveredPercent_60": 58.78423962606414
-	},
-	{
-		"cat": 47,
-		"NAME_3": "Ngoro",
-		"popTotal": 17704.9396426854,
-		"popTravelTime_60": 10433.8835766654,
-		"popCoveredPercent_60": 58.93204827148926
-	},
-	{
-		"cat": 301,
-		"NAME_3": "Bengbis",
-		"popTotal": 21928.270836275,
-		"popTravelTime_60": 12973.5542317977,
-		"popCoveredPercent_60": 59.16359903005258
-	},
-	{
-		"cat": 237,
-		"NAME_3": "Misaje",
-		"popTotal": 45600.4461644768,
-		"popTravelTime_60": 27007.7262420223,
-		"popCoveredPercent_60": 59.2268903348178
-	},
-	{
-		"cat": 103,
-		"NAME_3": "Messamena",
-		"popTotal": 30480.0307877301,
-		"popTravelTime_60": 18093.0096521962,
-		"popCoveredPercent_60": 59.3602079282664
+		"cat": 5,
+		"NAME_3": "Tignère",
+		"popTotal": 55436.1783642887,
+		"popTravelTime_60": 32742.3200490159,
+		"popCoveredPercent_60": 59.06309023298058
 	},
 	{
 		"cat": 6,
 		"NAME_3": "Bankim",
-		"popTotal": 120140.60037119,
-		"popTravelTime_60": 71459.0118549775,
-		"popCoveredPercent_60": 59.47948623046297
+		"popTotal": 121428.586531111,
+		"popTravelTime_60": 88908.1835294103,
+		"popCoveredPercent_60": 73.21849497657728
 	},
 	{
-		"cat": 85,
-		"NAME_3": "Dzeng",
-		"popTotal": 15345.3236750547,
-		"popTravelTime_60": 9178.97515445203,
-		"popCoveredPercent_60": 59.81610651441218
+		"cat": 7,
+		"NAME_3": "Banyo",
+		"popTotal": 175382.385610266,
+		"popTravelTime_60": 111183.996957174,
+		"popCoveredPercent_60": 63.39519021268567
 	},
 	{
-		"cat": 144,
-		"NAME_3": "Kalfou",
-		"popTotal": 35149.719036804,
-		"popTravelTime_60": 21048.5856015011,
-		"popCoveredPercent_60": 59.88265675598115
+		"cat": 8,
+		"NAME_3": "Mayo Darlé",
+		"popTotal": 39214.8311009275,
+		"popTravelTime_60": 21670.2089693373,
+		"popCoveredPercent_60": 55.26023792774861
 	},
 	{
-		"cat": 216,
-		"NAME_3": "Béka",
-		"popTotal": 37396.9885089756,
-		"popTravelTime_60": 22428.4161445292,
-		"popCoveredPercent_60": 59.97385628831099
-	},
-	{
-		"cat": 76,
-		"NAME_3": "Messondo",
-		"popTotal": 18460.0929732983,
-		"popTravelTime_60": 11082.4620487104,
-		"popCoveredPercent_60": 60.0347033178039
-	},
-	{
-		"cat": 80,
-		"NAME_3": "Ayos",
-		"popTotal": 27906.7069023962,
-		"popTravelTime_60": 16813.0465868907,
-		"popCoveredPercent_60": 60.24733282108271
-	},
-	{
-		"cat": 106,
-		"NAME_3": "Nguélémendouga",
-		"popTotal": 28783.4705981161,
-		"popTravelTime_60": 17606.9755016248,
-		"popCoveredPercent_60": 61.17043961605238
-	},
-	{
-		"cat": 81,
-		"NAME_3": "Endom",
-		"popTotal": 20361.2550340943,
-		"popTravelTime_60": 12526.7979693378,
-		"popCoveredPercent_60": 61.52272022702952
-	},
-	{
-		"cat": 87,
-		"NAME_3": "Mengueme",
-		"popTotal": 15308.1321332865,
-		"popTravelTime_60": 9421.44375467704,
-		"popCoveredPercent_60": 61.54535166436633
-	},
-	{
-		"cat": 135,
-		"NAME_3": "Hilé Alifa",
-		"popTotal": 136086.163646959,
-		"popTravelTime_60": 83994.5222059895,
-		"popCoveredPercent_60": 61.72157400504872
-	},
-	{
-		"cat": 108,
-		"NAME_3": "Batouri",
-		"popTotal": 90800.8132297004,
-		"popTravelTime_60": 56707.2203812013,
-		"popCoveredPercent_60": 62.45232654221725
-	},
-	{
-		"cat": 351,
-		"NAME_3": "Mbongé",
-		"popTotal": 80135.434497802,
-		"popTravelTime_60": 50260.3520853002,
-		"popCoveredPercent_60": 62.71926071191237
-	},
-	{
-		"cat": 40,
-		"NAME_3": "Kon-Yambetta",
-		"popTotal": 8368.57509101362,
-		"popTravelTime_60": 5248.83504292154,
-		"popCoveredPercent_60": 62.72077367816018
-	},
-	{
-		"cat": 188,
-		"NAME_3": "Dizangué",
-		"popTotal": 13995.6915701613,
-		"popTravelTime_60": 8796.85728303298,
-		"popCoveredPercent_60": 62.85403789397451
-	},
-	{
-		"cat": 132,
-		"NAME_3": "Blangoua",
-		"popTotal": 44362.7007114305,
-		"popTravelTime_60": 27946.2269401557,
-		"popCoveredPercent_60": 62.99487292701066
-	},
-	{
-		"cat": 355,
-		"NAME_3": "Idabato",
-		"popTotal": 8267.01824135615,
-		"popTravelTime_60": 5213.57067303179,
-		"popCoveredPercent_60": 63.06470508254905
-	},
-	{
-		"cat": 112,
-		"NAME_3": "Mbotoro",
-		"popTotal": 4895.42203607988,
-		"popTravelTime_60": 3093.82924925506,
-		"popCoveredPercent_60": 63.19841734692426
-	},
-	{
-		"cat": 110,
-		"NAME_3": "Kétté",
-		"popTotal": 52670.7198622865,
-		"popTravelTime_60": 33419.5605838719,
-		"popCoveredPercent_60": 63.44997879514668
-	},
-	{
-		"cat": 107,
-		"NAME_3": "Somalomo",
-		"popTotal": 4250.4522938471,
-		"popTravelTime_60": 2701.71461349018,
-		"popCoveredPercent_60": 63.56299110570297
-	},
-	{
-		"cat": 195,
-		"NAME_3": "Ngambé",
-		"popTotal": 7600.98375496953,
-		"popTravelTime_60": 4838.93182672002,
-		"popCoveredPercent_60": 63.66191512455637
-	},
-	{
-		"cat": 71,
-		"NAME_3": "Bot Makak",
-		"popTotal": 21693.3286238317,
-		"popTravelTime_60": 13921.343335748,
-		"popCoveredPercent_60": 64.17338517821737
-	},
-	{
-		"cat": 243,
-		"NAME_3": "Menchum Valley",
-		"popTotal": 80586.857051028,
-		"popTravelTime_60": 51815.0126943385,
-		"popCoveredPercent_60": 64.29710078099828
-	},
-	{
-		"cat": 236,
-		"NAME_3": "Ako",
-		"popTotal": 23494.6514888498,
-		"popTravelTime_60": 15168.4363640009,
-		"popCoveredPercent_60": 64.56123161137167
-	},
-	{
-		"cat": 319,
-		"NAME_3": "Campo",
-		"popTotal": 15032.9268891437,
-		"popTravelTime_60": 9755.1435554058,
-		"popCoveredPercent_60": 64.89184459781184
-	},
-	{
-		"cat": 186,
-		"NAME_3": "Yingui",
-		"popTotal": 2322.12587474441,
-		"popTravelTime_60": 1517.19955373062,
-		"popCoveredPercent_60": 65.33666284983858
-	},
-	{
-		"cat": 325,
-		"NAME_3": "Nyé'été",
-		"popTotal": 37214.8687536594,
-		"popTravelTime_60": 24338.6164869924,
-		"popCoveredPercent_60": 65.40024807852947
-	},
-	{
-		"cat": 193,
-		"NAME_3": "Mouanko",
-		"popTotal": 11857.506849202,
-		"popTravelTime_60": 7767.64249479977,
-		"popCoveredPercent_60": 65.50822692818032
-	},
-	{
-		"cat": 96,
-		"NAME_3": "Dimako",
-		"popTotal": 10354.5778242311,
-		"popTravelTime_60": 6783.57395132684,
-		"popCoveredPercent_60": 65.51280087395129
-	},
-	{
-		"cat": 48,
-		"NAME_3": "Ntui",
-		"popTotal": 69081.2871319488,
-		"popTravelTime_60": 45425.2479303287,
-		"popCoveredPercent_60": 65.75622692664099
-	},
-	{
-		"cat": 131,
-		"NAME_3": "Pété",
-		"popTotal": 52552.1688168067,
-		"popTravelTime_60": 34573.6131978397,
-		"popCoveredPercent_60": 65.78912721634948
-	},
-	{
-		"cat": 70,
-		"NAME_3": "Bondjock",
-		"popTotal": 8873.09460301661,
-		"popTravelTime_60": 5863.59388109731,
-		"popCoveredPercent_60": 66.08285094924885
-	},
-	{
-		"cat": 338,
-		"NAME_3": "Nguti",
-		"popTotal": 29446.4443905843,
-		"popTravelTime_60": 19462.3269362704,
-		"popCoveredPercent_60": 66.09397955867844
-	},
-	{
-		"cat": 207,
-		"NAME_3": "Dembo",
-		"popTotal": 33338.6967436246,
-		"popTravelTime_60": 22128.8861104045,
-		"popCoveredPercent_60": 66.375978283063
-	},
-	{
-		"cat": 240,
-		"NAME_3": "Nwa",
-		"popTotal": 63418.6322182265,
-		"popTravelTime_60": 42112.9159381414,
-		"popCoveredPercent_60": 66.40464239788217
-	},
-	{
-		"cat": 122,
-		"NAME_3": "Ngoura",
-		"popTotal": 23503.2755003508,
-		"popTravelTime_60": 15665.7813535948,
-		"popCoveredPercent_60": 66.65360899743943
-	},
-	{
-		"cat": 146,
-		"NAME_3": "Kay Kay",
-		"popTotal": 74380.3860240419,
-		"popTravelTime_60": 49811.7648519647,
-		"popCoveredPercent_60": 66.96895178234769
-	},
-	{
-		"cat": 93,
-		"NAME_3": "Yokadouma",
-		"popTotal": 73059.1880822374,
-		"popTravelTime_60": 48974.7304006552,
-		"popCoveredPercent_60": 67.03432064633394
-	},
-	{
-		"cat": 121,
-		"NAME_3": "Mandjou",
-		"popTotal": 20033.9118938259,
-		"popTravelTime_60": 13453.1840033511,
-		"popCoveredPercent_60": 67.15205734481209
-	},
-	{
-		"cat": 194,
-		"NAME_3": "Ndom",
-		"popTotal": 15130.8043261834,
-		"popTravelTime_60": 10183.2736500562,
-		"popCoveredPercent_60": 67.301601623612
-	},
-	{
-		"cat": 20,
-		"NAME_3": "Bibé",
-		"popTotal": 5427.58361042364,
-		"popTravelTime_60": 3685.82885799736,
-		"popCoveredPercent_60": 67.90920458449962
-	},
-	{
-		"cat": 316,
-		"NAME_3": "Ngoulémakong",
-		"popTotal": 20117.398711152,
-		"popTravelTime_60": 13673.1055176637,
-		"popCoveredPercent_60": 67.96656821283791
-	},
-	{
-		"cat": 323,
-		"NAME_3": "Lolodorf",
-		"popTotal": 19871.4577409352,
-		"popTravelTime_60": 13511.8432162016,
-		"popCoveredPercent_60": 67.99623556739476
-	},
-	{
-		"cat": 105,
-		"NAME_3": "Ngoïla",
-		"popTotal": 8251.71479293021,
-		"popTravelTime_60": 5655.88624863646,
-		"popCoveredPercent_60": 68.54195025599081
-	},
-	{
-		"cat": 163,
-		"NAME_3": "Hina",
-		"popTotal": 52518.0043069993,
-		"popTravelTime_60": 36033.0763753758,
-		"popCoveredPercent_60": 68.61090182471673
-	},
-	{
-		"cat": 222,
-		"NAME_3": "Madingring",
-		"popTotal": 57505.9208078204,
-		"popTravelTime_60": 39904.6842404831,
-		"popCoveredPercent_60": 69.3923054877096
-	},
-	{
-		"cat": 22,
-		"NAME_3": "Mbandjock",
-		"popTotal": 26640.9679700099,
-		"popTravelTime_60": 18487.9108569724,
-		"popCoveredPercent_60": 69.39654324041264
-	},
-	{
-		"cat": 100,
-		"NAME_3": "Lomié",
-		"popTotal": 24989.7866970357,
-		"popTravelTime_60": 17347.6862532642,
-		"popCoveredPercent_60": 69.41910494707021
-	},
-	{
-		"cat": 111,
-		"NAME_3": "Mbang",
-		"popTotal": 28884.3547354003,
-		"popTravelTime_60": 20106.1852076757,
-		"popCoveredPercent_60": 69.60925868644667
-	},
-	{
-		"cat": 18,
-		"NAME_3": "Ngaoundéré 3",
-		"popTotal": 32171.1736784507,
-		"popTravelTime_60": 22424.1208512402,
-		"popCoveredPercent_60": 69.70252647717545
-	},
-	{
-		"cat": 157,
-		"NAME_3": "Moulvouday",
-		"popTotal": 110958.928648317,
-		"popTravelTime_60": 77601.356045313,
-		"popCoveredPercent_60": 69.93700911737312
-	},
-	{
-		"cat": 221,
-		"NAME_3": "Mayo Oulo",
-		"popTotal": 280474.436019571,
-		"popTravelTime_60": 196202.340224884,
-		"popCoveredPercent_60": 69.95373375532643
-	},
-	{
-		"cat": 69,
-		"NAME_3": "Biyouha",
-		"popTotal": 2623.34772930965,
-		"popTravelTime_60": 1836.67174057358,
-		"popCoveredPercent_60": 70.0125156895198
-	},
-	{
-		"cat": 72,
-		"NAME_3": "Dibang",
-		"popTotal": 12081.3842345582,
-		"popTravelTime_60": 8465.28892718515,
-		"popCoveredPercent_60": 70.06886597456781
+		"cat": 9,
+		"NAME_3": "Dir",
+		"popTotal": 52146.5981614358,
+		"popTravelTime_60": 28537.8198105277,
+		"popCoveredPercent_60": 54.72613903246405
 	},
 	{
 		"cat": 10,
 		"NAME_3": "Djohong",
-		"popTotal": 40322.5493190789,
-		"popTravelTime_60": 28420.179363925,
-		"popCoveredPercent_60": 70.48209957914985
-	},
-	{
-		"cat": 123,
-		"NAME_3": "Bogo",
-		"popTotal": 86901.6854886308,
-		"popTravelTime_60": 61261.2644603728,
-		"popCoveredPercent_60": 70.49490940930887
-	},
-	{
-		"cat": 143,
-		"NAME_3": "Guéré",
-		"popTotal": 38049.2552998778,
-		"popTravelTime_60": 26901.1410420744,
-		"popCoveredPercent_60": 70.70083456314268
-	},
-	{
-		"cat": 360,
-		"NAME_3": "Toko",
-		"popTotal": 10754.0391440058,
-		"popTravelTime_60": 7604.64455859382,
-		"popCoveredPercent_60": 70.71430982127843
-	},
-	{
-		"cat": 101,
-		"NAME_3": "Mboma",
-		"popTotal": 12034.121316928,
-		"popTravelTime_60": 8512.25193192519,
-		"popCoveredPercent_60": 70.73430379957435
-	},
-	{
-		"cat": 115,
-		"NAME_3": "Bélabo",
-		"popTotal": 45132.9589571118,
-		"popTravelTime_60": 32037.9386102011,
-		"popCoveredPercent_60": 70.9856817512133
-	},
-	{
-		"cat": 344,
-		"NAME_3": "Eyumodjock",
-		"popTotal": 40270.5435792847,
-		"popTravelTime_60": 28741.1388520787,
-		"popCoveredPercent_60": 71.37012887718565
-	},
-	{
-		"cat": 109,
-		"NAME_3": "Bombé",
-		"popTotal": 24443.7968435379,
-		"popTravelTime_60": 17459.5746418976,
-		"popCoveredPercent_60": 71.4274249358823
+		"popTotal": 38712.1954793774,
+		"popTravelTime_60": 31006.6164991227,
+		"popCoveredPercent_60": 80.0952157715788
 	},
 	{
 		"cat": 11,
 		"NAME_3": "Meiganga",
-		"popTotal": 118475.042613544,
-		"popTravelTime_60": 85305.0714979292,
-		"popCoveredPercent_60": 72.00256663016145
+		"popTotal": 226624.176537761,
+		"popTravelTime_60": 203198.472878051,
+		"popCoveredPercent_60": 89.66319303721475
 	},
 	{
-		"cat": 50,
-		"NAME_3": "Afanloum",
-		"popTotal": 1766.45689487783,
-		"popTravelTime_60": 1273.51073480631,
-		"popCoveredPercent_60": 72.09407365099544
+		"cat": 12,
+		"NAME_3": "Belel",
+		"popTotal": 24302.6013115343,
+		"popTravelTime_60": 13773.1473600642,
+		"popCoveredPercent_60": 56.67355187005146
 	},
 	{
-		"cat": 113,
-		"NAME_3": "Ndélélé",
-		"popTotal": 23886.9764744435,
-		"popTravelTime_60": 17261.909872286,
-		"popCoveredPercent_60": 72.26494274298126
+		"cat": 13,
+		"NAME_3": "Martap",
+		"popTotal": 51054.3623271002,
+		"popTravelTime_60": 15116.8282001205,
+		"popCoveredPercent_60": 29.6092782498555
 	},
 	{
 		"cat": 14,
 		"NAME_3": "Mbé",
-		"popTotal": 30044.5025983118,
-		"popTravelTime_60": 21804.2767373431,
-		"popCoveredPercent_60": 72.57326582789986
-	},
-	{
-		"cat": 206,
-		"NAME_3": "Bibémi",
-		"popTotal": 148673.994058905,
-		"popTravelTime_60": 108524.814447854,
-		"popCoveredPercent_60": 72.99515637203923
-	},
-	{
-		"cat": 302,
-		"NAME_3": "Djoum",
-		"popTotal": 30633.2872682849,
-		"popTravelTime_60": 22378.0242337445,
-		"popCoveredPercent_60": 73.05133150666727
-	},
-	{
-		"cat": 315,
-		"NAME_3": "Mvangan",
-		"popTotal": 20771.3361788073,
-		"popTravelTime_60": 15191.2324719681,
-		"popCoveredPercent_60": 73.13555729490093
-	},
-	{
-		"cat": 89,
-		"NAME_3": "Nkolmetet",
-		"popTotal": 15420.1771961059,
-		"popTravelTime_60": 11302.5942730342,
-		"popCoveredPercent_60": 73.29743445418042
-	},
-	{
-		"cat": 42,
-		"NAME_3": "Ndikiniméki",
-		"popTotal": 16778.4036947972,
-		"popTravelTime_60": 12420.3407118731,
-		"popCoveredPercent_60": 74.02575917114517
-	},
-	{
-		"cat": 120,
-		"NAME_3": "Garoua Boulaî",
-		"popTotal": 54232.4742067324,
-		"popTravelTime_60": 40471.4617544535,
-		"popCoveredPercent_60": 74.6258811651809
-	},
-	{
-		"cat": 75,
-		"NAME_3": "Matomb",
-		"popTotal": 15384.1966070779,
-		"popTravelTime_60": 11508.0364962333,
-		"popCoveredPercent_60": 74.80427343822899
-	},
-	{
-		"cat": 128,
-		"NAME_3": "Maroua 3",
-		"popTotal": 136785.659313817,
-		"popTravelTime_60": 102405.685026671,
-		"popCoveredPercent_60": 74.86580504154267
-	},
-	{
-		"cat": 297,
-		"NAME_3": "Magba",
-		"popTotal": 46987.0968619908,
-		"popTravelTime_60": 35181.1831611132,
-		"popCoveredPercent_60": 74.87413675385478
-	},
-	{
-		"cat": 97,
-		"NAME_3": "Dja",
-		"popTotal": 9951.66308722421,
-		"popTravelTime_60": 7475.65399192942,
-		"popCoveredPercent_60": 75.11964509255291
-	},
-	{
-		"cat": 232,
-		"NAME_3": "Mbven",
-		"popTotal": 46442.1659663734,
-		"popTravelTime_60": 34938.9096020121,
-		"popCoveredPercent_60": 75.23100801825163
-	},
-	{
-		"cat": 341,
-		"NAME_3": "Fontem",
-		"popTotal": 38043.9217975213,
-		"popTravelTime_60": 28865.6396525517,
-		"popCoveredPercent_60": 75.87451106166557
-	},
-	{
-		"cat": 212,
-		"NAME_3": "Lagdo",
-		"popTotal": 144569.83406161,
-		"popTravelTime_60": 109691.910046624,
-		"popCoveredPercent_60": 75.87468766124309
-	},
-	{
-		"cat": 326,
-		"NAME_3": "Ambam",
-		"popTotal": 51443.9896349266,
-		"popTravelTime_60": 39176.5565724929,
-		"popCoveredPercent_60": 76.15380698602536
-	},
-	{
-		"cat": 147,
-		"NAME_3": "Maga",
-		"popTotal": 94024.3869240626,
-		"popTravelTime_60": 71877.2781010189,
-		"popCoveredPercent_60": 76.44535684031582
-	},
-	{
-		"cat": 309,
-		"NAME_3": "Biwong Bane",
-		"popTotal": 13261.7235146715,
-		"popTravelTime_60": 10189.1387623657,
-		"popCoveredPercent_60": 76.83118073675276
-	},
-	{
-		"cat": 77,
-		"NAME_3": "Ngog Mapubi",
-		"popTotal": 13581.4480981949,
-		"popTravelTime_60": 10444.4488519645,
-		"popCoveredPercent_60": 76.9023212874676
-	},
-	{
-		"cat": 160,
-		"NAME_3": "Mora",
-		"popTotal": 217246.261233626,
-		"popTravelTime_60": 167413.526458451,
-		"popCoveredPercent_60": 77.06163756641823
-	},
-	{
-		"cat": 310,
-		"NAME_3": "Biwong Bulu",
-		"popTotal": 16127.9111414086,
-		"popTravelTime_60": 12461.0690242526,
-		"popCoveredPercent_60": 77.26399851161543
-	},
-	{
-		"cat": 54,
-		"NAME_3": "Esse",
-		"popTotal": 10440.398050853,
-		"popTravelTime_60": 8107.24213801271,
-		"popCoveredPercent_60": 77.65261533635044
-	},
-	{
-		"cat": 155,
-		"NAME_3": "Mindif",
-		"popTotal": 92239.2794291013,
-		"popTravelTime_60": 71705.8932009942,
-		"popCoveredPercent_60": 77.7389997458839
-	},
-	{
-		"cat": 187,
-		"NAME_3": "Dibamba",
-		"popTotal": 13905.7341281084,
-		"popTravelTime_60": 10828.1656869838,
-		"popCoveredPercent_60": 77.86834975577631
-	},
-	{
-		"cat": 196,
-		"NAME_3": "Ngwei",
-		"popTotal": 12144.4234880953,
-		"popTravelTime_60": 9469.08039481778,
-		"popCoveredPercent_60": 77.97060440209407
-	},
-	{
-		"cat": 151,
-		"NAME_3": "Wina",
-		"popTotal": 44728.8750769998,
-		"popTravelTime_60": 34953.1156985831,
-		"popCoveredPercent_60": 78.1444103801226
-	},
-	{
-		"cat": 304,
-		"NAME_3": "Meyomessi",
-		"popTotal": 14131.3795842534,
-		"popTravelTime_60": 11099.649973468,
-		"popCoveredPercent_60": 78.54611722295213
-	},
-	{
-		"cat": 189,
-		"NAME_3": "Douala 6",
-		"popTotal": 5487.69697142088,
-		"popTravelTime_60": 4317.28598052128,
-		"popCoveredPercent_60": 78.67209146213925
-	},
-	{
-		"cat": 27,
-		"NAME_3": "Batchenga",
-		"popTotal": 6446.4557874696,
-		"popTravelTime_60": 5097.74301400271,
-		"popCoveredPercent_60": 79.07822813136372
-	},
-	{
-		"cat": 124,
-		"NAME_3": "Dargala",
-		"popTotal": 63785.1671502725,
-		"popTravelTime_60": 50514.7920538093,
-		"popCoveredPercent_60": 79.195202130302
-	},
-	{
-		"cat": 88,
-		"NAME_3": "Ngomedzap",
-		"popTotal": 24498.691303555,
-		"popTravelTime_60": 19415.3108384201,
-		"popCoveredPercent_60": 79.25039994117054
-	},
-	{
-		"cat": 185,
-		"NAME_3": "Yabassi",
-		"popTotal": 22519.3178565859,
-		"popTravelTime_60": 17882.3781395699,
-		"popCoveredPercent_60": 79.40905782960961
-	},
-	{
-		"cat": 102,
-		"NAME_3": "Mbouanz",
-		"popTotal": 16054.1891623813,
-		"popTravelTime_60": 12774.3607973905,
-		"popCoveredPercent_60": 79.57026460933821
-	},
-	{
-		"cat": 308,
-		"NAME_3": "Zoétélé",
-		"popTotal": 48660.2260676421,
-		"popTravelTime_60": 39318.1979116009,
-		"popCoveredPercent_60": 80.8015109854711
-	},
-	{
-		"cat": 359,
-		"NAME_3": "Mundemba",
-		"popTotal": 16949.0752146136,
-		"popTravelTime_60": 13697.7811453985,
-		"popCoveredPercent_60": 80.81727747357085
-	},
-	{
-		"cat": 220,
-		"NAME_3": "Guider",
-		"popTotal": 277158.909317325,
-		"popTravelTime_60": 224039.357247448,
-		"popCoveredPercent_60": 80.83426139873451
-	},
-	{
-		"cat": 350,
-		"NAME_3": "Kumba 3",
-		"popTotal": 99677.4122540968,
-		"popTravelTime_60": 80728.0657617574,
-		"popCoveredPercent_60": 80.9893274074633
-	},
-	{
-		"cat": 37,
-		"NAME_3": "Bokito",
-		"popTotal": 70144.3484523238,
-		"popTravelTime_60": 56836.4258193795,
-		"popCoveredPercent_60": 81.02780491005697
-	},
-	{
-		"cat": 145,
-		"NAME_3": "Kar Hay",
-		"popTotal": 37446.9902032928,
-		"popTravelTime_60": 30356.0747331277,
-		"popCoveredPercent_60": 81.06412442850593
-	},
-	{
-		"cat": 342,
-		"NAME_3": "Wabane",
-		"popTotal": 54215.8705794605,
-		"popTravelTime_60": 43974.0019513352,
-		"popCoveredPercent_60": 81.10909495935422
-	},
-	{
-		"cat": 74,
-		"NAME_3": "Makak",
-		"popTotal": 34279.3953947037,
-		"popTravelTime_60": 27815.7220584064,
-		"popCoveredPercent_60": 81.14414428296492
-	},
-	{
-		"cat": 213,
-		"NAME_3": "Pitoa",
-		"popTotal": 203221.671637329,
-		"popTravelTime_60": 165086.210667937,
-		"popCoveredPercent_60": 81.23455010376608
-	},
-	{
-		"cat": 214,
-		"NAME_3": "Tchéboa",
-		"popTotal": 238588.304054367,
-		"popTravelTime_60": 194990.998471812,
-		"popCoveredPercent_60": 81.72697284749528
-	},
-	{
-		"cat": 228,
-		"NAME_3": "Fundong",
-		"popTotal": 57446.8883855755,
-		"popTravelTime_60": 47054.1836911271,
-		"popCoveredPercent_60": 81.90902068586551
-	},
-	{
-		"cat": 153,
-		"NAME_3": "Guidiguis",
-		"popTotal": 94712.5847525455,
-		"popTravelTime_60": 77727.01343971,
-		"popCoveredPercent_60": 82.06619388836921
-	},
-	{
-		"cat": 130,
-		"NAME_3": "Ndoukoula",
-		"popTotal": 60839.2659673576,
-		"popTravelTime_60": 49933.3960627888,
-		"popCoveredPercent_60": 82.0742907871042
-	},
-	{
-		"cat": 192,
-		"NAME_3": "Massok Song Loulou",
-		"popTotal": 8394.12196227264,
-		"popTravelTime_60": 6894.885984289,
-		"popCoveredPercent_60": 82.13945443344815
-	},
-	{
-		"cat": 334,
-		"NAME_3": "Muyuka",
-		"popTotal": 108038.376621074,
-		"popTravelTime_60": 89210.4757527864,
-		"popCoveredPercent_60": 82.57295096692981
-	},
-	{
-		"cat": 43,
-		"NAME_3": "Ntoukou",
-		"popTotal": 7179.01210033457,
-		"popTravelTime_60": 5931.1489744898,
-		"popCoveredPercent_60": 82.61789911474567
-	},
-	{
-		"cat": 347,
-		"NAME_3": "Konye",
-		"popTotal": 83768.5546184119,
-		"popTravelTime_60": 69382.8029116315,
-		"popCoveredPercent_60": 82.8267877220619
-	},
-	{
-		"cat": 312,
-		"NAME_3": "Ebolowa 2",
-		"popTotal": 79488.6497177107,
-		"popTravelTime_60": 65878.0417659269,
-		"popCoveredPercent_60": 82.87729380217256
-	},
-	{
-		"cat": 209,
-		"NAME_3": "Garoua 1",
-		"popTotal": 34192.400462375,
-		"popTravelTime_60": 28356.505493616,
-		"popCoveredPercent_60": 82.93218700693224
-	},
-	{
-		"cat": 98,
-		"NAME_3": "Doumé",
-		"popTotal": 14923.7460526265,
-		"popTravelTime_60": 12388.1551326877,
-		"popCoveredPercent_60": 83.00968864655432
-	},
-	{
-		"cat": 239,
-		"NAME_3": "Nkambe",
-		"popTotal": 92791.7997275267,
-		"popTravelTime_60": 77136.2078041744,
-		"popCoveredPercent_60": 83.12825921113365
-	},
-	{
-		"cat": 345,
-		"NAME_3": "Mamfé",
-		"popTotal": 91965.9611723369,
-		"popTravelTime_60": 76696.5596088403,
-		"popCoveredPercent_60": 83.39668137118366
-	},
-	{
-		"cat": 169,
-		"NAME_3": "Baré Bakem",
-		"popTotal": 6988.33300777292,
-		"popTravelTime_60": 5842.81229579751,
-		"popCoveredPercent_60": 83.60809780098802
-	},
-	{
-		"cat": 321,
-		"NAME_3": "Kribi 2",
-		"popTotal": 41512.563605357,
-		"popTravelTime_60": 34744.044711914,
-		"popCoveredPercent_60": 83.69525197771802
-	},
-	{
-		"cat": 119,
-		"NAME_3": "Diang",
-		"popTotal": 35147.8337550826,
-		"popTravelTime_60": 29449.4127288269,
-		"popCoveredPercent_60": 83.78727671820835
-	},
-	{
-		"cat": 354,
-		"NAME_3": "Ekondo Titi",
-		"popTotal": 38841.0785295578,
-		"popTravelTime_60": 32659.4806685863,
-		"popCoveredPercent_60": 84.0848964678791
-	},
-	{
-		"cat": 303,
-		"NAME_3": "Meyomessala",
-		"popTotal": 61372.7089943049,
-		"popTravelTime_60": 51775.8357679866,
-		"popCoveredPercent_60": 84.36296297885622
-	},
-	{
-		"cat": 191,
-		"NAME_3": "Edéa 2",
-		"popTotal": 15158.2980304803,
-		"popTravelTime_60": 12796.9633567594,
-		"popCoveredPercent_60": 84.4221648830711
-	},
-	{
-		"cat": 156,
-		"NAME_3": "Montouroua",
-		"popTotal": 58909.4048307848,
-		"popTravelTime_60": 49811.2575619157,
-		"popCoveredPercent_60": 84.55569650550161
-	},
-	{
-		"cat": 327,
-		"NAME_3": "Kyé Ossi",
-		"popTotal": 26855.466136576,
-		"popTravelTime_60": 22710.2132986306,
-		"popCoveredPercent_60": 84.56458429407135
-	},
-	{
-		"cat": 299,
-		"NAME_3": "Massangam",
-		"popTotal": 67292.1438267652,
-		"popTravelTime_60": 56918.0138006437,
-		"popCoveredPercent_60": 84.58344550170918
-	},
-	{
-		"cat": 31,
-		"NAME_3": "Lobo",
-		"popTotal": 5193.80831812318,
-		"popTravelTime_60": 4403.29097704925,
-		"popCoveredPercent_60": 84.77962041233764
-	},
-	{
-		"cat": 356,
-		"NAME_3": "Isangele",
-		"popTotal": 5200.39285538856,
-		"popTravelTime_60": 4415.24942223263,
-		"popCoveredPercent_60": 84.90222844717631
-	},
-	{
-		"cat": 52,
-		"NAME_3": "Awaé",
-		"popTotal": 12691.635232873,
-		"popTravelTime_60": 10790.5763595555,
-		"popCoveredPercent_60": 85.02116678870892
-	},
-	{
-		"cat": 184,
-		"NAME_3": "Nord Makombé",
-		"popTotal": 2825.36419617951,
-		"popTravelTime_60": 2402.80386662266,
-		"popCoveredPercent_60": 85.04404033546396
-	},
-	{
-		"cat": 142,
-		"NAME_3": "Gobo",
-		"popTotal": 43948.3868991698,
-		"popTravelTime_60": 37457.2963318314,
-		"popCoveredPercent_60": 85.23019608835514
-	},
-	{
-		"cat": 73,
-		"NAME_3": "Eséka",
-		"popTotal": 23562.9552722137,
-		"popTravelTime_60": 20123.6689806765,
-		"popCoveredPercent_60": 85.40384153089262
-	},
-	{
-		"cat": 198,
-		"NAME_3": "Pouma",
-		"popTotal": 19482.072772764,
-		"popTravelTime_60": 16649.3094781155,
-		"popCoveredPercent_60": 85.45964113937245
-	},
-	{
-		"cat": 117,
-		"NAME_3": "Bertoua 2",
-		"popTotal": 15604.9571758533,
-		"popTravelTime_60": 13344.2629524457,
-		"popCoveredPercent_60": 85.51297387149683
-	},
-	{
-		"cat": 307,
-		"NAME_3": "Sangmélima",
-		"popTotal": 87658.8217042444,
-		"popTravelTime_60": 75136.7717173301,
-		"popCoveredPercent_60": 85.71501448061561
-	},
-	{
-		"cat": 170,
-		"NAME_3": "Bonaléa",
-		"popTotal": 20122.8513368776,
-		"popTravelTime_60": 17290.9858721178,
-		"popCoveredPercent_60": 85.92711630498377
-	},
-	{
-		"cat": 25,
-		"NAME_3": "Nkoteng",
-		"popTotal": 18874.1018968286,
-		"popTravelTime_60": 16242.0195143986,
-		"popCoveredPercent_60": 86.05452912770241
-	},
-	{
-		"cat": 159,
-		"NAME_3": "Kolofata",
-		"popTotal": 106809.276560721,
-		"popTravelTime_60": 92162.4912017529,
-		"popCoveredPercent_60": 86.28697260144683
-	},
-	{
-		"cat": 245,
-		"NAME_3": "Bafut",
-		"popTotal": 60876.9860043028,
-		"popTravelTime_60": 52918.6188006955,
-		"popCoveredPercent_60": 86.9271333455227
-	},
-	{
-		"cat": 329,
-		"NAME_3": "Olamzé",
-		"popTotal": 11003.9812631638,
-		"popTravelTime_60": 9599.46574821685,
-		"popCoveredPercent_60": 87.23629674244708
-	},
-	{
-		"cat": 254,
-		"NAME_3": "Ngie",
-		"popTotal": 19047.9503882531,
-		"popTravelTime_60": 16642.9962397167,
-		"popCoveredPercent_60": 87.37421035063416
-	},
-	{
-		"cat": 41,
-		"NAME_3": "Makénéné",
-		"popTotal": 15795.0183264642,
-		"popTravelTime_60": 13846.3907773379,
-		"popCoveredPercent_60": 87.66302444954167
-	},
-	{
-		"cat": 167,
-		"NAME_3": "Mokolo",
-		"popTotal": 616419.124160527,
-		"popTravelTime_60": 540613.525784699,
-		"popCoveredPercent_60": 87.7022637026286
-	},
-	{
-		"cat": 255,
-		"NAME_3": "Njikwa",
-		"popTotal": 22013.9066055682,
-		"popTravelTime_60": 19308.8295591305,
-		"popCoveredPercent_60": 87.71196273834705
-	},
-	{
-		"cat": 337,
-		"NAME_3": "Bangem",
-		"popTotal": 25902.335974052,
-		"popTravelTime_60": 22745.1512135332,
-		"popCoveredPercent_60": 87.81119678286333
-	},
-	{
-		"cat": 208,
-		"NAME_3": "Demsa",
-		"popTotal": 91391.6710123826,
-		"popTravelTime_60": 80527.4731409982,
-		"popCoveredPercent_60": 88.11248579762547
-	},
-	{
-		"cat": 291,
-		"NAME_3": "Tonga",
-		"popTotal": 11352.8563176133,
-		"popTravelTime_60": 10046.921435122,
-		"popCoveredPercent_60": 88.49686064937494
-	},
-	{
-		"cat": 256,
-		"NAME_3": "Widikum Menka",
-		"popTotal": 35682.0976962127,
-		"popTravelTime_60": 31586.29176138,
-		"popCoveredPercent_60": 88.5213981260204
-	},
-	{
-		"cat": 162,
-		"NAME_3": "Bourrah",
-		"popTotal": 149033.201924181,
-		"popTravelTime_60": 132146.829048021,
-		"popCoveredPercent_60": 88.66938866095707
-	},
-	{
-		"cat": 339,
-		"NAME_3": "Tombel",
-		"popTotal": 58772.3920889177,
-		"popTravelTime_60": 52185.5574020449,
-		"popCoveredPercent_60": 88.79263808608049
-	},
-	{
-		"cat": 152,
-		"NAME_3": "Yagoua",
-		"popTotal": 72929.6536994898,
-		"popTravelTime_60": 64809.2416116759,
-		"popCoveredPercent_60": 88.86541800777711
-	},
-	{
-		"cat": 45,
-		"NAME_3": "Mbangassina",
-		"popTotal": 45958.9789415918,
-		"popTravelTime_60": 40863.6852666155,
-		"popCoveredPercent_60": 88.91338799878086
-	},
-	{
-		"cat": 294,
-		"NAME_3": "Foumbot",
-		"popTotal": 102068.886332189,
-		"popTravelTime_60": 90764.6696143391,
-		"popCoveredPercent_60": 88.92491421816862
-	},
-	{
-		"cat": 190,
-		"NAME_3": "Edéa 1",
-		"popTotal": 47932.6736486473,
-		"popTravelTime_60": 42804.5612074501,
-		"popCoveredPercent_60": 89.30142624885285
-	},
-	{
-		"cat": 234,
-		"NAME_3": "Noni",
-		"popTotal": 60005.1539581516,
-		"popTravelTime_60": 53619.4836458532,
-		"popCoveredPercent_60": 89.35813027535626
-	},
-	{
-		"cat": 211,
-		"NAME_3": "Garoua 3",
-		"popTotal": 40252.612177604,
-		"popTravelTime_60": 36006.4293741387,
-		"popCoveredPercent_60": 89.45116211407563
-	},
-	{
-		"cat": 238,
-		"NAME_3": "Ndu",
-		"popTotal": 93282.7310474599,
-		"popTravelTime_60": 83453.0524147357,
-		"popCoveredPercent_60": 89.46248837019672
-	},
-	{
-		"cat": 268,
-		"NAME_3": "Banka",
-		"popTotal": 7973.08135209536,
-		"popTravelTime_60": 7135.31645086815,
-		"popCoveredPercent_60": 89.49258305251028
-	},
-	{
-		"cat": 158,
-		"NAME_3": "Taîbong",
-		"popTotal": 97198.1442041815,
-		"popTravelTime_60": 87014.3407943589,
-		"popCoveredPercent_60": 89.52263595853253
-	},
-	{
-		"cat": 94,
-		"NAME_3": "Abong Mbang",
-		"popTotal": 34787.4689680518,
-		"popTravelTime_60": 31242.1724242278,
-		"popCoveredPercent_60": 89.80869649620115
-	},
-	{
-		"cat": 289,
-		"NAME_3": "Bassamba",
-		"popTotal": 4226.64104219654,
-		"popTravelTime_60": 3804.46090247054,
-		"popCoveredPercent_60": 90.0114503334639
-	},
-	{
-		"cat": 141,
-		"NAME_3": "Datchéka",
-		"popTotal": 51274.9259562822,
-		"popTravelTime_60": 46336.6181944038,
-		"popCoveredPercent_60": 90.3689616907709
-	},
-	{
-		"cat": 183,
-		"NAME_3": "Nkondjock",
-		"popTotal": 8799.116993531,
-		"popTravelTime_60": 7953.44908260641,
-		"popCoveredPercent_60": 90.38917300967455
-	},
-	{
-		"cat": 205,
-		"NAME_3": "Bardanké",
-		"popTotal": 366464.942472104,
-		"popTravelTime_60": 331962.324629664,
-		"popCoveredPercent_60": 90.58501541520131
-	},
-	{
-		"cat": 58,
-		"NAME_3": "Akono",
-		"popTotal": 8805.55355652472,
-		"popTravelTime_60": 8012.42354897338,
-		"popCoveredPercent_60": 90.9928432953128
-	},
-	{
-		"cat": 129,
-		"NAME_3": "Méri",
-		"popTotal": 148236.520555755,
-		"popTravelTime_60": 134897.979500304,
-		"popCoveredPercent_60": 91.00185230640645
-	},
-	{
-		"cat": 154,
-		"NAME_3": "Kaele",
-		"popTotal": 179971.9578874,
-		"popTravelTime_60": 164027.502490342,
-		"popCoveredPercent_60": 91.14058902052192
-	},
-	{
-		"cat": 288,
-		"NAME_3": "Bangangté",
-		"popTotal": 68802.2648697183,
-		"popTravelTime_60": 63010.7819810344,
-		"popCoveredPercent_60": 91.58242406750641
-	},
-	{
-		"cat": 166,
-		"NAME_3": "Mogodé",
-		"popTotal": 237697.184414763,
-		"popTravelTime_60": 218839.760647794,
-		"popCoveredPercent_60": 92.06661878919682
-	},
-	{
-		"cat": 197,
-		"NAME_3": "Nyanon",
-		"popTotal": 13345.3582787076,
-		"popTravelTime_60": 12294.7023569152,
-		"popCoveredPercent_60": 92.12718085307075
-	},
-	{
-		"cat": 298,
-		"NAME_3": "Malantouen",
-		"popTotal": 59881.5185269435,
-		"popTravelTime_60": 55242.0432420255,
-		"popCoveredPercent_60": 92.25224176165392
-	},
-	{
-		"cat": 284,
-		"NAME_3": "Santchou",
-		"popTotal": 39389.6594445355,
-		"popTravelTime_60": 36382.6510415972,
-		"popCoveredPercent_60": 92.3659954278801
-	},
-	{
-		"cat": 150,
-		"NAME_3": "Vélé",
-		"popTotal": 59416.0400317841,
-		"popTravelTime_60": 54896.2310092929,
-		"popCoveredPercent_60": 92.39294806575234
-	},
-	{
-		"cat": 340,
-		"NAME_3": "Alou",
-		"popTotal": 30438.6717493177,
-		"popTravelTime_60": 28250.8016614127,
-		"popCoveredPercent_60": 92.81220249712756
-	},
-	{
-		"cat": 244,
-		"NAME_3": "Wum",
-		"popTotal": 51503.0970576915,
-		"popTravelTime_60": 47878.9691924479,
-		"popCoveredPercent_60": 92.96328168151905
+		"popTotal": 26240.1315742794,
+		"popTravelTime_60": 20692.9263412641,
+		"popCoveredPercent_60": 78.85984215699332
+	},
+	{
+		"cat": 15,
+		"NAME_3": "Nganha",
+		"popTotal": 35159.045257594,
+		"popTravelTime_60": 23744.6106073214,
+		"popCoveredPercent_60": 67.53485606152175
 	},
 	{
 		"cat": 16,
 		"NAME_3": "Ngaoundéré 1",
-		"popTotal": 176976.758020965,
-		"popTravelTime_60": 164656.737699518,
-		"popCoveredPercent_60": 93.03862243877948
+		"popTotal": 329116.044193598,
+		"popTravelTime_60": 319934.957967874,
+		"popCoveredPercent_60": 97.21038023283869
 	},
 	{
-		"cat": 230,
-		"NAME_3": "Jakiri",
-		"popTotal": 123372.497758103,
-		"popTravelTime_60": 115351.051185727,
-		"popCoveredPercent_60": 93.49818904687844
+		"cat": 17,
+		"NAME_3": "Ngaoundéré 2",
+		"popTotal": 2791.9350039079,
+		"popTravelTime_60": 0,
+		"popCoveredPercent_60": 0
 	},
 	{
-		"cat": 165,
-		"NAME_3": "Mayo Moskota",
-		"popTotal": 45186.407625905,
-		"popTravelTime_60": 42291.8663014281,
-		"popCoveredPercent_60": 93.59422119049472
+		"cat": 18,
+		"NAME_3": "Ngaoundéré 3",
+		"popTotal": 40117.9271772382,
+		"popTravelTime_60": 30738.2360621078,
+		"popCoveredPercent_60": 76.61970152722104
 	},
 	{
-		"cat": 311,
-		"NAME_3": "Ebolowa 1",
-		"popTotal": 72190.4368099308,
-		"popTravelTime_60": 67609.7922823373,
-		"popCoveredPercent_60": 93.65477654657523
+		"cat": 19,
+		"NAME_3": "Nyambaka",
+		"popTotal": 63617.8091074562,
+		"popTravelTime_60": 33574.9075604792,
+		"popCoveredPercent_60": 52.77595697105533
 	},
 	{
-		"cat": 219,
-		"NAME_3": "Figuil",
-		"popTotal": 80948.6028629619,
-		"popTravelTime_60": 75837.1819076473,
-		"popCoveredPercent_60": 93.68559706463651
+		"cat": 20,
+		"NAME_3": "Bibé",
+		"popTotal": 6268.75466544611,
+		"popTravelTime_60": 4139.16083129205,
+		"popCoveredPercent_60": 66.02843869624446
 	},
 	{
-		"cat": 250,
-		"NAME_3": "Santa",
-		"popTotal": 120559.250509658,
-		"popTravelTime_60": 113085.264681989,
-		"popCoveredPercent_60": 93.80057042817278
+		"cat": 21,
+		"NAME_3": "Lembé Yézoum",
+		"popTotal": 12878.5637072021,
+		"popTravelTime_60": 5575.95864540646,
+		"popCoveredPercent_60": 43.29643252289235
 	},
 	{
-		"cat": 148,
-		"NAME_3": "Porhi",
-		"popTotal": 15861.5340813782,
-		"popTravelTime_60": 14909.5112417139,
-		"popCoveredPercent_60": 93.9979144843121
+		"cat": 22,
+		"NAME_3": "Mbandjock",
+		"popTotal": 43261.237854601,
+		"popTravelTime_60": 32143.7142573317,
+		"popCoveredPercent_60": 74.30142051266591
 	},
 	{
-		"cat": 300,
-		"NAME_3": "Njimom",
-		"popTotal": 51371.5743764807,
-		"popTravelTime_60": 48414.046381519,
-		"popCoveredPercent_60": 94.24287063252682
+		"cat": 23,
+		"NAME_3": "Minta",
+		"popTotal": 20767.3725068415,
+		"popTravelTime_60": 10000.3591883357,
+		"popCoveredPercent_60": 48.15418601963841
 	},
 	{
-		"cat": 281,
-		"NAME_3": "Fongo Tongo",
-		"popTotal": 25644.4731737359,
-		"popTravelTime_60": 24195.1144882765,
-		"popCoveredPercent_60": 94.34826102435288
+		"cat": 24,
+		"NAME_3": "Nanga Eboko",
+		"popTotal": 70000.2706271435,
+		"popTravelTime_60": 48689.0444362329,
+		"popCoveredPercent_60": 69.55550885735161
 	},
 	{
-		"cat": 229,
-		"NAME_3": "Njinikom",
-		"popTotal": 26157.7418715416,
-		"popTravelTime_60": 24723.952708445,
-		"popCoveredPercent_60": 94.51868142847417
+		"cat": 25,
+		"NAME_3": "Nkoteng",
+		"popTotal": 37980.8419840038,
+		"popTravelTime_60": 31703.1620345632,
+		"popCoveredPercent_60": 83.47145660413601
 	},
 	{
-		"cat": 86,
-		"NAME_3": "Mbalmayo",
-		"popTotal": 50618.5561280411,
-		"popTravelTime_60": 47922.1480551282,
-		"popCoveredPercent_60": 94.67308378751015
+		"cat": 26,
+		"NAME_3": "Nsem",
+		"popTotal": 9697.85279655229,
+		"popTravelTime_60": 2418.01814463448,
+		"popCoveredPercent_60": 24.93354142779025
 	},
 	{
-		"cat": 181,
-		"NAME_3": "Nlonako",
-		"popTotal": 12389.4028722961,
-		"popTravelTime_60": 11747.9881137276,
-		"popCoveredPercent_60": 94.8228759272752
-	},
-	{
-		"cat": 125,
-		"NAME_3": "Gasawa",
-		"popTotal": 91383.4255483328,
-		"popTravelTime_60": 86747.3020630093,
-		"popCoveredPercent_60": 94.92673484550932
-	},
-	{
-		"cat": 83,
-		"NAME_3": "Nyakokombo",
-		"popTotal": 4992.56906107949,
-		"popTravelTime_60": 4746.70092353956,
-		"popCoveredPercent_60": 95.07531824734001
-	},
-	{
-		"cat": 178,
-		"NAME_3": "Nkongsamba 1",
-		"popTotal": 6093.64072984599,
-		"popTravelTime_60": 5815.50145752056,
-		"popCoveredPercent_60": 95.43558137644817
-	},
-	{
-		"cat": 259,
-		"NAME_3": "Ndop",
-		"popTotal": 116209.270167274,
-		"popTravelTime_60": 111014.649126524,
-		"popCoveredPercent_60": 95.52994263429007
-	},
-	{
-		"cat": 174,
-		"NAME_3": "Mbanga",
-		"popTotal": 43268.2059974759,
-		"popTravelTime_60": 41351.2042255639,
-		"popCoveredPercent_60": 95.5694909744494
-	},
-	{
-		"cat": 333,
-		"NAME_3": "Limbé 3",
-		"popTotal": 19671.0803112344,
-		"popTravelTime_60": 18837.7454939678,
-		"popCoveredPercent_60": 95.76365505055321
-	},
-	{
-		"cat": 292,
-		"NAME_3": "Bangourain",
-		"popTotal": 44462.7772700348,
-		"popTravelTime_60": 42610.3638115995,
-		"popCoveredPercent_60": 95.83378823327864
-	},
-	{
-		"cat": 320,
-		"NAME_3": "Kribi 1",
-		"popTotal": 72361.1818825372,
-		"popTravelTime_60": 69348.3759268631,
-		"popCoveredPercent_60": 95.83643346156956
-	},
-	{
-		"cat": 270,
-		"NAME_3": "Kekem",
-		"popTotal": 24318.602326595,
-		"popTravelTime_60": 23321.4746801139,
-		"popCoveredPercent_60": 95.89973291602112
-	},
-	{
-		"cat": 57,
-		"NAME_3": "Soa",
-		"popTotal": 23799.3066061186,
-		"popTravelTime_60": 22879.7229950739,
-		"popCoveredPercent_60": 96.13609074304591
-	},
-	{
-		"cat": 175,
-		"NAME_3": "Melong",
-		"popTotal": 74394.8285460292,
-		"popTravelTime_60": 71555.8989074214,
-		"popCoveredPercent_60": 96.1839691090204
-	},
-	{
-		"cat": 168,
-		"NAME_3": "Soulédé Roua",
-		"popTotal": 39357.0943254661,
-		"popTravelTime_60": 37891.7257134568,
-		"popCoveredPercent_60": 96.27673577756696
-	},
-	{
-		"cat": 126,
-		"NAME_3": "Maroua 1",
-		"popTotal": 33368.1640306971,
-		"popTravelTime_60": 32134.2177290607,
-		"popCoveredPercent_60": 96.3020251863386
-	},
-	{
-		"cat": 30,
-		"NAME_3": "Evodoula",
-		"popTotal": 8053.76082812465,
-		"popTravelTime_60": 7756.14437107298,
-		"popCoveredPercent_60": 96.30462757209824
-	},
-	{
-		"cat": 290,
-		"NAME_3": "Bazou",
-		"popTotal": 22462.325674638,
-		"popTravelTime_60": 21640.8930472105,
-		"popCoveredPercent_60": 96.34306509786308
-	},
-	{
-		"cat": 136,
-		"NAME_3": "Kousséri",
-		"popTotal": 109263.013576633,
-		"popTravelTime_60": 105560.389065862,
-		"popCoveredPercent_60": 96.61127366931525
-	},
-	{
-		"cat": 231,
-		"NAME_3": "Kumbo",
-		"popTotal": 65085.1792470254,
-		"popTravelTime_60": 62936.9870477067,
-		"popCoveredPercent_60": 96.69941417666622
-	},
-	{
-		"cat": 282,
-		"NAME_3": "Nkong-Nkhi",
-		"popTotal": 66381.7252680145,
-		"popTravelTime_60": 64255.036830793,
-		"popCoveredPercent_60": 96.79627423265205
-	},
-	{
-		"cat": 226,
-		"NAME_3": "Belo",
-		"popTotal": 32227.6545696202,
-		"popTravelTime_60": 31263.301714918,
-		"popCoveredPercent_60": 97.00768527036634
-	},
-	{
-		"cat": 257,
-		"NAME_3": "Babessi",
-		"popTotal": 53777.9005449052,
-		"popTravelTime_60": 52189.5700525092,
-		"popCoveredPercent_60": 97.0464996284678
+		"cat": 27,
+		"NAME_3": "Batchenga",
+		"popTotal": 9078.18088841353,
+		"popTravelTime_60": 7535.62604476193,
+		"popCoveredPercent_60": 83.00810633085797
 	},
 	{
 		"cat": 28,
 		"NAME_3": "Ebebda",
-		"popTotal": 4971.0128164147,
-		"popTravelTime_60": 4829.10980115609,
-		"popCoveredPercent_60": 97.14539027559867
-	},
-	{
-		"cat": 263,
-		"NAME_3": "Mbouda",
-		"popTotal": 99704.5561214996,
-		"popTravelTime_60": 96868.3489517314,
-		"popCoveredPercent_60": 97.15538859998333
-	},
-	{
-		"cat": 247,
-		"NAME_3": "Bamenda 1",
-		"popTotal": 12288.8379461731,
-		"popTravelTime_60": 11942.1379397356,
-		"popCoveredPercent_60": 97.17874051268235
-	},
-	{
-		"cat": 39,
-		"NAME_3": "Kiiki",
-		"popTotal": 18509.0665129135,
-		"popTravelTime_60": 17994.5215035493,
-		"popCoveredPercent_60": 97.22003803376464
-	},
-	{
-		"cat": 34,
-		"NAME_3": "Okola",
-		"popTotal": 31166.6429157748,
-		"popTravelTime_60": 30325.144485024,
-		"popCoveredPercent_60": 97.30000297746255
-	},
-	{
-		"cat": 235,
-		"NAME_3": "Oku",
-		"popTotal": 100995.786910399,
-		"popTravelTime_60": 98347.3075833723,
-		"popCoveredPercent_60": 97.37763385181962
-	},
-	{
-		"cat": 262,
-		"NAME_3": "Galim",
-		"popTotal": 66815.3638596729,
-		"popTravelTime_60": 65087.9606874084,
-		"popCoveredPercent_60": 97.41466172975959
-	},
-	{
-		"cat": 258,
-		"NAME_3": "Balikumbat",
-		"popTotal": 81546.1049412189,
-		"popTravelTime_60": 79451.3971432636,
-		"popCoveredPercent_60": 97.4312595316904
-	},
-	{
-		"cat": 149,
-		"NAME_3": "Tchatibali",
-		"popTotal": 79026.970511605,
-		"popTravelTime_60": 77022.0304310372,
-		"popCoveredPercent_60": 97.46296730396192
-	},
-	{
-		"cat": 253,
-		"NAME_3": "Mbeggwi",
-		"popTotal": 53018.5900544579,
-		"popTravelTime_60": 51683.2642125717,
-		"popCoveredPercent_60": 97.48140069263513
-	},
-	{
-		"cat": 59,
-		"NAME_3": "Bikok",
-		"popTotal": 35095.5769947942,
-		"popTravelTime_60": 34266.6991537725,
-		"popCoveredPercent_60": 97.63822705879817
-	},
-	{
-		"cat": 275,
-		"NAME_3": "Bandjoun",
-		"popTotal": 9455.78204503052,
-		"popTravelTime_60": 9237.68317259152,
-		"popCoveredPercent_60": 97.69348667936332
-	},
-	{
-		"cat": 233,
-		"NAME_3": "Nkum",
-		"popTotal": 43695.1513151092,
-		"popTravelTime_60": 42688.5927802315,
-		"popCoveredPercent_60": 97.69640679896297
-	},
-	{
-		"cat": 348,
-		"NAME_3": "Kumba 1",
-		"popTotal": 193272.423601442,
-		"popTravelTime_60": 188985.20372071,
-		"popCoveredPercent_60": 97.78177362251486
-	},
-	{
-		"cat": 33,
-		"NAME_3": "Obala",
-		"popTotal": 36824.5227383297,
-		"popTravelTime_60": 36031.293771738,
-		"popCoveredPercent_60": 97.84592193569408
-	},
-	{
-		"cat": 260,
-		"NAME_3": "Babadjou",
-		"popTotal": 64342.0847314988,
-		"popTravelTime_60": 62972.2556108566,
-		"popCoveredPercent_60": 97.87102154622666
-	},
-	{
-		"cat": 285,
-		"NAME_3": "Bafoussam 1",
-		"popTotal": 223722.636912878,
-		"popTravelTime_60": 219238.518123744,
-		"popCoveredPercent_60": 97.99567944888823
-	},
-	{
-		"cat": 35,
-		"NAME_3": "Sa'a",
-		"popTotal": 41973.9708497971,
-		"popTravelTime_60": 41165.3614408002,
-		"popCoveredPercent_60": 98.07354559831738
-	},
-	{
-		"cat": 32,
-		"NAME_3": "Monatelé",
-		"popTotal": 18498.5101005852,
-		"popTravelTime_60": 18157.1219018933,
-		"popCoveredPercent_60": 98.1545097587016
-	},
-	{
-		"cat": 246,
-		"NAME_3": "Bali",
-		"popTotal": 64082.8550702809,
-		"popTravelTime_60": 62948.8269963241,
-		"popCoveredPercent_60": 98.23037211323825
-	},
-	{
-		"cat": 293,
-		"NAME_3": "Foumban",
-		"popTotal": 105212.723157358,
-		"popTravelTime_60": 103411.321463083,
-		"popCoveredPercent_60": 98.28784804706481
-	},
-	{
-		"cat": 176,
-		"NAME_3": "Mombo",
-		"popTotal": 8791.31401882677,
-		"popTravelTime_60": 8643.88821246788,
-		"popCoveredPercent_60": 98.32305152513977
-	},
-	{
-		"cat": 251,
-		"NAME_3": "Tubah",
-		"popTotal": 102798.431050161,
-		"popTravelTime_60": 101219.155016137,
-		"popCoveredPercent_60": 98.46371581950177
-	},
-	{
-		"cat": 164,
-		"NAME_3": "Koza",
-		"popTotal": 36851.9920172825,
-		"popTravelTime_60": 36316.3402590787,
-		"popCoveredPercent_60": 98.54647814437658
-	},
-	{
-		"cat": 280,
-		"NAME_3": "Fokoue",
-		"popTotal": 12373.3010833958,
-		"popTravelTime_60": 12197.8717936745,
-		"popCoveredPercent_60": 98.58219493295354
-	},
-	{
-		"cat": 296,
-		"NAME_3": "Koutaba",
-		"popTotal": 68763.260763696,
-		"popTravelTime_60": 67805.6877837048,
-		"popCoveredPercent_60": 98.60743517780244
-	},
-	{
-		"cat": 295,
-		"NAME_3": "Kouoptamo",
-		"popTotal": 70668.6303533484,
-		"popTravelTime_60": 69695.2755003152,
-		"popCoveredPercent_60": 98.62264933087516
+		"popTotal": 7424.94730947364,
+		"popTravelTime_60": 7220.09072226776,
+		"popCoveredPercent_60": 97.2409691454039
 	},
 	{
 		"cat": 29,
 		"NAME_3": "Elig Mfomo",
-		"popTotal": 7552.9507628918,
-		"popTravelTime_60": 7462.81090953371,
-		"popCoveredPercent_60": 98.8065610886681
+		"popTotal": 11273.626619826,
+		"popTravelTime_60": 11139.0143875797,
+		"popCoveredPercent_60": 98.80595449196828
 	},
 	{
-		"cat": 335,
-		"NAME_3": "Tiko",
-		"popTotal": 145689.17708028,
-		"popTravelTime_60": 144227.579199362,
-		"popCoveredPercent_60": 98.99676975997153
+		"cat": 30,
+		"NAME_3": "Evodoula",
+		"popTotal": 12398.1009861013,
+		"popTravelTime_60": 11887.7021326616,
+		"popCoveredPercent_60": 95.88324974920049
 	},
 	{
-		"cat": 274,
-		"NAME_3": "Batie",
-		"popTotal": 11245.181852861,
-		"popTravelTime_60": 11143.843931079,
-		"popCoveredPercent_60": 99.09883252127028
+		"cat": 31,
+		"NAME_3": "Lobo",
+		"popTotal": 7161.80668875506,
+		"popTravelTime_60": 5946.83245657573,
+		"popCoveredPercent_60": 83.03536684274106
 	},
 	{
-		"cat": 61,
-		"NAME_3": "Ngoumou",
-		"popTotal": 13025.9593431032,
-		"popTravelTime_60": 12909.9863155989,
-		"popCoveredPercent_60": 99.10967764868924
+		"cat": 32,
+		"NAME_3": "Monatelé",
+		"popTotal": 27094.7570194217,
+		"popTravelTime_60": 26492.8268027609,
+		"popCoveredPercent_60": 97.77842548567854
 	},
 	{
-		"cat": 330,
-		"NAME_3": "Buéa",
-		"popTotal": 246338.011680329,
-		"popTravelTime_60": 244166.311992957,
-		"popCoveredPercent_60": 99.11840658591083
+		"cat": 33,
+		"NAME_3": "Obala",
+		"popTotal": 72751.3782400512,
+		"popTravelTime_60": 71912.7939160347,
+		"popCoveredPercent_60": 98.84732860833303
 	},
 	{
-		"cat": 266,
-		"NAME_3": "Bana",
-		"popTotal": 15468.4590981046,
-		"popTravelTime_60": 15342.2535902534,
-		"popCoveredPercent_60": 99.18411066641625
+		"cat": 34,
+		"NAME_3": "Okola",
+		"popTotal": 50554.3476073529,
+		"popTravelTime_60": 49460.9780129663,
+		"popCoveredPercent_60": 97.83723923631925
 	},
 	{
-		"cat": 171,
-		"NAME_3": "Dibombari",
-		"popTotal": 102126.946980951,
-		"popTravelTime_60": 101334.085656113,
-		"popCoveredPercent_60": 99.22365120247267
-	},
-	{
-		"cat": 261,
-		"NAME_3": "Batcham",
-		"popTotal": 123821.644908064,
-		"popTravelTime_60": 122882.520959879,
-		"popCoveredPercent_60": 99.24155106412752
-	},
-	{
-		"cat": 286,
-		"NAME_3": "Bafoussam 2",
-		"popTotal": 109462.971743977,
-		"popTravelTime_60": 108638.438365296,
-		"popCoveredPercent_60": 99.24674676235767
+		"cat": 35,
+		"NAME_3": "Sa'a",
+		"popTotal": 59522.2075066682,
+		"popTravelTime_60": 58313.0434316614,
+		"popCoveredPercent_60": 97.96854967976223
 	},
 	{
 		"cat": 36,
 		"NAME_3": "Bafia",
-		"popTotal": 42470.4387726714,
-		"popTravelTime_60": 42164.6699572466,
-		"popCoveredPercent_60": 99.2800431917799
+		"popTotal": 97795.7095217678,
+		"popTravelTime_60": 97331.1188332744,
+		"popCoveredPercent_60": 99.5249375552718
 	},
 	{
-		"cat": 267,
-		"NAME_3": "Bandja",
-		"popTotal": 48153.2625786639,
-		"popTravelTime_60": 47826.3797132621,
-		"popCoveredPercent_60": 99.32116154150967
+		"cat": 37,
+		"NAME_3": "Bokito",
+		"popTotal": 108935.766640422,
+		"popTravelTime_60": 90599.9456884922,
+		"popCoveredPercent_60": 83.16822700440237
 	},
 	{
-		"cat": 336,
-		"NAME_3": "West Coast",
-		"popTotal": 11631.9510341184,
-		"popTravelTime_60": 11555.0929775972,
-		"popCoveredPercent_60": 99.33925051527673
+		"cat": 38,
+		"NAME_3": "Deuk",
+		"popTotal": 16222.5892039061,
+		"popTravelTime_60": 8233.08877350649,
+		"popCoveredPercent_60": 50.75076900501255
 	},
 	{
-		"cat": 273,
-		"NAME_3": "Bangou",
-		"popTotal": 27876.2189687202,
-		"popTravelTime_60": 27710.9213404585,
-		"popCoveredPercent_60": 99.40702995464635
+		"cat": 39,
+		"NAME_3": "Kiiki",
+		"popTotal": 32508.7337347432,
+		"popTravelTime_60": 31631.5715718351,
+		"popCoveredPercent_60": 97.30176459635324
 	},
 	{
-		"cat": 172,
-		"NAME_3": "Loum",
-		"popTotal": 23419.7368592745,
-		"popTravelTime_60": 23282.3557878279,
-		"popCoveredPercent_60": 99.41339617830847
+		"cat": 40,
+		"NAME_3": "Kon-Yambetta",
+		"popTotal": 15559.6704780406,
+		"popTravelTime_60": 10470.6683695557,
+		"popCoveredPercent_60": 67.29363828323343
 	},
 	{
-		"cat": 349,
-		"NAME_3": "Kumba 2",
-		"popTotal": 15573.2877439136,
-		"popTravelTime_60": 15482.4145279482,
-		"popCoveredPercent_60": 99.41648020983293
+		"cat": 41,
+		"NAME_3": "Makénéné",
+		"popTotal": 21559.0844701956,
+		"popTravelTime_60": 19662.9640319106,
+		"popCoveredPercent_60": 91.20500482798192
 	},
 	{
-		"cat": 116,
-		"NAME_3": "Bertoua 1",
-		"popTotal": 127173.441969548,
-		"popTravelTime_60": 126471.036694963,
-		"popCoveredPercent_60": 99.44767927665809
+		"cat": 42,
+		"NAME_3": "Ndikiniméki",
+		"popTotal": 27013.4352050633,
+		"popTravelTime_60": 21680.8762283152,
+		"popCoveredPercent_60": 80.259604392156
 	},
 	{
-		"cat": 56,
-		"NAME_3": "Nlolofamba",
-		"popTotal": 427986.777325446,
-		"popTravelTime_60": 425642.357915986,
-		"popCoveredPercent_60": 99.45222153261119
-	},
-	{
-		"cat": 278,
-		"NAME_3": "Poumegne",
-		"popTotal": 13565.5848221349,
-		"popTravelTime_60": 13502.0090459925,
-		"popCoveredPercent_60": 99.53134511356514
-	},
-	{
-		"cat": 55,
-		"NAME_3": "Mfou",
-		"popTotal": 161945.619984884,
-		"popTravelTime_60": 161193.057017239,
-		"popCoveredPercent_60": 99.53529896781697
-	},
-	{
-		"cat": 202,
-		"NAME_3": "Douala 4",
-		"popTotal": 582963.441559734,
-		"popTravelTime_60": 580290.0251269,
-		"popCoveredPercent_60": 99.54140924760542
-	},
-	{
-		"cat": 60,
-		"NAME_3": "Mbankomo",
-		"popTotal": 193409.820619845,
-		"popTravelTime_60": 192561.526959318,
-		"popCoveredPercent_60": 99.56140093723867
-	},
-	{
-		"cat": 173,
-		"NAME_3": "Manjo",
-		"popTotal": 40090.5940791093,
-		"popTravelTime_60": 39936.6575286854,
-		"popCoveredPercent_60": 99.61602826308798
-	},
-	{
-		"cat": 276,
-		"NAME_3": "Bayangam",
-		"popTotal": 9931.9701281336,
-		"popTravelTime_60": 9894.74002116891,
-		"popCoveredPercent_60": 99.62514882259632
-	},
-	{
-		"cat": 277,
-		"NAME_3": "Djemrem",
-		"popTotal": 6404.06940853505,
-		"popTravelTime_60": 6381.63951720798,
-		"popCoveredPercent_60": 99.64975564916307
-	},
-	{
-		"cat": 177,
-		"NAME_3": "Njombé Penja",
-		"popTotal": 31943.7948811423,
-		"popTravelTime_60": 31838.3391470387,
-		"popCoveredPercent_60": 99.6698709890419
-	},
-	{
-		"cat": 248,
-		"NAME_3": "Bamenda 2",
-		"popTotal": 320898.394918837,
-		"popTravelTime_60": 319883.391565461,
-		"popCoveredPercent_60": 99.68369946081135
-	},
-	{
-		"cat": 279,
-		"NAME_3": "Dschang",
-		"popTotal": 81495.2937796922,
-		"popTravelTime_60": 81325.1624646578,
-		"popCoveredPercent_60": 99.7912378652265
-	},
-	{
-		"cat": 210,
-		"NAME_3": "Garoua 2",
-		"popTotal": 25267.081115238,
-		"popTravelTime_60": 25224.4402083885,
-		"popCoveredPercent_60": 99.83123928460503
-	},
-	{
-		"cat": 331,
-		"NAME_3": "Limbé 1",
-		"popTotal": 111447.482979267,
-		"popTravelTime_60": 111262.050797238,
-		"popCoveredPercent_60": 99.83361474205434
-	},
-	{
-		"cat": 182,
-		"NAME_3": "Baré",
-		"popTotal": 507.607342390658,
-		"popTravelTime_60": 506.979758404276,
-		"popCoveredPercent_60": 99.87636428121266
+		"cat": 43,
+		"NAME_3": "Ntoukou",
+		"popTotal": 7544.72626348438,
+		"popTravelTime_60": 5903.12892195276,
+		"popCoveredPercent_60": 78.24179056731634
 	},
 	{
 		"cat": 44,
 		"NAME_3": "Ombessa",
-		"popTotal": 14225.4105471599,
-		"popTravelTime_60": 14218.697629162,
-		"popCoveredPercent_60": 99.95281037425497
+		"popTotal": 25223.6783037811,
+		"popTravelTime_60": 25186.8149846995,
+		"popCoveredPercent_60": 99.85385430848889
 	},
 	{
-		"cat": 264,
-		"NAME_3": "Bafang",
-		"popTotal": 14673.0008939679,
-		"popTravelTime_60": 14667.0058652119,
-		"popCoveredPercent_60": 99.95914244945993
+		"cat": 45,
+		"NAME_3": "Mbangassina",
+		"popTotal": 67236.7333754614,
+		"popTravelTime_60": 59822.3949067988,
+		"popCoveredPercent_60": 88.97278601079613
 	},
 	{
-		"cat": 200,
-		"NAME_3": "Douala 2",
-		"popTotal": 671922.689600455,
-		"popTravelTime_60": 671681.672566489,
-		"popCoveredPercent_60": 99.96413024330086
+		"cat": 46,
+		"NAME_3": "Ngambé Tikar",
+		"popTotal": 26780.7794454157,
+		"popTravelTime_60": 12564.397957936,
+		"popCoveredPercent_60": 46.91572918385226
 	},
 	{
-		"cat": 203,
-		"NAME_3": "Douala 5",
-		"popTotal": 555988.645058842,
-		"popTravelTime_60": 555843.575201469,
-		"popCoveredPercent_60": 99.97390776616352
+		"cat": 47,
+		"NAME_3": "Ngoro",
+		"popTotal": 21278.5818486852,
+		"popTravelTime_60": 13767.190787611,
+		"popCoveredPercent_60": 64.69975718077129
 	},
 	{
-		"cat": 283,
-		"NAME_3": "Penka Michel",
-		"popTotal": 87861.8304842283,
-		"popTravelTime_60": 87842.6535647527,
-		"popCoveredPercent_60": 99.97817377651945
+		"cat": 48,
+		"NAME_3": "Ntui",
+		"popTotal": 99916.7779953477,
+		"popTravelTime_60": 75608.2626155646,
+		"popCoveredPercent_60": 75.67123773655416
 	},
 	{
-		"cat": 199,
-		"NAME_3": "Douala 1",
-		"popTotal": 672407.394206397,
-		"popTravelTime_60": 672390.115981957,
-		"popCoveredPercent_60": 99.99743039345061
+		"cat": 49,
+		"NAME_3": "Yoko",
+		"popTotal": 23773.5245800496,
+		"popTravelTime_60": 10787.6914861505,
+		"popCoveredPercent_60": 45.37691266529059
+	},
+	{
+		"cat": 50,
+		"NAME_3": "Afanloum",
+		"popTotal": 1246.82670016331,
+		"popTravelTime_60": 912.359829564136,
+		"popCoveredPercent_60": 73.17455019567953
+	},
+	{
+		"cat": 51,
+		"NAME_3": "Assamba",
+		"popTotal": 1610.28337657736,
+		"popTravelTime_60": 234.470189167666,
+		"popCoveredPercent_60": 14.56080293556963
+	},
+	{
+		"cat": 52,
+		"NAME_3": "Awaé",
+		"popTotal": 14108.7291625868,
+		"popTravelTime_60": 12054.3350379704,
+		"popCoveredPercent_60": 85.43884356314533
+	},
+	{
+		"cat": 53,
+		"NAME_3": "Edzendouan",
+		"popTotal": 4887.03954008901,
+		"popTravelTime_60": 2028.63258747601,
+		"popCoveredPercent_60": 41.5104598772913
+	},
+	{
+		"cat": 54,
+		"NAME_3": "Esse",
+		"popTotal": 11524.394927041,
+		"popTravelTime_60": 9322.68004914532,
+		"popCoveredPercent_60": 80.89518025168032
+	},
+	{
+		"cat": 55,
+		"NAME_3": "Mfou",
+		"popTotal": 148634.601780718,
+		"popTravelTime_60": 147760.633089833,
+		"popCoveredPercent_60": 99.41200186200628
+	},
+	{
+		"cat": 56,
+		"NAME_3": "Nlolofamba",
+		"popTotal": 442638.62499097,
+		"popTravelTime_60": 440535.615322307,
+		"popCoveredPercent_60": 99.52489241789372
+	},
+	{
+		"cat": 57,
+		"NAME_3": "Soa",
+		"popTotal": 36847.5423387283,
+		"popTravelTime_60": 35903.397843465,
+		"popCoveredPercent_60": 97.43770022276094
+	},
+	{
+		"cat": 58,
+		"NAME_3": "Akono",
+		"popTotal": 14059.7471400027,
+		"popTravelTime_60": 12542.1581099779,
+		"popCoveredPercent_60": 89.20614279251889
+	},
+	{
+		"cat": 59,
+		"NAME_3": "Bikok",
+		"popTotal": 41983.0632153885,
+		"popTravelTime_60": 40693.5387484523,
+		"popCoveredPercent_60": 96.92846503286225
+	},
+	{
+		"cat": 60,
+		"NAME_3": "Mbankomo",
+		"popTotal": 225467.175461124,
+		"popTravelTime_60": 223981.579074401,
+		"popCoveredPercent_60": 99.34110303032597
+	},
+	{
+		"cat": 61,
+		"NAME_3": "Ngoumou",
+		"popTotal": 19952.9376796989,
+		"popTravelTime_60": 19803.2196848421,
+		"popCoveredPercent_60": 99.24964435182329
 	},
 	{
 		"cat": 62,
 		"NAME_3": "Yaoundé 1",
-		"popTotal": 144489.396236711,
-		"popTravelTime_60": 144489.396236711,
+		"popTotal": 214830.447300309,
+		"popTravelTime_60": 214830.447300309,
 		"popCoveredPercent_60": 100
 	},
 	{
 		"cat": 63,
 		"NAME_3": "Yaoundé 2",
-		"popTotal": 11903.9395350657,
-		"popTravelTime_60": 11903.9395350657,
+		"popTotal": 23094.0685934449,
+		"popTravelTime_60": 23094.0685934449,
 		"popCoveredPercent_60": 100
 	},
 	{
 		"cat": 64,
 		"NAME_3": "Yaoundé 3",
-		"popTotal": 737632.457336261,
-		"popTravelTime_60": 737632.457336261,
+		"popTotal": 709319.842784242,
+		"popTravelTime_60": 709319.842784242,
 		"popCoveredPercent_60": 100
 	},
 	{
 		"cat": 65,
 		"NAME_3": "Yaoundé 4",
-		"popTotal": 1144215.07278205,
-		"popTravelTime_60": 1144215.07278205,
+		"popTotal": 1091309.89330028,
+		"popTravelTime_60": 1091309.89330028,
 		"popCoveredPercent_60": 100
 	},
 	{
 		"cat": 66,
 		"NAME_3": "Yaoundé 5",
-		"popTotal": 347912.441684354,
-		"popTravelTime_60": 347912.441684354,
+		"popTotal": 353856.261056912,
+		"popTravelTime_60": 353856.261056912,
 		"popCoveredPercent_60": 100
 	},
 	{
 		"cat": 67,
 		"NAME_3": "Yaoundé 6",
-		"popTotal": 1082927.24780309,
-		"popTravelTime_60": 1082927.24780309,
+		"popTotal": 1043838.01528937,
+		"popTravelTime_60": 1043838.01528937,
 		"popCoveredPercent_60": 100
 	},
 	{
 		"cat": 68,
 		"NAME_3": "Yaoundé 7",
-		"popTotal": 12998.0605723449,
-		"popTravelTime_60": 12998.0605723449,
+		"popTotal": 25191.1001825103,
+		"popTravelTime_60": 25191.1001825103,
 		"popCoveredPercent_60": 100
+	},
+	{
+		"cat": 69,
+		"NAME_3": "Biyouha",
+		"popTotal": 3661.33850098095,
+		"popTravelTime_60": 2618.02627387176,
+		"popCoveredPercent_60": 71.50462250814384
+	},
+	{
+		"cat": 70,
+		"NAME_3": "Bondjock",
+		"popTotal": 9979.33624646065,
+		"popTravelTime_60": 6884.48090325241,
+		"popCoveredPercent_60": 68.9873628187858
+	},
+	{
+		"cat": 71,
+		"NAME_3": "Bot Makak",
+		"popTotal": 30771.7039978883,
+		"popTravelTime_60": 20296.6552020602,
+		"popCoveredPercent_60": 65.95882764065666
+	},
+	{
+		"cat": 72,
+		"NAME_3": "Dibang",
+		"popTotal": 18748.7360189124,
+		"popTravelTime_60": 13600.1596438066,
+		"popCoveredPercent_60": 72.53907479463
+	},
+	{
+		"cat": 73,
+		"NAME_3": "Eséka",
+		"popTotal": 40530.9668425929,
+		"popTravelTime_60": 36337.7531938312,
+		"popCoveredPercent_60": 89.65429651592925
+	},
+	{
+		"cat": 74,
+		"NAME_3": "Makak",
+		"popTotal": 41663.4823041513,
+		"popTravelTime_60": 34296.2994671462,
+		"popCoveredPercent_60": 82.31740980453033
+	},
+	{
+		"cat": 75,
+		"NAME_3": "Matomb",
+		"popTotal": 20415.8435915393,
+		"popTravelTime_60": 15617.1865466304,
+		"popCoveredPercent_60": 76.49542609692823
+	},
+	{
+		"cat": 76,
+		"NAME_3": "Messondo",
+		"popTotal": 30240.0364019678,
+		"popTravelTime_60": 18097.3694197158,
+		"popCoveredPercent_60": 59.84572630520429
+	},
+	{
+		"cat": 77,
+		"NAME_3": "Ngog Mapubi",
+		"popTotal": 20697.6245837136,
+		"popTravelTime_60": 16437.6730636315,
+		"popCoveredPercent_60": 79.41816220092164
+	},
+	{
+		"cat": 78,
+		"NAME_3": "Nguibassal",
+		"popTotal": 6932.51390285097,
+		"popTravelTime_60": 3834.9680213433,
+		"popCoveredPercent_60": 55.31857671091267
+	},
+	{
+		"cat": 79,
+		"NAME_3": "Akonolinga",
+		"popTotal": 96891.7806721033,
+		"popTravelTime_60": 54287.6742604195,
+		"popCoveredPercent_60": 56.02918419276178
+	},
+	{
+		"cat": 80,
+		"NAME_3": "Ayos",
+		"popTotal": 52849.083340106,
+		"popTravelTime_60": 36427.7096406554,
+		"popCoveredPercent_60": 68.92779843735003
+	},
+	{
+		"cat": 81,
+		"NAME_3": "Endom",
+		"popTotal": 35164.8214224829,
+		"popTravelTime_60": 22099.1806257098,
+		"popCoveredPercent_60": 62.84456946390326
+	},
+	{
+		"cat": 82,
+		"NAME_3": "Mengang",
+		"popTotal": 18073.0760647543,
+		"popTravelTime_60": 9212.85907714876,
+		"popCoveredPercent_60": 50.97560063455644
+	},
+	{
+		"cat": 83,
+		"NAME_3": "Nyakokombo",
+		"popTotal": 9770.97747711301,
+		"popTravelTime_60": 9147.92359140426,
+		"popCoveredPercent_60": 93.62342317165138
+	},
+	{
+		"cat": 84,
+		"NAME_3": "Akoéman",
+		"popTotal": 8622.59184601196,
+		"popTravelTime_60": 3407.74731301581,
+		"popCoveredPercent_60": 39.52114832609095
+	},
+	{
+		"cat": 85,
+		"NAME_3": "Dzeng",
+		"popTotal": 13561.5414635989,
+		"popTravelTime_60": 8358.91399905094,
+		"popCoveredPercent_60": 61.63690183367023
+	},
+	{
+		"cat": 86,
+		"NAME_3": "Mbalmayo",
+		"popTotal": 68025.0546990701,
+		"popTravelTime_60": 65215.1310352683,
+		"popCoveredPercent_60": 95.86928128726633
+	},
+	{
+		"cat": 87,
+		"NAME_3": "Mengueme",
+		"popTotal": 14637.7123922698,
+		"popTravelTime_60": 8992.79975417739,
+		"popCoveredPercent_60": 61.43582762923052
+	},
+	{
+		"cat": 88,
+		"NAME_3": "Ngomedzap",
+		"popTotal": 20304.5540268871,
+		"popTravelTime_60": 16328.8439229311,
+		"popCoveredPercent_60": 80.41961375417849
+	},
+	{
+		"cat": 89,
+		"NAME_3": "Nkolmetet",
+		"popTotal": 14624.1973057669,
+		"popTravelTime_60": 10441.9235933854,
+		"popCoveredPercent_60": 71.40168704690366
+	},
+	{
+		"cat": 90,
+		"NAME_3": "Gari Gombo",
+		"popTotal": 20189.1484525264,
+		"popTravelTime_60": 11534.1575814072,
+		"popCoveredPercent_60": 57.13048080521621
+	},
+	{
+		"cat": 91,
+		"NAME_3": "Moloundou",
+		"popTotal": 39757.3923296909,
+		"popTravelTime_60": 18217.0159034404,
+		"popCoveredPercent_60": 45.82044957167851
+	},
+	{
+		"cat": 92,
+		"NAME_3": "Salapoumbé",
+		"popTotal": 25591.3198666627,
+		"popTravelTime_60": 15769.8977644662,
+		"popCoveredPercent_60": 61.62205719217057
+	},
+	{
+		"cat": 93,
+		"NAME_3": "Yokadouma",
+		"popTotal": 111167.085246542,
+		"popTravelTime_60": 82095.5695971311,
+		"popCoveredPercent_60": 73.84881002777284
+	},
+	{
+		"cat": 94,
+		"NAME_3": "Abong Mbang",
+		"popTotal": 52093.7813410978,
+		"popTravelTime_60": 47337.2507587105,
+		"popCoveredPercent_60": 90.86929291762743
+	},
+	{
+		"cat": 95,
+		"NAME_3": "Atok",
+		"popTotal": 28079.9157728534,
+		"popTravelTime_60": 16718.1332165584,
+		"popCoveredPercent_60": 59.53769004079727
+	},
+	{
+		"cat": 96,
+		"NAME_3": "Dimako",
+		"popTotal": 21071.3775249748,
+		"popTravelTime_60": 17864.3683909877,
+		"popCoveredPercent_60": 84.78025876482921
+	},
+	{
+		"cat": 97,
+		"NAME_3": "Dja",
+		"popTotal": 11899.4188918152,
+		"popTravelTime_60": 8911.0715774005,
+		"popCoveredPercent_60": 74.8866113414145
+	},
+	{
+		"cat": 98,
+		"NAME_3": "Doumé",
+		"popTotal": 26776.6971451641,
+		"popTravelTime_60": 23743.2467321893,
+		"popCoveredPercent_60": 88.67130476723995
+	},
+	{
+		"cat": 99,
+		"NAME_3": "Doumétang",
+		"popTotal": 19418.8453118367,
+		"popTravelTime_60": 11038.6364492203,
+		"popCoveredPercent_60": 56.8449682355301
+	},
+	{
+		"cat": 100,
+		"NAME_3": "Lomié",
+		"popTotal": 35492.4434864415,
+		"popTravelTime_60": 27117.3666003221,
+		"popCoveredPercent_60": 76.40321132209799
+	},
+	{
+		"cat": 101,
+		"NAME_3": "Mboma",
+		"popTotal": 16763.8103395083,
+		"popTravelTime_60": 11670.2412524807,
+		"popCoveredPercent_60": 69.61568412031438
+	},
+	{
+		"cat": 102,
+		"NAME_3": "Mbouanz",
+		"popTotal": 23738.9808926079,
+		"popTravelTime_60": 18698.4349823943,
+		"popCoveredPercent_60": 78.76679739110799
+	},
+	{
+		"cat": 103,
+		"NAME_3": "Messamena",
+		"popTotal": 43953.4987197091,
+		"popTravelTime_60": 27144.0538909561,
+		"popCoveredPercent_60": 61.75629854645561
+	},
+	{
+		"cat": 104,
+		"NAME_3": "Messok",
+		"popTotal": 8345.09537440535,
+		"popTravelTime_60": 4461.34059713964,
+		"popCoveredPercent_60": 53.46063042997329
+	},
+	{
+		"cat": 105,
+		"NAME_3": "Ngoïla",
+		"popTotal": 9181.48513218098,
+		"popTravelTime_60": 5993.60722325025,
+		"popCoveredPercent_60": 65.27927821004403
+	},
+	{
+		"cat": 106,
+		"NAME_3": "Nguélémendouga",
+		"popTotal": 36906.7189502389,
+		"popTravelTime_60": 23644.2537181022,
+		"popCoveredPercent_60": 64.06490306001355
+	},
+	{
+		"cat": 107,
+		"NAME_3": "Somalomo",
+		"popTotal": 6761.02772163562,
+		"popTravelTime_60": 4575.62710718488,
+		"popCoveredPercent_60": 67.67650267935818
+	},
+	{
+		"cat": 108,
+		"NAME_3": "Batouri",
+		"popTotal": 146229.004187405,
+		"popTravelTime_60": 122659.170494146,
+		"popCoveredPercent_60": 83.8815604166652
+	},
+	{
+		"cat": 109,
+		"NAME_3": "Bombé",
+		"popTotal": 32267.7226384845,
+		"popTravelTime_60": 26377.8013573097,
+		"popCoveredPercent_60": 81.74670909638317
+	},
+	{
+		"cat": 110,
+		"NAME_3": "Kétté",
+		"popTotal": 47322.2974318768,
+		"popTravelTime_60": 38291.9686110234,
+		"popCoveredPercent_60": 80.91739135477714
+	},
+	{
+		"cat": 111,
+		"NAME_3": "Mbang",
+		"popTotal": 41125.3926823655,
+		"popTravelTime_60": 30083.5233589151,
+		"popCoveredPercent_60": 73.15072610070145
+	},
+	{
+		"cat": 112,
+		"NAME_3": "Mbotoro",
+		"popTotal": 7369.91771285378,
+		"popTravelTime_60": 5714.33988330909,
+		"popCoveredPercent_60": 77.53600658719407
+	},
+	{
+		"cat": 113,
+		"NAME_3": "Ndélélé",
+		"popTotal": 32088.0977659938,
+		"popTravelTime_60": 23071.4318755853,
+		"popCoveredPercent_60": 71.90027917465352
+	},
+	{
+		"cat": 114,
+		"NAME_3": "Ndem Nam",
+		"popTotal": 12713.809029815,
+		"popTravelTime_60": 7540.44300831736,
+		"popCoveredPercent_60": 59.30907873977309
+	},
+	{
+		"cat": 115,
+		"NAME_3": "Bélabo",
+		"popTotal": 42122.433645048,
+		"popTravelTime_60": 33286.9871633689,
+		"popCoveredPercent_60": 79.02436844904899
+	},
+	{
+		"cat": 116,
+		"NAME_3": "Bertoua 1",
+		"popTotal": 214178.337259405,
+		"popTravelTime_60": 213144.018594441,
+		"popCoveredPercent_60": 99.51707596659915
+	},
+	{
+		"cat": 117,
+		"NAME_3": "Bertoua 2",
+		"popTotal": 23518.0725914855,
+		"popTravelTime_60": 21290.2801695453,
+		"popCoveredPercent_60": 90.52731718012151
+	},
+	{
+		"cat": 118,
+		"NAME_3": "Bétaré Oya",
+		"popTotal": 59061.4092556371,
+		"popTravelTime_60": 40369.5210057329,
+		"popCoveredPercent_60": 68.35177405097194
+	},
+	{
+		"cat": 119,
+		"NAME_3": "Diang",
+		"popTotal": 30506.3896003603,
+		"popTravelTime_60": 26219.809283531,
+		"popCoveredPercent_60": 85.94858200860756
+	},
+	{
+		"cat": 120,
+		"NAME_3": "Garoua Boulaî",
+		"popTotal": 67764.9505294115,
+		"popTravelTime_60": 62423.3246491778,
+		"popCoveredPercent_60": 92.11742082226517
+	},
+	{
+		"cat": 121,
+		"NAME_3": "Mandjou",
+		"popTotal": 13641.653833547,
+		"popTravelTime_60": 8624.53893114092,
+		"popCoveredPercent_60": 63.22209195729484
+	},
+	{
+		"cat": 122,
+		"NAME_3": "Ngoura",
+		"popTotal": 15608.1785947757,
+		"popTravelTime_60": 11823.6088390286,
+		"popCoveredPercent_60": 75.75264959478454
+	},
+	{
+		"cat": 123,
+		"NAME_3": "Bogo",
+		"popTotal": 93485.1594341263,
+		"popTravelTime_60": 73855.0786918536,
+		"popCoveredPercent_60": 79.00192836906386
+	},
+	{
+		"cat": 124,
+		"NAME_3": "Dargala",
+		"popTotal": 56462.4530514805,
+		"popTravelTime_60": 46324.3756890405,
+		"popCoveredPercent_60": 82.04456800132921
+	},
+	{
+		"cat": 125,
+		"NAME_3": "Gasawa",
+		"popTotal": 112668.605683669,
+		"popTravelTime_60": 108386.397931504,
+		"popCoveredPercent_60": 96.19928929964055
+	},
+	{
+		"cat": 126,
+		"NAME_3": "Maroua 1",
+		"popTotal": 53771.6262575693,
+		"popTravelTime_60": 52452.1928713612,
+		"popCoveredPercent_60": 97.54622748456976
 	},
 	{
 		"cat": 127,
 		"NAME_3": "Maroua 2",
-		"popTotal": 227865.571323265,
-		"popTravelTime_60": 227865.571323265,
+		"popTotal": 509494.444334587,
+		"popTravelTime_60": 509494.444334587,
 		"popCoveredPercent_60": 100
+	},
+	{
+		"cat": 128,
+		"NAME_3": "Maroua 3",
+		"popTotal": 113115.894486101,
+		"popTravelTime_60": 92429.3418766772,
+		"popCoveredPercent_60": 81.71207264601912
+	},
+	{
+		"cat": 129,
+		"NAME_3": "Méri",
+		"popTotal": 124151.038332857,
+		"popTravelTime_60": 113841.662995359,
+		"popCoveredPercent_60": 91.69610220265908
+	},
+	{
+		"cat": 130,
+		"NAME_3": "Ndoukoula",
+		"popTotal": 68198.1642353452,
+		"popTravelTime_60": 58331.461444343,
+		"popCoveredPercent_60": 85.53230442251616
+	},
+	{
+		"cat": 131,
+		"NAME_3": "Pété",
+		"popTotal": 38542.294831027,
+		"popTravelTime_60": 28458.6387804457,
+		"popCoveredPercent_60": 73.83742692336047
+	},
+	{
+		"cat": 132,
+		"NAME_3": "Blangoua",
+		"popTotal": 47187.5638982211,
+		"popTravelTime_60": 33227.0941594053,
+		"popCoveredPercent_60": 70.41493862889988
+	},
+	{
+		"cat": 133,
+		"NAME_3": "Darrak",
+		"popTotal": 13480.7419665497,
+		"popTravelTime_60": 291.552790762674,
+		"popCoveredPercent_60": 2.162735489531033
+	},
+	{
+		"cat": 134,
+		"NAME_3": "Goulfey",
+		"popTotal": 58577.8098419476,
+		"popTravelTime_60": 26229.4045138124,
+		"popCoveredPercent_60": 44.77703175414645
+	},
+	{
+		"cat": 135,
+		"NAME_3": "Hilé Alifa",
+		"popTotal": 133970.699165681,
+		"popTravelTime_60": 93525.4893320938,
+		"popCoveredPercent_60": 69.8104062414657
+	},
+	{
+		"cat": 136,
+		"NAME_3": "Kousséri",
+		"popTotal": 301217.361025996,
+		"popTravelTime_60": 295931.503816268,
+		"popCoveredPercent_60": 98.24516847510931
+	},
+	{
+		"cat": 137,
+		"NAME_3": "Logone Birni",
+		"popTotal": 90367.1918510157,
+		"popTravelTime_60": 36562.7853900713,
+		"popCoveredPercent_60": 40.46024297219583
+	},
+	{
+		"cat": 138,
+		"NAME_3": "Makari",
+		"popTotal": 122151.359775008,
+		"popTravelTime_60": 61406.7637732041,
+		"popCoveredPercent_60": 50.2710439624331
+	},
+	{
+		"cat": 139,
+		"NAME_3": "Waza",
+		"popTotal": 35819.8675372022,
+		"popTravelTime_60": 16335.5614918265,
+		"popCoveredPercent_60": 45.60475125950851
+	},
+	{
+		"cat": 140,
+		"NAME_3": "Zina",
+		"popTotal": 20571.9206758831,
+		"popTravelTime_60": 9370.20063151293,
+		"popCoveredPercent_60": 45.54849680369328
+	},
+	{
+		"cat": 141,
+		"NAME_3": "Datchéka",
+		"popTotal": 61533.4582732079,
+		"popTravelTime_60": 57191.4234714211,
+		"popCoveredPercent_60": 92.9436197417863
+	},
+	{
+		"cat": 142,
+		"NAME_3": "Gobo",
+		"popTotal": 47951.901760016,
+		"popTravelTime_60": 41803.5913137065,
+		"popCoveredPercent_60": 87.17817183335119
+	},
+	{
+		"cat": 143,
+		"NAME_3": "Guéré",
+		"popTotal": 34184.780672933,
+		"popTravelTime_60": 23271.1875430011,
+		"popCoveredPercent_60": 68.07470191384577
+	},
+	{
+		"cat": 144,
+		"NAME_3": "Kalfou",
+		"popTotal": 49904.8502032664,
+		"popTravelTime_60": 31822.8090770367,
+		"popCoveredPercent_60": 63.76696643195979
+	},
+	{
+		"cat": 145,
+		"NAME_3": "Kar Hay",
+		"popTotal": 33441.170540532,
+		"popTravelTime_60": 28162.9910800697,
+		"popCoveredPercent_60": 84.2165230009968
+	},
+	{
+		"cat": 146,
+		"NAME_3": "Kay Kay",
+		"popTotal": 94015.5350210379,
+		"popTravelTime_60": 68183.1363494754,
+		"popCoveredPercent_60": 72.52326579242254
+	},
+	{
+		"cat": 147,
+		"NAME_3": "Maga",
+		"popTotal": 159550.648816026,
+		"popTravelTime_60": 138837.856375841,
+		"popCoveredPercent_60": 87.01804562131964
+	},
+	{
+		"cat": 148,
+		"NAME_3": "Porhi",
+		"popTotal": 19325.0827138922,
+		"popTravelTime_60": 18431.8592375876,
+		"popCoveredPercent_60": 95.3779060636957
+	},
+	{
+		"cat": 149,
+		"NAME_3": "Tchatibali",
+		"popTotal": 94666.7568319938,
+		"popTravelTime_60": 91157.9424466191,
+		"popCoveredPercent_60": 96.29350946119149
+	},
+	{
+		"cat": 150,
+		"NAME_3": "Vélé",
+		"popTotal": 85996.7273570367,
+		"popTravelTime_60": 80330.2332892522,
+		"popCoveredPercent_60": 93.41080266431693
+	},
+	{
+		"cat": 151,
+		"NAME_3": "Wina",
+		"popTotal": 44650.0408482632,
+		"popTravelTime_60": 33447.2298575306,
+		"popCoveredPercent_60": 74.90974077984887
+	},
+	{
+		"cat": 152,
+		"NAME_3": "Yagoua",
+		"popTotal": 176740.779777476,
+		"popTravelTime_60": 164451.851573489,
+		"popCoveredPercent_60": 93.04691977739417
+	},
+	{
+		"cat": 153,
+		"NAME_3": "Guidiguis",
+		"popTotal": 102932.455097721,
+		"popTravelTime_60": 86060.9716497842,
+		"popCoveredPercent_60": 83.60917027392428
+	},
+	{
+		"cat": 154,
+		"NAME_3": "Kaele",
+		"popTotal": 280763.465650171,
+		"popTravelTime_60": 266103.89448478,
+		"popCoveredPercent_60": 94.77867566157745
+	},
+	{
+		"cat": 155,
+		"NAME_3": "Mindif",
+		"popTotal": 92490.6472469879,
+		"popTravelTime_60": 75737.5510674837,
+		"popCoveredPercent_60": 81.88671322110378
+	},
+	{
+		"cat": 156,
+		"NAME_3": "Montouroua",
+		"popTotal": 66127.9557522927,
+		"popTravelTime_60": 58169.3106618145,
+		"popCoveredPercent_60": 87.96477979707959
+	},
+	{
+		"cat": 157,
+		"NAME_3": "Moulvouday",
+		"popTotal": 118643.573796306,
+		"popTravelTime_60": 88940.9356169379,
+		"popCoveredPercent_60": 74.96481500939674
+	},
+	{
+		"cat": 158,
+		"NAME_3": "Taîbong",
+		"popTotal": 87306.4687664192,
+		"popTravelTime_60": 78494.8469775884,
+		"popCoveredPercent_60": 89.90725210476039
+	},
+	{
+		"cat": 159,
+		"NAME_3": "Kolofata",
+		"popTotal": 144084.012097068,
+		"popTravelTime_60": 127452.352950032,
+		"popCoveredPercent_60": 88.45697110666836
+	},
+	{
+		"cat": 160,
+		"NAME_3": "Mora",
+		"popTotal": 302086.624978126,
+		"popTravelTime_60": 260890.59867522,
+		"popCoveredPercent_60": 86.36284333810244
 	},
 	{
 		"cat": 161,
 		"NAME_3": "Tokombéré",
-		"popTotal": 71759.8235612722,
-		"popTravelTime_60": 71759.8235612722,
-		"popCoveredPercent_60": 100
+		"popTotal": 84230.1773406464,
+		"popTravelTime_60": 84226.7028514244,
+		"popCoveredPercent_60": 99.99587500664049
+	},
+	{
+		"cat": 162,
+		"NAME_3": "Bourrah",
+		"popTotal": 191145.814294691,
+		"popTravelTime_60": 176382.12260652,
+		"popCoveredPercent_60": 92.27621502325461
+	},
+	{
+		"cat": 163,
+		"NAME_3": "Hina",
+		"popTotal": 72056.2138516782,
+		"popTravelTime_60": 52243.2322243013,
+		"popCoveredPercent_60": 72.50343784623448
+	},
+	{
+		"cat": 164,
+		"NAME_3": "Koza",
+		"popTotal": 31903.8655734011,
+		"popTravelTime_60": 31519.8793127635,
+		"popCoveredPercent_60": 98.7964271609841
+	},
+	{
+		"cat": 165,
+		"NAME_3": "Mayo Moskota",
+		"popTotal": 57629.5799514252,
+		"popTravelTime_60": 54946.8517048303,
+		"popCoveredPercent_60": 95.34487627906343
+	},
+	{
+		"cat": 166,
+		"NAME_3": "Mogodé",
+		"popTotal": 267055.110422167,
+		"popTravelTime_60": 249111.68499802,
+		"popCoveredPercent_60": 93.28100278785844
+	},
+	{
+		"cat": 167,
+		"NAME_3": "Mokolo",
+		"popTotal": 695841.763032668,
+		"popTravelTime_60": 639002.975136082,
+		"popCoveredPercent_60": 91.83165039579299
+	},
+	{
+		"cat": 168,
+		"NAME_3": "Soulédé Roua",
+		"popTotal": 37754.5128243642,
+		"popTravelTime_60": 36997.9589683176,
+		"popCoveredPercent_60": 97.99612337850544
+	},
+	{
+		"cat": 169,
+		"NAME_3": "Baré Bakem",
+		"popTotal": 9202.64671690306,
+		"popTravelTime_60": 7793.98660158977,
+		"popCoveredPercent_60": 84.69288066088727
+	},
+	{
+		"cat": 170,
+		"NAME_3": "Bonaléa",
+		"popTotal": 19479.2036778865,
+		"popTravelTime_60": 15693.3442399413,
+		"popCoveredPercent_60": 80.56460879741688
+	},
+	{
+		"cat": 171,
+		"NAME_3": "Dibombari",
+		"popTotal": 115086.422880233,
+		"popTravelTime_60": 114489.344805209,
+		"popCoveredPercent_60": 99.48119156015008
+	},
+	{
+		"cat": 172,
+		"NAME_3": "Loum",
+		"popTotal": 57646.2498924427,
+		"popTravelTime_60": 57439.7332086101,
+		"popCoveredPercent_60": 99.64175174583269
+	},
+	{
+		"cat": 173,
+		"NAME_3": "Manjo",
+		"popTotal": 64174.2677855366,
+		"popTravelTime_60": 63757.0200416703,
+		"popCoveredPercent_60": 99.34982079536819
+	},
+	{
+		"cat": 174,
+		"NAME_3": "Mbanga",
+		"popTotal": 71946.8318155461,
+		"popTravelTime_60": 68225.6033954975,
+		"popCoveredPercent_60": 94.82780780453417
+	},
+	{
+		"cat": 175,
+		"NAME_3": "Melong",
+		"popTotal": 126141.791081594,
+		"popTravelTime_60": 122867.637042231,
+		"popCoveredPercent_60": 97.40438596020479
+	},
+	{
+		"cat": 176,
+		"NAME_3": "Mombo",
+		"popTotal": 10447.8577423985,
+		"popTravelTime_60": 10279.7231417091,
+		"popCoveredPercent_60": 98.39072655050526
+	},
+	{
+		"cat": 177,
+		"NAME_3": "Njombé Penja",
+		"popTotal": 46162.6376079814,
+		"popTravelTime_60": 45491.4791742157,
+		"popCoveredPercent_60": 98.5461003345059
+	},
+	{
+		"cat": 178,
+		"NAME_3": "Nkongsamba 1",
+		"popTotal": 18647.8298908212,
+		"popTravelTime_60": 18342.0856987184,
+		"popCoveredPercent_60": 98.36043017395129
 	},
 	{
 		"cat": 179,
 		"NAME_3": "Nkongsamba 2",
-		"popTotal": 10584.6800643125,
-		"popTravelTime_60": 10584.6800643125,
-		"popCoveredPercent_60": 100
+		"popTotal": 22765.2312170114,
+		"popTravelTime_60": 22763.9755084743,
+		"popCoveredPercent_60": 99.99448409495547
 	},
 	{
 		"cat": 180,
 		"NAME_3": "Nkongsamba 3",
-		"popTotal": 29737.3540060711,
-		"popTravelTime_60": 29737.3540060711,
+		"popTotal": 85536.5816482931,
+		"popTravelTime_60": 85536.5816482931,
 		"popCoveredPercent_60": 100
+	},
+	{
+		"cat": 181,
+		"NAME_3": "Nlonako",
+		"popTotal": 17672.0585322628,
+		"popTravelTime_60": 17023.3578778547,
+		"popCoveredPercent_60": 96.32922982218622
+	},
+	{
+		"cat": 182,
+		"NAME_3": "Baré",
+		"popTotal": 1063.38067192456,
+		"popTravelTime_60": 1029.58610244998,
+		"popCoveredPercent_60": 96.82196880507365
+	},
+	{
+		"cat": 183,
+		"NAME_3": "Nkondjock",
+		"popTotal": 21244.4176867408,
+		"popTravelTime_60": 19262.3731890166,
+		"popCoveredPercent_60": 90.67028088531113
+	},
+	{
+		"cat": 184,
+		"NAME_3": "Nord Makombé",
+		"popTotal": 4902.49800719064,
+		"popTravelTime_60": 4276.75670834119,
+		"popCoveredPercent_60": 87.23627632419927
+	},
+	{
+		"cat": 185,
+		"NAME_3": "Yabassi",
+		"popTotal": 38629.1357292776,
+		"popTravelTime_60": 29630.446947924,
+		"popCoveredPercent_60": 76.70491816224259
+	},
+	{
+		"cat": 186,
+		"NAME_3": "Yingui",
+		"popTotal": 3153.72887417608,
+		"popTravelTime_60": 2063.26116393087,
+		"popCoveredPercent_60": 65.42290876129618
+	},
+	{
+		"cat": 187,
+		"NAME_3": "Dibamba",
+		"popTotal": 21369.8043303577,
+		"popTravelTime_60": 15794.0256088314,
+		"popCoveredPercent_60": 73.90814330664969
+	},
+	{
+		"cat": 188,
+		"NAME_3": "Dizangué",
+		"popTotal": 15510.4405423174,
+		"popTravelTime_60": 10627.5407405012,
+		"popCoveredPercent_60": 68.51862596362687
+	},
+	{
+		"cat": 189,
+		"NAME_3": "Douala 6",
+		"popTotal": 1466.513832472,
+		"popTravelTime_60": 1296.6453058072,
+		"popCoveredPercent_60": 88.41684797623323
+	},
+	{
+		"cat": 190,
+		"NAME_3": "Edéa 1",
+		"popTotal": 96067.4146396179,
+		"popTravelTime_60": 89595.8043933253,
+		"popCoveredPercent_60": 93.26346995953848
+	},
+	{
+		"cat": 191,
+		"NAME_3": "Edéa 2",
+		"popTotal": 23731.0297504817,
+		"popTravelTime_60": 21157.5797101611,
+		"popCoveredPercent_60": 89.15575907417855
+	},
+	{
+		"cat": 192,
+		"NAME_3": "Massok Song Loulou",
+		"popTotal": 13609.3072791842,
+		"popTravelTime_60": 11373.4421602714,
+		"popCoveredPercent_60": 83.57105859213998
+	},
+	{
+		"cat": 193,
+		"NAME_3": "Mouanko",
+		"popTotal": 10814.3592196034,
+		"popTravelTime_60": 7340.18397489495,
+		"popCoveredPercent_60": 67.8744234941748
+	},
+	{
+		"cat": 194,
+		"NAME_3": "Ndom",
+		"popTotal": 20059.0406022206,
+		"popTravelTime_60": 13820.1871286861,
+		"popCoveredPercent_60": 68.8975480071373
+	},
+	{
+		"cat": 195,
+		"NAME_3": "Ngambé",
+		"popTotal": 10101.5252090112,
+		"popTravelTime_60": 6484.08578283238,
+		"popCoveredPercent_60": 64.18917587859073
+	},
+	{
+		"cat": 196,
+		"NAME_3": "Ngwei",
+		"popTotal": 15608.8743626303,
+		"popTravelTime_60": 11831.536298835,
+		"popCoveredPercent_60": 75.80006106757612
+	},
+	{
+		"cat": 197,
+		"NAME_3": "Nyanon",
+		"popTotal": 19957.0423815869,
+		"popTravelTime_60": 18023.1212355529,
+		"popCoveredPercent_60": 90.30958040246331
+	},
+	{
+		"cat": 198,
+		"NAME_3": "Pouma",
+		"popTotal": 31173.7627302192,
+		"popTravelTime_60": 26969.4364337794,
+		"popCoveredPercent_60": 86.51325368443824
+	},
+	{
+		"cat": 199,
+		"NAME_3": "Douala 1",
+		"popTotal": 542612.040510568,
+		"popTravelTime_60": 542588.644180343,
+		"popCoveredPercent_60": 99.99568820290038
+	},
+	{
+		"cat": 200,
+		"NAME_3": "Douala 2",
+		"popTotal": 709826.423557624,
+		"popTravelTime_60": 709802.313692421,
+		"popCoveredPercent_60": 99.9966034139611
 	},
 	{
 		"cat": 201,
 		"NAME_3": "Douala 3",
-		"popTotal": 1112328.94872634,
-		"popTravelTime_60": 1112328.94872634,
-		"popCoveredPercent_60": 100
+		"popTotal": 1030175.86479399,
+		"popTravelTime_60": 1030169.7989126,
+		"popCoveredPercent_60": 99.99941118001331
+	},
+	{
+		"cat": 202,
+		"NAME_3": "Douala 4",
+		"popTotal": 477361.544846417,
+		"popTravelTime_60": 477038.424020502,
+		"popCoveredPercent_60": 99.93231109011538
+	},
+	{
+		"cat": 203,
+		"NAME_3": "Douala 5",
+		"popTotal": 519937.505483313,
+		"popTravelTime_60": 519783.287145389,
+		"popCoveredPercent_60": 99.97033906261856
+	},
+	{
+		"cat": 204,
+		"NAME_3": "Bachéo",
+		"popTotal": 72195.8849667769,
+		"popTravelTime_60": 21820.3619012845,
+		"popCoveredPercent_60": 30.22383050131707
+	},
+	{
+		"cat": 205,
+		"NAME_3": "Bardanké",
+		"popTotal": 710905.424053415,
+		"popTravelTime_60": 691180.611309689,
+		"popCoveredPercent_60": 97.22539566075334
+	},
+	{
+		"cat": 206,
+		"NAME_3": "Bibémi",
+		"popTotal": 135229.191106372,
+		"popTravelTime_60": 103258.702000216,
+		"popCoveredPercent_60": 76.35829302490774
+	},
+	{
+		"cat": 207,
+		"NAME_3": "Dembo",
+		"popTotal": 27940.1714893427,
+		"popTravelTime_60": 18881.5857117086,
+		"popCoveredPercent_60": 67.57863214587161
+	},
+	{
+		"cat": 208,
+		"NAME_3": "Demsa",
+		"popTotal": 129013.891901298,
+		"popTravelTime_60": 119864.944908601,
+		"popCoveredPercent_60": 92.90855670047037
+	},
+	{
+		"cat": 209,
+		"NAME_3": "Garoua 1",
+		"popTotal": 52696.5245052831,
+		"popTravelTime_60": 46171.7480008345,
+		"popCoveredPercent_60": 87.61820335268133
+	},
+	{
+		"cat": 210,
+		"NAME_3": "Garoua 2",
+		"popTotal": 46499.0357150663,
+		"popTravelTime_60": 46467.3394841954,
+		"popCoveredPercent_60": 99.93183464907719
+	},
+	{
+		"cat": 211,
+		"NAME_3": "Garoua 3",
+		"popTotal": 36184.407840513,
+		"popTravelTime_60": 33718.0759540348,
+		"popCoveredPercent_60": 93.18399268174059
+	},
+	{
+		"cat": 212,
+		"NAME_3": "Lagdo",
+		"popTotal": 141085.279713257,
+		"popTravelTime_60": 116643.781769606,
+		"popCoveredPercent_60": 82.67608215872971
+	},
+	{
+		"cat": 213,
+		"NAME_3": "Pitoa",
+		"popTotal": 150302.961373633,
+		"popTravelTime_60": 122471.019021704,
+		"popCoveredPercent_60": 81.4827717979937
+	},
+	{
+		"cat": 214,
+		"NAME_3": "Tchéboa",
+		"popTotal": 246563.171941177,
+		"popTravelTime_60": 216055.969771315,
+		"popCoveredPercent_60": 87.62702396725325
+	},
+	{
+		"cat": 215,
+		"NAME_3": "Touroua",
+		"popTotal": 90362.2732434149,
+		"popTravelTime_60": 62235.0662543828,
+		"popCoveredPercent_60": 68.87284263725421
+	},
+	{
+		"cat": 216,
+		"NAME_3": "Béka",
+		"popTotal": 65755.9708603616,
+		"popTravelTime_60": 43691.8131706494,
+		"popCoveredPercent_60": 66.44539286543679
+	},
+	{
+		"cat": 217,
+		"NAME_3": "Kontcha",
+		"popTotal": 0.115308793752118,
+		"popTravelTime_60": 0,
+		"popCoveredPercent_60": 0
+	},
+	{
+		"cat": 218,
+		"NAME_3": "Poli",
+		"popTotal": 73823.1137356603,
+		"popTravelTime_60": 46445.34213483,
+		"popCoveredPercent_60": 62.91436351646944
+	},
+	{
+		"cat": 219,
+		"NAME_3": "Figuil",
+		"popTotal": 112972.447923784,
+		"popTravelTime_60": 108010.259038774,
+		"popCoveredPercent_60": 95.60761143428734
+	},
+	{
+		"cat": 220,
+		"NAME_3": "Guider",
+		"popTotal": 438264.542907167,
+		"popTravelTime_60": 383305.053493202,
+		"popCoveredPercent_60": 87.45974542010659
+	},
+	{
+		"cat": 221,
+		"NAME_3": "Mayo Oulo",
+		"popTotal": 344634.98052928,
+		"popTravelTime_60": 248597.678776938,
+		"popCoveredPercent_60": 72.13361754374127
+	},
+	{
+		"cat": 222,
+		"NAME_3": "Madingring",
+		"popTotal": 68104.7706790033,
+		"popTravelTime_60": 50050.4188835,
+		"popCoveredPercent_60": 73.49032730673382
+	},
+	{
+		"cat": 223,
+		"NAME_3": "Rey Bouba",
+		"popTotal": 247011.538460236,
+		"popTravelTime_60": 142005.466852788,
+		"popCoveredPercent_60": 57.48940625931451
+	},
+	{
+		"cat": 224,
+		"NAME_3": "Tcholliré",
+		"popTotal": 219165.986324087,
+		"popTravelTime_60": 135893.203644427,
+		"popCoveredPercent_60": 62.00469604050596
+	},
+	{
+		"cat": 225,
+		"NAME_3": "Touboro",
+		"popTotal": 271513.29640651,
+		"popTravelTime_60": 165753.795186304,
+		"popCoveredPercent_60": 61.0481318521275
+	},
+	{
+		"cat": 226,
+		"NAME_3": "Belo",
+		"popTotal": 56439.7626919983,
+		"popTravelTime_60": 55270.0674330363,
+		"popCoveredPercent_60": 97.9275333502991
+	},
+	{
+		"cat": 227,
+		"NAME_3": "Bum",
+		"popTotal": 25354.3971359208,
+		"popTravelTime_60": 11837.4372454614,
+		"popCoveredPercent_60": 46.68790656706536
+	},
+	{
+		"cat": 228,
+		"NAME_3": "Fundong",
+		"popTotal": 68290.2461110429,
+		"popTravelTime_60": 56546.0691290287,
+		"popCoveredPercent_60": 82.8025557809271
+	},
+	{
+		"cat": 229,
+		"NAME_3": "Njinikom",
+		"popTotal": 35566.6887448015,
+		"popTravelTime_60": 33743.6106260983,
+		"popCoveredPercent_60": 94.87419778719305
+	},
+	{
+		"cat": 230,
+		"NAME_3": "Jakiri",
+		"popTotal": 167421.526247615,
+		"popTravelTime_60": 160279.310367363,
+		"popCoveredPercent_60": 95.73399189439434
+	},
+	{
+		"cat": 231,
+		"NAME_3": "Kumbo",
+		"popTotal": 91895.7746664525,
+		"popTravelTime_60": 90504.7456415867,
+		"popCoveredPercent_60": 98.48629707958312
+	},
+	{
+		"cat": 232,
+		"NAME_3": "Mbven",
+		"popTotal": 35969.3057511068,
+		"popTravelTime_60": 28719.011864545,
+		"popCoveredPercent_60": 79.84310863064489
+	},
+	{
+		"cat": 233,
+		"NAME_3": "Nkum",
+		"popTotal": 49913.096799395,
+		"popTravelTime_60": 49364.0979338885,
+		"popCoveredPercent_60": 98.90009055596575
+	},
+	{
+		"cat": 234,
+		"NAME_3": "Noni",
+		"popTotal": 44870.32279018,
+		"popTravelTime_60": 41966.4151780151,
+		"popCoveredPercent_60": 93.52822214864827
+	},
+	{
+		"cat": 235,
+		"NAME_3": "Oku",
+		"popTotal": 103742.687467152,
+		"popTravelTime_60": 101868.897203772,
+		"popCoveredPercent_60": 98.19380979119776
+	},
+	{
+		"cat": 236,
+		"NAME_3": "Ako",
+		"popTotal": 23828.7678217417,
+		"popTravelTime_60": 16065.9603735159,
+		"popCoveredPercent_60": 67.4225394015426
+	},
+	{
+		"cat": 237,
+		"NAME_3": "Misaje",
+		"popTotal": 60798.7360951353,
+		"popTravelTime_60": 42886.2493718434,
+		"popCoveredPercent_60": 70.5380607003685
+	},
+	{
+		"cat": 238,
+		"NAME_3": "Ndu",
+		"popTotal": 138914.16808606,
+		"popTravelTime_60": 129318.68010017,
+		"popCoveredPercent_60": 93.09250588468024
+	},
+	{
+		"cat": 239,
+		"NAME_3": "Nkambe",
+		"popTotal": 120513.597975383,
+		"popTravelTime_60": 106262.785816704,
+		"popCoveredPercent_60": 88.17493428285994
+	},
+	{
+		"cat": 240,
+		"NAME_3": "Nwa",
+		"popTotal": 75326.6420623839,
+		"popTravelTime_60": 55207.8967430629,
+		"popCoveredPercent_60": 73.29132858111598
+	},
+	{
+		"cat": 241,
+		"NAME_3": "Fungom",
+		"popTotal": 50722.9804013748,
+		"popTravelTime_60": 33117.6880644879,
+		"popCoveredPercent_60": 65.29128967269887
+	},
+	{
+		"cat": 242,
+		"NAME_3": "Furu Awa",
+		"popTotal": 7587.67983999673,
+		"popTravelTime_60": 2282.3707565487,
+		"popCoveredPercent_60": 30.07995599020534
+	},
+	{
+		"cat": 243,
+		"NAME_3": "Menchum Valley",
+		"popTotal": 81471.1609972007,
+		"popTravelTime_60": 58638.63726718,
+		"popCoveredPercent_60": 71.97471663524567
+	},
+	{
+		"cat": 244,
+		"NAME_3": "Wum",
+		"popTotal": 79076.6730060939,
+		"popTravelTime_60": 75320.749057571,
+		"popCoveredPercent_60": 95.25027570617006
+	},
+	{
+		"cat": 245,
+		"NAME_3": "Bafut",
+		"popTotal": 42383.2639730488,
+		"popTravelTime_60": 37832.9407023318,
+		"popCoveredPercent_60": 89.2638677530581
+	},
+	{
+		"cat": 246,
+		"NAME_3": "Bali",
+		"popTotal": 56749.3691080605,
+		"popTravelTime_60": 56320.9363680871,
+		"popCoveredPercent_60": 99.24504404770107
+	},
+	{
+		"cat": 247,
+		"NAME_3": "Bamenda 1",
+		"popTotal": 9155.07097673285,
+		"popTravelTime_60": 8772.99550916129,
+		"popCoveredPercent_60": 95.82662473570565
+	},
+	{
+		"cat": 248,
+		"NAME_3": "Bamenda 2",
+		"popTotal": 400147.153052379,
+		"popTravelTime_60": 399388.463380166,
+		"popCoveredPercent_60": 99.81039733347453
 	},
 	{
 		"cat": 249,
 		"NAME_3": "Bamenda 3",
-		"popTotal": 52099.7070079464,
-		"popTravelTime_60": 52099.7070079464,
+		"popTotal": 46131.8372378593,
+		"popTravelTime_60": 46131.8372378593,
 		"popCoveredPercent_60": 100
+	},
+	{
+		"cat": 250,
+		"NAME_3": "Santa",
+		"popTotal": 106860.442865454,
+		"popTravelTime_60": 100769.032289008,
+		"popCoveredPercent_60": 94.2996581212792
+	},
+	{
+		"cat": 251,
+		"NAME_3": "Tubah",
+		"popTotal": 80630.9991464993,
+		"popTravelTime_60": 79472.5933591924,
+		"popCoveredPercent_60": 98.56332452832169
 	},
 	{
 		"cat": 252,
 		"NAME_3": "Batibo",
-		"popTotal": 40818.8938436985,
-		"popTravelTime_60": 40818.8938436985,
-		"popCoveredPercent_60": 100
+		"popTotal": 65184.1955633424,
+		"popTravelTime_60": 65069.7644802844,
+		"popCoveredPercent_60": 99.82444965061077
+	},
+	{
+		"cat": 253,
+		"NAME_3": "Mbeggwi",
+		"popTotal": 70626.4149365481,
+		"popTravelTime_60": 68447.6385661068,
+		"popCoveredPercent_60": 96.91506871416489
+	},
+	{
+		"cat": 254,
+		"NAME_3": "Ngie",
+		"popTotal": 26614.8213269356,
+		"popTravelTime_60": 22699.9171707584,
+		"popCoveredPercent_60": 85.2905112227257
+	},
+	{
+		"cat": 255,
+		"NAME_3": "Njikwa",
+		"popTotal": 23174.344706782,
+		"popTravelTime_60": 20942.9270755451,
+		"popCoveredPercent_60": 90.37117269346618
+	},
+	{
+		"cat": 256,
+		"NAME_3": "Widikum Menka",
+		"popTotal": 54719.8509949681,
+		"popTravelTime_60": 49724.0513425727,
+		"popCoveredPercent_60": 90.87022431246238
+	},
+	{
+		"cat": 257,
+		"NAME_3": "Babessi",
+		"popTotal": 57969.1668687426,
+		"popTravelTime_60": 56607.947768779,
+		"popCoveredPercent_60": 97.65182221258112
+	},
+	{
+		"cat": 258,
+		"NAME_3": "Balikumbat",
+		"popTotal": 80456.337400119,
+		"popTravelTime_60": 78312.7988784738,
+		"popCoveredPercent_60": 97.33577417154211
+	},
+	{
+		"cat": 259,
+		"NAME_3": "Ndop",
+		"popTotal": 121526.200707776,
+		"popTravelTime_60": 118784.773060073,
+		"popCoveredPercent_60": 97.74416740444714
+	},
+	{
+		"cat": 260,
+		"NAME_3": "Babadjou",
+		"popTotal": 69248.8048986604,
+		"popTravelTime_60": 68090.9076606055,
+		"popCoveredPercent_60": 98.32791737019956
+	},
+	{
+		"cat": 261,
+		"NAME_3": "Batcham",
+		"popTotal": 140470.336843061,
+		"popTravelTime_60": 139802.934474993,
+		"popCoveredPercent_60": 99.52488021096323
+	},
+	{
+		"cat": 262,
+		"NAME_3": "Galim",
+		"popTotal": 53265.2833597427,
+		"popTravelTime_60": 52045.9057269489,
+		"popCoveredPercent_60": 97.71074599461271
+	},
+	{
+		"cat": 263,
+		"NAME_3": "Mbouda",
+		"popTotal": 98627.3123645129,
+		"popTravelTime_60": 97799.4301392943,
+		"popCoveredPercent_60": 99.16059537123058
+	},
+	{
+		"cat": 264,
+		"NAME_3": "Bafang",
+		"popTotal": 38476.2992654794,
+		"popTravelTime_60": 38472.8635975012,
+		"popCoveredPercent_60": 99.99107069015527
+	},
+	{
+		"cat": 265,
+		"NAME_3": "Bakou",
+		"popTotal": 8277.0981863193,
+		"popTravelTime_60": 3931.41715785664,
+		"popCoveredPercent_60": 47.49752956120099
+	},
+	{
+		"cat": 266,
+		"NAME_3": "Bana",
+		"popTotal": 22758.9217961394,
+		"popTravelTime_60": 22685.7359100012,
+		"popCoveredPercent_60": 99.6784299063297
+	},
+	{
+		"cat": 267,
+		"NAME_3": "Bandja",
+		"popTotal": 49609.5080890717,
+		"popTravelTime_60": 49499.6852607662,
+		"popCoveredPercent_60": 99.7786254439203
+	},
+	{
+		"cat": 268,
+		"NAME_3": "Banka",
+		"popTotal": 13289.7369704215,
+		"popTravelTime_60": 12981.5314872639,
+		"popCoveredPercent_60": 97.68087597336529
 	},
 	{
 		"cat": 269,
 		"NAME_3": "Banwa",
-		"popTotal": 3647.81762062493,
-		"popTravelTime_60": 3647.81762062493,
+		"popTotal": 3262.56643436758,
+		"popTravelTime_60": 3262.56643436758,
 		"popCoveredPercent_60": 100
+	},
+	{
+		"cat": 270,
+		"NAME_3": "Kekem",
+		"popTotal": 25030.2942621397,
+		"popTravelTime_60": 24445.7426519752,
+		"popCoveredPercent_60": 97.66462349965785
 	},
 	{
 		"cat": 271,
 		"NAME_3": "Baham",
-		"popTotal": 17517.004394794,
-		"popTravelTime_60": 17517.004394794,
+		"popTotal": 27069.3333682424,
+		"popTravelTime_60": 27069.3333682424,
 		"popCoveredPercent_60": 100
 	},
 	{
 		"cat": 272,
 		"NAME_3": "Bamendjou",
-		"popTotal": 31254.951970252,
-		"popTravelTime_60": 31254.951970252,
+		"popTotal": 37649.2985256053,
+		"popTravelTime_60": 37649.2985256053,
 		"popCoveredPercent_60": 100
+	},
+	{
+		"cat": 273,
+		"NAME_3": "Bangou",
+		"popTotal": 31502.9411360887,
+		"popTravelTime_60": 31409.1147118926,
+		"popCoveredPercent_60": 99.70216614445368
+	},
+	{
+		"cat": 274,
+		"NAME_3": "Batie",
+		"popTotal": 14729.2899727062,
+		"popTravelTime_60": 14641.4668316001,
+		"popCoveredPercent_60": 99.40375169971644
+	},
+	{
+		"cat": 275,
+		"NAME_3": "Bandjoun",
+		"popTotal": 13366.0448853919,
+		"popTravelTime_60": 13178.9384649635,
+		"popCoveredPercent_60": 98.60013622554197
+	},
+	{
+		"cat": 276,
+		"NAME_3": "Bayangam",
+		"popTotal": 14510.5740091494,
+		"popTravelTime_60": 14461.7092681687,
+		"popCoveredPercent_60": 99.6632473605118
+	},
+	{
+		"cat": 277,
+		"NAME_3": "Djemrem",
+		"popTotal": 9520.18376413106,
+		"popTravelTime_60": 9424.81610157066,
+		"popCoveredPercent_60": 98.99825817522857
+	},
+	{
+		"cat": 278,
+		"NAME_3": "Poumegne",
+		"popTotal": 22403.0339573312,
+		"popTravelTime_60": 22349.567939078,
+		"popCoveredPercent_60": 99.76134474306009
+	},
+	{
+		"cat": 279,
+		"NAME_3": "Dschang",
+		"popTotal": 104875.785987619,
+		"popTravelTime_60": 104752.94016871,
+		"popCoveredPercent_60": 99.88286541287663
+	},
+	{
+		"cat": 280,
+		"NAME_3": "Fokoue",
+		"popTotal": 16698.9228436687,
+		"popTravelTime_60": 16560.7021143434,
+		"popCoveredPercent_60": 99.17227757371364
+	},
+	{
+		"cat": 281,
+		"NAME_3": "Fongo Tongo",
+		"popTotal": 28046.5851133447,
+		"popTravelTime_60": 26088.7768235211,
+		"popCoveredPercent_60": 93.01944146885795
+	},
+	{
+		"cat": 282,
+		"NAME_3": "Nkong-Nkhi",
+		"popTotal": 86563.1848447955,
+		"popTravelTime_60": 82422.1319865481,
+		"popCoveredPercent_60": 95.21615006925617
+	},
+	{
+		"cat": 283,
+		"NAME_3": "Penka Michel",
+		"popTotal": 100560.4755962,
+		"popTravelTime_60": 100549.64341085,
+		"popCoveredPercent_60": 99.98922818802737
+	},
+	{
+		"cat": 284,
+		"NAME_3": "Santchou",
+		"popTotal": 34003.399924771,
+		"popTravelTime_60": 32459.1936759402,
+		"popCoveredPercent_60": 95.4586710380515
+	},
+	{
+		"cat": 285,
+		"NAME_3": "Bafoussam 1",
+		"popTotal": 265235.740752655,
+		"popTravelTime_60": 263534.993797044,
+		"popCoveredPercent_60": 99.35877911823464
+	},
+	{
+		"cat": 286,
+		"NAME_3": "Bafoussam 2",
+		"popTotal": 73234.6857315324,
+		"popTravelTime_60": 72937.8354407985,
+		"popCoveredPercent_60": 99.59465888633412
 	},
 	{
 		"cat": 287,
 		"NAME_3": "Bafoussam 3",
-		"popTotal": 73793.9044677012,
-		"popTravelTime_60": 73793.9044677012,
+		"popTotal": 64477.2309931858,
+		"popTravelTime_60": 64477.2309931858,
 		"popCoveredPercent_60": 100
+	},
+	{
+		"cat": 288,
+		"NAME_3": "Bangangté",
+		"popTotal": 85239.0448578488,
+		"popTravelTime_60": 79644.9554890007,
+		"popCoveredPercent_60": 93.43717497283406
+	},
+	{
+		"cat": 289,
+		"NAME_3": "Bassamba",
+		"popTotal": 4716.71583668317,
+		"popTravelTime_60": 4093.49750945534,
+		"popCoveredPercent_60": 86.78702833058347
+	},
+	{
+		"cat": 290,
+		"NAME_3": "Bazou",
+		"popTotal": 22549.4557215688,
+		"popTravelTime_60": 21895.0595717635,
+		"popCoveredPercent_60": 97.09795146328361
+	},
+	{
+		"cat": 291,
+		"NAME_3": "Tonga",
+		"popTotal": 13622.6564617999,
+		"popTravelTime_60": 12333.7115800907,
+		"popCoveredPercent_60": 90.53822662765073
+	},
+	{
+		"cat": 292,
+		"NAME_3": "Bangourain",
+		"popTotal": 39482.1332689088,
+		"popTravelTime_60": 38370.8184896157,
+		"popCoveredPercent_60": 97.18527169815256
+	},
+	{
+		"cat": 293,
+		"NAME_3": "Foumban",
+		"popTotal": 137746.649402601,
+		"popTravelTime_60": 136588.001734239,
+		"popCoveredPercent_60": 99.15885600601757
+	},
+	{
+		"cat": 294,
+		"NAME_3": "Foumbot",
+		"popTotal": 94267.9984804933,
+		"popTravelTime_60": 89062.1958131396,
+		"popCoveredPercent_60": 94.4776565204883
+	},
+	{
+		"cat": 295,
+		"NAME_3": "Kouoptamo",
+		"popTotal": 67607.9731810851,
+		"popTravelTime_60": 67019.8841176311,
+		"popCoveredPercent_60": 99.13014836004797
+	},
+	{
+		"cat": 296,
+		"NAME_3": "Koutaba",
+		"popTotal": 71002.7189451756,
+		"popTravelTime_60": 70482.5407037883,
+		"popCoveredPercent_60": 99.26738264517877
+	},
+	{
+		"cat": 297,
+		"NAME_3": "Magba",
+		"popTotal": 31705.5893622315,
+		"popTravelTime_60": 26380.4906059555,
+		"popCoveredPercent_60": 83.20454259519492
+	},
+	{
+		"cat": 298,
+		"NAME_3": "Malantouen",
+		"popTotal": 46448.2600670376,
+		"popTravelTime_60": 44110.0939841004,
+		"popCoveredPercent_60": 94.96608467235892
+	},
+	{
+		"cat": 299,
+		"NAME_3": "Massangam",
+		"popTotal": 46635.3250752719,
+		"popTravelTime_60": 41578.110998466,
+		"popCoveredPercent_60": 89.15582968781007
+	},
+	{
+		"cat": 300,
+		"NAME_3": "Njimom",
+		"popTotal": 37177.4327558112,
+		"popTravelTime_60": 35526.3038124122,
+		"popCoveredPercent_60": 95.55878708935084
+	},
+	{
+		"cat": 301,
+		"NAME_3": "Bengbis",
+		"popTotal": 15586.6071389545,
+		"popTravelTime_60": 9529.29900577029,
+		"popCoveredPercent_60": 61.13773780795687
+	},
+	{
+		"cat": 302,
+		"NAME_3": "Djoum",
+		"popTotal": 19860.5757998772,
+		"popTravelTime_60": 15551.7911658131,
+		"popCoveredPercent_60": 78.30483528030068
+	},
+	{
+		"cat": 303,
+		"NAME_3": "Meyomessala",
+		"popTotal": 53254.3029976186,
+		"popTravelTime_60": 45565.4269231857,
+		"popCoveredPercent_60": 85.56196280556573
+	},
+	{
+		"cat": 304,
+		"NAME_3": "Meyomessi",
+		"popTotal": 7435.49838940941,
+		"popTravelTime_60": 5997.031537486,
+		"popCoveredPercent_60": 80.65406275963613
+	},
+	{
+		"cat": 305,
+		"NAME_3": "Mintom 2",
+		"popTotal": 4493.61338076229,
+		"popTravelTime_60": 2466.6394718762,
+		"popCoveredPercent_60": 54.8921160515541
+	},
+	{
+		"cat": 306,
+		"NAME_3": "Oveng",
+		"popTotal": 3739.26573177977,
+		"popTravelTime_60": 1319.63764586622,
+		"popCoveredPercent_60": 35.29135772969297
+	},
+	{
+		"cat": 307,
+		"NAME_3": "Sangmélima",
+		"popTotal": 89986.527834592,
+		"popTravelTime_60": 81470.5433687964,
+		"popCoveredPercent_60": 90.53637842161308
+	},
+	{
+		"cat": 308,
+		"NAME_3": "Zoétélé",
+		"popTotal": 37631.7153779543,
+		"popTravelTime_60": 30170.4723448839,
+		"popCoveredPercent_60": 80.17299249281258
+	},
+	{
+		"cat": 309,
+		"NAME_3": "Biwong Bane",
+		"popTotal": 9422.59796862856,
+		"popTravelTime_60": 7247.26142917392,
+		"popCoveredPercent_60": 76.91362247761
+	},
+	{
+		"cat": 310,
+		"NAME_3": "Biwong Bulu",
+		"popTotal": 12279.9776108629,
+		"popTravelTime_60": 9163.2621943144,
+		"popCoveredPercent_60": 74.61953502430293
+	},
+	{
+		"cat": 311,
+		"NAME_3": "Ebolowa 1",
+		"popTotal": 77076.9221756697,
+		"popTravelTime_60": 74559.3425407371,
+		"popCoveredPercent_60": 96.73367907816213
+	},
+	{
+		"cat": 312,
+		"NAME_3": "Ebolowa 2",
+		"popTotal": 68920.165454347,
+		"popTravelTime_60": 61533.254383828,
+		"popCoveredPercent_60": 89.28193073562466
+	},
+	{
+		"cat": 313,
+		"NAME_3": "Efoulan",
+		"popTotal": 7744.63348848349,
+		"popTravelTime_60": 3836.8052347351,
+		"popCoveredPercent_60": 49.54146946321667
+	},
+	{
+		"cat": 314,
+		"NAME_3": "Mengong",
+		"popTotal": 15395.1360577278,
+		"popTravelTime_60": 9687.56507428451,
+		"popCoveredPercent_60": 62.92614133424112
+	},
+	{
+		"cat": 315,
+		"NAME_3": "Mvangan",
+		"popTotal": 14737.8352730819,
+		"popTravelTime_60": 10950.3452047293,
+		"popCoveredPercent_60": 74.30090648882263
+	},
+	{
+		"cat": 316,
+		"NAME_3": "Ngoulémakong",
+		"popTotal": 14349.4363198706,
+		"popTravelTime_60": 9675.13459319189,
+		"popCoveredPercent_60": 67.42518923753194
+	},
+	{
+		"cat": 317,
+		"NAME_3": "Akom 2",
+		"popTotal": 10803.7076019486,
+		"popTravelTime_60": 5958.08859288491,
+		"popCoveredPercent_60": 55.1485546666432
+	},
+	{
+		"cat": 318,
+		"NAME_3": "Bipindi",
+		"popTotal": 14335.1963435344,
+		"popTravelTime_60": 7892.22414046443,
+		"popCoveredPercent_60": 55.05487299463504
+	},
+	{
+		"cat": 319,
+		"NAME_3": "Campo",
+		"popTotal": 9521.21372489012,
+		"popTravelTime_60": 6627.64695301614,
+		"popCoveredPercent_60": 69.60926563060244
+	},
+	{
+		"cat": 320,
+		"NAME_3": "Kribi 1",
+		"popTotal": 66146.7586596065,
+		"popTravelTime_60": 64765.0147956053,
+		"popCoveredPercent_60": 97.91109361667787
+	},
+	{
+		"cat": 321,
+		"NAME_3": "Kribi 2",
+		"popTotal": 32476.5343053638,
+		"popTravelTime_60": 28152.4004210636,
+		"popCoveredPercent_60": 86.68535920846078
+	},
+	{
+		"cat": 322,
+		"NAME_3": "Lokoundje",
+		"popTotal": 18617.4816226431,
+		"popTravelTime_60": 10436.6696480407,
+		"popCoveredPercent_60": 56.05843937209711
+	},
+	{
+		"cat": 323,
+		"NAME_3": "Lolodorf",
+		"popTotal": 17623.4325451468,
+		"popTravelTime_60": 12575.4328857452,
+		"popCoveredPercent_60": 71.35631979485328
+	},
+	{
+		"cat": 324,
+		"NAME_3": "Mvengué",
+		"popTotal": 23843.9969295118,
+		"popTravelTime_60": 13415.5212335421,
+		"popCoveredPercent_60": 56.26372656061561
+	},
+	{
+		"cat": 325,
+		"NAME_3": "Nyé'été",
+		"popTotal": 15400.2781559506,
+		"popTravelTime_60": 9792.86193004652,
+		"popCoveredPercent_60": 63.5888639859573
+	},
+	{
+		"cat": 326,
+		"NAME_3": "Ambam",
+		"popTotal": 37023.2286385317,
+		"popTravelTime_60": 29504.2276183213,
+		"popCoveredPercent_60": 79.69112555358005
+	},
+	{
+		"cat": 327,
+		"NAME_3": "Kyé Ossi",
+		"popTotal": 24237.792942261,
+		"popTravelTime_60": 20503.0168779558,
+		"popCoveredPercent_60": 84.59110500200187
+	},
+	{
+		"cat": 328,
+		"NAME_3": "Ma'an",
+		"popTotal": 17074.8358156309,
+		"popTravelTime_60": 8619.79513799958,
+		"popCoveredPercent_60": 50.48244815395952
+	},
+	{
+		"cat": 329,
+		"NAME_3": "Olamzé",
+		"popTotal": 7620.6962194436,
+		"popTravelTime_60": 6380.97150631228,
+		"popCoveredPercent_60": 83.73213316168855
+	},
+	{
+		"cat": 330,
+		"NAME_3": "Buéa",
+		"popTotal": 284966.435656332,
+		"popTravelTime_60": 283441.107537961,
+		"popCoveredPercent_60": 99.464734113385
+	},
+	{
+		"cat": 331,
+		"NAME_3": "Limbé 1",
+		"popTotal": 149875.4909029,
+		"popTravelTime_60": 149704.058645111,
+		"popCoveredPercent_60": 99.88561688321673
 	},
 	{
 		"cat": 332,
 		"NAME_3": "Limbé 2",
-		"popTotal": 98187.3471278837,
-		"popTravelTime_60": 98187.3471278837,
+		"popTotal": 114323.161750909,
+		"popTravelTime_60": 114323.161750909,
 		"popCoveredPercent_60": 100
+	},
+	{
+		"cat": 333,
+		"NAME_3": "Limbé 3",
+		"popTotal": 21966.1082601239,
+		"popTravelTime_60": 21308.8925102389,
+		"popCoveredPercent_60": 97.00804647731763
+	},
+	{
+		"cat": 334,
+		"NAME_3": "Muyuka",
+		"popTotal": 106875.507136347,
+		"popTravelTime_60": 91679.373886927,
+		"popCoveredPercent_60": 85.78146325889855
+	},
+	{
+		"cat": 335,
+		"NAME_3": "Tiko",
+		"popTotal": 153334.134107425,
+		"popTravelTime_60": 152830.404729664,
+		"popCoveredPercent_60": 99.67148255625321
+	},
+	{
+		"cat": 336,
+		"NAME_3": "West Coast",
+		"popTotal": 9648.37548051245,
+		"popTravelTime_60": 9551.10832736757,
+		"popCoveredPercent_60": 98.9918805156232
+	},
+	{
+		"cat": 337,
+		"NAME_3": "Bangem",
+		"popTotal": 45038.5611657225,
+		"popTravelTime_60": 41586.8012355387,
+		"popCoveredPercent_60": 92.335989781106
+	},
+	{
+		"cat": 338,
+		"NAME_3": "Nguti",
+		"popTotal": 37566.0465329545,
+		"popTravelTime_60": 25544.0616706302,
+		"popCoveredPercent_60": 67.99773739358463
+	},
+	{
+		"cat": 339,
+		"NAME_3": "Tombel",
+		"popTotal": 96139.1958048223,
+		"popTravelTime_60": 87094.5777808615,
+		"popCoveredPercent_60": 90.59216384301486
+	},
+	{
+		"cat": 340,
+		"NAME_3": "Alou",
+		"popTotal": 36311.118752809,
+		"popTravelTime_60": 34599.355227379,
+		"popCoveredPercent_60": 95.2858419563358
+	},
+	{
+		"cat": 341,
+		"NAME_3": "Fontem",
+		"popTotal": 43315.0924761475,
+		"popTravelTime_60": 34556.804131438,
+		"popCoveredPercent_60": 79.78005391646697
+	},
+	{
+		"cat": 342,
+		"NAME_3": "Wabane",
+		"popTotal": 57409.3254353561,
+		"popTravelTime_60": 42873.201808028,
+		"popCoveredPercent_60": 74.67985642211382
+	},
+	{
+		"cat": 343,
+		"NAME_3": "Akwaya",
+		"popTotal": 69362.9699859697,
+		"popTravelTime_60": 25410.8245742541,
+		"popCoveredPercent_60": 36.63456824209523
+	},
+	{
+		"cat": 344,
+		"NAME_3": "Eyumodjock",
+		"popTotal": 56656.2024449358,
+		"popTravelTime_60": 42243.3916856432,
+		"popCoveredPercent_60": 74.56093042363645
+	},
+	{
+		"cat": 345,
+		"NAME_3": "Mamfé",
+		"popTotal": 171554.344082594,
+		"popTravelTime_60": 147724.331089197,
+		"popCoveredPercent_60": 86.10935029315016
+	},
+	{
+		"cat": 346,
+		"NAME_3": "Upper Bayang",
+		"popTotal": 34379.6792263976,
+		"popTravelTime_60": 15691.0417662887,
+		"popCoveredPercent_60": 45.64045424321677
+	},
+	{
+		"cat": 347,
+		"NAME_3": "Konye",
+		"popTotal": 91423.9534265484,
+		"popTravelTime_60": 74694.9728442486,
+		"popCoveredPercent_60": 81.701753254698
+	},
+	{
+		"cat": 348,
+		"NAME_3": "Kumba 1",
+		"popTotal": 283520.347857152,
+		"popTravelTime_60": 277450.250489137,
+		"popCoveredPercent_60": 97.85902584633068
+	},
+	{
+		"cat": 349,
+		"NAME_3": "Kumba 2",
+		"popTotal": 16057.388032321,
+		"popTravelTime_60": 15958.4884395971,
+		"popCoveredPercent_60": 99.3840866738424
+	},
+	{
+		"cat": 350,
+		"NAME_3": "Kumba 3",
+		"popTotal": 129036.846118784,
+		"popTravelTime_60": 104276.41200688,
+		"popCoveredPercent_60": 80.81134586231985
+	},
+	{
+		"cat": 351,
+		"NAME_3": "Mbongé",
+		"popTotal": 94372.4798712014,
+		"popTravelTime_60": 60350.8920102189,
+		"popCoveredPercent_60": 63.9496727145299
+	},
+	{
+		"cat": 352,
+		"NAME_3": "Bamuso",
+		"popTotal": 21934.66011283,
+		"popTravelTime_60": 7947.65103389298,
+		"popCoveredPercent_60": 36.23329923058278
+	},
+	{
+		"cat": 353,
+		"NAME_3": "Dikome value",
+		"popTotal": 10526.6809931812,
+		"popTravelTime_60": 5194.04714038656,
+		"popCoveredPercent_60": 49.34173595410628
+	},
+	{
+		"cat": 354,
+		"NAME_3": "Ekondo Titi",
+		"popTotal": 68323.5111840985,
+		"popTravelTime_60": 60017.7860136159,
+		"popCoveredPercent_60": 87.84353288269578
+	},
+	{
+		"cat": 355,
+		"NAME_3": "Idabato",
+		"popTotal": 5438.29382223171,
+		"popTravelTime_60": 4455.40796516522,
+		"popCoveredPercent_60": 81.92657680523882
+	},
+	{
+		"cat": 356,
+		"NAME_3": "Isangele",
+		"popTotal": 9592.66028430078,
+		"popTravelTime_60": 7752.83354436217,
+		"popCoveredPercent_60": 80.82047434797992
+	},
+	{
+		"cat": 357,
+		"NAME_3": "Kombo Abedimo",
+		"popTotal": 262.207945263254,
+		"popTravelTime_60": 0,
+		"popCoveredPercent_60": 0
+	},
+	{
+		"cat": 358,
+		"NAME_3": "Kombo Etindi",
+		"popTotal": 737.137069336973,
+		"popTravelTime_60": 77.9576641150591,
+		"popCoveredPercent_60": 10.57573514586359
+	},
+	{
+		"cat": 359,
+		"NAME_3": "Mundemba",
+		"popTotal": 37642.2573536665,
+		"popTravelTime_60": 28647.3624975008,
+		"popCoveredPercent_60": 76.10426289886261
+	},
+	{
+		"cat": 360,
+		"NAME_3": "Toko",
+		"popTotal": 14674.797585255,
+		"popTravelTime_60": 10425.6126002857,
+		"popCoveredPercent_60": 71.04433665757126
 	}
 ]

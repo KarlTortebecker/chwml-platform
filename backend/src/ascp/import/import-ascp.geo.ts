@@ -48,6 +48,20 @@ const ALIAS_DISTRICTS = new Map<string, string>([
   ['eyumodjock', 'eyumojock'],
 ]);
 
+/**
+ * Aires écrites autrement dans la base de la DOSTS, que ni la distance d'édition ni la clé souple ne
+ * rapprochent (clé du district | clé de l'aire du fichier → clé de l'aire du référentiel). Relevées avec la
+ * DOSTS d'après la note de service, à confirmer par elle.
+ */
+const ALIAS_AIRES = new Map<string, string>([
+  ['yoko|ndjole2', 'djole'],
+  ['ayos|ndele', 'ndelle'],
+  ['mokolo|zamaypublique', 'zamaypublic'],
+  ['bogo|guinadjifounangueo', 'guinadji'],
+  ['tombel|nyasoso', 'nyassosso'],
+  ['maroua1|domayokaigama', 'domayokaigama1'],
+]);
+
 const ROMAINS: Record<string, string> = {
   i: '1',
   ii: '2',
@@ -163,6 +177,19 @@ export class IndexGeo {
    */
   private aireApprochee(district: Noeud, nom: string): Noeud | null {
     const cible = cleSouple(TypeLocalite.AIRE_DE_SANTE, nom);
+    const alias = ALIAS_AIRES.get(
+      `${cleSouple(TypeLocalite.DISTRICT, district.nom)}|${cible}`,
+    );
+    if (alias) {
+      return (
+        [...this.parId.values()].find(
+          (n) =>
+            n.type === TypeLocalite.AIRE_DE_SANTE &&
+            n.parentId === district.id &&
+            cleSouple(n.type, n.nom) === alias,
+        ) ?? null
+      );
+    }
     if (cible.length < 6) return null;
     const max = cible.length < 10 ? 1 : 2;
     const proches = [...this.parId.values()].filter((n) => {

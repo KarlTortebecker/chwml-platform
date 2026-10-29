@@ -373,6 +373,21 @@ describe('rapprochement géographique', () => {
     expect(avecCommune.adresse.commune).toBe('Autre');
   });
 
+  it('lit une aire écrite autrement dans la base de la DOSTS grâce aux alias connus', () => {
+    const idx = new IndexGeo([
+      n('r1', 'Littoral', TypeLocalite.REGION, null),
+      n('d1', 'Yoko', TypeLocalite.DISTRICT, 'r1'),
+      n('a1', 'Djole', TypeLocalite.AIRE_DE_SANTE, 'd1'),
+    ]);
+    const r = idx.resoudre({
+      region: 'Littoral',
+      district: 'District Yoko',
+      aireSante: 'Ndjole 2',
+    });
+    expect(r.adresse).toMatchObject({ district: 'Yoko', aireSante: 'Djole' });
+    expect(r.avertissements[0]).toContain('lue comme « Djole »');
+  });
+
   it('garde un lieu inconnu en clair avec un avertissement, sans rejeter', () => {
     const r = index.resoudre({ region: 'Centre', aireSante: 'Introuvable' });
     expect(r.erreurs).toEqual([]);

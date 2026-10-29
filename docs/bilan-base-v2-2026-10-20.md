@@ -304,6 +304,8 @@ Le tableau renvoyé (`aires-et-districts-a-confirmer-DOSTS - corrigé.xlsx`) ré
 d'après la note de service qui fixe les aires par district. Appliqué par `tools/geo/appliquer-retour-dosts.py` (idempotent) :
 **317 aires et 3 districts ajoutés** (Mokong, Gawar, Niete avec ses 6 aires) ; 214 districts, 2 239 aires.
 
+**Deuxième version de la réponse (29/10)** : les 15 lignes restantes sont remplies (propositions d'après la note de service, à confirmer par la DOSTS). Après application : 214 districts, 2 251 aires ; **40 703 agents sur 40 724 rattachés (99,95 %)**. Restent 2 aires (21 agents) : « Bonis-Nkolbikon » (deux aires collées dans la base, non séparables) et « Ouesso » (ville du Congo, non rattachée).
+
 **Effet sur la v5 corrigée** : agents rattachés (district et aire) 35 342 → **40 579 sur 40 724 (99,6 %)** ; districts inconnus 1 → 0 ;
 aires inconnues 327 → **17 (145 agents)** ; commune obtenue pour 38 031 agents (93,4 %).
 

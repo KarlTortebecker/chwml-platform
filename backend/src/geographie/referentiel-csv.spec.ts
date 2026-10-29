@@ -60,7 +60,7 @@ describe('fichiers d’amorçage du référentiel géographique', () => {
     expect(nombre(TypeLocalite.DEPARTEMENT)).toBe(58);
     expect(nombre(TypeLocalite.ARRONDISSEMENT)).toBe(360);
     expect(nombre(TypeLocalite.DISTRICT)).toBe(214);
-    expect(nombre(TypeLocalite.AIRE_DE_SANTE)).toBe(2239);
+    expect(nombre(TypeLocalite.AIRE_DE_SANTE)).toBe(2251);
   });
 
   it('n’a ni nom vide ni retour chariot parasite', () => {

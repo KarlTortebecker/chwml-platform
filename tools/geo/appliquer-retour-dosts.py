@@ -7,6 +7,7 @@ ni la liste du Dr Wasnyo ne contenaient) au référentiel des districts et aires
     sont complétées ;
   - la commune n'est retenue que si la DOSTS en donne une seule : « Commune à préciser parmi : A, B » ne
     permet pas de choisir, la commune reste vide ;
+  - une réponse qui colle deux aires (« A / B ») est ignorée : les deux aires existent déjà séparément ;
   - la classification (Rural / Semi-urbain / Urbain) n'est retenue que si elle est renseignée ;
   - feuille « Districts à confirmer » : un district confirmé et ses aires sont ajoutés.
 
@@ -28,6 +29,8 @@ RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CSV_AIRES = os.path.join(RACINE, 'backend', 'src', 'database', 'data', 'districts-aires-sante.csv')
 CSV_LOCALITES = os.path.join(RACINE, 'backend', 'src', 'database', 'data', 'localites-cameroun.csv')
 ROMAINS = {'viii': '8', 'vii': '7', 'vi': '6', 'iv': '4', 'iii': '3', 'ii': '2', 'i': '1', 'v': '5'}
+ALIAS_DISTRICTS = {'makary': 'makari'}  # écriture de la base ASC -> écriture du référentiel
+ALIAS_COMMUNES = {'Makary': 'Makari'}
 CLASSIFICATIONS = {'rural': 'RURAL', 'semi urbain': 'SEMI_URBAIN', 'urbain': 'URBAIN'}
 ENTETE = ['type', 'nom', 'codeSource', 'parentCodeSource', 'validiteDebut', 'commune', 'classification']
 
@@ -45,7 +48,8 @@ def cle(texte):
     s = re.sub(r'[^a-z0-9]+', ' ', s).strip()
     s = re.sub(r'\b(district|ds|aire|as)( de sante)?\b', ' ', s).strip()
     s = re.sub(r'\b(viii|vii|vi|iv|iii|ii|i|v)$', lambda m: ROMAINS[m.group(1)], s)
-    return s.replace(' ', '')
+    s = s.replace(' ', '')
+    return ALIAS_DISTRICTS.get(s, s)
 
 
 def code(texte):
@@ -112,7 +116,10 @@ def main():
         if not nom or not reponse_district:
             rapport['lignes sans réponse'].append(f'{propre(r[2])} / {propre(r[3])} ({r[4]} agents)')
             continue
-        commune = propre(commune)
+        commune = ALIAS_COMMUNES.get(propre(commune), propre(commune))
+        if ' / ' in nom:
+            rapport['aires collées, à traiter séparément (ignorées)'].append(f'{nom} ({reponse_district})')
+            continue
         if 'à préciser' in propre(obs).lower():
             commune = ''  # plusieurs communes possibles : on ne choisit pas
         classe = CLASSIFICATIONS.get(ascii_bas(propre(classe)).replace('-', ' '), '')

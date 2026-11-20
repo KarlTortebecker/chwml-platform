@@ -212,6 +212,19 @@ class Livrable:
         self.d.add_paragraph().paragraph_format.space_after = Pt(2)
         return t
 
+    def image(self, chemin, largeur_cm=15.8, legende=None):
+        para = self.d.add_paragraph()
+        para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        para.paragraph_format.keep_with_next = bool(legende)
+        para.paragraph_format.space_after = Pt(2)
+        para.add_run().add_picture(chemin, width=Cm(largeur_cm))
+        if legende:
+            lg = self.d.add_paragraph()
+            lg.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            r = lg.add_run(legende)
+            r.italic, r.font.size = True, Pt(9)
+            r.font.color.rgb = RGBColor.from_string('6B7280')
+
     def saut(self):
         self.d.add_page_break()
 

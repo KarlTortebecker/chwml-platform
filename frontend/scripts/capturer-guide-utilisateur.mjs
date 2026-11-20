@@ -1,67 +1,163 @@
-// Captures d'écran pour le guide utilisateur et les modules de formation, par profil, sur l'environnement de démonstration
+// Captures d'écran du guide utilisateur et des modules de formation, par profil, sur l'environnement de démonstration
 // (agents FICTIFS : voir tools/livrables/demo/creer-environnement-demo.sh et frontend/scripts/serveur-demo.mjs).
 //
-// Usage :  DEMO_PASSWORD=... node scripts/capturer-guide-utilisateur.mjs [dossier] [url]
-// Défaut : dossier ../docs/livrables/captures-guide, url http://localhost:5174.
+// Usage :  DEMO_PASSWORD=... DEMO_IDS='{"aire_corriger":"…",…}' node scripts/capturer-guide-utilisateur.mjs [dossier] [url]
+// Défaut : dossier ../docs/livrables/captures-guide, url http://localhost:5174 (Node 22 requis).
 // Ne jamais le lancer contre l'environnement de développement ou de production : il photographie des données personnelles.
-// Produit une image par page et par profil, et `acces-par-profil.json` : menus visibles et pages réellement accessibles
-// à chaque profil (contrôle de la matrice des permissions).
+// DEMO_IDS : identifiants de fiches de démonstration (aire_corriger, aire_brouillon, district_soumise, region_enregistree,
+// national_confirmee, validee), voir tools/livrables/demo/README.
 import { chromium } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const motDePasse = process.env.DEMO_PASSWORD;
-if (!motDePasse) {
-  console.error('Renseigner DEMO_PASSWORD (mot de passe des comptes de démonstration).');
+const ids = JSON.parse(process.env.DEMO_IDS ?? '{}');
+if (!motDePasse || !ids.validee) {
+  console.error('Renseigner DEMO_PASSWORD et DEMO_IDS.');
   process.exit(1);
 }
 const dossier = resolve(process.argv[2] ?? '../docs/livrables/captures-guide');
 const base = (process.argv[3] ?? 'http://localhost:5174').replace(/\/$/, '');
-const PROFILS = {
-  gestionnaire: 'admin.demo@exemple.cm',
-  systeme: 'systeme.demo@exemple.cm',
-  region: 'region.demo@exemple.cm',
-  district: 'district.demo@exemple.cm',
-  aire: 'aire.demo@exemple.cm',
-  controleur: 'controle.demo@exemple.cm',
-  partenaire: 'partenaire.demo@exemple.cm',
-};
-const PAGES = [
-  ['dashboard', '/dashboard'], ['agents', '/agents'], ['nouvelle-fiche', '/agents/new'], ['analytique', '/analytique'],
-  ['geospatial', '/geospatial'], ['demandes', '/demandes'], ['doublons', '/doublons'], ['import', '/import-agents'],
-  ['utilisateurs', '/utilisateurs'], ['roles', '/admin/roles'], ['localites', '/admin/localites'],
-  ['gouvernance', '/admin/gouvernance'], ['formulaire', '/admin/formulaire'], ['audit', '/audit'], ['synchronisation', '/synchronisation'],
-];
-
 mkdirSync(dossier, { recursive: true });
 const navigateur = await chromium.launch(process.env.CHWML_NAVIGATEUR ? { channel: process.env.CHWML_NAVIGATEUR } : {});
-const acces = {};
 
-for (const [profil, email] of Object.entries(PROFILS)) {
-  const contexte = await navigateur.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'fr-FR' });
-  await contexte.addInitScript(() => localStorage.setItem('chwml_lang', 'fr'));
-  const page = await contexte.newPage();
-  const sortie = join(dossier, profil);
-  mkdirSync(sortie, { recursive: true });
+async function session(email, hauteur = 900) {
+  const ctx = await navigateur.newContext({ viewport: { width: 1440, height: hauteur }, deviceScaleFactor: 1, locale: 'fr-FR' });
+  await ctx.addInitScript(() => localStorage.setItem('chwml_lang', 'fr'));
+  const page = await ctx.newPage();
   await page.goto(`${base}/login`);
-  if (profil === 'gestionnaire') await page.screenshot({ path: join(dossier, '00-connexion.png') });
   await page.fill('input[placeholder*="mail"]', email);
   await page.fill('input[type="password"]', motDePasse);
   await page.click('button[type="submit"]');
   await page.waitForURL('**/dashboard', { timeout: 20_000 });
   await page.waitForLoadState('networkidle');
-  const menu = await page.locator('.ant-menu-item, .ant-layout-sider .ant-menu-title-content').allInnerTexts();
-  acces[profil] = { compte: email, menu: [...new Set(menu.map((t) => t.trim()).filter(Boolean))], pages: {} };
-  for (const [nom, chemin] of PAGES) {
-    await page.goto(`${base}${chemin}`);
-    await page.waitForLoadState('networkidle').catch(() => {});
-    await page.waitForTimeout(1200);
-    const atteinte = new URL(page.url()).pathname === chemin;
-    acces[profil].pages[nom] = atteinte;
-    if (atteinte) await page.screenshot({ path: join(sortie, `${nom}.png`) });
-  }
-  await contexte.close();
-  console.log(profil, 'menu :', acces[profil].menu.join(' | '));
+  return { ctx, page };
 }
-writeFileSync(join(dossier, 'acces-par-profil.json'), JSON.stringify(acces, null, 2));
+const photo = async (page, nom, plein = false) => {
+  await page.waitForLoadState('networkidle').catch(() => {});
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: join(dossier, `${nom}.png`), fullPage: plein });
+  console.log('  ', nom);
+};
+const aller = async (page, chemin) => { await page.goto(`${base}${chemin}`); await page.waitForLoadState('networkidle').catch(() => {}); };
+
+// -- connexion (avant identification)
+if (!process.env.SEULEMENT) {
+  const ctx = await navigateur.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+  await ctx.addInitScript(() => localStorage.setItem('chwml_lang', 'fr'));
+  const page = await ctx.newPage();
+  await page.goto(`${base}/login`);
+  await photo(page, '01-connexion');
+  await ctx.close();
+}
+
+// -- chef d'aire de santé : registre, saisie en cinq étapes, fiche à corriger
+console.log('aire');
+if (!process.env.SEULEMENT || process.env.SEULEMENT === 'aire') {
+  const { ctx, page } = await session('aire.demo@exemple.cm');
+  await photo(page, 'aire-01-menu-registre');
+  await aller(page, '/agents');
+  await photo(page, 'aire-02-registre');
+  await aller(page, `/agents/${ids.aire_corriger}`);
+  await photo(page, 'aire-03-fiche-a-corriger');
+  await aller(page, `/agents/${ids.aire_brouillon}`);
+  await photo(page, 'aire-04-fiche-brouillon');
+  await aller(page, '/agents/new');
+  // Saisie fictive : les champs obligatoires de chaque étape doivent être remplis pour passer à la suivante.
+  await page.getByPlaceholder(/NOM/).first().fill('KAMGA Josiane').catch(() => {});
+  await page.waitForTimeout(500);
+  await photo(page, 'aire-05-saisie-etape1');
+  for (let i = 2; i <= 5; i++) {
+    await page.getByRole('button', { name: /Suivant/ }).click().catch(() => {});
+    await page.waitForTimeout(900);
+    if (i === 2) {
+      const region = page.locator('.ant-select').first();
+      await region.click().catch(() => {});
+      await page.keyboard.type('Centre').catch(() => {});
+      await page.waitForTimeout(800);
+      await page.locator('.ant-select-dropdown:visible .ant-select-item-option').first().click().catch(() => {});
+      await page.waitForTimeout(600);
+    }
+    await photo(page, `aire-0${4 + i}-saisie-etape${i}`);
+  }
+  await aller(page, '/synchronisation');
+  await photo(page, 'aire-10-synchronisation');
+  await ctx.close();
+}
+
+// -- équipe cadre de district : enregistrer ou rejeter, demandes, doublons
+console.log('district');
+if (!process.env.SEULEMENT || process.env.SEULEMENT === 'district') {
+  const { ctx, page } = await session('district.demo@exemple.cm');
+  await photo(page, 'district-01-tableau-de-bord');
+  await aller(page, `/agents/${ids.district_soumise}`);
+  await photo(page, 'district-02-fiche-soumise');
+  await aller(page, '/agents');
+  await photo(page, 'district-03-registre');
+  await page.getByText(/Plus de filtres/).first().click().catch(() => {});
+  await page.waitForTimeout(700);
+  await photo(page, 'district-04-filtres');
+  await aller(page, '/demandes');
+  await photo(page, 'district-05-demandes');
+  await aller(page, '/doublons');
+  await photo(page, 'district-06-doublons');
+  await ctx.close();
+}
+
+// -- point focal régional : confirmer
+console.log('region');
+if (!process.env.SEULEMENT || process.env.SEULEMENT === 'region') {
+  const { ctx, page } = await session('region.demo@exemple.cm');
+  await photo(page, 'region-01-tableau-de-bord');
+  await aller(page, `/agents/${ids.region_enregistree}`);
+  await photo(page, 'region-02-fiche-enregistree');
+  await aller(page, '/analytique');
+  await photo(page, 'region-03-analytique');
+  await ctx.close();
+}
+
+// -- gestionnaire national : valider, import, formulaire, comptes, audit
+console.log('gestionnaire');
+if (!process.env.SEULEMENT || process.env.SEULEMENT === 'gestionnaire') {
+  const { ctx, page } = await session('admin.demo@exemple.cm');
+  await photo(page, 'gest-01-tableau-de-bord');
+  await aller(page, `/agents/${ids.national_confirmee}`);
+  await photo(page, 'gest-02-fiche-confirmee');
+  await aller(page, `/agents/${ids.validee}`);
+  await photo(page, 'gest-03-fiche-validee');
+  await aller(page, '/import-agents');
+  await photo(page, 'gest-04-import');
+  await aller(page, '/utilisateurs');
+  await photo(page, 'gest-05-utilisateurs');
+  await page.getByRole('button', { name: /Nouvel utilisateur/ }).click();
+  await page.waitForSelector('.ant-modal');
+  await page.locator('#roleId').click();
+  await page.locator('.ant-select-dropdown:visible .ant-select-item-option', { hasText: 'Contributeur' }).first().click();
+  await page.waitForTimeout(700);
+  await photo(page, 'gest-06-creation-compte-territoire');
+  await page.keyboard.press('Escape');
+  await aller(page, '/admin/roles');
+  await photo(page, 'gest-07-roles');
+  await aller(page, '/admin/formulaire');
+  await photo(page, 'gest-08-outil-de-collecte');
+  await aller(page, '/admin/gouvernance');
+  await photo(page, 'gest-09-gouvernance');
+  await aller(page, '/audit');
+  await photo(page, 'gest-10-audit');
+  await aller(page, '/analytique');
+  await photo(page, 'gest-11-analytique');
+  await aller(page, '/geospatial');
+  await photo(page, 'gest-12-geospatial');
+  await ctx.close();
+}
+
+// -- utilisateur en lecture : menu restreint
+console.log('partenaire');
+if (!process.env.SEULEMENT || process.env.SEULEMENT === 'partenaire') {
+  const { ctx, page } = await session('partenaire.demo@exemple.cm');
+  await photo(page, 'lecture-01-tableau-de-bord');
+  await aller(page, '/utilisateurs');
+  await photo(page, 'lecture-02-acces-refuse');
+  await ctx.close();
+}
 await navigateur.close();

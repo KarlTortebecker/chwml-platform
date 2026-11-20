@@ -379,7 +379,7 @@ L.puces([
     "Contrôler (4.7), puis informer les utilisateurs de la date et de l'heure de la dernière sauvegarde restaurée.",
 ], numerotees=True)
 L.h2('11.6 Incident majeur')
-L.p("Un incident majeur est signalé à la DOSTS et à SNT Partners sans délai ; SNT Partners en remet le rapport (chronologie, impact, cause, actions) **sous 48 heures**, hors du cycle mensuel (livrable D8, modèle `tools/livrables/rapport-incident-majeur.py`). **Définition proposée, à convenir** : service indisponible quatre heures consécutives ou plus, ou perte, altération ou exposition de données personnelles. Tout service indisponible est un ticket de gravité « critique » (réponse sous 2 heures).")
+L.p("Un incident majeur est signalé à la DOSTS et à SNT Partners sans délai ; SNT Partners en remet le rapport (chronologie, impact, cause, actions) **sous 48 heures**, hors du cycle mensuel (livrable D8, modèle `tools/livrables/rapport-incident-majeur.py`). **Définition proposée, à convenir** : service indisponible quatre heures consécutives ou plus, ou perte, altération ou exposition de données personnelles. Tout service indisponible est un incident « critique » au sens du manuel de gouvernance (POS-08 : accusé de réception sous 72 heures ouvrables, résolution ou transmission au fournisseur sous 72 heures).")
 
 # ---------------------------------------------------------------------------
 L.h1("12. Sécurité d'exploitation")

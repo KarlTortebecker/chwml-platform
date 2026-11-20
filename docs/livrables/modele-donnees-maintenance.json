@@ -1,11 +1,11 @@
 {
-  "_lisez_moi": "Modèle du fichier de données d'un rapport mensuel (tools/livrables/rapport-maintenance.py). Copier sous le nom donnees-maintenance-AAAA-MM.json, remplacer chaque valeur d'exemple, supprimer les rubriques sans objet. Le générateur REFUSE un fichier qui contient encore le mot EXEMPLE. Rubrique ABSENTE = « À renseigner » dans le rapport ; liste vide [] = « Aucun … sur la période ». Gravités : critique, elevee, mineure, question. Dates : AAAA-MM-JJTHH:MM, heure du Cameroun (UTC+1). Reporter dans chaque fichier les tickets encore ouverts du mois précédent. Disponibilité : produire le bloc « disponibilite » avec tools/livrables/disponibilite-journal.py. « restauration_testee » : false si aucun test ce mois-ci. Ne saisir que des faits relevés : aucune valeur n'est calculée à votre place.",
+  "_lisez_moi": "Modèle du fichier de données d'un rapport mensuel (tools/livrables/rapport-maintenance.py). Copier sous le nom donnees-maintenance-AAAA-MM.json, remplacer chaque valeur d'exemple, supprimer les rubriques sans objet. Le générateur REFUSE un fichier qui contient encore le mot EXEMPLE. Rubrique ABSENTE = « À renseigner » dans le rapport ; liste vide [] = « Aucun … sur la période ». Gravités (POS-08) : critique, standard. Dates : AAAA-MM-JJTHH:MM, heure du Cameroun (UTC+1). Reporter dans chaque fichier les tickets encore ouverts du mois précédent. Disponibilité : produire le bloc « disponibilite » avec tools/livrables/disponibilite-journal.py. « restauration_testee » : false si aucun test ce mois-ci. Ne saisir que des faits relevés : aucune valeur n'est calculée à votre place.",
   "commentaire": "EXEMPLE : phrase de synthèse du mois (faits marquants).",
   "tickets": [
     {
       "id": "EXEMPLE-T-001",
       "titre": "EXEMPLE : objet du ticket",
-      "gravite": "mineure",
+      "gravite": "standard",
       "recu": "AAAA-MM-JJTHH:MM",
       "premiere_reponse": "AAAA-MM-JJTHH:MM",
       "resolu": "AAAA-MM-JJTHH:MM"

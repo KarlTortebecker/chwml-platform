@@ -39,16 +39,16 @@ FUSEAU = dt.timezone(dt.timedelta(hours=1))  # heure du Cameroun
 MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
 OBJECTIF = 0.995
 
-# Grille PROPOSÉE, non validée par le MINSANTE : première réponse en heures, résolution en jours (calendaires).
-# « Élevée » et non « majeure » : « incident majeur » désigne autre chose (rapport sous 48 h).
+# Délais du manuel de gouvernance (POS-08, service d'assistance) : accusé de réception sous 72 heures ouvrables ;
+# incident critique (perte de données, indisponibilité de la plateforme, faille de sécurité) résolu ou transmis au
+# fournisseur sous 72 heures ; incident standard résolu sous 5 jours. Comptés ici en heures et jours calendaires
+# (les jours ouvrables ne sont pas distingués : lecture plus sévère). À confirmer comme délais « convenus » du contrat.
 GRILLE = {
-    'critique': ('Critique', 'Service indisponible, perte ou exposition de données', 2, 1),
-    'elevee': ('Élevée', "Fonction clé bloquée pour un groupe d'utilisateurs, sans contournement", 4, 3),
-    'mineure': ('Mineure', 'Gêne ou anomalie avec contournement', 24, 10),
-    'question': ('Question ou demande', 'Question, assistance, évolution mineure', 48, 20),
+    'critique': ('Critique', 'Perte de données, indisponibilité de la plateforme, faille de sécurité', 72, 3),
+    'standard': ('Standard', 'Tout autre incident : échec de connexion, erreur de saisie, comportement inattendu, question', 72, 5),
 }
-ALIAS_GRAVITE = {'majeur': 'elevee', 'majeure': 'elevee', 'eleve': 'elevee', 'haute': 'elevee', 'mineur': 'mineure',
-                 'demande': 'question', 'question ou demande': 'question'}
+ALIAS_GRAVITE = {'mineur': 'standard', 'mineure': 'standard', 'elevee': 'standard', 'eleve': 'standard', 'question': 'standard',
+                 'demande': 'standard', 'question ou demande': 'standard'}
 A_RENSEIGNER = 'À renseigner'
 DOMAINES = {
     'geospatial': 'Cartographie', 'analytique': 'Tableaux de bord', 'analytics': 'Tableaux de bord', 'dashboard': 'Tableaux de bord',
@@ -467,7 +467,7 @@ def rubrique_tickets(R, an, jusqua):
 
 def rubrique_delais(R, an):
     L = R.L
-    L.p("Délais de la grille de l'annexe A (calendaires), **proposés et non encore validés** par le MINSANTE : les dépassements ci-dessous n'ont pas de valeur contractuelle tant que la grille n'est pas arrêtée. Un ticket compte comme dépassement si sa première réponse ou sa résolution arrive trop tard, ou si l'attente dure déjà plus que le délai.")
+    L.p("Délais du manuel de gouvernance (POS-08, annexe A) : accusé de réception sous 72 heures, incident critique résolu ou transmis au fournisseur sous 72 heures, incident standard résolu sous 5 jours. Ils sont comptés ici en heures et jours **calendaires** (lecture plus sévère que les jours ouvrables) et restent **à confirmer comme délais convenus** avec le MINSANTE. Un ticket compte comme dépassement si sa première réponse ou sa résolution arrive trop tard, ou si l'attente dure déjà plus que le délai.")
     d = an['depassements']
     if not d:
         L.p('Aucun dépassement sur la période.', gras=True)
@@ -531,16 +531,15 @@ def glossaire(R):
                  ['Version', 'État du logiciel à un moment donné, identifié par un code court et une date de déploiement.'],
                  ['Référence technique', "Code court d'une modification du logiciel ; sert aux informaticiens, pas de numéro de version."],
                  ['Sauvegarde / restauration', "Copie des données pour les retrouver après une panne ; la restauration d'essai prouve que la copie est utilisable."],
-                 ['Gravité « Élevée »', "Fonction importante bloquée pour un groupe d'utilisateurs. À ne pas confondre avec l'incident majeur."],
                  ['Incident majeur', "Service indisponible quatre heures consécutives ou plus, ou perte, altération ou exposition de données personnelles ; fait l'objet d'un rapport sous 48 heures (définition proposée, à arrêter avec le MINSANTE)."]],
                 largeurs=(3.8, 12.5))
 
 
 def annexe_grille(R):
-    R.L.h1('Annexe A. Grille de gravité et délais (proposition à valider)')
-    R.L.tableau([['Gravité', 'Définition', 'Première réponse', 'Résolution ou contournement']] + [
+    R.L.h1('Annexe A. Gravité et délais (manuel de gouvernance, POS-08)')
+    R.L.tableau([['Gravité', 'Définition', 'Accusé de réception', 'Résolution ou transmission']] + [
         [nom, defin, f'{h} h', f'{j} j'] for nom, defin, h, j in GRILLE.values()], largeurs=(3.2, 7.4, 2.7, 3))
-    R.L.p('Délais calendaires. À arrêter avec le MINSANTE et CHAI avant le début de la période de maintenance ; la grille arrêtée remplacera celle-ci dans tous les rapports.', italique=True)
+    R.L.p("Délais du manuel de gouvernance, comptés ici en heures et jours calendaires. À confirmer avec le MINSANTE et CHAI comme délais convenus avant le début de la période de maintenance ; la grille confirmée remplacera celle-ci dans tous les rapports.", italique=True)
 
 
 def verdict_dispo(disp):
@@ -599,7 +598,7 @@ def mensuel(a):
     L.tableau([
         ['Indicateur', 'Valeur'],
         ['Tickets reçus / résolus / en attente en fin de période', f'{len(an["recus"])} / {len(an["resolus"])} / {len(an["ouverts"])}' if an else A_RENSEIGNER],
-        ['Tickets en dépassement de délai (grille provisoire)', str(len({x['ticket']['id'] for x in an['depassements']})) if an else A_RENSEIGNER],
+        ['Tickets en dépassement de délai (POS-08)', str(len({x['ticket']['id'] for x in an['depassements']})) if an else A_RENSEIGNER],
         ['Disponibilité du service', verdict_dispo(disp) if disp else A_RENSEIGNER],
         ['Incidents (dont majeurs)', f'{len(incidents)} ({sum(1 for i in incidents if i.get("majeur") is True)})' if incidents is not None else A_RENSEIGNER],
         ['Version présente sur le serveur en fin de période', neutre(deps[-1]['version']) if deps else A_RENSEIGNER],
@@ -612,7 +611,7 @@ def mensuel(a):
 
     L.h1("2. Journal des tickets d'assistance")
     rubrique_tickets(R, an, arret) if an else R.vide()
-    L.h1('3. Respect des délais (grille provisoire)')
+    L.h1('3. Respect des délais (POS-08)')
     rubrique_delais(R, an) if an else R.vide()
 
     L.h1('4. Disponibilité du système')
@@ -805,14 +804,14 @@ def consolide(a):
         ['Mois couverts par des données', f'{len(renseignes)} sur {len(mois)}'],
         ['Disponibilité sur la période (mois renseignés)', f'{fr(taux_global)} % — objectif {fr(OBJECTIF * 100, 1)} % : {"atteint" if subie_t <= (1 - OBJECTIF) * base_t else "NON ATTEINT"}' if taux_global is not None else A_RENSEIGNER],
         ['Tickets reçus / résolus / en attente à la fin', f'{len(an["recus"])} / {len(an["resolus"])} / {len(an["ouverts"])}' if tickets_tous else A_RENSEIGNER],
-        ['Tickets en dépassement de délai (grille provisoire, comptés une fois)', str(len({x['ticket']['id'] for x in an['depassements']})) if tickets_tous else A_RENSEIGNER],
+        ['Tickets en dépassement de délai (POS-08, comptés une fois)', str(len({x['ticket']['id'] for x in an['depassements']})) if tickets_tous else A_RENSEIGNER],
         ['Modifications créées (évolutions / corrections)', f'{sum(1 for x in commits if classer(x[2])[0] == "feat")} / {sum(1 for x in commits if classer(x[2])[0] == "fix")}'],
     ], largeurs=(9.5, 6.8))
     L.h1('2. Mois par mois')
     L.tableau(lignes_m, largeurs=(3, 2.6, 2.4, 2.6, 3.2, 2.5), taille=9)
     L.h1('3. Tickets sur la période')
     rubrique_tickets(R, an, arret) if tickets_tous else R.vide()
-    L.h1('4. Respect des délais (grille provisoire)')
+    L.h1('4. Respect des délais (POS-08)')
     rubrique_delais(R, an) if tickets_tous else R.vide()
 
     def tout(titre, cle, colonnes, largeurs, ligne, vide_msg):

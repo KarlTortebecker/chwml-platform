@@ -2,12 +2,14 @@ import {
   Injectable,
   ConflictException,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { I18nService, I18nContext } from 'nestjs-i18n';
 import { MoreThan, IsNull, Repository, DataSource } from 'typeorm';
 
-import { Role, RoleCode } from './entities/role.entity';
+import { Role, RoleCode, TypePerimetre } from './entities/role.entity';
+import { Localite, TypeLocalite } from '../geographie/entities/localite.entity';
 import { Permission } from './entities/permission.entity';
 import { RolePermission } from './entities/role-permission.entity';
 import { Menu } from './entities/menu.entity';
@@ -16,6 +18,18 @@ import { AssignerRoleDto } from './dto/assigner-role.dto';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { PermissionCode } from './constants/permissions.constants';
+
+/**
+ * Rôles bornés à un territoire : sans périmètre, une affectation vaut périmètre NATIONAL (voir PerimetreService),
+ * ce qui donnerait à un compte de district ou d'aire l'accès à toutes les fiches du pays. L'API l'interdit donc.
+ * Type de localité attendu pour chaque type de périmètre ; FOSA se rattache à une structure, non contrôlée ici.
+ */
+const LOCALITE_ATTENDUE: Partial<Record<TypePerimetre, TypeLocalite | null>> = {
+  [TypePerimetre.REGION]: TypeLocalite.REGION,
+  [TypePerimetre.DISTRICT]: TypeLocalite.DISTRICT,
+  [TypePerimetre.AIRE_SANTE]: TypeLocalite.AIRE_DE_SANTE,
+  [TypePerimetre.FOSA]: null,
+};
 
 /**
  * `UserRoleAssignment.dateFin` est la date d'**effet de la fin**, exclusive :
@@ -44,6 +58,8 @@ export class AccesService {
     @InjectRepository(Menu) private readonly menuRepo: Repository<Menu>,
     @InjectRepository(UserRoleAssignment)
     private readonly assignmentRepo: Repository<UserRoleAssignment>,
+    @InjectRepository(Localite)
+    private readonly localiteRepo: Repository<Localite>,
     private readonly i18n: I18nService,
     @InjectDataSource()
     private readonly dataSource: DataSource,
@@ -204,6 +220,25 @@ export class AccesService {
     const role = await this.roleRepo.findOne({ where: { id: dto.roleId } });
     if (!role)
       throw new NotFoundException(this.i18n.t('acces.roleNotFound', { lang }));
+
+    if (role.typePerimetre in LOCALITE_ATTENDUE) {
+      if (!dto.perimetreLocaliteId)
+        throw new BadRequestException(
+          this.i18n.t('acces.perimetreRequis', { lang }),
+        );
+      const attendue = LOCALITE_ATTENDUE[role.typePerimetre];
+      const localite = await this.localiteRepo.findOne({
+        where: { id: dto.perimetreLocaliteId },
+        select: { id: true, type: true },
+      });
+      if (!localite || (attendue && localite.type !== attendue))
+        throw new BadRequestException(
+          this.i18n.t('acces.perimetreIncoherent', {
+            lang,
+            args: { perimetre: role.typePerimetre },
+          }),
+        );
+    }
 
     const doublon = await this.assignmentRepo.findOne({
       where: {

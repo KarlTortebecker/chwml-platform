@@ -12,11 +12,20 @@
 # Les secrets viennent d'un fichier .env non versionné, à côté de ce fichier.
 name: chwml
 
+# Rotation des journaux des conteneurs : sans limite, ils grossissent jusqu'à saturer le disque.
+x-journaux: &journaux
+  logging:
+    driver: json-file
+    options:
+      max-size: '20m'
+      max-file: '5'
+
 services:
   postgres:
     image: postgis/postgis:15-3.3
     container_name: chwml_postgres
     restart: unless-stopped
+    <<: *journaux
     environment:
       POSTGRES_DB: ${DATABASE_NAME}
       POSTGRES_USER: ${DATABASE_USER}
@@ -29,31 +38,20 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    container_name: chwml_redis
-    restart: unless-stopped
-    healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   api:
     build:
       context: ../backend
       target: development
     container_name: chwml_api
     restart: unless-stopped
+    <<: *journaux
     environment:
       # AppModule lit DATABASE_URL (getOrThrow) et non les variables séparées :
       # c'est la seule forme qui fasse démarrer l'application.
       DATABASE_URL: postgresql://${DATABASE_USER}:${DATABASE_PASSWORD}@postgres:5432/${DATABASE_NAME}
-      REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET}
-      JWT_EXPIRY: 15m
-      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET}
-      REFRESH_TOKEN_EXPIRY: 7d
+      # Durée de la session (pas de renouvellement : reconnexion à l'échéance).
+      JWT_EXPIRY: ${JWT_EXPIRY:-8h}
       # `development` maintient synchronize=true : le schéma est créé depuis
       # les entités. La chaîne de migrations ne rejoue pas encore sur une base
       # vierge (voir SUIVI-DEV.md, point T5) — prérequis avant toute
@@ -80,8 +78,13 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
+    healthcheck:
+      # La compilation au démarrage dure plusieurs minutes : start_period évite de la compter comme une défaillance.
+      test: ['CMD-SHELL', "node -e \"fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
     command: npm run start
 
   web:
@@ -89,10 +92,18 @@ services:
       context: ../frontend
     container_name: chwml_web
     restart: unless-stopped
+    <<: *journaux
     ports:
-      - '${CHWML_WEB_PORT:-8080}:80'
+      # CHWML_WEB_BIND=127.0.0.1 quand un mandataire TLS tourne sur le même serveur : le port n'est plus joignable
+      # de l'extérieur (Docker contourne le pare-feu du système pour les ports publiés sans adresse).
+      - '${CHWML_WEB_BIND:-0.0.0.0}:${CHWML_WEB_PORT:-8080}:80'
     depends_on:
       - api
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/ >/dev/null || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
 volumes:
   pgdata:

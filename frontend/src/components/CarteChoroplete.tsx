@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MapContainer, GeoJSON, TileLayer } from 'react-leaflet';
+import { MapContainer, GeoJSON, TileLayer, useMap } from 'react-leaflet';
+import L from 'leaflet';
 import type { Layer, StyleFunction, PathOptions } from 'leaflet';
 import type { Feature, Geometry, GeoJsonProperties, FeatureCollection } from 'geojson';
 import { Skeleton, Typography } from 'antd';
@@ -9,8 +10,20 @@ import { RAMPE_PRINCIPALE } from '../theme/brand';
 
 const { Text } = Typography;
 
-/** Centré et zoomé pour couvrir le Cameroun sans le fond de carte réel (pas de clé nécessaire). */
+/** Centre de repli, le temps que le fond de carte soit chargé (le cadrage réel suit les polygones). */
 const CENTRE_CAMEROUN: [number, number] = [5.7, 12.7];
+
+/** Cadre la carte sur tout le territoire : un centre et un zoom fixes rognaient l'Extrême-Nord dès que la carte était petite. */
+function CadrerSurTerritoire({ geojson }: { geojson: FeatureCollection }) {
+  const carte = useMap();
+  useEffect(() => {
+    const limites = L.geoJSON(geojson).getBounds();
+    if (limites.isValid()) carte.fitBounds(limites, { padding: [12, 12], animate: false });
+  }, [carte, geojson]);
+  return null;
+}
+
+const formater = (n: number) => (Number.isInteger(n) ? n : Math.round(n * 10) / 10).toLocaleString('fr-FR');
 
 // Dégradé de la couleur principale de l'appli, du plus clair (peu d'ASC) au plus
 // foncé (beaucoup) — pas d'échelle divergente : tous les indicateurs cartographiés
@@ -60,7 +73,7 @@ export function carteDisponiblePour(niveauGeo: string): boolean {
   return niveauGeo in SOURCES_GEOJSON;
 }
 
-export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, onSelectionner, unite = '' }: Props) {
+export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 440, onSelectionner, unite = '' }: Props) {
   const { t } = useTranslation('analytics');
   const [geojson, setGeojson] = useState<FeatureCollection | null>(null);
   const [chargementCarte, setChargementCarte] = useState(true);
@@ -94,6 +107,18 @@ export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, 
     return NUANCES[Math.max(1, part)];
   };
 
+  /** Tranches de la légende : mêmes bornes que couleurDe (cinq tranches égales entre 0 et le maximum). */
+  const tranches = useMemo(() => {
+    const n = NUANCES.length - 1;
+    // Des effectifs entiers : bornes entières (une valeur entière est dans la tranche k si elle ne dépasse pas ⌊k·max/n⌋).
+    const entieres = !unite && max >= 10;
+    const borne = (k: number) => (entieres ? Math.floor((max / n) * k) : (max / n) * k);
+    return Array.from({ length: n }, (_, i) => ({
+      couleur: NUANCES[i + 1],
+      libelle: `${i === 0 ? (entieres ? '1' : '> 0') : formater(entieres ? borne(i) + 1 : borne(i))} – ${formater(borne(i + 1))}`,
+    }));
+  }, [max, unite]);
+
   const style: StyleFunction<GeoJsonProperties> = (feature) => {
     const nom = feature?.properties?.[cleProp] as string | undefined;
     const valeur = parLabel.get(normaliser(nom));
@@ -111,7 +136,14 @@ export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, 
   const onEachFeature = (feature: Feature<Geometry, GeoJsonProperties>, layer: Layer) => {
     const nom = (feature.properties?.[cleProp] as string) ?? '';
     const valeur = parLabel.get(normaliser(nom)) ?? 0;
-    layer.bindTooltip(`${nom} — ${valeur}${unite}`, { sticky: true, direction: 'top' });
+    if (niveauGeo === 'region') {
+      // Au niveau région, la valeur s'écrit sur la carte : une image reprise dans un rapport n'a pas d'infobulle.
+      layer.bindTooltip(`<b>${nom}</b><br/>${formater(valeur)}${unite}`, {
+        permanent: true, direction: 'center', className: 'etiquette-carte',
+      });
+    } else {
+      layer.bindTooltip(`${nom} — ${valeur}${unite}`, { sticky: true, direction: 'top' });
+    }
     if (onSelectionner) {
       layer.on('click', () => onSelectionner(nom));
     }
@@ -121,7 +153,7 @@ export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, 
   if (!geojson) return <Text type="secondary">{t('noData')}</Text>;
 
   return (
-    <div style={{ height: hauteur, borderRadius: 8, overflow: 'hidden' }}>
+    <div style={{ height: hauteur, borderRadius: 8, overflow: 'hidden', position: 'relative' }}>
       <MapContainer
         center={CENTRE_CAMEROUN}
         zoom={6}
@@ -129,7 +161,9 @@ export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, 
         scrollWheelZoom={false}
         attributionControl={false}
         preferCanvas={niveauGeo === 'aireSante'}
+        zoomSnap={0.25}
       >
+        <CadrerSurTerritoire geojson={geojson} />
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
@@ -142,6 +176,19 @@ export function CarteChoroplete({ donnees, niveauGeo, isLoading, hauteur = 320, 
           onEachFeature={onEachFeature}
         />
       </MapContainer>
+      <div className="legende-carte" aria-label={t('map.legend')}>
+        <div className="legende-carte__titre">{t('map.legend')}{unite ? ` (${unite.trim()})` : ''}</div>
+        {tranches.map((tr, i) => (
+          <div key={i} className="legende-carte__ligne">
+            <span className="legende-carte__pastille" style={{ background: tr.couleur }} />
+            {tr.libelle}
+          </div>
+        ))}
+        <div className="legende-carte__ligne">
+          <span className="legende-carte__pastille" style={{ background: '#f3f4f6', border: '1px solid #d1d5db' }} />
+          {t('map.noValue')}
+        </div>
+      </div>
     </div>
   );
 }

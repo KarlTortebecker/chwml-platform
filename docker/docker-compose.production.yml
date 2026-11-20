@@ -1,0 +1,109 @@
+# Pile CHWML de PRODUCTION (serveur du MINSANTE).
+#
+# Différences avec docker-compose.server.yml (serveur de développement partagé) :
+#  - image de l'API construite sur la cible `production` (code compilé, `node dist/main`), NODE_ENV=production :
+#    schéma de la base géré par les migrations (rejouées au démarrage), aucune journalisation SQL, documentation
+#    interactive de l'API (/api/docs) désactivée ;
+#  - port web lié par défaut à 127.0.0.1 : le chiffrement HTTPS se fait devant (mandataire TLS du MINSANTE, nginx ou Caddy) ;
+#  - contrôle de santé de l'API sans délai de compilation.
+# Les secrets viennent d'un fichier .env non versionné, à côté de ce fichier (voir le manuel de l'administrateur, 4.2).
+name: chwml
+
+# Rotation des journaux des conteneurs : sans limite, ils grossissent jusqu'à saturer le disque.
+x-journaux: &journaux
+  logging:
+    driver: json-file
+    options:
+      max-size: '20m'
+      max-file: '5'
+
+services:
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: chwml_postgres
+    restart: unless-stopped
+    <<: *journaux
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DATABASE_USER} -d ${DATABASE_NAME}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../backend
+      target: production
+      args:
+        # true (défaut). N'utiliser false que derrière un proxy qui intercepte le TLS vers le registre npm.
+        NPM_STRICT_SSL: ${NPM_STRICT_SSL:-true}
+    container_name: chwml_api
+    restart: unless-stopped
+    <<: *journaux
+    environment:
+      # AppModule lit DATABASE_URL (getOrThrow) et non les variables séparées :
+      # c'est la seule forme qui fasse démarrer l'application.
+      DATABASE_URL: postgresql://${DATABASE_USER}:${DATABASE_PASSWORD}@postgres:5432/${DATABASE_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+      # Durée de la session (pas de renouvellement : reconnexion à l'échéance).
+      JWT_EXPIRY: ${JWT_EXPIRY:-8h}
+      # Production : le schéma ne change que par migrations (rejouées au démarrage), jamais par synchronize.
+      NODE_ENV: production
+      PORT: 3000
+      API_PREFIX: api/v1
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      # Synchronisation MFL (docs/mfl-tests-reels.md) : vide tant que l'accès n'est pas accordé.
+      MFL_BASE_URL: ${MFL_BASE_URL:-}
+      MFL_OPENHIM_USER: ${MFL_OPENHIM_USER:-}
+      MFL_OPENHIM_PASSWORD: ${MFL_OPENHIM_PASSWORD:-}
+      MFL_USER: ${MFL_USER:-}
+      MFL_PASSWORD: ${MFL_PASSWORD:-}
+      MFL_TIMEOUT_MS: ${MFL_TIMEOUT_MS:-}
+      MFL_STATUT_VALIDATION: ${MFL_STATUT_VALIDATION-Validee}
+      MFL_COORDONNEES: ${MFL_COORDONNEES:-}
+      MFL_ATTRIBUTS_JSON: ${MFL_ATTRIBUTS_JSON:-}
+      MFL_SYNC_INTERVALLE_HEURES: ${MFL_SYNC_INTERVALLE_HEURES:-}
+      NODE_EXTRA_CA_CERTS: ${NODE_EXTRA_CA_CERTS:-}
+      # Documentation de l'API : fermée en production (SWAGGER_ENABLED=true pour l'ouvrir ponctuellement).
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+    volumes:
+      # Photos ASCp : hors de l'image, pour survivre aux reconstructions.
+      - uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # Les migrations s'exécutent au démarrage : start_period évite de les compter comme une défaillance.
+      test: ['CMD-SHELL', "node -e \"fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    command: node dist/main
+
+  web:
+    build:
+      context: ../frontend
+    container_name: chwml_web
+    restart: unless-stopped
+    <<: *journaux
+    ports:
+      # Lié à 127.0.0.1 par défaut : seul le mandataire TLS du même serveur y accède. CHWML_WEB_BIND=0.0.0.0 ouvre le port à
+      # tout le réseau (Docker contourne le pare-feu du système pour les ports publiés sans adresse).
+      - '${CHWML_WEB_BIND:-127.0.0.1}:${CHWML_WEB_PORT:-8080}:80'
+    depends_on:
+      - api
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/ >/dev/null || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  pgdata:
+  uploads:

@@ -1,0 +1,92 @@
+{
+  "_lisez_moi": "Modèle du fichier de données d'un rapport mensuel (tools/livrables/rapport-maintenance.py). Copier sous le nom donnees-maintenance-AAAA-MM.json, remplacer chaque valeur d'exemple, supprimer les rubriques sans objet. Le générateur REFUSE un fichier qui contient encore le mot EXEMPLE. Rubrique ABSENTE = « À renseigner » dans le rapport ; liste vide [] = « Aucun … sur la période ». Gravités : critique, elevee, mineure, question. Dates : AAAA-MM-JJTHH:MM, heure du Cameroun (UTC+1). Reporter dans chaque fichier les tickets encore ouverts du mois précédent. Disponibilité : produire le bloc « disponibilite » avec tools/livrables/disponibilite-journal.py. « restauration_testee » : false si aucun test ce mois-ci. Ne saisir que des faits relevés : aucune valeur n'est calculée à votre place.",
+  "commentaire": "EXEMPLE : phrase de synthèse du mois (faits marquants).",
+  "tickets": [
+    {
+      "id": "EXEMPLE-T-001",
+      "titre": "EXEMPLE : objet du ticket",
+      "gravite": "mineure",
+      "recu": "AAAA-MM-JJTHH:MM",
+      "premiere_reponse": "AAAA-MM-JJTHH:MM",
+      "resolu": "AAAA-MM-JJTHH:MM"
+    }
+  ],
+  "disponibilite": {
+    "indisponibilite_planifiee_minutes": null,
+    "indisponibilite_subie_minutes": null,
+    "source_mesure": "EXEMPLE : sonde docker/scripts/sonde.sh toutes les 5 minutes, journal des passages du mois",
+    "detail": "EXEMPLE : coupures du mois et leur cause"
+  },
+  "incidents": [
+    {
+      "date": "AAAA-MM-JJ",
+      "titre": "EXEMPLE : intitulé",
+      "duree": "EXEMPLE : 35 min",
+      "cause": "EXEMPLE : cause racine",
+      "majeur": false,
+      "detecte_le": "AAAA-MM-JJTHH:MM (obligatoire si majeur)",
+      "rapport_48h": {
+        "remis_le": "AAAA-MM-JJTHH:MM (obligatoire si majeur)"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "type": "Corrective",
+      "action": "EXEMPLE : action réalisée",
+      "date": "AAAA-MM-JJ"
+    },
+    {
+      "type": "Préventive",
+      "action": "EXEMPLE : action réalisée",
+      "date": "AAAA-MM-JJ"
+    }
+  ],
+  "interventions_donnees": [
+    {
+      "date": "AAAA-MM-JJ",
+      "nature": "EXEMPLE : import, correction ou suppression faite directement sur les données",
+      "enregistrements": "EXEMPLE : nombre",
+      "sauvegarde_prealable": "EXEMPLE : nom du fichier de sauvegarde"
+    }
+  ],
+  "notes_de_version": [
+    {
+      "version": "EXEMPLE : code de version",
+      "resume": "EXEMPLE : ce qui change pour les utilisateurs, en une phrase"
+    }
+  ],
+  "sauvegardes": {
+    "planifiees": null,
+    "reussies": null,
+    "echecs": "EXEMPLE : nombre d'échecs (0 si aucun) et reprises",
+    "copie_hors_serveur": "EXEMPLE : où et comment",
+    "preuve": "EXEMPLE : journal /home/exploitant/chwml-logs/sauvegarde.log, lignes du mois",
+    "restauration_testee": {
+      "date": "AAAA-MM-JJ",
+      "fichier": "EXEMPLE : base_chwml_AAAA-MM-JJ_0200.dump",
+      "resultat": "EXEMPLE : résultat affiché par restaurer.sh --verifier"
+    }
+  },
+  "difficultes": [
+    {
+      "difficulte": "EXEMPLE : difficulté rencontrée par des utilisateurs",
+      "frequence": "EXEMPLE : nombre de fois",
+      "reponse": "EXEMPLE : réponse apportée"
+    }
+  ],
+  "decisions": [
+    {
+      "sujet": "EXEMPLE : sujet",
+      "decision": "EXEMPLE : décision attendue du MINSANTE",
+      "depuis": "AAAA-MM-JJ"
+    }
+  ],
+  "deploiements": [
+    {
+      "version": "EXEMPLE : code relevé sur le serveur (git rev-parse --short HEAD)",
+      "date": "AAAA-MM-JJ",
+      "source": "EXEMPLE : relevé sur le serveur par ..."
+    }
+  ]
+}

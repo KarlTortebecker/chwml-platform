@@ -9,6 +9,8 @@ import { AuditContextInterceptor } from './audit/audit-context.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // Derrière nginx (et un éventuel mandataire TLS) : l'adresse du client est lue dans X-Forwarded-For, pas celle du dernier relais.
+  app.set('trust proxy', 'loopback, linklocal, uniquelocal');
 
   // Fichiers uploadés (photos ASCp) — hors du préfixe /api, servis en statique.
   // Multer n'auto-crée pas ses dossiers de destination.
@@ -33,17 +35,27 @@ async function bootstrap() {
     origin: process.env.CORS_ORIGINS?.split(',') ?? ['http://localhost:5173'],
   });
 
+  // Documentation interactive de l'API : désactivée en production (SWAGGER_ENABLED=true pour la rouvrir ponctuellement).
+  const swaggerActif =
+    process.env.SWAGGER_ENABLED === 'true' ||
+    (process.env.SWAGGER_ENABLED !== 'false' &&
+      process.env.NODE_ENV !== 'production');
   const cfg = new DocumentBuilder()
     .setTitle('CHWML API')
     .setDescription('Plateforme nationale CHWML — SNT Partners × CHAI Cameroun')
     .setVersion('1.0')
     .addBearerAuth()
     .build();
-  SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, cfg));
+  if (swaggerActif)
+    SwaggerModule.setup(
+      'api/docs',
+      app,
+      SwaggerModule.createDocument(app, cfg),
+    );
 
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
   console.log(`CHWML API démarrée sur http://localhost:${port}/api/v1`);
-  console.log(`Swagger : http://localhost:${port}/api/docs`);
+  if (swaggerActif) console.log(`Swagger : http://localhost:${port}/api/docs`);
 }
-bootstrap();
+void bootstrap();

@@ -82,6 +82,10 @@ for (const { chemin, prefixe } of PAGES) {
     rang += 1;
     const nom = `${prefixe}-${String(rang).padStart(2, '0')}-${slug(titre) || 'carte'}.png`;
     await carte.scrollIntoViewIfNeeded();
+    // Une carte étirée à la hauteur de sa voisine laisserait un grand vide blanc sous son contenu.
+    await carte.evaluate((el) => { el.style.height = 'auto'; });
+    // Les graphiques se redessinent (et s'animent) après ce changement de taille : on attend qu'ils soient finis.
+    await page.waitForTimeout(1500);
     await carte.screenshot({ path: join(dossier, nom), timeout: 120_000 });
     journal.push(nom);
   }

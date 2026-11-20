@@ -38,3 +38,7 @@ donnees-test/
 
 # Captures des tableaux de bord pour le rapport (frontend/scripts/capturer-tableaux-de-bord.mjs)
 captures-rapport/
+
+# Livrables générés (Word) : se régénèrent avec tools/livrables/
+docs/livrables/*.docx
+docs/livrables/captures-guide/

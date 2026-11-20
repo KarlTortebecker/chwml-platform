@@ -18,6 +18,7 @@ import {
   UserOutlined, KeyOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import { ChampPerimetre, exigePerimetre } from '../components/ChampPerimetre';
 import { useUsersStore, type ManagedUser } from '../store/users.store';
 import { useAuthStore } from '../store/auth.store';
 import { api } from '../lib/api';
@@ -47,7 +48,7 @@ function initials(prenom: string, nom: string) {
   return `${(prenom[0] ?? '').toUpperCase()}${(nom[0] ?? '').toUpperCase()}`;
 }
 
-interface RoleOption { id: string; code: string; libelle: string; }
+interface RoleOption { id: string; code: string; libelle: string; typePerimetre?: string; }
 
 export function UsersListPage() {
   const { t } = useTranslation('users');
@@ -97,6 +98,11 @@ export function UsersListPage() {
   const [addRoleForm] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
   const [addRoleSubmitting, setAddRoleSubmitting] = useState(false);
+  // Un rôle borné à un territoire exige de choisir ce territoire : sans lui, le compte verrait les fiches de tout le pays.
+  const roleChoisiCreation = Form.useWatch('roleId', createForm);
+  const roleChoisiAjout = Form.useWatch('roleId', addRoleForm);
+  const perimetreCreation = roleOptions.find((r) => r.id === roleChoisiCreation)?.typePerimetre;
+  const perimetreAjout = roleOptions.find((r) => r.id === roleChoisiAjout)?.typePerimetre;
 
   useEffect(() => {
     fetchUsers();
@@ -409,7 +415,14 @@ export function UsersListPage() {
         confirmLoading={submitting}
         width={isMobile ? '94vw' : 520}
       >
-        <Form form={createForm} layout="vertical" style={{ marginTop: 20 }}>
+        <Form
+          form={createForm}
+          layout="vertical"
+          style={{ marginTop: 20 }}
+          onValuesChange={(changed) => {
+            if ('roleId' in changed) createForm.setFieldValue('perimetreLocaliteId', undefined);
+          }}
+        >
           <div style={{ background: '#fafafa', borderRadius: 8, padding: '16px 16px 4px', marginBottom: 16, border: '1px solid #f0f0f0' }}>
             <Text type="secondary" style={{ fontSize: 12, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               {t('modals.create.sectionIdentity')}
@@ -445,6 +458,17 @@ export function UsersListPage() {
                 options={roleOptions.map((r) => ({ value: r.id, label: roleLabel(r) }))}
               />
             </Form.Item>
+            {exigePerimetre(perimetreCreation) && (
+              <Form.Item
+                name="perimetreLocaliteId"
+                label={t('scope.label')}
+                extra={t('scope.help')}
+                rules={[{ required: true, message: t('scope.required') }]}
+                style={{ marginBottom: 12 }}
+              >
+                <ChampPerimetre type={perimetreCreation} />
+              </Form.Item>
+            )}
           </div>
         </Form>
       </Modal>
@@ -637,7 +661,13 @@ export function UsersListPage() {
               <PlusOutlined style={{ marginRight: 6 }} />
               {t('drawer.addAssignment')}
             </Text>
-            <Form form={addRoleForm} layout="vertical">
+            <Form
+              form={addRoleForm}
+              layout="vertical"
+              onValuesChange={(changed) => {
+                if ('roleId' in changed) addRoleForm.setFieldValue('perimetreLocaliteId', undefined);
+              }}
+            >
               <Form.Item
                 name="roleId"
                 label={t('drawer.roleLabel')}
@@ -651,6 +681,17 @@ export function UsersListPage() {
                     .map((ro) => ({ value: ro.id, label: roleLabel(ro) }))}
                 />
               </Form.Item>
+              {exigePerimetre(perimetreAjout) && (
+                <Form.Item
+                  name="perimetreLocaliteId"
+                  label={t('scope.label')}
+                  extra={t('scope.help')}
+                  rules={[{ required: true, message: t('scope.required') }]}
+                  style={{ marginBottom: 12 }}
+                >
+                  <ChampPerimetre type={perimetreAjout} />
+                </Form.Item>
+              )}
               <Button
                 type="primary"
                 icon={<PlusOutlined />}

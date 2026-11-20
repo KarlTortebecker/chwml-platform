@@ -241,8 +241,8 @@ export function AnalyticsPage() {
             donnees={indicateurs?.besoinRenforcementParModule}
             cleAxeX="module"
             barres={[{ dataKey: 'demandeurs', nom: t('charts.tooltipDemandeurs'), couleur: '#057ed3' }]}
-            hauteur={Math.max(320, 34 * (indicateurs?.besoinRenforcementParModule?.length ?? 0) + 50)}
-            largeurAxe={230}
+            hauteur={Math.max(320, 40 * (indicateurs?.besoinRenforcementParModule?.length ?? 0) + 50)}
+            largeurAxe={290}
             vertical
             isLoading={isLoading}
           />

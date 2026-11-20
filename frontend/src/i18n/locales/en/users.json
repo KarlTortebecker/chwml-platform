@@ -126,5 +126,10 @@
     "RESPONSABLE_FOSA": "Contributor (health area head)",
     "PARTENAIRE_TECHNIQUE": "Read-only user",
     "UNITE_SIS_AUDIT": "Quality controller (CIS)"
+  },
+  "scope": {
+    "label": "Role scope",
+    "required": "Choose the scope: this role is limited to a region, a district or a health area",
+    "help": "Without a scope, the account would see the records of the whole country."
   }
 }

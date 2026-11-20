@@ -60,5 +60,6 @@
     "recordsCount_other": "{{count}} enregistrements",
     "exportedOn": "Exporté le {{date}}",
     "footer": "Plateforme LMASC"
-  }
+  },
+  "forbidden": "Vous n'avez pas accès à cet écran."
 }

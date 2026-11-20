@@ -47,6 +47,10 @@ Colonnes non reprises : formation sanitaire et GPS de la FOSA (le rattachement �
 
 Les sections importées portent une empreinte : réimporter le même fichier ne les réécrit pas, et une correction faite à l'écran n'est écrasée que si le fichier change pour cet agent.
 
+## Base validée par les programmes (13/11/2026)
+
+La base livrée le 12/11/2026 (38 228 agents) est une extraction de la plateforme complétée par les programmes, pas un export ODK. Ses intitulés diffèrent de ceux de l'import sur quatre colonnes et son GPS est en deux colonnes : `tools/import/convertir-base-programmes.py <base.xlsx> <sortie.xlsx>` la met au format lu tel quel (détail en tête du script). Elle ne porte ni modules, ni équipements, ni activités : l'importer en mode « Créer ou mettre à jour » **conserve** ceux des fiches déjà présentes (retrouvées par le code ASC) et crée les nouvelles fiches sans eux ; la charger sur une base vidée les perdrait. Les fiches de la base absentes du fichier ne sont pas touchées par l'import : leur retrait est une opération à part.
+
 ## L'identifiant national est toujours généré
 
 Le code de la forme `ASC-2026-000123` (préfixe, année de création, numéro de séquence) est **attribué par la plateforme** à la création d'une fiche, qu'elle soit saisie à la main ou importée. Il n'est jamais lu dans le fichier : une colonne « Identifiant national » ne sert qu'à **retrouver** une fiche déjà existante. Pour conserver le matricule du fichier source, utiliser la colonne « Référence externe ».

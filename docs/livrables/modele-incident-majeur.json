@@ -1,0 +1,18 @@
+{
+  "_lisez_moi": "Modèle du fichier de données d'un rapport d'incident majeur (tools/livrables/rapport-incident-majeur.py). À remettre sous 48 heures après la détection. Remplacer chaque valeur d'exemple ; le générateur refuse un fichier qui contient encore le mot EXEMPLE. Dates : AAAA-MM-JJTHH:MM, heure du Cameroun.",
+  "titre": "EXEMPLE : intitulé court de l'incident",
+  "debut_le": "AAAA-MM-JJTHH:MM",
+  "detecte_le": "AAAA-MM-JJTHH:MM",
+  "retabli_le": "AAAA-MM-JJTHH:MM (laisser vide si le service n'est pas rétabli)",
+  "remis_le": "AAAA-MM-JJTHH:MM (laisser vide tant que le rapport n'est pas remis)",
+  "impact": "EXEMPLE : ce que les utilisateurs n'ont pas pu faire, et pendant combien de temps",
+  "utilisateurs_touches": "EXEMPLE : nombre ou profils concernés",
+  "donnees_concernees": "EXEMPLE : aucune perte ; ou nature et volume des données touchées",
+  "chronologie": [
+    {"heure": "AAAA-MM-JJTHH:MM", "evenement": "EXEMPLE : détection, diagnostic, action, rétablissement"}
+  ],
+  "cause_racine": "EXEMPLE : origine réelle de l'incident",
+  "actions_immediates": ["EXEMPLE : action menée pour rétablir le service"],
+  "actions_correctives": ["EXEMPLE : action pour que l'incident ne se reproduise pas"],
+  "suite": "EXEMPLE : décision attendue du MINSANTE, ou « Aucune »"
+}

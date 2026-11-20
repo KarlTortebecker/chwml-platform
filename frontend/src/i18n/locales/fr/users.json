@@ -126,5 +126,10 @@
     "RESPONSABLE_FOSA": "Contributeur (chef d’aire de santé)",
     "PARTENAIRE_TECHNIQUE": "Utilisateur en lecture",
     "UNITE_SIS_AUDIT": "Contrôleur qualité (CIS)"
+  },
+  "scope": {
+    "label": "Territoire du rôle",
+    "required": "Choisir le territoire : ce rôle est limité à une région, un district ou une aire de santé",
+    "help": "Sans territoire, le compte verrait les fiches de tout le pays."
   }
 }

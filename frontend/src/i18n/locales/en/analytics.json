@@ -25,6 +25,10 @@
     "partenaire": "Partner",
     "geographie": "Geographic filters (region, department, district, subdivision, commune, health area)"
   },
+  "map": {
+    "legend": "Legend",
+    "noValue": "No value"
+  },
   "charts": {
     "nouveaux": {
       "title": "Newly registered CHWs",

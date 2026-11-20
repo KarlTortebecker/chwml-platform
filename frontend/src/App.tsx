@@ -94,23 +94,23 @@ export default function App() {
             }
           >
             <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard" element={<DashboardPage />} />
-            <Route path="agents" element={<AgentsListPage />} />
-            <Route path="agents/new" element={<AgentFormPage />} />
-            <Route path="agents/:id/edit" element={<AgentFormPage />} />
-            <Route path="agents/:id" element={<AgentDetailPage />} />
-            <Route path="utilisateurs" element={<UsersListPage />} />
-            <Route path="admin/roles" element={<RolesAdminPage />} />
-            <Route path="admin/localites" element={<LocalitesAdminPage />} />
-            <Route path="admin/gouvernance" element={<GouvernanceAdminPage />} />
-            <Route path="demandes" element={<DemandesPage />} />
-            <Route path="doublons" element={<DoublonsPage />} />
-            <Route path="import-agents" element={<ImportAgentsPage />} />
-            <Route path="admin/formulaire" element={<FormulaireAdminPage />} />
-            <Route path="analytique" element={<AnalyticsPage />} />
-            <Route path="geospatial" element={<GeospatialPage />} />
+            <Route path="dashboard" element={<ProtectedRoute permission="ASCP_STATS_READ"><DashboardPage /></ProtectedRoute>} />
+            <Route path="agents" element={<ProtectedRoute permission="ASCP_READ"><AgentsListPage /></ProtectedRoute>} />
+            <Route path="agents/new" element={<ProtectedRoute permission="ASCP_CREATE"><AgentFormPage /></ProtectedRoute>} />
+            <Route path="agents/:id/edit" element={<ProtectedRoute permission="ASCP_UPDATE"><AgentFormPage /></ProtectedRoute>} />
+            <Route path="agents/:id" element={<ProtectedRoute permission="ASCP_READ"><AgentDetailPage /></ProtectedRoute>} />
+            <Route path="utilisateurs" element={<ProtectedRoute permission="USER_READ"><UsersListPage /></ProtectedRoute>} />
+            <Route path="admin/roles" element={<ProtectedRoute permission="ROLE_MANAGE"><RolesAdminPage /></ProtectedRoute>} />
+            <Route path="admin/localites" element={<ProtectedRoute permission="REFERENTIEL_MANAGE"><LocalitesAdminPage /></ProtectedRoute>} />
+            <Route path="admin/gouvernance" element={<ProtectedRoute permission="ROLE_MANAGE"><GouvernanceAdminPage /></ProtectedRoute>} />
+            <Route path="demandes" element={<ProtectedRoute permission="DEMANDE_READ"><DemandesPage /></ProtectedRoute>} />
+            <Route path="doublons" element={<ProtectedRoute permission="DOUBLON_READ"><DoublonsPage /></ProtectedRoute>} />
+            <Route path="import-agents" element={<ProtectedRoute permission="ASCP_IMPORT"><ImportAgentsPage /></ProtectedRoute>} />
+            <Route path="admin/formulaire" element={<ProtectedRoute permission="FORMULAIRE_MANAGE"><FormulaireAdminPage /></ProtectedRoute>} />
+            <Route path="analytique" element={<ProtectedRoute permission="ASCP_STATS_READ"><AnalyticsPage /></ProtectedRoute>} />
+            <Route path="geospatial" element={<ProtectedRoute permission="ASCP_STATS_READ"><GeospatialPage /></ProtectedRoute>} />
             <Route path="synchronisation" element={<SynchronisationPage />} />
-            <Route path="audit" element={<AuditPage />} />
+            <Route path="audit" element={<ProtectedRoute permission="AUDIT_READ"><AuditPage /></ProtectedRoute>} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

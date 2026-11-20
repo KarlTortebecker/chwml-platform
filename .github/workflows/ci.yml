@@ -95,6 +95,16 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # Cible de production de l'API : image autonome, construite avec vérification SSL de npm.
+      - name: Image API (production)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          target: production
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Image web
         uses: docker/build-push-action@v6
         with:
@@ -106,13 +116,8 @@ jobs:
   migrations:
     name: Migrations sur base vierge
     runs-on: ubuntu-latest
-    # Volontairement non bloquant : la chaîne de migrations ne rejoue pas
-    # aujourd'hui sur une base vierge (CreateAuditTables référence la table
-    # `users` qu'aucune migration ne crée — voir SUIVI-DEV.md, point T5). Ce
-    # job échoue donc sciemment : il maintient le sujet visible à chaque
-    # exécution au lieu de le laisser s'oublier, et deviendra bloquant le jour
-    # où la migration de référence sera écrite.
-    continue-on-error: true
+    # Bloquant : la migration de référence (1700000000000-ReferenceInitiale) rejoue le schéma complet sur une base
+    # vierge, et toute évolution des entités doit s'accompagner de sa migration (étape « Schéma = entités »).
     services:
       postgres:
         image: postgis/postgis:15-3.3
@@ -145,3 +150,20 @@ jobs:
           DATABASE_URL: postgresql://chwml:chwml_test@localhost:5432/chwml_test
           NODE_ENV: test
         run: npm run migration:run
+
+      # Échoue si les entités ont changé sans migration correspondante (le schéma de production ne suit pas les entités
+      # tout seul). Les 7 index de recherche de la table `ascp` que seules les migrations décrivent sont attendus.
+      # Corriger avec : npm run migration:generate -- src/database/migrations/<NomDeLaMigration>
+      - name: Schéma = entités
+        env:
+          DATABASE_URL: postgresql://chwml:chwml_test@localhost:5432/chwml_test
+          NODE_ENV: test
+        run: |
+          npm run typeorm -- schema:log > schema.log
+          ecarts=$(grep -E '^(CREATE|DROP|ALTER) ' schema.log | grep -vE '^DROP INDEX "public"\."IDX_ascp_(nomComplet_trgm|prenom_trgm|telephone|fusionneVersId|updatedAt_id|statutValidation|champsPersonnalises)";$' || true)
+          if [ -n "$ecarts" ]; then
+            echo "::error::Les entités ont changé sans migration : le schéma migré diffère du schéma attendu."
+            echo "$ecarts"
+            exit 1
+          fi
+          echo "Le schéma migré correspond aux entités."

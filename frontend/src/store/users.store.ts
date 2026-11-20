@@ -24,6 +24,7 @@ export interface CreateUserPayload {
   nom: string;
   prenom: string;
   roleId?: string;
+  perimetreLocaliteId?: string;
 }
 
 export interface UpdateUserPayload {

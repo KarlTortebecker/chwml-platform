@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Card, Skeleton, Typography } from 'antd';
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, Legend,
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, Legend, LabelList,
 } from 'recharts';
 import { useTranslation } from 'react-i18next';
 import { SERIE_CATEGORIELLE } from '../theme/brand';
@@ -19,6 +19,8 @@ interface OptionsBarres {
   largeurAxe?: number;
   /** Une seule couleur pour toutes les barres (proportions) plutôt qu'une couleur par barre. */
   uneCouleur?: boolean;
+  /** Unité écrite après la valeur au bout des barres (« % » pour les taux). */
+  unite?: string;
 }
 
 /** Bloc générique graphique en barres + repli skeleton/vide, pour ne pas répéter la même charpente 5 fois. */
@@ -91,7 +93,7 @@ export function BlocGeo({
 
 /** Contenu seul de BlocGraphique (sans la Card), réutilisé par BlocGeo pour le repli sans fond de carte. */
 export function BlocGraphiqueContenu({
-  donnees, cleAxeX, barres, hauteur = 240, vertical = false, largeurAxe = 160, uneCouleur = false, isLoading,
+  donnees, cleAxeX, barres, hauteur = 240, vertical = false, largeurAxe = 160, uneCouleur = false, unite = '', isLoading,
 }: {
   donnees: unknown[] | undefined;
   cleAxeX: string;
@@ -108,7 +110,8 @@ export function BlocGraphiqueContenu({
       <BarChart
         data={donnees}
         layout={vertical ? 'vertical' : 'horizontal'}
-        margin={{ top: 0, right: 12, left: vertical ? (largeurAxe === 160 ? 80 : 0) : -20, bottom: 0 }}
+        // Marges de droite et du haut : la valeur écrite au bout des barres ne doit pas être rognée.
+        margin={{ top: vertical ? 0 : 16, right: vertical ? 48 : 12, left: vertical ? (largeurAxe === 160 ? 80 : 0) : -20, bottom: 0 }}
       >
         {vertical ? (
           <>
@@ -120,8 +123,8 @@ export function BlocGraphiqueContenu({
               width={largeurAxe}
               interval={0}
               tickFormatter={(v: string) => {
-                // ~5,6 px par caractère à 11 px : au-delà, le libellé déborde sur la barre voisine.
-                const max = Math.floor(largeurAxe / 5.6);
+                // ~5,6 px par caractère à 11 px, sur deux lignes : au-delà, le libellé déborde sur la barre voisine.
+                const max = Math.floor((largeurAxe / 5.6) * 2) - 6;
                 return v.length > max ? `${v.slice(0, max - 1)}…` : v;
               }}
             />
@@ -135,10 +138,16 @@ export function BlocGraphiqueContenu({
         <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 12 }} />
         {barres.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}
         {barres.map((b, i) => (
-          <Bar key={b.dataKey} dataKey={b.dataKey} name={b.nom} radius={[4, 4, 0, 0]} fill={b.couleur ?? COULEURS[i]}>
+          <Bar key={b.dataKey} dataKey={b.dataKey} name={b.nom} radius={[4, 4, 0, 0]} fill={b.couleur ?? COULEURS[i]} isAnimationActive={false}>
             {barres.length === 1 && !uneCouleur && (donnees as Record<string, unknown>[]).map((_, idx) => (
               <Cell key={idx} fill={COULEURS[idx % COULEURS.length]} />
             ))}
+            <LabelList
+              dataKey={b.dataKey}
+              position={vertical ? 'right' : 'top'}
+              style={{ fontSize: 10, fill: '#374151' }}
+              formatter={(v: unknown) => (typeof v === 'number' ? `${v.toLocaleString('fr-FR')}${unite}` : String(v ?? ''))}
+            />
           </Bar>
         ))}
       </BarChart>

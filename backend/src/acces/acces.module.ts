@@ -5,6 +5,7 @@ import { Permission } from './entities/permission.entity';
 import { RolePermission } from './entities/role-permission.entity';
 import { Menu } from './entities/menu.entity';
 import { UserRoleAssignment } from './entities/user-role-assignment.entity';
+import { Localite } from '../geographie/entities/localite.entity';
 import { AccesService } from './acces.service';
 import { AccesController } from './acces.controller';
 
@@ -23,6 +24,7 @@ import { AccesController } from './acces.controller';
       RolePermission,
       Menu,
       UserRoleAssignment,
+      Localite,
     ]),
   ],
   providers: [AccesService],

@@ -45,7 +45,11 @@ import { HealthController } from './common/health.controller';
         type: 'postgres',
         url: cfg.getOrThrow('DATABASE_URL'),
         autoLoadEntities: true,
+        // Développement : le schéma suit les entités (synchronize). Production : il ne change que par migrations,
+        // rejouées au démarrage (la référence initiale ne fait rien sur une base déjà créée).
         synchronize: cfg.get('NODE_ENV') !== 'production',
+        migrationsRun: cfg.get('NODE_ENV') === 'production',
+        migrations: [join(__dirname, 'database', 'migrations', '*.js')],
         logging: cfg.get('NODE_ENV') === 'development',
       }),
     }),

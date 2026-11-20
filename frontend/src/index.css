@@ -98,3 +98,40 @@ body {
 .ant-form .ant-col:empty {
   display: none;
 }
+
+/* Cartes choroplèthes : légende et valeurs écrites sur la carte, pour qu'une capture se lise sans l'application. */
+.legende-carte {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 1000;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  font-size: 11px;
+  line-height: 1.5;
+  color: #1f2937;
+}
+.legende-carte__titre { font-weight: 600; margin-bottom: 2px; }
+.legende-carte__ligne { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legende-carte__pastille { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
+.leaflet-tooltip.etiquette-carte {
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  color: #111827;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+}
+.leaflet-tooltip.etiquette-carte::before { display: none; }
+
+/* Titre de carte sur deux lignes plutôt que coupé par « … » : le titre complet doit rester lisible sur une capture. */
+.ant-card .ant-card-head .ant-card-head-title {
+  white-space: normal !important;
+  text-overflow: clip !important;
+  overflow: visible !important;
+}

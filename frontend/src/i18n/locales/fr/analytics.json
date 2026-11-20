@@ -25,6 +25,10 @@
     "partenaire": "Partenaire",
     "geographie": "Filtres géographiques (région, département, district, arrondissement, commune, aire de santé)"
   },
+  "map": {
+    "legend": "Légende",
+    "noValue": "Aucune valeur"
+  },
   "charts": {
     "nouveaux": {
       "title": "Nouveaux ASC enregistrés",

@@ -6,5 +6,7 @@
   "rolePermissionNotFound": "Role-permission association not found",
   "roleAlreadyAssigned": "This role is already assigned to this user for this scope",
   "assignmentNotFound": "Role assignment not found",
-  "insufficientPermissions": "Insufficient permissions for this action"
+  "insufficientPermissions": "Insufficient permissions for this action",
+  "perimetreRequis": "This role requires a scope: choose the region, district or health area concerned",
+  "perimetreIncoherent": "The chosen scope does not match the role: a {perimetre} role is limited to a location of that type"
 }

@@ -27,8 +27,39 @@ concurrency:
   cancel-in-progress: false # un déploiement en cours ne doit jamais être coupé
 
 jobs:
+  # Un déploiement ne part que si le code compile et que les tests passent : sans cette étape, une régression
+  # poussée sur `dev` arrivait sur le serveur avant même que l'intégration continue ait fini de la voir.
+  verifier:
+    name: Vérifier avant de déployer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branche || 'dev' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: API — typage et tests
+        working-directory: backend
+        run: |
+          npm ci
+          npx tsc --noEmit -p tsconfig.json
+          npx jest --passWithNoTests
+      - name: Interface — construction
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
   deployer:
     name: Déployer sur le VPS
+    needs: verifier
     runs-on: ubuntu-latest
     environment: developpement
     # Lecture du dépôt seule : le jeton sert à ce que le serveur récupère le code.

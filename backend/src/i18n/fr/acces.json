@@ -6,5 +6,7 @@
   "rolePermissionNotFound": "Association rôle-permission introuvable",
   "roleAlreadyAssigned": "Ce rôle est déjà affecté à cet utilisateur sur ce périmètre",
   "assignmentNotFound": "Affectation de rôle introuvable",
-  "insufficientPermissions": "Permissions insuffisantes pour cette action"
+  "insufficientPermissions": "Permissions insuffisantes pour cette action",
+  "perimetreRequis": "Ce rôle exige un périmètre : choisir la région, le district ou l'aire de santé concerné",
+  "perimetreIncoherent": "Le périmètre choisi ne correspond pas au rôle : un rôle de {perimetre} se limite à une localité de ce type"
 }

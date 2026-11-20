@@ -7,7 +7,7 @@ import {
 } from '@ant-design/icons';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, Legend, PieChart, Pie,
-  AreaChart, Area, CartesianGrid,
+  AreaChart, Area, CartesianGrid, LabelList,
 } from 'recharts';
 import { useTranslation } from 'react-i18next';
 import { useAgentsStore } from '../store/agents.store';
@@ -25,6 +25,14 @@ const COULEUR_FEMMES = '#057ed3';
 const COULEUR_NEUTRE = '#d1d5db';
 
 const CARTE = { borderRadius: 12, border: '1px solid #f3f4f6' } as const;
+/** Valeur écrite au bout d'une barre : une capture reprise dans un rapport n'a pas d'infobulle. */
+const valeurBarre = (cle: string, position: 'right' | 'top') => (
+  <LabelList
+    dataKey={cle} position={position} style={{ fontSize: 10, fill: '#374151' }}
+    formatter={(v: unknown) => (typeof v === 'number' ? v.toLocaleString('fr-FR') : String(v ?? ''))}
+  />
+);
+
 const TOOLTIP = { borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 12 } as const;
 const CLIQUABLE = { cursor: 'pointer' } as const;
 
@@ -186,7 +194,7 @@ export function DashboardPage() {
     donnees: T[], cleNom: keyof T, onClick: (l: T) => void, couleurs = REGION_COLORS,
   ) => (
     <ResponsiveContainer width="100%" height={Math.max(220, donnees.length * 32)}>
-      <BarChart data={donnees} layout="vertical" margin={{ top: 0, right: 16, left: 8, bottom: 0 }}>
+      <BarChart data={donnees} layout="vertical" margin={{ top: 0, right: 48, left: 8, bottom: 0 }}>
         <CartesianGrid horizontal={false} stroke="#f3f4f6" />
         <XAxis type="number" tick={{ fontSize: 11 }} allowDecimals={false} />
         <YAxis type="category" dataKey={cleNom as string} tick={{ fontSize: 11 }} width={130} />
@@ -194,8 +202,9 @@ export function DashboardPage() {
           formatter={(v) => [`${v} ASCp`, t('charts.tooltipTotal')]}
           contentStyle={TOOLTIP}
         />
-        <Bar dataKey="count" radius={[0, 4, 4, 0]} style={CLIQUABLE} onClick={(d) => onClick(ligne<T>(d))}>
+        <Bar dataKey="count" radius={[0, 4, 4, 0]} style={CLIQUABLE} isAnimationActive={false} onClick={(d) => onClick(ligne<T>(d))}>
           {donnees.map((_, i) => <Cell key={i} fill={couleurs[i % couleurs.length]} />)}
+          {valeurBarre('count', 'right')}
         </Bar>
       </BarChart>
     </ResponsiveContainer>
@@ -260,7 +269,7 @@ export function DashboardPage() {
             {stats ? (
               stats.parRegion.length > 0 ? (
                 <ResponsiveContainer width="100%" height={260}>
-                  <BarChart data={stats.parRegion} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+                  <BarChart data={stats.parRegion} margin={{ top: 16, right: 0, left: -20, bottom: 0 }}>
                     <XAxis dataKey="region" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                     <Tooltip
@@ -268,12 +277,13 @@ export function DashboardPage() {
                       contentStyle={TOOLTIP}
                     />
                     <Bar
-                      dataKey="count" radius={[4, 4, 0, 0]} style={CLIQUABLE}
+                      dataKey="count" radius={[4, 4, 0, 0]} style={CLIQUABLE} isAnimationActive={false}
                       onClick={(d) => versListe({ region: ligne<{ region: string }>(d).region })}
                     >
                       {stats.parRegion.map((_, i) => (
                         <Cell key={i} fill={REGION_COLORS[i % REGION_COLORS.length]} />
                       ))}
+                      {valeurBarre('count', 'top')}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -413,7 +423,7 @@ export function DashboardPage() {
             {stats ? (
               donneesAge.some((x) => x.total > 0) ? (
                 <ResponsiveContainer width="100%" height={260}>
-                  <BarChart data={donneesAge} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+                  <BarChart data={donneesAge} margin={{ top: 16, right: 0, left: -20, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke="#f3f4f6" />
                     <XAxis dataKey="libelle" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
@@ -421,18 +431,22 @@ export function DashboardPage() {
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar
                       dataKey="masculin" name={t('charts.male')} fill={COULEUR_HOMMES}
-                      radius={[4, 4, 0, 0]} style={CLIQUABLE}
+                      radius={[4, 4, 0, 0]} style={CLIQUABLE} isAnimationActive={false}
                       onClick={(d) => versListe({
                         ...bornesEnParams(ligne<{ tranche: string }>(d).tranche), sexe: 'MASCULIN',
                       })}
-                    />
+                    >
+                      {valeurBarre('masculin', 'top')}
+                    </Bar>
                     <Bar
                       dataKey="feminin" name={t('charts.female')} fill={COULEUR_FEMMES}
-                      radius={[4, 4, 0, 0]} style={CLIQUABLE}
+                      radius={[4, 4, 0, 0]} style={CLIQUABLE} isAnimationActive={false}
                       onClick={(d) => versListe({
                         ...bornesEnParams(ligne<{ tranche: string }>(d).tranche), sexe: 'FEMININ',
                       })}
-                    />
+                    >
+                      {valeurBarre('feminin', 'top')}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               ) : vide

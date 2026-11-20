@@ -38,7 +38,7 @@ const enTaux = (points: PointTaux[]) =>
   points.map((p) => ({ ...p, taux: pourcentage(p.count, p.total) }));
 
 /** Hauteur d'un graphique de proportions : une ligne de 34 px par élément, 280 px au minimum. */
-const hauteurBarres = (points: unknown[] | undefined) => Math.max(280, 34 * (points?.length ?? 0) + 50);
+const hauteurBarres = (points: unknown[] | undefined) => Math.max(280, 40 * (points?.length ?? 0) + 50);
 
 /** Proportion par zone, rendue sur les cartes sous forme de pourcentage. */
 const geoEnTaux = (points: PointGeoTaux[] | undefined) =>
@@ -110,6 +110,7 @@ export function IndicateursComplementaires({
     vertical: true,
     largeurAxe: 230,
     uneCouleur: true,
+    unite: ' %',
     isLoading,
   });
 

@@ -38,6 +38,8 @@ export class UsersService {
       passwordHash,
       nom: dto.nom,
       prenom: dto.prenom,
+      // Le mot de passe saisi par l'administrateur est provisoire : l'intéressé le change à sa première connexion.
+      mustChangePassword: true,
     });
     const saved = await this.repo.save(user);
 

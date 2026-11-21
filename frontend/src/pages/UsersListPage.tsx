@@ -489,6 +489,14 @@ export function UsersListPage() {
                 <ChampPerimetre type={perimetreCreation} />
               </Form.Item>
             )}
+            <Form.Item
+              name="derogationFormation"
+              label={t('modals.create.waiverLabel')}
+              extra={t('modals.create.waiverHelp')}
+              style={{ marginBottom: 0 }}
+            >
+              <Input.TextArea rows={2} maxLength={1000} placeholder={t('modals.create.waiverPlaceholder')} />
+            </Form.Item>
           </div>
         </Form>
       </Modal>

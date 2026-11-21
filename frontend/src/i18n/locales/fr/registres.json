@@ -1,0 +1,105 @@
+{
+  "actions": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer"
+  },
+  "errors": {
+    "load": "Impossible de charger le journal"
+  },
+  "formation": {
+    "title": "Journal de formation",
+    "subtitle": "Formations suivies par les nouveaux utilisateurs avant la création de leur compte",
+    "rule": "Règle du manuel de gouvernance (POS-07) : le compte d'un nouvel utilisateur n'est créé qu'après une formation validée, enregistrée ici. Le journal ne se modifie pas : une erreur se corrige par une nouvelle ligne.",
+    "search": "Rechercher une personne, une adresse, une structure",
+    "add": "Enregistrer une formation",
+    "saved": "Formation enregistrée",
+    "empty": "Aucune formation enregistrée",
+    "date": "Date de la session",
+    "person": "Personne formée",
+    "email": "Adresse e-mail",
+    "emailHelp": "L'adresse servira à la création du compte : elle doit être la même.",
+    "profile": "Profil visé",
+    "structure": "Structure d'origine",
+    "structureHelp": "À renseigner pour une structure extérieure au MINSANTE.",
+    "organizer": "Organisée par",
+    "modules": "Modules suivis",
+    "result": "Résultat",
+    "comment": "Observations",
+    "recordedBy": "Enregistrée par",
+    "organizers": {
+      "SECRETARIAT_TECHNIQUE": "Secrétariat technique",
+      "POINT_FOCAL_REGIONAL": "Point focal régional"
+    },
+    "results": {
+      "VALIDEE": "Validée",
+      "NON_VALIDEE": "Non validée",
+      "DEROGATION": "Dérogation"
+    }
+  },
+  "incident": {
+    "title": "Journal des incidents",
+    "subtitle": "Incidents signalés au service d'assistance, leur classement et leur résolution — examinés à la réunion de gouvernance trimestrielle",
+    "channel": "Canal désigné pour signaler un incident : {{canal}}",
+    "noChannel": "Aucun canal de signalement n'est désigné. L'exploitation doit renseigner la variable ASSISTANCE_CANAL (e-mail ou système de tickets), puis le communiquer aux utilisateurs.",
+    "add": "Enregistrer un incident",
+    "saved": "Incident enregistré",
+    "updated": "Incident mis à jour",
+    "empty": "Aucun incident enregistré",
+    "reference": "Référence",
+    "titleCol": "Incident",
+    "description": "Description",
+    "category": "Catégorie",
+    "reportedBy": "Signalé par",
+    "reportedByHelp": "Nom et contact de la personne qui a signalé l'incident.",
+    "severity": "Gravité",
+    "severityHelp": "Critique : perte de données, indisponibilité de la plateforme, faille de sécurité. Standard : tout autre incident.",
+    "unclassified": "À classer",
+    "status": "Statut",
+    "reportedAt": "Signalé le",
+    "ack": "Accusé de réception",
+    "resolution": "Résolution ou transmission",
+    "due": "échéance {{date}}",
+    "delay": "Délais",
+    "late": "En retard",
+    "onTime": "Dans les délais",
+    "reviewed": "Examiné",
+    "markReviewed": "Marquer examiné",
+    "transmittedTo": "Transmis à",
+    "transmitHelp": "Fournisseur de la plateforme. Le coordinateur national doit en être informé.",
+    "resolutionText": "Résolution",
+    "summary": {
+      "total_one": "{{count}} incident",
+      "total_other": "{{count}} incidents",
+      "open_one": "{{count}} ouvert",
+      "open_other": "{{count}} ouverts",
+      "late_one": "{{count}} en retard",
+      "late_other": "{{count}} en retard",
+      "toReview_one": "{{count}} à examiner",
+      "toReview_other": "{{count}} à examiner"
+    },
+    "categories": {
+      "CONNEXION": "Connexion",
+      "SAISIE": "Saisie des données",
+      "COMPORTEMENT": "Comportement inattendu",
+      "SECURITE": "Sécurité",
+      "AUTRE": "Autre"
+    },
+    "severities": {
+      "CRITIQUE": "Critique",
+      "STANDARD": "Standard"
+    },
+    "statuses": {
+      "SIGNALE": "Signalé",
+      "ACCUSE": "Accusé réception",
+      "TRANSMIS": "Transmis",
+      "RESOLU": "Résolu"
+    },
+    "actions": {
+      "accuser": "Accuser réception",
+      "transmettre": "Transmettre",
+      "resoudre": "Résoudre"
+    },
+    "reviewedOn": "Examiné le {{date}}"
+  }
+}

@@ -172,6 +172,8 @@ L.puces([
     "**Tableau de bord** et **Tableaux de bord analytiques** : les indicateurs de votre région (effectifs, répartition, couverture, formation, supervision…) ; voir la partie 7.5.",
     "**Demandes de modification** : vous pouvez examiner, accepter ou refuser les demandes de votre région.",
     "**Doublons** : consultation de la file ; la fusion est faite par le district ou la DOSTS.",
+    "**Journal de formation** : vous y enregistrez les formations que vous organisez pour les districts et les aires de santé (POS-07), voir 7.6.",
+    "**Alerte du tableau de bord** : un bandeau jaune signale les fiches qui attendent une étape de validation depuis plus de 10 jours ouvrables ; un clic ouvre la liste de ces fiches dans le registre.",
 ])
 fig('region-03-analytique', "Tableaux de bord analytiques")
 
@@ -193,6 +195,8 @@ fig('gest-04-import', "Import des agents : fichier, mode et historique des impor
 L.p("Les fiches importées restent des **brouillons** et suivent la chaîne de validation, sauf si vous cochez « Marquer les fiches comme validées » (reprise d'une base déjà validée par la DOSTS ; option réservée au droit de validation finale). Une fiche validée n'est plus modifiée par un import. Faites une sauvegarde avant tout import réel (voir le manuel de l'administrateur) et lisez le détail des règles dans la documentation de l'import.")
 L.h2('7.3 Comptes, rôles et territoires')
 L.p("Menu **Utilisateurs** : créer un compte, réinitialiser un mot de passe, désactiver un compte, ajouter ou retirer un rôle. **Pour les rôles de région, de district et d'aire, il faut choisir le territoire** (région, puis district, puis aire de santé) : sans territoire, le compte verrait tout le pays, et la plateforme refuse l'enregistrement. Le détail et les consignes de sécurité sont dans le manuel de l'administrateur (partie 6) ; la création d'un compte ne se fait qu'après la formation de la personne (POS-07) et sur demande de son responsable hiérarchique (POS-05).")
+L.p("**La formation est vérifiée à la création** : la plateforme cherche, au Journal de formation, une formation validée pour l'adresse électronique saisie, et refuse de créer le compte s'il n'y en a pas. Enregistrez d'abord la formation (7.6). Dans un cas exceptionnel, le champ **« Dérogation à la formation préalable »** permet de créer le compte en motivant la décision (au moins 15 caractères) ; la dérogation est inscrite au journal.")
+L.p("L'écran Utilisateurs affiche la **dernière connexion** de chaque compte. Une étiquette rouge **« Sans connexion depuis plus de 90 jours »** signale les comptes actifs qui ne se sont pas connectés depuis trois mois (un compte jamais utilisé compte depuis sa création) : filtrez sur cette étiquette chaque mois, puis maintenez le compte avec l'accord du responsable ou désactivez-le (POS-05).")
 fig('gest-06-creation-compte-territoire', "Création d'un compte : le territoire est exigé pour le rôle de chef d'aire de santé")
 L.h2('7.4 Outil de collecte et gouvernance des attributs')
 L.puces([
@@ -207,12 +211,24 @@ L.puces([
     "**Analyse géospatiale** : cartes de couverture des ASC par aire de santé et par district.",
     "**Journal d'audit** : qui a fait quoi et quand sur les comptes, les rôles et les fiches ; filtres par entité, opération, utilisateur et période ; « Voir » ouvre le détail de l'opération.",
 ])
-fig('gest-01-tableau-de-bord', "Tableau de bord national")
+fig('gest-01-tableau-de-bord', "Tableau de bord national, avec le bandeau d'alerte des fiches en attente depuis plus de 10 jours ouvrables")
 fig('gest-10-audit', "Journal d'audit")
 
 # ---------------------------------------------------------------------------
+L.h2('7.6 Journal de formation et journal des incidents')
+L.p("Deux registres du manuel de gouvernance sont tenus dans la plateforme. Ils sont ouverts au gestionnaire national et à l'administrateur système ; le point focal régional peut enregistrer des formations, le contrôleur qualité peut consulter les deux.")
+L.p("**Journal de formation (POS-07).** Menu **Journal de formation**, bouton **Enregistrer une formation** : une ligne par personne formée (nom, **adresse électronique**, profil visé, structure d'origine si elle est extérieure au MINSANTE, organisateur, date de la session, modules suivis, résultat « Validée » ou « Non validée »). L'adresse doit être celle qui servira à créer le compte. Le journal ne se modifie pas : une erreur se corrige par une nouvelle ligne.")
+fig('gest-13-journal-formation', "Journal de formation : une ligne par personne formée ; les dérogations apparaissent en orange")
+L.p("**Journal des incidents (POS-08).** Menu **Journal des incidents**. Le canal désigné pour signaler un incident est rappelé en haut de l'écran (s'il n'est pas renseigné, un avertissement le dit). Pour chaque incident signalé :")
+L.puces([
+    "**Enregistrer l'incident** (titre, description, catégorie, personne qui l'a signalé) : il reçoit une référence INC-AAAA-NNNN.",
+    "**Accuser réception** et le classer **Critique** (perte de données, indisponibilité, faille de sécurité) ou **Standard** : l'accusé de réception est dû sous 72 heures.",
+    "**Transmettre** au fournisseur de la plateforme si la cellule informatique ne peut pas le résoudre (informer le coordinateur national), ou **Résoudre** en notant la résolution : un incident critique doit être résolu ou transmis sous 72 heures, un incident standard sous 5 jours.",
+    "Les échéances s'affichent pour chaque incident et la mention **En retard** apparaît en rouge dès qu'une échéance est dépassée. Après la réunion de gouvernance trimestrielle, **Marquer examiné**.",
+], numerotees=True)
+fig('gest-14-journal-incidents', "Journal des incidents (données de démonstration) : échéances en rouge quand elles sont dépassées ; ici, aucun canal de signalement n'est encore renseigné")
 L.h1('8. Contrôleur qualité (CIS)')
-L.p("Vous consultez **l'ensemble du registre** pour contrôler la qualité des données, sans le modifier. Votre menu : Tableau de bord, Tableaux de bord analytiques, Analyse géospatiale, Registre ASC, Demandes de modification, Doublons et Journal d'audit.")
+L.p("Vous consultez **l'ensemble du registre** pour contrôler la qualité des données, sans le modifier. Votre menu : Tableau de bord, Tableaux de bord analytiques, Analyse géospatiale, Registre ASC, Demandes de modification, Doublons, Journal d'audit, Journal de formation et Journal des incidents (ces deux derniers en consultation, pour préparer la réunion de gouvernance trimestrielle).")
 L.puces([
     "**Registre ASC** : recherche et filtres comme en 3.2, avec les données nominatives visibles pour le contrôle.",
     "**Doublons** : consultation de la file des doublons probables et lancement d'un balayage ; la fusion est faite par le district ou la DOSTS.",
@@ -230,7 +246,7 @@ fig('lecture-02-acces-refuse', "Écran réservé ouvert sans le droit correspond
 
 # ---------------------------------------------------------------------------
 L.h1('10. Administrateur système')
-L.p("L'administrateur système gère les comptes techniques, les rôles et les référentiels, mais n'a pas accès aux fiches nominatives. Ses procédures (installation, sauvegarde, supervision, incidents) sont dans le **manuel de l'administrateur**.")
+L.p("L'administrateur système gère les comptes techniques, les rôles et les référentiels, mais n'a pas accès aux fiches nominatives. Il tient le **Journal de formation** et le **Journal des incidents** (partie 7.6) et suit les comptes sans connexion depuis plus de 90 jours (partie 7.3). Ses procédures (installation, sauvegarde, supervision, incidents) sont dans le **manuel de l'administrateur**.")
 
 # ---------------------------------------------------------------------------
 L.h1("11. En cas de problème")
@@ -240,7 +256,8 @@ L.tableau([
     ["La plateforme dit « Votre session a expiré »", "Se reconnecter : ce qui était saisi sur l'appareil est conservé et sera envoyé."],
     ["Je n'ai pas le réseau", "Continuer à travailler : la saisie est gardée sur l'appareil. Au retour du réseau, ouvrir l'écran Synchro et synchroniser."],
     ["Un bouton ou un écran manque", "Votre profil n'y a pas droit. Si vous pensez que c'est une erreur, demandez à votre responsable hiérarchique de saisir l'administrateur."],
-    ["Une fiche est « Soumise » depuis longtemps", "Relancer le district (délai de 10 jours ouvrables)."],
+    ["Une fiche est « Soumise » depuis longtemps", "Relancer le district (délai de 10 jours ouvrables). Le tableau de bord signale par un bandeau jaune les fiches en attente depuis plus de 10 jours ouvrables."],
+    ["Le compte d'un nouvel utilisateur est refusé : « Aucune formation validée… »", "Enregistrer d'abord sa formation dans le Journal de formation, avec la même adresse électronique (partie 7.6)."],
     ["Je vois un résultat inattendu ou une erreur", "Noter l'écran, l'heure et le message, faire une capture d'écran, et le signaler au service d'assistance."],
     ["Je soupçonne un problème de sécurité (compte utilisé par un tiers, fuite de données)", "Le signaler **immédiatement** au service d'assistance et à votre responsable ; en cas de violation de données, le district ou le point focal régional notifie le Secrétariat technique sous 24 heures."],
 ], largeurs=(5.5, 10.8))

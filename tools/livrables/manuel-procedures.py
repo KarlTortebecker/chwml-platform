@@ -70,7 +70,7 @@ pos('POS-01', "Enregistrement d'un nouvel ASC",
         "Le **point focal régional** confirme (« Confirmer ») ou rejette avec motif.",
         "La **DOSTS** valide (« Valider ») ou rejette avec motif. La fiche est alors définitive.",
     ],
-    "Statut de la fiche et motifs de rejet sur la fiche ; historique complet (qui, quoi, quand) dans l'onglet Historique et dans le journal d'audit.",
+    "Statut de la fiche et motifs de rejet sur la fiche ; historique complet (qui, quoi, quand) dans l'onglet Historique et dans le journal d'audit. Le **tableau de bord** affiche une alerte (« fiches en attente de validation depuis plus de 10 jours ouvrables ») qui ouvre la liste de ces fiches dans le registre ; le décompte part de la date d'entrée de la fiche dans son statut actuel (jours ouvrables du lundi au vendredi, jours fériés non déduits).",
     "Le manuel prévoit une **relance automatique** des fiches non traitées dans le délai : la plateforme n'en envoie pas à cette version. Le suivi se fait par le filtre « Étape de validation » du registre (district : Soumise ; région : Enregistrée ; DOSTS : Confirmée) et par une relance humaine (partie 4).")
 pos('POS-02', "Mise à jour du statut d'un ASC",
     "Chef d'aire de santé (signalement), équipe cadre de district (revue)",
@@ -112,14 +112,15 @@ pos('POS-05', 'Gestion des accès utilisateurs',
     "L'administrateur traite la demande sous 5 jours ouvrables ; le responsable signale un départ ou un changement de poste sous 10 jours ouvrables.",
     [
         "Le **responsable hiérarchique** adresse la demande à l'administrateur : coordinateur national pour les profils nationaux et régionaux, équipe cadre de district pour les profils de district et d'aire de santé. Pour une structure non prévue par le cadre de gouvernance, l'accès est soumis au comité technique.",
-        "L'administrateur vérifie que la **formation** de la personne est validée (POS-07), puis crée le compte (écran Utilisateurs) : identité, mot de passe provisoire, **rôle** et, pour un rôle de région, de district ou d'aire, le **territoire**.",
+        "L'administrateur vérifie que la **formation** de la personne est validée dans le **Journal de formation** (POS-07), puis crée le compte (écran Utilisateurs) : identité, mot de passe provisoire, **rôle** et, pour un rôle de région, de district ou d'aire, le **territoire**. La plateforme refuse la création si aucune formation validée n'est enregistrée pour l'adresse électronique saisie ; l'administrateur ne peut passer outre que par une **dérogation motivée**, inscrite elle aussi au journal.",
         "L'administrateur envoie les identifiants **directement à l'utilisateur** ; celui-ci change son mot de passe dès la première connexion.",
         "Tout changement de **rôle ou de territoire** relève exclusivement de l'administrateur.",
         "En cas de départ, de changement de fonction ou d'inactivité, l'administrateur **désactive** le compte sans délai, sur notification officielle ; en cas de remplacement d'un point focal, il réinitialise le mot de passe et transfère le compte au remplaçant désigné.",
         "Chaque mois, l'administrateur lance la **requête de contrôle des territoires** (manuel de l'administrateur, 6.3) : elle doit renvoyer zéro ligne.",
+        "Chaque mois, il filtre l'écran Utilisateurs sur l'étiquette rouge **« Sans connexion depuis plus de 90 jours »** et traite chaque compte signalé avec le responsable hiérarchique : maintien justifié, ou désactivation.",
     ],
-    "Compte, rôle, territoire et affectations datées dans l'écran Utilisateurs ; création, modification et attribution de rôle au journal d'audit.",
-    "Le manuel prévoit que la plateforme **signale les comptes sans connexion depuis plus de 90 jours** : la plateforme n'enregistre pas la date de dernière connexion à cette version. L'administrateur fait un examen périodique des comptes à partir de la liste des utilisateurs et des informations de sa hiérarchie (partie 4).")
+    "Compte, rôle, territoire et affectations datées dans l'écran Utilisateurs, avec la **date de dernière connexion** et le signalement des comptes inactifs ; création, modification et attribution de rôle au journal d'audit.",
+    "La plateforme mémorise la **dernière** connexion de chaque compte, mais ne trace pas chaque connexion au journal d'audit. Un compte qui ne s'est jamais connecté compte depuis sa date de création.")
 pos('POS-06', 'Demande de partage de données',
     "Secrétariat technique (instruction), comité de pilotage (décision), cellule informatique (mise en œuvre)",
     "Une entité extérieure au MINSANTE demande des données au-delà de celles du tableau de bord public.",
@@ -137,26 +138,27 @@ pos('POS-07', 'Formation des nouveaux utilisateurs',
     "Avant la remise des identifiants.",
     [
         "Organiser une formation standardisée couvrant les flux de travail du **profil** (guide de l'utilisateur), les normes de saisie, la confidentialité des données et le signalement au service d'assistance, avec les supports validés par le comité de pilotage.",
-        "Consigner la **validation de la formation** de chaque personne (registre de la partie 5).",
-        "L'administrateur ne crée le compte qu'après cette confirmation (POS-05).",
+        "Consigner la **validation de la formation** de chaque personne dans l'écran **Journal de formation** (une ligne par personne : adresse électronique, date, organisateur, modules suivis, résultat). Le journal ne se modifie pas : une erreur se corrige par une nouvelle ligne.",
+        "L'administrateur ne crée le compte qu'après cette confirmation (POS-05) : la plateforme le vérifie à l'adresse électronique saisie.",
         "Après une mise à jour importante de la plateforme ou du modèle de données, organiser une **session de remise à niveau** pour tous les utilisateurs actifs.",
         "Pour une structure extérieure au MINSANTE, la formation complète est assurée par le Secrétariat technique, aux frais de la structure.",
     ],
-    "Aucune à cette version.",
-    "Le manuel parle d'un **journal de formation de la plateforme** : il n'existe pas à cette version. Tenir le registre de la partie 5 (partie 4).")
+    "Journal de formation de la plateforme (écran **Journal de formation**, en ajout seul) ; les dérogations à la formation préalable y sont inscrites avec leur justification.",
+    "Les sessions de **remise à niveau** après une mise à jour importante ne sont pas des conditions d'accès : elles s'inscrivent au journal comme les autres formations, mais la plateforme ne bloque pas un compte qui n'y a pas assisté.")
 pos('POS-08', "Service d'assistance et support technique",
     "Administrateur (cellule informatique) ; fournisseur de la plateforme pour les incidents transmis",
     "Un utilisateur rencontre un échec de connexion, une erreur de saisie, un comportement inattendu ou un problème de sécurité présumé.",
     "Accusé de réception sous 72 heures ouvrables ; incident critique résolu ou transmis au fournisseur sous 72 heures ; incident standard résolu sous 5 jours.",
     [
-        "L'utilisateur signale l'incident par le **canal désigné** (courriel ou système de tickets) en indiquant l'écran, l'heure et le message d'erreur (capture d'écran).",
-        "L'administrateur **accuse réception** dans les 72 heures ouvrables et classe l'incident : **critique** (perte de données, plateforme indisponible, faille de sécurité) ou **standard**.",
-        "Il résout l'incident, ou le **transmet au fournisseur** avec notification au coordinateur national si la cellule informatique ne peut pas le résoudre.",
-        "Tout incident et sa résolution sont enregistrés dans le **journal des incidents** (registre de la partie 5) et examinés à la réunion de gouvernance trimestrielle.",
+        "L'utilisateur signale l'incident par le **canal désigné** (courriel ou système de tickets) en indiquant l'écran, l'heure et le message d'erreur (capture d'écran). Le canal est affiché en haut de l'écran **Journal des incidents** ; l'exploitation le fixe avec la variable `ASSISTANCE_CANAL`.",
+        "L'administrateur **enregistre** l'incident dans le journal, puis **accuse réception** dans les 72 heures et le classe : **critique** (perte de données, plateforme indisponible, faille de sécurité) ou **standard**.",
+        "Il résout l'incident, ou le **transmet au fournisseur** (bouton « Transmettre », avec le nom du fournisseur) et notifie le coordinateur national si la cellule informatique ne peut pas le résoudre.",
+        "Tout incident et sa résolution restent dans le **journal des incidents** ; à la réunion de gouvernance trimestrielle, les incidents examinés sont marqués « Examiné ».",
         "Pour un **incident majeur** (indisponibilité de quatre heures ou plus, ou perte ou exposition de données personnelles — définition proposée), le fournisseur remet un rapport sous 48 heures (PT-03).",
         "Chaque mois, le fournisseur remet le **rapport de maintenance** (livrable D8) : tickets, délais, disponibilité, incidents, versions, sauvegardes.",
     ],
-    "Journal des incidents tenu hors plateforme ; rapports de maintenance mensuels.")
+    "Journal des incidents de la plateforme (référence INC-AAAA-NNNN, échéances d'accusé de réception et de résolution, retards signalés) ; rapports de maintenance mensuels, dont les tickets peuvent être extraits du journal.",
+    "Les délais du journal sont comptés en **heures et jours calendaires** (72 h pour l'accusé de réception ; 72 h pour un incident critique ; 5 jours pour un incident standard), comme dans le rapport de maintenance : lecture plus stricte que les « heures ouvrables » du manuel. À confirmer (partie 4). Le journal n'envoie pas d'alerte : le retard s'affiche à l'écran.")
 pos('POS-09', "Gestion de l'intégration des API",
     "Cellule informatique (évaluation, configuration) ; comité de pilotage (autorisation)",
     "Un système d'information de santé demande une connexion active avec la plateforme.",
@@ -197,21 +199,19 @@ L.h1('4. Écarts et points à décider')
 L.p("Le manuel de gouvernance prévoit des fonctions que la plateforme ne fournit pas encore. En attendant, voici le contournement proposé, et la décision à prendre.")
 L.tableau([
     ['Règle du manuel de gouvernance', 'Situation de la plateforme', 'En attendant', 'Décision / suite'],
-    ["POS-01 : relance automatique des fiches non traitées dans les 10 jours ouvrables", "Pas de relance automatique", "Le district filtre le registre sur l'étape « Soumise » chaque semaine ; la région sur « Enregistrée » ; la DOSTS sur « Confirmée »", "Développer des relances (courriel ou alerte à l'écran), ou retenir le suivi manuel"],
-    ["POS-05 : signalement automatique des comptes sans connexion depuis plus de 90 jours", "La date de dernière connexion n'est pas enregistrée ; les connexions ne sont pas tracées au journal d'audit", "Examen trimestriel des comptes par l'administrateur avec les responsables hiérarchiques", "Enregistrer la dernière connexion et signaler les comptes inactifs"],
-    ["POS-07 : journal de formation dans la plateforme, qui conditionne la création du compte", "Aucun journal de formation", "Registre tenu hors plateforme (partie 5) ; l'administrateur le consulte avant de créer un compte", "Ajouter un journal de formation, ou retenir le registre externe"],
-    ["POS-08 : journal des incidents ; accusé de réception sous 72 heures ouvrables", "Pas de système de tickets intégré ; le canal d'assistance n'est pas encore désigné", "Journal des incidents hors plateforme (partie 5)", "Désigner le canal (adresse électronique ou outil de tickets) et son responsable"],
+    ["POS-01 : relance des fiches non traitées dans les 10 jours ouvrables", "Alerte à l'écran sur le tableau de bord et filtre du registre ; aucun courriel de relance", "Chaque responsable consulte l'alerte du tableau de bord au moins une fois par semaine et relance l'étape concernée", "Retenir l'alerte à l'écran, ou demander des courriels de relance (nécessite un service de messagerie)"],
+    ["POS-05 : signalement des comptes sans connexion depuis plus de 90 jours", "Fourni : dernière connexion et étiquette dans l'écran Utilisateurs ; chaque connexion n'est pas tracée au journal d'audit", "Examen mensuel des comptes signalés par l'administrateur avec les responsables hiérarchiques", "Décider si chaque connexion doit être tracée au journal d'audit"],
+    ["POS-07 : journal de formation dans la plateforme, qui conditionne la création du compte", "Fourni : écran Journal de formation ; la création d'un compte est refusée sans formation validée, sauf dérogation motivée inscrite au journal", "Le Secrétariat technique et les points focaux régionaux enregistrent chaque formation", "Confirmer que la dérogation motivée est admise par la gouvernance, ou la supprimer"],
+    ["POS-08 : journal des incidents ; accusé de réception sous 72 heures ouvrables", "Fourni : écran Journal des incidents (classement, transmission, résolution, examen trimestriel, retards). Le canal de signalement s'affiche s'il est renseigné (variable `ASSISTANCE_CANAL`)", "Aucun courriel automatique : le signalement arrive par le canal désigné, l'administrateur l'enregistre", "Désigner le canal (adresse électronique ou outil de tickets) et son responsable, puis renseigner `ASSISTANCE_CANAL`"],
     ["Délais en jours « ouvrables »", "Le rapport de maintenance compte en heures et jours calendaires", "Lecture plus sévère que le manuel", "Confirmer la convention (calendaires ou ouvrables, jours fériés)"],
     ["POS-06 : accord de partage de données", "Aucun outil : l'accord est un document", "Registre de la partie 5", "Modèle d'accord fourni par la politique de gouvernance (livrable D5)"],
 ], largeurs=(4.2, 3.8, 4.4, 3.9), taille=8.5)
 
 # ---------------------------------------------------------------------------
 L.h1('5. Registres à tenir hors plateforme')
-L.p("Quatre procédures s'appuient sur des registres que la plateforme ne tient pas. Colonnes proposées pour chacun (un classeur partagé suffit).")
+L.p("Deux registres du manuel, le **journal de formation** (POS-07) et le **journal des incidents** (POS-08), sont tenus dans la plateforme (menu « Journal de formation » et « Journal des incidents »). Deux autres procédures s'appuient sur des registres que la plateforme ne tient pas. Colonnes proposées pour chacun (un classeur partagé suffit).")
 L.tableau([
     ['Registre', 'Colonnes'],
-    ["Journal de formation (POS-07)", "Nom, structure, profil, date de la formation, formateur, contenu suivi, validation (oui / non), date de validation, lien avec la demande de compte."],
-    ["Journal des incidents (POS-08)", "N°, date et heure de réception, déclarant, description, gravité (critique ou standard), accusé de réception (date), action, date de résolution ou de transmission, cause, suite."],
     ["Registre d'interopérabilité (POS-09)", "Système connecté, date d'activation, flux et éléments de données, autorisation du comité (date), phase de test (dates, résultat), date du dernier examen annuel."],
     ["Demandes de partage de données (POS-06)", "Entité, date de la demande, objet, éléments demandés, décision du comité (date, décision), accord signé (date), droits configurés (date, rôle, territoire)."],
 ], largeurs=(4.6, 11.7), taille=9)

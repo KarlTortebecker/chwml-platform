@@ -52,6 +52,8 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       # Durée de la session (pas de renouvellement : reconnexion à l'échéance).
       JWT_EXPIRY: ${JWT_EXPIRY:-8h}
+      # Canal désigné pour signaler un incident (POS-08) : affiché en haut de l'écran Journal des incidents.
+      ASSISTANCE_CANAL: ${ASSISTANCE_CANAL:-}
       # `development` maintient synchronize=true : le schéma est créé depuis
       # les entités. La chaîne de migrations ne rejoue pas encore sur une base
       # vierge (voir SUIVI-DEV.md, point T5) — prérequis avant toute

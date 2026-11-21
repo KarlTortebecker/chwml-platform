@@ -94,6 +94,9 @@
       "passwordPlaceholder": "8 caractères minimum",
       "roleLabel": "Rôle initial",
       "rolePlaceholder": "Aucun rôle — à assigner après la création",
+      "waiverLabel": "Dérogation à la formation préalable (facultatif)",
+      "waiverHelp": "Le compte n'est créé que si une formation validée est enregistrée au journal de formation pour cette adresse. À défaut, motivez ici une dérogation : elle sera inscrite au journal.",
+      "waiverPlaceholder": "Justification (15 caractères minimum)",
       "okText": "Créer le compte"
     },
     "edit": {

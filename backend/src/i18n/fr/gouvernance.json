@@ -14,5 +14,9 @@
   "demandeDejaExaminee": "Demande déjà examinée (statut {statut})",
   "attributVerrouille": "L'attribut « {attribut} » relève de la gouvernance de la fiche (validation, identifiant national, traçabilité) : son régime est verrouillé et ne peut pas être paramétré.",
   "perimetreCibleInconnue": "La cible de cette demande n'a pas de localisation connue, son périmètre géographique ne peut pas être vérifié — seul un examinateur à périmètre national peut statuer dessus",
-  "perimetreInsuffisant": "Cette demande sort de votre périmètre géographique"
+  "perimetreInsuffisant": "Cette demande sort de votre périmètre géographique",
+  "formationRequise": "Aucune formation validée n'est enregistrée au journal de formation pour cette adresse. Enregistrez d'abord la formation (Journal de formation), ou indiquez une dérogation motivée.",
+  "derogationTropCourte": "La justification de la dérogation est trop courte (au moins {min} caractères).",
+  "incidentIntrouvable": "Incident introuvable",
+  "incidentTransition": "Cette action n'est pas possible pour un incident au statut « {statut} »"
 }

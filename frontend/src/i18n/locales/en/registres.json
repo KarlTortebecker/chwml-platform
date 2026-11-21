@@ -1,0 +1,105 @@
+{
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "errors": {
+    "load": "Unable to load the log"
+  },
+  "formation": {
+    "title": "Training log",
+    "subtitle": "Training completed by new users before their account is created",
+    "rule": "Governance manual rule (POS-07): a new user's account is created only after a validated training session recorded here. The log is never edited: a mistake is corrected by adding a new line.",
+    "search": "Search a person, an address, a structure",
+    "add": "Record a training",
+    "saved": "Training recorded",
+    "empty": "No training recorded",
+    "date": "Session date",
+    "person": "Person trained",
+    "email": "E-mail address",
+    "emailHelp": "The address will be used to create the account: it must be identical.",
+    "profile": "Target profile",
+    "structure": "Home structure",
+    "structureHelp": "To fill in for a structure outside the Ministry of Health.",
+    "organizer": "Organised by",
+    "modules": "Modules completed",
+    "result": "Result",
+    "comment": "Remarks",
+    "recordedBy": "Recorded by",
+    "organizers": {
+      "SECRETARIAT_TECHNIQUE": "Technical Secretariat",
+      "POINT_FOCAL_REGIONAL": "Regional focal point"
+    },
+    "results": {
+      "VALIDEE": "Validated",
+      "NON_VALIDEE": "Not validated",
+      "DEROGATION": "Waiver"
+    }
+  },
+  "incident": {
+    "title": "Incident log",
+    "subtitle": "Incidents reported to the help desk, their classification and resolution — reviewed at the quarterly governance meeting",
+    "channel": "Designated channel for reporting an incident: {{canal}}",
+    "noChannel": "No reporting channel is designated. Operations must set the ASSISTANCE_CANAL variable (e-mail or ticketing system), then tell users about it.",
+    "add": "Record an incident",
+    "saved": "Incident recorded",
+    "updated": "Incident updated",
+    "empty": "No incident recorded",
+    "reference": "Reference",
+    "titleCol": "Incident",
+    "description": "Description",
+    "category": "Category",
+    "reportedBy": "Reported by",
+    "reportedByHelp": "Name and contact of the person who reported the incident.",
+    "severity": "Severity",
+    "severityHelp": "Critical: data loss, platform unavailable, security breach. Standard: any other incident.",
+    "unclassified": "To classify",
+    "status": "Status",
+    "reportedAt": "Reported on",
+    "ack": "Acknowledgement",
+    "resolution": "Resolution or hand-over",
+    "due": "due {{date}}",
+    "delay": "Deadlines",
+    "late": "Late",
+    "onTime": "On time",
+    "reviewed": "Reviewed",
+    "markReviewed": "Mark reviewed",
+    "transmittedTo": "Handed over to",
+    "transmitHelp": "Platform provider. The national coordinator must be informed.",
+    "resolutionText": "Resolution",
+    "summary": {
+      "total_one": "{{count}} incident",
+      "total_other": "{{count}} incidents",
+      "open_one": "{{count}} open",
+      "open_other": "{{count}} open",
+      "late_one": "{{count}} late",
+      "late_other": "{{count}} late",
+      "toReview_one": "{{count}} to review",
+      "toReview_other": "{{count}} to review"
+    },
+    "categories": {
+      "CONNEXION": "Login",
+      "SAISIE": "Data entry",
+      "COMPORTEMENT": "Unexpected behaviour",
+      "SECURITE": "Security",
+      "AUTRE": "Other"
+    },
+    "severities": {
+      "CRITIQUE": "Critical",
+      "STANDARD": "Standard"
+    },
+    "statuses": {
+      "SIGNALE": "Reported",
+      "ACCUSE": "Acknowledged",
+      "TRANSMIS": "Handed over",
+      "RESOLU": "Resolved"
+    },
+    "actions": {
+      "accuser": "Acknowledge",
+      "transmettre": "Hand over",
+      "resoudre": "Resolve"
+    },
+    "reviewedOn": "Reviewed on {{date}}"
+  }
+}

@@ -148,6 +148,10 @@ if (!process.env.SEULEMENT || process.env.SEULEMENT === 'gestionnaire') {
   await photo(page, 'gest-11-analytique');
   await aller(page, '/geospatial');
   await photo(page, 'gest-12-geospatial');
+  await aller(page, '/admin/formations');
+  await photo(page, 'gest-13-journal-formation');
+  await aller(page, '/admin/incidents');
+  await photo(page, 'gest-14-journal-incidents');
   await ctx.close();
 }
 

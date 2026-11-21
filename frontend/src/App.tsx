@@ -18,6 +18,8 @@ import { AuditPage } from './pages/AuditPage';
 import { DemandesPage } from './pages/DemandesPage';
 import { LocalitesAdminPage } from './pages/LocalitesAdminPage';
 import { GouvernanceAdminPage } from './pages/GouvernanceAdminPage';
+import { FormationsPage } from './pages/FormationsPage';
+import { IncidentsPage } from './pages/IncidentsPage';
 import { DoublonsPage } from './pages/DoublonsPage';
 import { ImportAgentsPage } from './pages/ImportAgentsPage';
 import { FormulaireAdminPage } from './pages/FormulaireAdminPage';
@@ -103,6 +105,8 @@ export default function App() {
             <Route path="admin/roles" element={<ProtectedRoute permission="ROLE_MANAGE"><RolesAdminPage /></ProtectedRoute>} />
             <Route path="admin/localites" element={<ProtectedRoute permission="REFERENTIEL_MANAGE"><LocalitesAdminPage /></ProtectedRoute>} />
             <Route path="admin/gouvernance" element={<ProtectedRoute permission="ROLE_MANAGE"><GouvernanceAdminPage /></ProtectedRoute>} />
+            <Route path="admin/formations" element={<ProtectedRoute permission="FORMATION_READ"><FormationsPage /></ProtectedRoute>} />
+            <Route path="admin/incidents" element={<ProtectedRoute permission="INCIDENT_READ"><IncidentsPage /></ProtectedRoute>} />
             <Route path="demandes" element={<ProtectedRoute permission="DEMANDE_READ"><DemandesPage /></ProtectedRoute>} />
             <Route path="doublons" element={<ProtectedRoute permission="DOUBLON_READ"><DoublonsPage /></ProtectedRoute>} />
             <Route path="import-agents" element={<ProtectedRoute permission="ASCP_IMPORT"><ImportAgentsPage /></ProtectedRoute>} />

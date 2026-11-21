@@ -94,6 +94,9 @@
       "passwordPlaceholder": "8 characters minimum",
       "roleLabel": "Initial role",
       "rolePlaceholder": "No role — assign after creation",
+      "waiverLabel": "Waiver of the prior training (optional)",
+      "waiverHelp": "The account is only created if a validated training is recorded in the training log for this address. Otherwise, justify a waiver here: it will be written to the log.",
+      "waiverPlaceholder": "Justification (at least 15 characters)",
       "okText": "Create account"
     },
     "edit": {

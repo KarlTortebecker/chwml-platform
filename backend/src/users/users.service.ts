@@ -15,6 +15,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { AccesService } from '../acces/acces.service';
 import { estCompteInactif } from './compte-inactif';
+import { FormationsService } from '../gouvernance/formation/formations.service';
 
 @Injectable()
 export class UsersService {
@@ -23,15 +24,25 @@ export class UsersService {
     private readonly repo: Repository<User>,
     private readonly accesService: AccesService,
     private readonly i18n: I18nService,
+    private readonly formations: FormationsService,
   ) {}
 
-  async create(dto: CreateUserDto): Promise<Omit<User, 'passwordHash'>> {
+  async create(
+    dto: CreateUserDto,
+    acteurId: string,
+  ): Promise<Omit<User, 'passwordHash'>> {
     const lang = I18nContext.current()?.lang;
     const exists = await this.repo.findOne({ where: { email: dto.email } });
     if (exists)
       throw new ConflictException(
         this.i18n.t('users.emailAlreadyUsed', { lang }),
       );
+
+    // POS-07 : pas de compte sans formation validée au journal (ou dérogation motivée, consignée après la création).
+    const derogation = await this.formations.controlerAvantCreation(
+      dto.email,
+      dto.derogationFormation,
+    );
 
     const passwordHash = await bcrypt.hash(dto.password, 12);
     const user = this.repo.create({
@@ -43,6 +54,14 @@ export class UsersService {
       mustChangePassword: true,
     });
     const saved = await this.repo.save(user);
+    if (derogation && dto.derogationFormation) {
+      await this.formations.consignerDerogation(
+        dto.email,
+        `${dto.prenom} ${dto.nom}`.trim(),
+        dto.derogationFormation,
+        acteurId,
+      );
+    }
 
     if (dto.roleId) {
       await this.accesService.assignerRole({

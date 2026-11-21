@@ -88,11 +88,11 @@ for i in $(seq 1 60); do
   [ "$(curl -s -o /dev/null -w '%{{http_code}}' http://127.0.0.1:$PORT/api/v1/acces/menu)" = "401" ] && break; sleep 5
 done
 {DC} ps''')
-L.p("La boucle attend jusqu'à cinq minutes que l'API réponde (`401` attendu sans jeton). Au premier démarrage, l'API **applique les migrations** : elle crée les extensions PostgreSQL (PostGIS, recherche floue), les 33 tables du schéma et la séquence des codes ASC. Si le délai est dépassé, lire `" + DC + " logs api --tail 100`. Les trois conteneurs doivent être « Up » (« healthy » une fois les contrôles de santé passés).")
+L.p("La boucle attend jusqu'à cinq minutes que l'API réponde (`401` attendu sans jeton). Au premier démarrage, l'API **applique les migrations** : elle crée les extensions PostgreSQL (PostGIS, recherche floue), les 35 tables du schéma et la séquence des codes ASC. Si le délai est dépassé, lire `" + DC + " logs api --tail 100`. Les trois conteneurs doivent être « Up » (« healthy » une fois les contrôles de santé passés).")
 L.h2('4.4 Vérifier le schéma')
 L.code('''docker exec chwml_postgres psql -U chwml -d chwml -At -c "SELECT name FROM migrations"
 docker exec chwml_postgres psql -U chwml -d chwml -At -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'"''')
-L.p("Résultat attendu : `ReferenceInitiale1700000000000` puis `35` (les 33 tables de l'application, la table des migrations et la table `spatial_ref_sys` de PostGIS).")
+L.p("Résultat attendu : `ReferenceInitiale1700000000000`, `DerniereConnexion1763700000000`, `StatutDepuis1763800000000` et `RegistresGouvernance1795287857103`, puis `37` (les 35 tables de l'application, la table des migrations et la table `spatial_ref_sys` de PostGIS).")
 L.h2('4.5 Charger le catalogue (rôles, permissions, menu, géographie)')
 L.code(f'''{DC} exec -T api npm run seed:catalogue''')
 L.p("Cette commande crée les rôles, leurs permissions, le menu, les référentiels de saisie (modules de formation, organisations contractuelles…) et la géographie (régions, départements, arrondissements, districts et aires de santé). Elle ne crée aucun compte.")
@@ -128,6 +128,7 @@ L.tableau([
     ['`JWT_EXPIRY`', "Durée de la session", "`8h` par défaut (exemples : `12h`, `30m`). Aucun renouvellement : reconnexion à l'échéance."],
     ['`CORS_ORIGINS`', 'Origines autorisées', "Adresse(s) publique(s) de la plateforme, séparées par des virgules."],
     ['`CHWML_WEB_PORT`, `CHWML_WEB_BIND`', 'Port et adresse de liaison du conteneur web', "`8080` et `127.0.0.1` par défaut en production (voir 5.2)."],
+    ['`ASSISTANCE_CANAL`', "Canal désigné pour signaler un incident (POS-08)", "Adresse électronique ou outil de tickets, en texte libre (exemple : `assistance@exemple.cm`). Affiché en haut de l'écran Journal des incidents ; vide, l'écran avertit qu'aucun canal n'est désigné. À communiquer aussi aux utilisateurs."],
     ['`SWAGGER_ENABLED`', "Documentation interactive de l'API", "`false` en production. `true` pour l'ouvrir ponctuellement (puis la refermer)."],
     ['`NPM_STRICT_SSL`', "Vérification SSL du registre npm à la construction", "`true` par défaut. `false` seulement derrière un proxy qui intercepte le TLS."],
     ['`MFL_BASE_URL`, `MFL_OPENHIM_USER`, `MFL_OPENHIM_PASSWORD`, `MFL_USER`, `MFL_PASSWORD`', "Accès à la liste des formations sanitaires (MFL) derrière l'OpenHIM", "Vides tant que l'accès n'est pas accordé par le MINSANTE."],
@@ -170,9 +171,11 @@ L.puces([
     "Menu **Utilisateurs**, bouton « Nouvel utilisateur ».",
     "Renseigner l'identité (nom, prénom, adresse électronique) et l'accès : mot de passe provisoire d'au moins 8 caractères, rôle.",
     "Pour un rôle de région, de district ou d'aire, choisir le **territoire** (région, puis district, puis aire de santé selon le rôle) : le formulaire ne s'enregistre pas sans lui.",
+    "Avant d'enregistrer, vérifier que la formation de la personne figure au **Journal de formation** (menu du même nom) pour la même adresse électronique : sinon la plateforme refuse la création (POS-07). Une **dérogation motivée** (champ prévu au formulaire, 15 caractères au moins) permet de passer outre ; elle est inscrite au journal avec sa justification.",
     "Communiquer le mot de passe provisoire à l'intéressé par un canal sûr. À sa première connexion, l'application lui demande d'en choisir un autre.",
 ], numerotees=True)
 L.p("Permissions nécessaires : `USER_CREATE`, `USER_READ`, `ACCES_ROLE_ASSIGN` ; pour modifier un compte ou réinitialiser un mot de passe : `USER_UPDATE` (gestionnaire national et administrateur système). L'obligation de changer le mot de passe est appliquée par l'interface ; l'API, elle, accepte le jeton obtenu avec le mot de passe provisoire.")
+L.p("**Comptes inactifs (POS-05).** L'écran Utilisateurs affiche la dernière connexion de chaque compte et signale en rouge les comptes actifs sans connexion depuis plus de 90 jours ; les comptes créés avant cette version n'ont pas de date de connexion et sont comptés depuis leur création. Cette date est mémorisée à chaque connexion réussie ; le détail de chaque connexion n'est pas tracé (annexe C, point 3).", italique=True)
 L.h2('6.3 Territoire d\'un compte existant, et contrôle')
 L.p("Pour ajouter un rôle à un compte, ou en changer le territoire : **Utilisateurs, « Gérer les rôles »**, choisir le rôle puis son territoire. Une affectation existante ne se modifie pas : révoquer l'ancienne et en ajouter une nouvelle.")
 L.p("**Contrôle à lancer après chaque création de compte ou ajout de rôle, et chaque mois** : cette requête liste les comptes de rôle non national qui n'ont pas de territoire (donc voient tout le pays). Elle doit renvoyer zéro ligne.")
@@ -315,6 +318,7 @@ L.h2("10.1 Sonde d'exploitation")
 L.p("`docker/scripts/sonde.sh` vérifie, en une passe : la réponse de `/api/v1/health`, que la base accepte des connexions, que les trois conteneurs tournent, l'occupation du disque (alerte à 80 %, sur `/` et sur le dossier des sauvegardes) et l'âge de la dernière sauvegarde (alerte au-delà de 26 heures). Elle écrit une ligne datée par problème et sort avec un code non nul, ce qui permet de la brancher sur la supervision du MINSANTE.")
 L.code('''*/5 * * * *  cd ~/chwml-platform && CHWML_JOURNAL=~/chwml-logs/sonde.csv docker/scripts/sonde.sh /srv/chwml-sauvegardes >> ~/chwml-logs/sonde.log 2>&1''')
 L.p("Avec `CHWML_JOURNAL`, chaque passage ajoute une ligne `date;OK` ou `date;KO` (KO : service muet, base inaccessible ou conteneur arrêté). Codes de sortie : 1 service ou base ; 2 conteneur arrêté ; 3 disque ; 4 sauvegarde absente ou trop ancienne. L'adresse sondée suit `CHWML_WEB_PORT` et `CHWML_WEB_BIND` ; `CHWML_URL_SONDE` la remplace (par exemple pour sonder l'adresse publique).")
+L.p("**Tickets du mois** : le Journal des incidents de la plateforme (POS-08) fournit les tickets au format du rapport de maintenance (champ `tickets`) : `GET /api/v1/gouvernance/incidents/maintenance?du=2026-12-01&au=2027-01-01`, avec le jeton d'un compte qui a le droit `INCIDENT_READ`. Un incident non encore classé (critique ou standard) sort sans gravité et le générateur le refuse : classer l'incident avant d'établir le rapport. Une transmission au fournisseur compte comme résolution, comme dans la grille des délais.")
 L.p("**Calculer la disponibilité du mois** pour le rapport de maintenance (D8) :")
 L.code('''python3 tools/livrables/disponibilite-journal.py --journal ~/chwml-logs/sonde.csv --mois 2026-12 --planifiee 20''')
 L.p("L'outil compte les passages KO (5 minutes chacun) **et les trous** entre deux passages (serveur éteint, cron arrêté : sans passage, on ne peut pas affirmer que le service répondait), puis écrit le bloc `disponibilite` à coller dans le fichier de données du rapport ; `--planifiee` indique les minutes de maintenance annoncée à l'avance. Une sonde qui tourne sur le serveur ne voit pas l'arrêt du serveur lui-même : une sonde externe (supervision du MINSANTE) reste souhaitable.")
@@ -420,7 +424,7 @@ L.tableau([
     ['☐', 'Serveur conforme (système, Docker, ressources, disque, accès au code)', '3'],
     ['☐', 'Fichier `docker/.env` créé, secrets hexadécimaux, permissions `600`', '4.2'],
     ['☐', 'Pile démarrée, API en `401`, trois conteneurs « Up »', '4.3'],
-    ['☐', 'Migration de référence appliquée (35 tables)', '4.4'],
+    ['☐', 'Migrations appliquées (37 tables)', '4.4'],
     ['☐', 'Catalogue chargé', '4.5'],
     ['☐', 'Deux administrateurs créés, mots de passe changés', '4.6'],
     ['☐', "Sonde, `401` sans jeton, interface, documentation fermée vérifiés en local", '4.7'],

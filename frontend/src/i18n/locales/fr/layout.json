@@ -12,6 +12,8 @@
     "IMPORT_ASCP": "Import des agents",
     "FORMULAIRE": "Outil de collecte",
     "DOUBLONS": "Doublons",
+    "FORMATIONS": "Journal de formation",
+    "INCIDENTS": "Journal des incidents",
     "AUDIT": "Journal d'audit",
     "REGISTRE": "Registre ASC"
   },

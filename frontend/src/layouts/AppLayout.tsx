@@ -25,6 +25,8 @@ import {
   PlusCircleOutlined,
   CloudSyncOutlined,
   GlobalOutlined,
+  ReadOutlined,
+  CustomerServiceOutlined,
 } from '@ant-design/icons';
 import { useFormulaire } from '../store/formulaire.store';
 import { useAuthStore } from '../store/auth.store';
@@ -77,6 +79,8 @@ const ICONES: Record<string, React.ReactNode> = {
   global: <GlobalOutlined />,
   upload: <UploadOutlined />,
   form: <FormOutlined />,
+  read: <ReadOutlined />,
+  'customer-service': <CustomerServiceOutlined />,
 };
 
 const iconeDe = (code: string | null) =>

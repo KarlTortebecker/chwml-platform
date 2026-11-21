@@ -29,8 +29,8 @@ export class UsersController {
 
   @Post()
   @RequirePermissions(PERMISSIONS.USER_CREATE)
-  create(@Body() dto: CreateUserDto) {
-    return this.usersService.create(dto);
+  create(@Body() dto: CreateUserDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.usersService.create(dto, user.id);
   }
 
   @Get()

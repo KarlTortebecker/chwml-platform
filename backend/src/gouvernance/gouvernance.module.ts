@@ -5,6 +5,12 @@ import { AccordPartage } from './entities/accord-partage.entity';
 import { ParametreGouvernance } from './entities/parametre-gouvernance.entity';
 import { UserRoleAssignment } from '../acces/entities/user-role-assignment.entity';
 import { Localite } from '../geographie/entities/localite.entity';
+import { FormationUtilisateur } from './formation/formation.entity';
+import { FormationsService } from './formation/formations.service';
+import { FormationsController } from './formation/formations.controller';
+import { Incident } from './incidents/incident.entity';
+import { IncidentsService } from './incidents/incidents.service';
+import { IncidentsController } from './incidents/incidents.controller';
 import { DemandesModificationService } from './demandes-modification.service';
 import { DemandesModificationController } from './demandes-modification.controller';
 import { GouvernanceParametresService } from './gouvernance-parametres.service';
@@ -29,16 +35,26 @@ import { GouvernanceParametresController } from './gouvernance-parametres.contro
       ParametreGouvernance,
       UserRoleAssignment,
       Localite,
+      FormationUtilisateur,
+      Incident,
     ]),
   ],
-  providers: [DemandesModificationService, GouvernanceParametresService],
+  providers: [
+    DemandesModificationService,
+    GouvernanceParametresService,
+    FormationsService,
+    IncidentsService,
+  ],
   controllers: [
     DemandesModificationController,
     GouvernanceParametresController,
+    FormationsController,
+    IncidentsController,
   ],
   exports: [
     DemandesModificationService,
     GouvernanceParametresService,
+    FormationsService,
     TypeOrmModule,
   ],
 })

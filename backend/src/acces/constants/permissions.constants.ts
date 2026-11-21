@@ -35,6 +35,10 @@ export const PERMISSIONS = {
   DEMANDE_REVIEW: 'DEMANDE_REVIEW',
   DOUBLON_READ: 'DOUBLON_READ',
   DOUBLON_MERGE: 'DOUBLON_MERGE',
+  FORMATION_READ: 'FORMATION_READ',
+  FORMATION_MANAGE: 'FORMATION_MANAGE',
+  INCIDENT_READ: 'INCIDENT_READ',
+  INCIDENT_MANAGE: 'INCIDENT_MANAGE',
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -212,6 +216,34 @@ export const PERMISSION_CATALOGUE: {
     description:
       'Examiner, accepter ou refuser une demande de modification, au niveau attribut (§10 — Workflow, obligatoire)',
   },
+  {
+    code: PERMISSIONS.FORMATION_READ,
+    ressource: 'FORMATION',
+    action: TypeAction.READ,
+    description:
+      'Consulter le journal de formation des nouveaux utilisateurs (manuel de gouvernance, POS-07)',
+  },
+  {
+    code: PERMISSIONS.FORMATION_MANAGE,
+    ressource: 'FORMATION',
+    action: TypeAction.CREATE,
+    description:
+      'Enregistrer une formation au journal de formation (POS-07) : condition préalable à la création du compte',
+  },
+  {
+    code: PERMISSIONS.INCIDENT_READ,
+    ressource: 'INCIDENT',
+    action: TypeAction.READ,
+    description:
+      'Consulter le journal des incidents du service d’assistance (POS-08)',
+  },
+  {
+    code: PERMISSIONS.INCIDENT_MANAGE,
+    ressource: 'INCIDENT',
+    action: TypeAction.ADMINISTER,
+    description:
+      'Enregistrer, classer, transmettre et résoudre les incidents du service d’assistance (POS-08)',
+  },
 ];
 
 export const ROLE_CATALOGUE: {
@@ -311,6 +343,10 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.DEMANDE_REVIEW,
     PERMISSIONS.DOUBLON_READ,
     PERMISSIONS.DOUBLON_MERGE,
+    PERMISSIONS.FORMATION_READ,
+    PERMISSIONS.FORMATION_MANAGE,
+    PERMISSIONS.INCIDENT_READ,
+    PERMISSIONS.INCIDENT_MANAGE,
   ],
   [RoleCode.ADMIN_SYSTEME]: [
     PERMISSIONS.USER_CREATE,
@@ -323,6 +359,10 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.REFERENTIEL_MANAGE,
     PERMISSIONS.GEO_READ,
     PERMISSIONS.ASCP_STATS_READ,
+    PERMISSIONS.FORMATION_READ,
+    PERMISSIONS.FORMATION_MANAGE,
+    PERMISSIONS.INCIDENT_READ,
+    PERMISSIONS.INCIDENT_MANAGE,
   ],
   [RoleCode.UNITE_SIS_AUDIT]: [
     PERMISSIONS.ASCP_READ,
@@ -330,6 +370,8 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.AUDIT_READ,
     PERMISSIONS.DEMANDE_READ,
     PERMISSIONS.DOUBLON_READ,
+    PERMISSIONS.FORMATION_READ,
+    PERMISSIONS.INCIDENT_READ,
     PERMISSIONS.GEO_READ,
   ],
   [RoleCode.POINT_FOCAL_REGIONAL]: [
@@ -340,6 +382,8 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.DEMANDE_READ,
     PERMISSIONS.DEMANDE_REVIEW,
     PERMISSIONS.DOUBLON_READ,
+    PERMISSIONS.FORMATION_READ,
+    PERMISSIONS.FORMATION_MANAGE,
   ],
   [RoleCode.EQUIPE_CADRE_DISTRICT]: [
     PERMISSIONS.ASCP_CREATE,
@@ -497,6 +541,24 @@ export const MENU_CATALOGUE: {
     ordre: 6,
     parentCode: null,
     permissionCode: PERMISSIONS.ROLE_MANAGE,
+  },
+  {
+    code: 'FORMATIONS',
+    libelle: 'Journal de formation',
+    icone: 'read',
+    route: '/admin/formations',
+    ordre: 6,
+    parentCode: null,
+    permissionCode: PERMISSIONS.FORMATION_READ,
+  },
+  {
+    code: 'INCIDENTS',
+    libelle: 'Journal des incidents',
+    icone: 'customer-service',
+    route: '/admin/incidents',
+    ordre: 7,
+    parentCode: null,
+    permissionCode: PERMISSIONS.INCIDENT_READ,
   },
   {
     code: 'AUDIT',

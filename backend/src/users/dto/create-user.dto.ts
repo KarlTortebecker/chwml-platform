@@ -41,4 +41,13 @@ export class CreateUserDto {
   @IsOptional()
   @IsUUID(undefined, { message: i18nValidationMessage('validation.isUuid') })
   perimetreLocaliteId?: string;
+
+  // POS-07 : sans formation validée au journal, le compte n'est créé que sur dérogation motivée, elle aussi consignée.
+  @ApiPropertyOptional({
+    description:
+      'Justification d’une dérogation à la formation préalable (POS-07), si aucune formation validée n’est enregistrée',
+  })
+  @IsOptional()
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  derogationFormation?: string;
 }

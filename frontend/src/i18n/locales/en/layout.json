@@ -12,6 +12,8 @@
     "IMPORT_ASCP": "Agent import",
     "FORMULAIRE": "Collection tool",
     "DOUBLONS": "Duplicates",
+    "FORMATIONS": "Training log",
+    "INCIDENTS": "Incident log",
     "AUDIT": "Audit log",
     "REGISTRE": "CHW Register"
   },

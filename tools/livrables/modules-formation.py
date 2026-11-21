@@ -31,7 +31,7 @@ L.p("La formation est **obligatoire avant la remise des identifiants** (procédu
 L.puces([
     "**Un module par profil**, précédé d'un module commun. Une personne suit le module commun et celui de son profil.",
     "**Pratique d'abord** : chaque module fait manipuler la plateforme sur un **environnement de démonstration** peuplé d'agents fictifs, jamais sur le registre réel.",
-    "**Validation** : la personne est déclarée formée si elle réussit les exercices et obtient au moins **80 %** aux questions de contrôle ; le résultat est consigné dans le registre de formation (annexe B), que l'administrateur consulte avant de créer le compte (POS-05).",
+    "**Validation** : la personne est déclarée formée si elle réussit les exercices et obtient au moins **80 %** aux questions de contrôle ; le résultat est d'abord noté sur la feuille d'émargement (annexe B), puis enregistré dans le **Journal de formation de la plateforme** (une ligne par personne, avec son adresse électronique) : la plateforme refuse de créer le compte tant qu'aucune formation validée n'y figure (POS-05, POS-07).",
     "**Groupes de 15 personnes au plus**, un poste pour deux au maximum, un animateur et un assistant.",
 ])
 L.tableau([
@@ -303,10 +303,10 @@ L.tableau([
     ['Avant', 'Pendant', 'Après'],
     ["Inscrire les participants et leur profil ; vérifier l'environnement de démonstration et les comptes ; imprimer le guide de la partie du profil ; préparer les fiches de démonstration à chaque étape ; réserver une salle avec réseau (et prévoir un exercice hors ligne).",
      "Présenter les objectifs ; alterner démonstration et pratique ; faire passer les questions de contrôle sans aide ; noter les difficultés rencontrées (elles alimentent les rapports de maintenance).",
-     "Corriger les questions ; inscrire les résultats au registre de formation ; informer l'administrateur des personnes validées ; planifier un rattrapage pour les autres ; recueillir les questions pour la foire aux questions."],
+     "Corriger les questions ; enregistrer les résultats dans le Journal de formation de la plateforme (écran « Journal de formation ») ; informer l'administrateur des personnes validées ; planifier un rattrapage pour les autres ; recueillir les questions pour la foire aux questions."],
 ], largeurs=(5.4, 5.4, 5.5), taille=9)
-L.h1('Annexe B. Registre de formation et émargement')
-L.p("À conserver par l'organisateur ; l'administrateur le consulte avant de créer un compte (POS-05, POS-07).")
+L.h1("Annexe B. Feuille d'émargement")
+L.p("À conserver par l'organisateur : elle prouve la présence et les résultats. Les résultats sont ensuite reportés dans le Journal de formation de la plateforme, que l'administrateur et la plateforme consultent avant de créer un compte (POS-05, POS-07).")
 L.tableau([
     ['Nom et prénom', 'Structure', 'Profil', 'Module(s)', 'Date', 'Présent (signature)', 'Exercices réussis', 'Score (%)', 'Validé (oui / non)', 'Formateur'],
     ['', '', '', '', '', '', '', '', '', ''],

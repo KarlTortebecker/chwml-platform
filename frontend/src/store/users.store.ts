@@ -29,6 +29,8 @@ export interface CreateUserPayload {
   prenom: string;
   roleId?: string;
   perimetreLocaliteId?: string;
+  /** Justification d'une dérogation à la formation préalable (POS-07), si aucune formation validée n'est au journal. */
+  derogationFormation?: string;
 }
 
 export interface UpdateUserPayload {

@@ -1,5 +1,6 @@
 import { Brackets, SelectQueryBuilder } from 'typeorm';
 import { Ascp } from './entities/ascp.entity';
+import { dateLimiteTraitement } from './delai-traitement';
 import {
   CRITERES_TRI,
   CritereTri,
@@ -113,6 +114,12 @@ export function appliquerFiltresListe(
   if (q.statutValidation?.length) {
     qb.andWhere('a.statutValidation IN (:...statutsValidation)', {
       statutsValidation: q.statutValidation,
+    });
+  }
+  if (q.enRetard) {
+    qb.andWhere("a.statutValidation IN ('SOUMISE','ENREGISTREE','CONFIRMEE')");
+    qb.andWhere('COALESCE(a.statutDepuis, a.updatedAt) < :limiteTraitement', {
+      limiteTraitement: dateLimiteTraitement(),
     });
   }
   if (q.sexe?.length) qb.andWhere('a.sexe IN (:...sexes)', { sexes: q.sexe });

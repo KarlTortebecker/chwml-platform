@@ -398,6 +398,9 @@ export function useDescriptionFiltres() {
         ajouter(c, t(`list.filters.${c}`), f[c] ? t('list.filters.yes') : t('list.filters.no'), { [c]: undefined });
       }
     });
+    if (f.enRetard) {
+      ajouter('enRetard', t('list.filters.enRetard'), t('list.filters.yes'), { enRetard: undefined });
+    }
     if (f.valide != null) {
       ajouter('valide', t('list.filters.valide'), f.valide ? t('list.filters.validee') : t('list.filters.brouillon'), {
         valide: undefined,

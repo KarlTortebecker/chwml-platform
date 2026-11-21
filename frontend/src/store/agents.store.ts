@@ -42,6 +42,8 @@ export interface AgentStats {
   inactifs: number;
   decedes: number;
   valides: number;
+  /** Fiches en attente d'une étape de validation depuis plus de 10 jours ouvrables (POS-01). */
+  enRetard: number;
   brouillons: number;
   nouveauxMois: number;
   nouveauxMoisPrecedent: number;

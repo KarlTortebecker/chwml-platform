@@ -76,6 +76,8 @@ export function UsersListPage() {
     { label: t('export.columns.roles'),     value: (r) => (r.roles ?? []).map((ro) => roleLabel(ro)).join(', ') },
     { label: t('export.columns.status'),    value: (r) => r.actif ? t('table.active') : t('table.inactive') },
     { label: t('export.columns.createdAt'), value: (r) => new Date(r.createdAt).toLocaleDateString('fr-FR') },
+    { label: t('export.columns.lastLogin'), value: (r) => r.derniereConnexion ? new Date(r.derniereConnexion).toLocaleDateString('fr-FR') : t('table.neverLoggedIn') },
+    { label: t('export.columns.inactive90'), value: (r) => r.inactif ? t('export.yes') : '' },
   ];
 
   const handleUserExport = () => {
@@ -244,6 +246,24 @@ export function UsersListPage() {
           : <Badge status="default" text={<span style={{ fontSize: 13, color: '#aaa' }}>{t('table.inactive')}</span>} />,
       filters: [{ text: t('table.active'), value: true }, { text: t('table.inactive'), value: false }],
       onFilter: (value, r) => r.actif === value,
+    },
+    {
+      title: t('table.lastLogin'),
+      key: 'derniereConnexion',
+      width: 190,
+      render: (_, r) => (
+        <Space direction="vertical" size={2}>
+          <span style={{ fontSize: 13, color: '#888' }}>
+            {r.derniereConnexion
+              ? new Date(r.derniereConnexion).toLocaleDateString('fr-FR')
+              : t('table.neverLoggedIn')}
+          </span>
+          {r.inactif && <Tag color="red" style={{ margin: 0 }}>{t('table.inactive90')}</Tag>}
+        </Space>
+      ),
+      filters: [{ text: t('table.inactive90'), value: true }],
+      onFilter: (value, r) => !!r.inactif === value,
+      sorter: (a, b) => (a.derniereConnexion ?? '').localeCompare(b.derniereConnexion ?? ''),
     },
     {
       title: t('table.createdAt'),

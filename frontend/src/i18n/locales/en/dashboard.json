@@ -56,5 +56,10 @@
     "validated": "Validated",
     "draft": "Draft"
   },
+  "lateAlert": {
+    "title_one": "{{count}} record has been awaiting a validation step for over 10 working days",
+    "title_other": "{{count}} records have been awaiting a validation step for over 10 working days",
+    "description": "Processing time set by the governance manual (POS-01). Click to list these records in the registry."
+  },
   "offlineCopy": "Offline: last known figures, received on {{date}}."
 }

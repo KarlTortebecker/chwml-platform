@@ -462,7 +462,7 @@
       "niveauScolaire": "Education level", "statutMatrimonial": "Marital status",
       "conditionPhysique": "Physical condition", "categorie": "Category",
       "contractualise": "Under contract", "typeContrat": "Contract type",
-      "besoinRenforcement": "Capacity-building need", "valide": "Record",
+      "besoinRenforcement": "Capacity-building need", "valide": "Record", "enRetard": "Awaiting validation for over 10 working days",
       "periode": "Registration date", "periodeStart": "From", "periodeEnd": "To",
       "yes": "Yes", "no": "No", "validee": "Validated", "brouillon": "Draft",
       "statutValidation": "Validation step",

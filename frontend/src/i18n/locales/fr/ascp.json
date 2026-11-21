@@ -462,7 +462,7 @@
       "niveauScolaire": "Niveau d'éducation", "statutMatrimonial": "Statut matrimonial",
       "conditionPhysique": "Condition physique", "categorie": "Catégorie",
       "contractualise": "Contractualisé", "typeContrat": "Type de contrat",
-      "besoinRenforcement": "Besoin de renforcement", "valide": "Fiche",
+      "besoinRenforcement": "Besoin de renforcement", "valide": "Fiche", "enRetard": "En attente de validation depuis plus de 10 jours ouvrables",
       "periode": "Date d'enregistrement", "periodeStart": "Du", "periodeEnd": "Au",
       "yes": "Oui", "no": "Non", "validee": "Validée", "brouillon": "Brouillon",
       "statutValidation": "Étape de validation",

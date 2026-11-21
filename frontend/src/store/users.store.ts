@@ -15,6 +15,10 @@ export interface ManagedUser {
   prenom: string;
   actif: boolean;
   createdAt: string;
+  /** Dernière connexion réussie (null = jamais connecté). */
+  derniereConnexion: string | null;
+  /** Compte actif sans connexion depuis plus de 90 jours (POS-05). */
+  inactif?: boolean;
   roles: UserRole[];
 }
 

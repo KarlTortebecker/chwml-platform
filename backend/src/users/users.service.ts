@@ -14,6 +14,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { AccesService } from '../acces/acces.service';
+import { estCompteInactif } from './compte-inactif';
 
 @Injectable()
 export class UsersService {
@@ -55,6 +56,11 @@ export class UsersService {
     return result;
   }
 
+  /** Mémorise l'heure de la dernière connexion réussie (sans toucher à `updatedAt`). */
+  async enregistrerConnexion(id: string): Promise<void> {
+    await this.repo.update({ id }, { derniereConnexion: new Date() });
+  }
+
   async findByEmail(email: string): Promise<User | null> {
     return this.repo.findOne({ where: { email } });
   }
@@ -84,6 +90,7 @@ export class UsersService {
 
     return users.map(({ passwordHash: _h, roleAssignments, ...u }) => ({
       ...u,
+      inactif: estCompteInactif(u),
       roles: (roleAssignments ?? [])
         .filter((a) => a.dateFin === null || a.dateFin > today)
         .map((a) => ({

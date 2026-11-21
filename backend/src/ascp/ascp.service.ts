@@ -16,6 +16,7 @@ import {
 import { I18nService, I18nContext } from 'nestjs-i18n';
 import { Ascp, StatutASC, StatutValidation } from './entities/ascp.entity';
 import { ActionValidation, decider, peutModifier } from './validation-workflow';
+import { dateLimiteTraitement } from './delai-traitement';
 import { CategorieAscp } from './entities/categorie-ascp.entity';
 import { ParcoursFormation } from './entities/parcours-formation.entity';
 import { ValidationModule } from './entities/validation-module.entity';
@@ -125,6 +126,8 @@ export interface TotauxStats {
   inactifs: number;
   decedes: number;
   valides: number;
+  /** Fiches en attente d'une étape de validation depuis plus de 10 jours ouvrables (POS-01). */
+  enRetard: number;
   nouveauxMois: number;
   nouveauxMoisPrecedent: number;
   femmes: number;
@@ -1330,6 +1333,7 @@ export class AscpService {
     }
 
     ascp.statutValidation = decision.vers;
+    ascp.statutDepuis = new Date();
     ascp.valide = decision.vers === StatutValidation.VALIDEE;
     if (action === 'valider') ascp.valideParId = utilisateur.id;
     if (action === 'rejeter') ascp.motifRejet = motif?.trim() ?? null;
@@ -1497,6 +1501,10 @@ export class AscpService {
           COUNT(*) FILTER (WHERE a."statutValidation" = 'ENREGISTREE')::int AS "enAttenteRegion",
           COUNT(*) FILTER (WHERE a."statutValidation" = 'CONFIRMEE')::int AS "enAttenteDosts",
           COUNT(*) FILTER (WHERE a."statutValidation" = 'A_CORRIGER')::int AS "aCorriger",
+          COUNT(*) FILTER (
+            WHERE a."statutValidation" IN ('SOUMISE','ENREGISTREE','CONFIRMEE')
+              AND COALESCE(a."statutDepuis", a."updatedAt") < '${dateLimiteTraitement().toISOString()}'::timestamp
+          )::int AS "enRetard",
           COUNT(*) FILTER (WHERE a."createdAt" >= date_trunc('month', now()))::int AS "nouveauxMois",
           COUNT(*) FILTER (
             WHERE a."createdAt" >= date_trunc('month', now()) - interval '1 month'

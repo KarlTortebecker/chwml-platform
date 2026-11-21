@@ -56,5 +56,10 @@
     "validated": "Validée",
     "draft": "Brouillon"
   },
+  "lateAlert": {
+    "title_one": "{{count}} fiche attend une étape de validation depuis plus de 10 jours ouvrables",
+    "title_other": "{{count}} fiches attendent une étape de validation depuis plus de 10 jours ouvrables",
+    "description": "Délai de traitement du manuel de gouvernance (POS-01). Cliquez pour afficher ces fiches dans le registre."
+  },
   "offlineCopy": "Hors ligne : dernière situation connue, reçue le {{date}}."
 }

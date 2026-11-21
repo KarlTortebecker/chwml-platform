@@ -14,8 +14,11 @@
       "email": "Email",
       "roles": "Rôle(s)",
       "status": "Statut",
-      "createdAt": "Créé le"
+      "createdAt": "Créé le",
+      "lastLogin": "Dernière connexion",
+      "inactive90": "Inactif > 90 j"
     },
+    "yes": "Oui",
     "fileName": "utilisateurs",
     "printTitle": "Gestion des utilisateurs",
     "printSubtitle": "Comptes et rôles",
@@ -37,7 +40,10 @@
     "status": "Statut",
     "active": "Actif",
     "inactive": "Inactif",
-    "createdAt": "Créé le"
+    "createdAt": "Créé le",
+    "lastLogin": "Dernière connexion",
+    "neverLoggedIn": "Jamais connecté",
+    "inactive90": "Sans connexion depuis plus de 90 jours"
   },
   "tooltips": {
     "editProfile": "Modifier le profil",

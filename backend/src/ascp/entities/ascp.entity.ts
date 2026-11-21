@@ -241,6 +241,10 @@ export class Ascp {
   })
   statutValidation: StatutValidation;
 
+  /** Date d'entrée dans le statut de validation actuel (null = avant le suivi : on retient `updatedAt`). */
+  @Column({ type: 'timestamp', nullable: true })
+  statutDepuis: Date | null;
+
   /** Motif du dernier rejet, affiché à l'auteur de la fiche (statut A_CORRIGER). */
   @Column({ type: 'text', nullable: true })
   motifRejet: string | null;

@@ -25,6 +25,8 @@ export interface FiltresAscp {
   typeContrat?: string[];
   contractualise?: boolean;
   besoinRenforcement?: boolean;
+  /** Fiches en attente de validation depuis plus de 10 jours ouvrables. */
+  enRetard?: boolean;
   valide?: boolean;
   statutValidation?: string[];
   createdFrom?: string;
@@ -47,7 +49,7 @@ const CLES_LISTE = [
   'aireSante', 'niveauScolaire', 'statutMatrimonial', 'conditionPhysique',
   'categorie', 'typeContrat', 'statutValidation',
 ] as const;
-const CLES_BOOLEENNES = ['contractualise', 'besoinRenforcement', 'valide'] as const;
+const CLES_BOOLEENNES = ['contractualise', 'besoinRenforcement', 'valide', 'enRetard'] as const;
 const CLES_NOMBRE = ['ageMin', 'ageMax'] as const;
 const CLES_TEXTE = ['search', 'createdFrom', 'createdTo'] as const;
 
@@ -163,7 +165,7 @@ export function clesActives(f: FiltresAscp): (keyof FiltresAscp)[] {
 const CLES_AVANCEES: (keyof FiltresAscp)[] = [
   'departement', 'district', 'arrondissement', 'aireSante', 'niveauScolaire',
   'statutMatrimonial', 'conditionPhysique', 'categorie', 'typeContrat',
-  'contractualise', 'besoinRenforcement', 'valide', 'statutValidation',
+  'contractualise', 'besoinRenforcement', 'valide', 'statutValidation', 'enRetard',
 ];
 
 /**

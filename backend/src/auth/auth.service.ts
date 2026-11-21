@@ -52,6 +52,7 @@ export class AuthService {
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!valid) throw echec();
     this.limite.effacer(cleCompte);
+    await this.usersService.enregistrerConnexion(user.id);
 
     // Le JWT ne porte que l'identité (sub/email) — les rôles/permissions
     // sont résolus à chaque requête par JwtStrategy, pas figés ici.

@@ -14,8 +14,11 @@
       "email": "Email",
       "roles": "Role(s)",
       "status": "Status",
-      "createdAt": "Created on"
+      "createdAt": "Created on",
+      "lastLogin": "Last login",
+      "inactive90": "Inactive > 90 d"
     },
+    "yes": "Yes",
     "fileName": "users",
     "printTitle": "User management",
     "printSubtitle": "Accounts and roles",
@@ -37,7 +40,10 @@
     "status": "Status",
     "active": "Active",
     "inactive": "Inactive",
-    "createdAt": "Created on"
+    "createdAt": "Created on",
+    "lastLogin": "Last login",
+    "neverLoggedIn": "Never logged in",
+    "inactive90": "No login for over 90 days"
   },
   "tooltips": {
     "editProfile": "Edit profile",

@@ -37,6 +37,10 @@ export class User {
   @Column({ default: false })
   mustChangePassword: boolean;
 
+  /** Dernière connexion réussie ; sert à signaler les comptes inactifs (POS-05). */
+  @Column({ type: 'timestamp', nullable: true })
+  derniereConnexion: Date | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

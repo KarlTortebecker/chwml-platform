@@ -283,6 +283,15 @@ export class QueryAscpDto extends FiltresGeoDto {
   besoinRenforcement?: boolean;
 
   @ApiPropertyOptional({
+    description:
+      "true : fiches en attente d'une étape de validation depuis plus de 10 jours ouvrables",
+  })
+  @IsOptional()
+  @Transform(versBooleen)
+  @IsBoolean({ message: i18nValidationMessage('validation.isBoolean') })
+  enRetard?: boolean;
+
+  @ApiPropertyOptional({
     description: 'true : fiche validée ; false : brouillon',
   })
   @IsOptional()

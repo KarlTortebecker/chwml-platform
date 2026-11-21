@@ -225,6 +225,15 @@ export function DashboardPage() {
         />
       )}
 
+      {stats && stats.enRetard > 0 && (
+        <Alert
+          type="warning" showIcon style={{ marginBottom: 16, borderRadius: 8, cursor: 'pointer' }}
+          message={t('lateAlert.title', { count: stats.enRetard })}
+          description={t('lateAlert.description')}
+          onClick={() => versListe({ enRetard: 'true' })}
+        />
+      )}
+
       {/* KPI cards */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         {(stats ? kpis : Array.from({ length: 8 }, () => null)).map((kpi, i) => (

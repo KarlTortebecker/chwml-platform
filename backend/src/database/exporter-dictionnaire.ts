@@ -45,7 +45,12 @@ function commentaireAvant(lignes: string[], index: number): string {
     while (i >= 0 && /^\s*\/\//.test(lignes[i])) bloc.unshift(lignes[i--]);
   }
   return bloc
-    .map((l) => l.replace(/^\s*(\/\*\*?|\*\/|\*|\/\/)\s?/, '').replace(/\*\/\s*$/, '').trim())
+    .map((l) =>
+      l
+        .replace(/^\s*(\/\*\*?|\*\/|\*|\/\/)\s?/, '')
+        .replace(/\*\/\s*$/, '')
+        .trim(),
+    )
     .filter((l) => l && !/^TODO/.test(l))
     .join(' ')
     .replace(/\s+/g, ' ')
@@ -89,18 +94,21 @@ function lireCommentaires(): Commentaires {
 
 async function main() {
   const sortie = process.argv[2];
-  if (!sortie) throw new Error('Usage : npm run dictionnaire -- <fichier.json>');
+  if (!sortie)
+    throw new Error('Usage : npm run dictionnaire -- <fichier.json>');
   const source = new DataSource({
     type: 'postgres',
     entities: [join(RACINE, '**', '*.entity.ts')],
     synchronize: false,
   });
   // Construit les métadonnées sans ouvrir de connexion.
-  await (source as unknown as { buildMetadatas(): Promise<void> }).buildMetadatas();
+  await (
+    source as unknown as { buildMetadatas(): Promise<void> }
+  ).buildMetadatas();
   const { classes, proprietes, domaines } = lireCommentaires();
 
   const type = (col: ColumnMetadata): string =>
-    String(source.driver.normalizeType(col as never)).toLowerCase();
+    String(source.driver.normalizeType(col)).toLowerCase();
 
   const tables = source.entityMetadatas
     .filter((m) => m.tableType === 'regular')
@@ -120,10 +128,15 @@ async function main() {
           type: type(c),
           longueur: c.length || null,
           obligatoire: !c.isNullable,
-          defaut: typeof c.default === 'function' ? String((c.default as () => unknown)()) : (c.default ?? null),
+          defaut:
+            typeof c.default === 'function'
+              ? String((c.default as () => unknown)())
+              : (c.default ?? null),
           cle_primaire: c.isPrimary,
           genere: c.isGenerated ? c.generationStrategy : null,
-          unique: m.uniques.some((u) => u.columns.length === 1 && u.columns[0] === c),
+          unique: m.uniques.some(
+            (u) => u.columns.length === 1 && u.columns[0] === c,
+          ),
           valeurs: enumeration,
           description: proprietes.get(cle) ?? '',
         };
@@ -140,10 +153,22 @@ async function main() {
         unique: i.isUnique,
       })),
     }))
-    .sort((a, b) => a.domaine.localeCompare(b.domaine) || a.table.localeCompare(b.table));
+    .sort(
+      (a, b) =>
+        a.domaine.localeCompare(b.domaine) || a.table.localeCompare(b.table),
+    );
 
-  writeFileSync(sortie, JSON.stringify({ genere_le: new Date().toISOString().slice(0, 10), tables }, null, 2) + '\n');
-  console.log(`${tables.length} tables, ${tables.reduce((n, t) => n + t.colonnes.length, 0)} colonnes -> ${sortie}`);
+  writeFileSync(
+    sortie,
+    JSON.stringify(
+      { genere_le: new Date().toISOString().slice(0, 10), tables },
+      null,
+      2,
+    ) + '\n',
+  );
+  console.log(
+    `${tables.length} tables, ${tables.reduce((n, t) => n + t.colonnes.length, 0)} colonnes -> ${sortie}`,
+  );
 }
 
 void main();

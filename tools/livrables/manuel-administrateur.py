@@ -18,7 +18,7 @@ DC = 'docker compose -f docker-compose.production.yml'
 L = Livrable(
     "Manuel de l'administrateur",
     'Installation, configuration, comptes, sauvegarde et restauration, supervision, reprise sur incident',
-    'LMASC-D4-ADM', 'Version 0.11 (provisoire, avant pilote) — 20/11/2026',
+    'LMASC-D4-ADM', 'Version 0.12 (provisoire, avant pilote) — 22/11/2026',
     'Projet — à valider par la DOSTS et la cellule informatique du MINSANTE',
 )
 L.sommaire()

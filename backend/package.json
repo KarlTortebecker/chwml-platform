@@ -25,6 +25,7 @@
     "seed": "ts-node -r tsconfig-paths/register src/database/seed.ts",
     "seed:geo": "ts-node -r tsconfig-paths/register src/database/seed-localites.ts",
     "seed:catalogue": "ts-node -r tsconfig-paths/register src/database/seed-catalogue.ts",
+    "dictionnaire": "ts-node -r tsconfig-paths/register src/database/exporter-dictionnaire.ts",
     "seed:admin": "ts-node -r tsconfig-paths/register src/database/seed-admin.ts"
   },
   "dependencies": {

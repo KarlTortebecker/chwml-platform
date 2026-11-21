@@ -18,7 +18,7 @@ os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
 L = Livrable(
     'Manuel de procédures',
     "Procédures opérationnelles standard de la plateforme LMASC : usage, gouvernance et exploitation",
-    'LMASC-D4-POS', 'Version 0.9 (provisoire, avant pilote) — 20/11/2026',
+    'LMASC-D4-POS', 'Version 0.10 (provisoire, avant pilote) — 22/11/2026',
     'Projet — à valider par le comité de pilotage ; version anglaise à suivre',
 )
 L.sommaire()

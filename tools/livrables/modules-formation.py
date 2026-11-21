@@ -20,7 +20,7 @@ os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
 L = Livrable(
     'Modules de formation',
     "Plans de séance, exercices, questions de contrôle et critères de validation, par profil d'utilisateur",
-    'LMASC-D4-FOR', 'Version 0.9 (provisoire, avant pilote) — 20/11/2026',
+    'LMASC-D4-FOR', 'Version 0.10 (provisoire, avant pilote) — 22/11/2026',
     'Projet — à valider par le comité de pilotage ; version anglaise à suivre',
 )
 L.sommaire()

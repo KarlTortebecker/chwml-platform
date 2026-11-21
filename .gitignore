@@ -42,3 +42,6 @@ captures-rapport/
 # Livrables générés (Word) : se régénèrent avec tools/livrables/
 docs/livrables/*.docx
 docs/livrables/captures-guide/
+
+docs/livrables/captures-guide-en/
+docs/livrables/dictionnaire-donnees.json

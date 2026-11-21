@@ -3,6 +3,7 @@
 //
 // Usage :  DEMO_PASSWORD=... DEMO_IDS='{"aire_corriger":"…",…}' node scripts/capturer-guide-utilisateur.mjs [dossier] [url]
 // Défaut : dossier ../docs/livrables/captures-guide, url http://localhost:5174 (Node 22 requis).
+// LANGUE=en : interface en anglais (pour la version anglaise du guide) ; défaut fr. Dossier conseillé : ../docs/livrables/captures-guide-en.
 // Ne jamais le lancer contre l'environnement de développement ou de production : il photographie des données personnelles.
 // DEMO_IDS : identifiants de fiches de démonstration (aire_corriger, aire_brouillon, district_soumise, region_enregistree,
 // national_confirmee, validee), voir tools/livrables/demo/README.
@@ -16,17 +17,22 @@ if (!motDePasse || !ids.validee) {
   console.error('Renseigner DEMO_PASSWORD et DEMO_IDS.');
   process.exit(1);
 }
+const langue = process.env.LANGUE === 'en' ? 'en' : 'fr';
+// Libellés de l'interface sur lesquels le script clique ou qu'il remplit : ils changent avec la langue.
+const T = langue === 'en'
+  ? { nom: /SURNAME/, suivant: /Next/, filtres: /More filters/, nouvelUtilisateur: /New user/, roleContributeur: 'Contributor' }
+  : { nom: /NOM/, suivant: /Suivant/, filtres: /Plus de filtres/, nouvelUtilisateur: /Nouvel utilisateur/, roleContributeur: 'Contributeur' };
 const dossier = resolve(process.argv[2] ?? '../docs/livrables/captures-guide');
 const base = (process.argv[3] ?? 'http://localhost:5174').replace(/\/$/, '');
 mkdirSync(dossier, { recursive: true });
 const navigateur = await chromium.launch(process.env.CHWML_NAVIGATEUR ? { channel: process.env.CHWML_NAVIGATEUR } : {});
 
 async function session(email, hauteur = 900) {
-  const ctx = await navigateur.newContext({ viewport: { width: 1440, height: hauteur }, deviceScaleFactor: 1, locale: 'fr-FR' });
-  await ctx.addInitScript(() => localStorage.setItem('chwml_lang', 'fr'));
+  const ctx = await navigateur.newContext({ viewport: { width: 1440, height: hauteur }, deviceScaleFactor: 1, locale: langue === 'en' ? 'en-GB' : 'fr-FR' });
+  await ctx.addInitScript((l) => localStorage.setItem('chwml_lang', l), langue);
   const page = await ctx.newPage();
   await page.goto(`${base}/login`);
-  await page.fill('input[placeholder*="mail"]', email);
+  await page.fill('input[placeholder*="mail" i]', email);
   await page.fill('input[type="password"]', motDePasse);
   await page.click('button[type="submit"]');
   await page.waitForURL('**/dashboard', { timeout: 20_000 });
@@ -43,8 +49,8 @@ const aller = async (page, chemin) => { await page.goto(`${base}${chemin}`); awa
 
 // -- connexion (avant identification)
 if (!process.env.SEULEMENT) {
-  const ctx = await navigateur.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
-  await ctx.addInitScript(() => localStorage.setItem('chwml_lang', 'fr'));
+  const ctx = await navigateur.newContext({ viewport: { width: 1440, height: 900 }, locale: langue === 'en' ? 'en-GB' : 'fr-FR' });
+  await ctx.addInitScript((l) => localStorage.setItem('chwml_lang', l), langue);
   const page = await ctx.newPage();
   await page.goto(`${base}/login`);
   await photo(page, '01-connexion');
@@ -64,11 +70,11 @@ if (!process.env.SEULEMENT || process.env.SEULEMENT === 'aire') {
   await photo(page, 'aire-04-fiche-brouillon');
   await aller(page, '/agents/new');
   // Saisie fictive : les champs obligatoires de chaque étape doivent être remplis pour passer à la suivante.
-  await page.getByPlaceholder(/NOM/).first().fill('KAMGA Josiane').catch(() => {});
+  await page.getByPlaceholder(T.nom).first().fill('KAMGA Josiane').catch(() => {});
   await page.waitForTimeout(500);
   await photo(page, 'aire-05-saisie-etape1');
   for (let i = 2; i <= 5; i++) {
-    await page.getByRole('button', { name: /Suivant/ }).click().catch(() => {});
+    await page.getByRole('button', { name: T.suivant }).click().catch(() => {});
     await page.waitForTimeout(900);
     if (i === 2) {
       const region = page.locator('.ant-select').first();
@@ -94,7 +100,7 @@ if (!process.env.SEULEMENT || process.env.SEULEMENT === 'district') {
   await photo(page, 'district-02-fiche-soumise');
   await aller(page, '/agents');
   await photo(page, 'district-03-registre');
-  await page.getByText(/Plus de filtres/).first().click().catch(() => {});
+  await page.getByText(T.filtres).first().click().catch(() => {});
   await page.waitForTimeout(700);
   await photo(page, 'district-04-filtres');
   await aller(page, '/demandes');
@@ -129,10 +135,10 @@ if (!process.env.SEULEMENT || process.env.SEULEMENT === 'gestionnaire') {
   await photo(page, 'gest-04-import');
   await aller(page, '/utilisateurs');
   await photo(page, 'gest-05-utilisateurs');
-  await page.getByRole('button', { name: /Nouvel utilisateur/ }).click();
+  await page.getByRole('button', { name: T.nouvelUtilisateur }).click();
   await page.waitForSelector('.ant-modal');
   await page.locator('#roleId').click();
-  await page.locator('.ant-select-dropdown:visible .ant-select-item-option', { hasText: 'Contributeur' }).first().click();
+  await page.locator('.ant-select-dropdown:visible .ant-select-item-option', { hasText: T.roleContributeur }).first().click();
   await page.waitForTimeout(700);
   await photo(page, 'gest-06-creation-compte-territoire');
   await page.keyboard.press('Escape');

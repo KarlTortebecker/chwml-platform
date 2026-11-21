@@ -19,7 +19,7 @@ os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
 L = Livrable(
     "Guide de l'utilisateur",
     'Utiliser la plateforme LMASC selon votre profil : saisir, valider, suivre et analyser le registre des agents de santé communautaires',
-    'LMASC-D4-UTI', 'Version 0.9 (provisoire, avant pilote) — 20/11/2026',
+    'LMASC-D4-UTI', 'Version 0.10 (provisoire, avant pilote) — 22/11/2026',
     'Projet — à valider par la DOSTS ; version anglaise à suivre',
 )
 

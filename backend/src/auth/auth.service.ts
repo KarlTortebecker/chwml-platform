@@ -2,6 +2,7 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -18,6 +19,8 @@ const ECHECS_MAX_PAR_ADRESSE = 60;
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly usersService: UsersService,
     private readonly accesService: AccesService,
@@ -52,7 +55,12 @@ export class AuthService {
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!valid) throw echec();
     this.limite.effacer(cleCompte);
-    await this.usersService.enregistrerConnexion(user.id);
+    // Une panne d'écriture de la date de connexion ne doit pas empêcher l'utilisateur de se connecter.
+    await this.usersService
+      .enregistrerConnexion(user.id)
+      .catch((e: unknown) =>
+        this.logger.warn(`Dernière connexion non enregistrée : ${String(e)}`),
+      );
 
     // Le JWT ne porte que l'identité (sub/email) — les rôles/permissions
     // sont résolus à chaque requête par JwtStrategy, pas figés ici.

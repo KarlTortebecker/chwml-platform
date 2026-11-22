@@ -63,7 +63,6 @@
     "delay": "Deadlines",
     "late": "Late",
     "onTime": "On time",
-    "reviewed": "Reviewed",
     "markReviewed": "Mark reviewed",
     "transmittedTo": "Handed over to",
     "transmitHelp": "Platform provider. The national coordinator must be informed.",
@@ -100,6 +99,9 @@
       "transmettre": "Hand over",
       "resoudre": "Resolve"
     },
-    "reviewedOn": "Reviewed on {{date}}"
+    "reviewedOn": "Reviewed on {{date}}",
+    "receivedAt": "Received on",
+    "receivedAtHelp": "Date and time the report was received: deadlines run from it, not from the time of entry.",
+    "confirmReviewed": "Mark this incident as reviewed at the quarterly meeting? The date is kept."
   }
 }

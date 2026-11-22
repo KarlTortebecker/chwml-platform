@@ -53,15 +53,21 @@ export class UsersService {
       // Le mot de passe saisi par l'administrateur est provisoire : l'intéressé le change à sa première connexion.
       mustChangePassword: true,
     });
-    const saved = await this.repo.save(user);
-    if (derogation && dto.derogationFormation) {
-      await this.formations.consignerDerogation(
-        dto.email,
-        `${dto.prenom} ${dto.nom}`.trim(),
-        dto.derogationFormation,
-        acteurId,
-      );
-    }
+    // Le compte et la trace de la dérogation sont enregistrés ensemble : jamais l'un sans l'autre.
+    const justification = dto.derogationFormation;
+    const saved = await this.repo.manager.transaction(async (m) => {
+      const compte = await m.getRepository(User).save(user);
+      if (derogation && justification) {
+        await this.formations.consignerDerogation(
+          dto.email,
+          `${dto.prenom} ${dto.nom}`.trim(),
+          justification,
+          acteurId,
+          m,
+        );
+      }
+      return compte;
+    });
 
     if (dto.roleId) {
       await this.accesService.assignerRole({
@@ -75,7 +81,7 @@ export class UsersService {
     return result;
   }
 
-  /** Mémorise l'heure de la dernière connexion réussie (sans toucher à `updatedAt`). */
+  /** Mémorise l'heure de la dernière connexion réussie (TypeORM met aussi `updatedAt` à jour). */
   async enregistrerConnexion(id: string): Promise<void> {
     await this.repo.update({ id }, { derniereConnexion: new Date() });
   }

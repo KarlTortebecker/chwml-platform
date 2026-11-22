@@ -18,5 +18,12 @@
   "formationRequise": "No validated training is recorded in the training log for this address. Record the training first (Training log), or give a justified waiver.",
   "derogationTropCourte": "The waiver justification is too short (at least {min} characters).",
   "incidentIntrouvable": "Incident not found",
-  "incidentTransition": "This action is not possible for an incident with status \"{statut}\""
+  "incidentTransition": "This action is not possible for an incident with status \"{statut}\"",
+  "incidentDateFuture": "The date the report was received cannot be in the future.",
+  "statutsIncident": {
+    "SIGNALE": "Reported",
+    "ACCUSE": "Acknowledged",
+    "TRANSMIS": "Handed over",
+    "RESOLU": "Resolved"
+  }
 }

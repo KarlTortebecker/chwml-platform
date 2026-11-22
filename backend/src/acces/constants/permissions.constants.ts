@@ -359,8 +359,8 @@ export const ROLE_PERMISSIONS_MATRIX: Record<RoleCode, PermissionCode[]> = {
     PERMISSIONS.REFERENTIEL_MANAGE,
     PERMISSIONS.GEO_READ,
     PERMISSIONS.ASCP_STATS_READ,
+    // Il crée les comptes (USER_CREATE) mais n'atteste pas les formations : le contrôle de POS-07 reste indépendant.
     PERMISSIONS.FORMATION_READ,
-    PERMISSIONS.FORMATION_MANAGE,
     PERMISSIONS.INCIDENT_READ,
     PERMISSIONS.INCIDENT_MANAGE,
   ],

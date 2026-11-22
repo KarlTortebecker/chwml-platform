@@ -4,6 +4,7 @@ import {
   MinLength,
   IsUUID,
   IsOptional,
+  MaxLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { i18nValidationMessage } from 'nestjs-i18n';
@@ -20,10 +21,12 @@ export class CreateUserDto {
 
   @ApiProperty({ example: 'TCHOUMI' })
   @IsString({ message: i18nValidationMessage('validation.isString') })
+  @MaxLength(100)
   nom: string;
 
   @ApiProperty({ example: 'Karlin' })
   @IsString({ message: i18nValidationMessage('validation.isString') })
+  @MaxLength(100)
   prenom: string;
 
   // Affectation de rôle initiale optionnelle, en une seule requête. Le
@@ -49,5 +52,6 @@ export class CreateUserDto {
   })
   @IsOptional()
   @IsString({ message: i18nValidationMessage('validation.isString') })
+  @MaxLength(1000)
   derogationFormation?: string;
 }

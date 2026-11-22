@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Alert, Button, Form, Input, Modal, Select, Space, Table, Tag, Typography, message,
+  Alert, Button, DatePicker, Form, Input, Modal, Popconfirm, Select, Space, Table, Tag, Typography, message,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { PlusOutlined } from '@ant-design/icons';
@@ -86,7 +86,8 @@ export function IncidentsPage() {
   const creer = async () => {
     setEnCours(true);
     try {
-      await api.post('/gouvernance/incidents', await formCreation.validateFields());
+      const v = await formCreation.validateFields();
+      await api.post('/gouvernance/incidents', { ...v, signaleLe: (v.signaleLe as dayjs.Dayjs).toISOString() });
       message.success(t('incident.saved'));
       setCreation(false);
       formCreation.resetFields();
@@ -186,7 +187,11 @@ export function IncidentsPage() {
           {i.statut === 'SIGNALE' && <Button size="small" type="primary" onClick={() => setAction({ type: 'accuser', incident: i })}>{t('incident.actions.accuser')}</Button>}
           {i.statut === 'ACCUSE' && <Button size="small" onClick={() => setAction({ type: 'transmettre', incident: i })}>{t('incident.actions.transmettre')}</Button>}
           {(i.statut === 'ACCUSE' || i.statut === 'TRANSMIS') && <Button size="small" onClick={() => setAction({ type: 'resoudre', incident: i })}>{t('incident.actions.resoudre')}</Button>}
-          {!i.examineLe && <Button size="small" type="link" style={{ padding: 0 }} onClick={() => examiner(i)}>{t('incident.markReviewed')}</Button>}
+          {!i.examineLe && (
+            <Popconfirm title={t('incident.confirmReviewed')} okText={t('actions.confirm')} cancelText={t('actions.cancel')} onConfirm={() => examiner(i)}>
+              <Button size="small" type="link" style={{ padding: 0 }}>{t('incident.markReviewed')}</Button>
+            </Popconfirm>
+          )}
         </Space>
       ),
     }] : []),
@@ -230,11 +235,14 @@ export function IncidentsPage() {
         open={creation} title={t('incident.add')} onCancel={() => setCreation(false)}
         onOk={creer} confirmLoading={enCours} okText={t('actions.save')} cancelText={t('actions.cancel')} destroyOnClose
       >
-        <Form form={formCreation} layout="vertical" initialValues={{ categorie: 'AUTRE' }}>
+        <Form form={formCreation} layout="vertical" initialValues={{ categorie: 'AUTRE', signaleLe: dayjs() }}>
           <Form.Item name="titre" label={t('incident.titleCol')} rules={[{ required: true, min: 3 }]}><Input maxLength={200} /></Form.Item>
           <Form.Item name="description" label={t('incident.description')} rules={[{ required: true, min: 3 }]}><Input.TextArea rows={3} maxLength={4000} /></Form.Item>
           <Form.Item name="categorie" label={t('incident.category')} rules={[{ required: true }]}>
             <Select options={CATEGORIES.map((c) => ({ value: c, label: t(`incident.categories.${c}`) }))} />
+          </Form.Item>
+          <Form.Item name="signaleLe" label={t('incident.receivedAt')} extra={t('incident.receivedAtHelp')} rules={[{ required: true }]}>
+            <DatePicker showTime format="DD/MM/YYYY HH:mm" style={{ width: '100%' }} disabledDate={(d) => d.isAfter(dayjs(), 'day')} />
           </Form.Item>
           <Form.Item name="signalePar" label={t('incident.reportedBy')} extra={t('incident.reportedByHelp')} rules={[{ required: true, min: 2 }]}><Input maxLength={200} /></Form.Item>
         </Form>

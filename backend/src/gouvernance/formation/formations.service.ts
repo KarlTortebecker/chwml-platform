@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { I18nContext, I18nService } from 'nestjs-i18n';
 import {
   FormationUtilisateur,
@@ -54,7 +54,7 @@ export class FormationsService {
   async estFormee(email: string): Promise<boolean> {
     const lignes = await this.repo.find({
       where: { email: normaliserEmail(email) },
-      select: { id: true, resultat: true },
+      select: { id: true, resultat: true, createdAt: true },
     });
     return formationAcquise(lignes);
   }
@@ -89,11 +89,15 @@ export class FormationsService {
     nomComplet: string,
     justification: string,
     acteurId: string,
+    manager?: EntityManager,
   ) {
-    await this.repo.save(
-      this.repo.create({
+    const repo = manager
+      ? manager.getRepository(FormationUtilisateur)
+      : this.repo;
+    await repo.save(
+      repo.create({
         email: normaliserEmail(email),
-        nomComplet,
+        nomComplet: nomComplet.slice(0, 200),
         profil: null,
         structure: null,
         organisateur: OrganisateurFormation.SECRETARIAT_TECHNIQUE,

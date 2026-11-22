@@ -54,11 +54,13 @@ export class IncidentsController {
       'Tickets de la période, au format du rapport mensuel de maintenance (champ « tickets »)',
   })
   async maintenance(@Query('du') du: string, @Query('au') au: string) {
-    const debut = new Date(du);
-    const fin = new Date(au);
+    // Les bornes sont des jours civils à l'heure du Cameroun (UTC+1), comme le rapport de maintenance.
+    const jour = /^\d{4}-\d{2}-\d{2}$/;
+    const debut = new Date(`${du}T00:00:00+01:00`);
+    const fin = new Date(`${au}T00:00:00+01:00`);
     if (
-      !du ||
-      !au ||
+      !jour.test(du ?? '') ||
+      !jour.test(au ?? '') ||
       isNaN(debut.getTime()) ||
       isNaN(fin.getTime()) ||
       debut >= fin

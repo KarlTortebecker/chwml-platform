@@ -8,6 +8,11 @@ export class DerniereConnexion1763700000000 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "derniereConnexion" TIMESTAMP`,
     );
+    // Les comptes existants n'ont pas d'historique de connexion : sans cela, tous ceux créés il y a plus de 90 jours
+    // seraient signalés inactifs dès le déploiement. Le délai de 90 jours court donc à partir de la mise en service.
+    await queryRunner.query(
+      `UPDATE "users" SET "derniereConnexion" = now() WHERE "actif" = true AND "derniereConnexion" IS NULL`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

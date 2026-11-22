@@ -26,6 +26,7 @@ const ATTRIBUTS_VERROUILLES = new Set([
   'valideParId',
   'statutValidation',
   'motifRejet',
+  'statutDepuis',
   'creeParId',
   'codeAscp',
   'referenceExterne',

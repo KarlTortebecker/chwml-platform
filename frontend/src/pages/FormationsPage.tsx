@@ -77,8 +77,8 @@ export function FormationsPage() {
       form.resetFields();
       void charger();
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      if (msg) message.error(msg);
+      const msg = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+      if (msg) message.error(Array.isArray(msg) ? msg.join(' ; ') : msg);
     } finally {
       setEnCours(false);
     }
@@ -102,7 +102,7 @@ export function FormationsPage() {
       ),
     },
     { title: t('formation.profile'), dataIndex: 'profil', render: (v: string | null) => v ?? '—' },
-    { title: t('formation.organizer'), dataIndex: 'organisateur', render: (v: string) => t(`formation.organizers.${v}`) },
+    { title: t('formation.organizer'), dataIndex: 'organisateur', render: (v: string, l) => (l.resultat === 'DEROGATION' ? '—' : t(`formation.organizers.${v}`)) },
     { title: t('formation.modules'), dataIndex: 'modules', render: (v: string | null) => v ?? '—' },
     {
       title: t('formation.result'), dataIndex: 'resultat', width: 150,
@@ -124,7 +124,7 @@ export function FormationsPage() {
       <Alert type="info" showIcon style={{ marginBottom: 16 }} message={t('formation.rule')} />
       <Space style={{ marginBottom: 16 }} wrap>
         <Input.Search
-          allowClear placeholder={t('formation.search')} style={{ width: 320 }}
+          allowClear placeholder={t('formation.search')} aria-label={t('formation.search')} style={{ width: 320 }}
           value={recherche} onChange={(e) => setRecherche(e.target.value)}
         />
         {peutEcrire && (

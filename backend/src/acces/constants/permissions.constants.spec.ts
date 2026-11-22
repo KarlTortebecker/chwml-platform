@@ -106,3 +106,27 @@ describe('matrice des profils — manuel de gouvernance', () => {
     expect(role?.masquageChampsSensibles).toBe(true);
   });
 });
+
+describe('journal de formation — séparation des rôles (POS-07)', () => {
+  it('l’administrateur système crée les comptes mais n’atteste pas les formations', () => {
+    const r = RoleCode.ADMIN_SYSTEME;
+    expect(a(r, PERMISSIONS.USER_CREATE)).toBe(true);
+    expect(a(r, PERMISSIONS.FORMATION_READ)).toBe(true);
+    expect(a(r, PERMISSIONS.FORMATION_MANAGE)).toBe(false);
+  });
+
+  it('le point focal régional enregistre des formations sans créer de compte', () => {
+    const r = RoleCode.POINT_FOCAL_REGIONAL;
+    expect(a(r, PERMISSIONS.FORMATION_MANAGE)).toBe(true);
+    expect(a(r, PERMISSIONS.USER_CREATE)).toBe(false);
+    expect(a(r, PERMISSIONS.INCIDENT_READ)).toBe(false);
+  });
+
+  it('le contrôleur qualité consulte les deux journaux sans les modifier', () => {
+    const r = RoleCode.UNITE_SIS_AUDIT;
+    expect(a(r, PERMISSIONS.FORMATION_READ)).toBe(true);
+    expect(a(r, PERMISSIONS.INCIDENT_READ)).toBe(true);
+    expect(a(r, PERMISSIONS.FORMATION_MANAGE)).toBe(false);
+    expect(a(r, PERMISSIONS.INCIDENT_MANAGE)).toBe(false);
+  });
+});

@@ -33,8 +33,19 @@ def _champ(paragraphe, code):
         run._r.append(el)
 
 
+# Textes fixes du modèle (couverture, pied de page, sommaire) selon la langue du document.
+LIBELLES = {
+    'fr': {'plateforme': 'Plateforme LMASC', 'reference': 'Référence', 'version': 'Version', 'statut': 'Statut', 'page': 'Page',
+           'sommaire': 'Sommaire', 'aide_sommaire': '(Clic droit sur le sommaire, « Mettre à jour les champs », pour afficher les numéros de page.)'},
+    'en': {'plateforme': 'LMASC platform', 'reference': 'Reference', 'version': 'Version', 'statut': 'Status', 'page': 'Page',
+           'sommaire': 'Contents', 'aide_sommaire': '(Right-click the contents, then « Update field », to show the page numbers.)'},
+}
+
+
 class Livrable:
-    def __init__(self, titre, sous_titre, reference, version, statut):
+    def __init__(self, titre, sous_titre, reference, version, statut, langue='fr'):
+        self.langue = langue
+        self.t = LIBELLES[langue]
         self.d = Document()
         self.titre = titre
         s = self.d.sections[0]
@@ -70,7 +81,7 @@ class Livrable:
         r = p.add_run('SNT Partners  ×  CHAI Cameroun  /  MINSANTE-DOSTS')
         r.font.size, r.font.color.rgb = Pt(11), RGBColor.from_string('6B7280')
         p = d.add_paragraph()
-        r = p.add_run('Plateforme LMASC')
+        r = p.add_run(self.t['plateforme'])
         r.font.size, r.bold = Pt(14), True
         p = d.add_paragraph()
         r = p.add_run(titre)
@@ -81,13 +92,13 @@ class Livrable:
         r.font.size, r.font.color.rgb = Pt(13), RGBColor.from_string('374151')
         for _ in range(6):
             d.add_paragraph()
-        self.tableau([['Référence', reference], ['Version', version], ['Statut', statut]], largeurs=(4, 12), entete=False)
+        self.tableau([[self.t['reference'], reference], [self.t['version'], version], [self.t['statut'], statut]], largeurs=(4, 12), entete=False)
         d.add_page_break()
 
     def _pied(self, titre, version):
         pied = self.d.sections[0].footer.paragraphs[0]
         pied.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = pied.add_run(f'{titre} — {version}  |  Page ')
+        r = pied.add_run(f"{titre} — {version}  |  {self.t['page']} ")
         r.font.size = Pt(8.5)
         _champ(pied, 'PAGE')
         for run in pied.runs:
@@ -96,11 +107,11 @@ class Livrable:
     # -- contenu ------------------------------------------------------------
     def sommaire(self):
         titre = self.d.add_paragraph()
-        r = titre.add_run('Sommaire')
+        r = titre.add_run(self.t['sommaire'])
         r.bold, r.font.size, r.font.color.rgb = True, Pt(16), RGBColor.from_string(VERT)
         _champ(self.d.add_paragraph(), 'TOC \\o "1-2" \\h \\z \\u')
         p = self.d.add_paragraph()
-        r = p.add_run('(Clic droit sur le sommaire, « Mettre à jour les champs », pour afficher les numéros de page.)')
+        r = p.add_run(self.t['aide_sommaire'])
         r.italic, r.font.size = True, Pt(8.5)
         self.d.add_page_break()
 

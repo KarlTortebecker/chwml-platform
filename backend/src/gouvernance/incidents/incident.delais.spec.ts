@@ -1,4 +1,8 @@
-import { etatDelais, referenceIncident } from './incident.delais';
+import {
+  dateTraitement,
+  etatDelais,
+  referenceIncident,
+} from './incident.delais';
 import { GraviteIncident, StatutIncident } from './incident.entity';
 
 const h = (base: Date, heures: number) =>
@@ -56,6 +60,39 @@ describe('délais du journal des incidents (POS-08)', () => {
         h(base, 200),
       ).resolutionEnRetard,
     ).toBe(false);
+  });
+
+  it('un incident critique transmis dans les délais puis résolu tard n’est pas en retard', () => {
+    const e = etatDelais(
+      {
+        ...vide,
+        signaleLe: base,
+        accuseLe: h(base, 2),
+        gravite: GraviteIncident.CRITIQUE,
+        transmisLe: h(base, 10),
+        resoluLe: h(base, 200),
+        statut: StatutIncident.RESOLU,
+      },
+      h(base, 300),
+    );
+    expect(e.resolutionEnRetard).toBe(false);
+  });
+
+  it('pour un incident standard, une transmission ne suffit pas : il doit être résolu sous 5 jours', () => {
+    const transmis = {
+      ...vide,
+      signaleLe: base,
+      accuseLe: h(base, 2),
+      gravite: GraviteIncident.STANDARD,
+      transmisLe: h(base, 24),
+      statut: StatutIncident.TRANSMIS,
+    };
+    expect(etatDelais(transmis, h(base, 100)).resolutionEnRetard).toBe(false);
+    expect(etatDelais(transmis, h(base, 130)).resolutionEnRetard).toBe(true);
+    expect(dateTraitement(transmis)).toBeNull();
+    expect(
+      dateTraitement({ ...transmis, resoluLe: h(base, 90) })?.toISOString(),
+    ).toBe(h(base, 90).toISOString());
   });
 
   it('un incident standard dispose de 5 jours', () => {

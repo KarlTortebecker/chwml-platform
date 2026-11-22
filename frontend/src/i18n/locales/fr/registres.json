@@ -63,7 +63,6 @@
     "delay": "Délais",
     "late": "En retard",
     "onTime": "Dans les délais",
-    "reviewed": "Examiné",
     "markReviewed": "Marquer examiné",
     "transmittedTo": "Transmis à",
     "transmitHelp": "Fournisseur de la plateforme. Le coordinateur national doit en être informé.",
@@ -100,6 +99,9 @@
       "transmettre": "Transmettre",
       "resoudre": "Résoudre"
     },
-    "reviewedOn": "Examiné le {{date}}"
+    "reviewedOn": "Examiné le {{date}}",
+    "receivedAt": "Reçu le",
+    "receivedAtHelp": "Date et heure de réception du signalement : les délais courent à partir d'elle, pas de l'heure de saisie.",
+    "confirmReviewed": "Marquer cet incident comme examiné à la réunion trimestrielle ? La date est conservée."
   }
 }

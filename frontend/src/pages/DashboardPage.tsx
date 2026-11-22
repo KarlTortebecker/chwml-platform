@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { useTranslation } from 'react-i18next';
 import { useAgentsStore } from '../store/agents.store';
+import { useAuthStore } from '../store/auth.store';
 import { useSynchro } from '../offline/sync';
 import { useConnectivite } from '../offline/connectivity';
 import { bornesTranche } from '../utils/filtresAscp';
@@ -72,6 +73,7 @@ export function DashboardPage() {
   const { t } = useTranslation('dashboard');
   const { t: tAscp } = useTranslation('ascp');
   const navigate = useNavigate();
+  const hasPermission = useAuthStore((s) => s.hasPermission);
   const { stats, statsCopieDu, page, fetchStats, fetchAgents, isLoading } = useAgentsStore();
   const revision = useSynchro((s) => s.revision);
   const enLigne = useConnectivite((s) => s.enLigne);
@@ -225,13 +227,18 @@ export function DashboardPage() {
         />
       )}
 
-      {stats && stats.enRetard > 0 && (
-        <Alert
-          type="warning" showIcon style={{ marginBottom: 16, borderRadius: 8, cursor: 'pointer' }}
-          message={t('lateAlert.title', { count: stats.enRetard })}
-          description={t('lateAlert.description')}
+      {stats && stats.enRetard > 0 && hasPermission('ASCP_READ') && (
+        <div
+          role="button" tabIndex={0} style={{ marginBottom: 16, cursor: 'pointer' }}
           onClick={() => versListe({ enRetard: 'true' })}
-        />
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); versListe({ enRetard: 'true' }); } }}
+        >
+          <Alert
+            type="warning" showIcon style={{ borderRadius: 8 }}
+            message={t('lateAlert.title', { count: stats.enRetard })}
+            description={t('lateAlert.description')}
+          />
+        </div>
       )}
 
       {/* KPI cards */}

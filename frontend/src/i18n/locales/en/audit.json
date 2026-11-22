@@ -51,7 +51,8 @@
     "detail": "Detail",
     "action": "Action",
     "target": "Affected object",
-    "technicalRef": "Technical reference"
+    "technicalRef": "Technical reference",
+    "view": "View"
   },
   "detail": {
     "drawerTitle": "Operation detail",

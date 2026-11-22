@@ -246,7 +246,7 @@ fig('lecture-02-acces-refuse', "Écran réservé ouvert sans le droit correspond
 
 # ---------------------------------------------------------------------------
 L.h1('10. Administrateur système')
-L.p("L'administrateur système gère les comptes techniques, les rôles et les référentiels, mais n'a pas accès aux fiches nominatives. Il tient le **Journal de formation** et le **Journal des incidents** (partie 7.6) et suit les comptes sans connexion depuis plus de 90 jours (partie 7.3). Ses procédures (installation, sauvegarde, supervision, incidents) sont dans le **manuel de l'administrateur**.")
+L.p("L'administrateur système gère les comptes techniques, les rôles et les référentiels, mais n'a pas accès aux fiches nominatives. Il tient le **Journal des incidents**, consulte le **Journal de formation** sans pouvoir y écrire (partie 7.6) et suit les comptes sans connexion depuis plus de 90 jours (partie 7.3). Ses procédures (installation, sauvegarde, supervision, incidents) sont dans le **manuel de l'administrateur**.")
 
 # ---------------------------------------------------------------------------
 L.h1("11. En cas de problème")
@@ -261,7 +261,7 @@ L.tableau([
     ["Je vois un résultat inattendu ou une erreur", "Noter l'écran, l'heure et le message, faire une capture d'écran, et le signaler au service d'assistance."],
     ["Je soupçonne un problème de sécurité (compte utilisé par un tiers, fuite de données)", "Le signaler **immédiatement** au service d'assistance et à votre responsable ; en cas de violation de données, le district ou le point focal régional notifie le Secrétariat technique sous 24 heures."],
 ], largeurs=(5.5, 10.8))
-L.p("**Service d'assistance** : tout incident (échec de connexion, erreur de saisie, comportement inattendu, problème de sécurité) se signale au service d'assistance par le canal désigné : **[adresse électronique ou système de tickets : à renseigner à la livraison]**. L'administrateur accuse réception dans les 72 heures (décomptées en heures calendaires) ; un incident critique (perte de données, plateforme indisponible, faille de sécurité) est résolu ou transmis au fournisseur dans les 72 heures, un incident standard dans les 5 jours (POS-08).")
+L.p("**Service d'assistance** : tout incident (échec de connexion, erreur de saisie, comportement inattendu, problème de sécurité) se signale au service d'assistance par le canal désigné : **[adresse électronique ou système de tickets : à renseigner à la livraison]**. L'administrateur accuse réception dans les 72 heures (décomptées en heures calendaires) ; un incident critique (perte de données, plateforme indisponible, faille de sécurité) est résolu ou transmis au fournisseur dans les 72 heures, un incident standard est résolu dans les 5 jours (POS-08).")
 
 # ---------------------------------------------------------------------------
 L.h1('Annexe. Petit lexique')

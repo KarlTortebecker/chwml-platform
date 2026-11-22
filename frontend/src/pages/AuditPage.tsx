@@ -254,7 +254,7 @@ export function AuditPage() {
       width: 110,
       render: (_: unknown, l) => (
         <Button size="small" onClick={() => setDetail(l)}>
-          Voir
+          {t('table.view')}
         </Button>
       ),
     },

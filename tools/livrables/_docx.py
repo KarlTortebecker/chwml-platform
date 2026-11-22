@@ -35,9 +35,9 @@ def _champ(paragraphe, code):
 
 # Textes fixes du modèle (couverture, pied de page, sommaire) selon la langue du document.
 LIBELLES = {
-    'fr': {'plateforme': 'Plateforme LMASC', 'reference': 'Référence', 'version': 'Version', 'statut': 'Statut', 'page': 'Page',
+    'fr': {'partenaires': 'SNT Partners  ×  CHAI Cameroun  /  MINSANTE-DOSTS', 'plateforme': 'Plateforme LMASC', 'reference': 'Référence', 'version': 'Version', 'statut': 'Statut', 'page': 'Page',
            'sommaire': 'Sommaire', 'aide_sommaire': '(Clic droit sur le sommaire, « Mettre à jour les champs », pour afficher les numéros de page.)'},
-    'en': {'plateforme': 'LMASC platform', 'reference': 'Reference', 'version': 'Version', 'statut': 'Status', 'page': 'Page',
+    'en': {'partenaires': 'SNT Partners  ×  CHAI Cameroon  /  MINSANTE-DOSTS', 'plateforme': 'LMASC platform', 'reference': 'Reference', 'version': 'Version', 'statut': 'Status', 'page': 'Page',
            'sommaire': 'Contents', 'aide_sommaire': '(Right-click the contents, then « Update field », to show the page numbers.)'},
 }
 
@@ -78,7 +78,7 @@ class Livrable:
         for _ in range(5):
             d.add_paragraph()
         p = d.add_paragraph()
-        r = p.add_run('SNT Partners  ×  CHAI Cameroun  /  MINSANTE-DOSTS')
+        r = p.add_run(self.t['partenaires'])
         r.font.size, r.font.color.rgb = Pt(11), RGBColor.from_string('6B7280')
         p = d.add_paragraph()
         r = p.add_run(self.t['plateforme'])

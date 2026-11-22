@@ -1,0 +1,66 @@
+{
+  "title": "Doublons",
+  "subtitle": "Cahier des charges §10 — détecter, proposer et traiter les doublons d'ASCp",
+  "status": {
+    "DETECTE": "À examiner",
+    "CONFIRME": "Confirmé",
+    "FUSIONNE": "Fusionné",
+    "REJETE": "Écarté"
+  },
+  "filters": {
+    "status": "Statut"
+  },
+  "actions": {
+    "scan": "Lancer un balayage",
+    "examine": "Examiner",
+    "merge": "Fusionner",
+    "notSamePerson": "Ce sont deux personnes différentes"
+  },
+  "table": {
+    "score": "Score",
+    "pairedRecords": "Fiches rapprochées",
+    "matchingCriteria": "Critères concordants",
+    "status": "Statut",
+    "action": "Action"
+  },
+  "empty": {
+    "pending": "Aucun doublon en attente. Lancez un balayage pour analyser le registre.",
+    "forStatus": "Aucune paire pour ce statut"
+  },
+  "drawer": {
+    "title": "Examen du doublon",
+    "similarityScore": "Score de similarité : {{score}} %",
+    "matchingCriteria": "Critères concordants : {{criteria}}",
+    "field": "Champ",
+    "keepThisRecord": "Conserver cette fiche",
+    "notice": "Les valeurs divergentes sont surlignées. La fusion rattache les catégories, activités, formations, dotations et zones de la fiche absorbée à la fiche conservée ; les champs d'état civil ne sont pas fusionnés automatiquement — corrigez la fiche conservée avant de fusionner si nécessaire.",
+    "comment": "Commentaire",
+    "commentPlaceholder": "Ce qui a motivé la décision — utile au prochain opérateur",
+    "noPermission": "Vous n'avez pas le droit de traiter les doublons.",
+    "alreadyHandled": "Paire déjà traitée ({{status}})",
+    "alreadyHandledWithComment": "Paire déjà traitée ({{status}}) — « {{comment}} »"
+  },
+  "mergeConfirm": {
+    "title": "Fusionner ces deux fiches ?",
+    "content": "La fiche non retenue quittera le registre courant. Elle reste consultable et l'opération est tracée dans le journal d'audit, mais l'action n'est pas annulable depuis l'interface.",
+    "ok": "Fusionner"
+  },
+  "scan": {
+    "title": "Balayer le registre",
+    "ok": "Lancer",
+    "description": "Le rapprochement combine la similarité du nom et du prénom avec les concordances exactes de téléphone, de date de naissance et de numéro de CNI. Une paire déjà tranchée ne revient pas dans la file.",
+    "threshold": "Seuil de score",
+    "thresholdHelp": "Plus le seuil est bas, plus la file contient de candidats — et de faux positifs à écarter à la main."
+  },
+  "messages": {
+    "scanDone": "Balayage terminé : {{nouvelles}} nouvelle(s) paire(s), {{actualisees}} actualisée(s), {{ignorees}} déjà tranchée(s)",
+    "merged": "Fiches fusionnées — la fiche absorbée quitte le registre courant",
+    "dismissed": "Paire écartée : deux personnes différentes"
+  },
+  "errors": {
+    "load": "Impossible de charger la file des doublons",
+    "scanFailed": "Le balayage a échoué",
+    "chooseKept": "Désignez la fiche à conserver",
+    "processFailed": "Le traitement a échoué"
+  }
+}

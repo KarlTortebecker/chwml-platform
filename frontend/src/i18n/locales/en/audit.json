@@ -39,7 +39,8 @@
     "userId": "User ID",
     "objectId": "Object ID",
     "periodStart": "From",
-    "periodEnd": "To"
+    "periodEnd": "To",
+    "reset": "Reset"
   },
   "table": {
     "timestamp": "Timestamp",

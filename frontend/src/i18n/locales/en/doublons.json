@@ -1,0 +1,66 @@
+{
+  "title": "Duplicates",
+  "subtitle": "Specifications §10 — detect, suggest and handle ASCp duplicates",
+  "status": {
+    "DETECTE": "To review",
+    "CONFIRME": "Confirmed",
+    "FUSIONNE": "Merged",
+    "REJETE": "Dismissed"
+  },
+  "filters": {
+    "status": "Status"
+  },
+  "actions": {
+    "scan": "Run a scan",
+    "examine": "Review",
+    "merge": "Merge",
+    "notSamePerson": "These are two different people"
+  },
+  "table": {
+    "score": "Score",
+    "pairedRecords": "Matched records",
+    "matchingCriteria": "Matching criteria",
+    "status": "Status",
+    "action": "Action"
+  },
+  "empty": {
+    "pending": "No duplicates pending. Run a scan to analyse the register.",
+    "forStatus": "No pairs for this status"
+  },
+  "drawer": {
+    "title": "Duplicate review",
+    "similarityScore": "Similarity score: {{score}}%",
+    "matchingCriteria": "Matching criteria: {{criteria}}",
+    "field": "Field",
+    "keepThisRecord": "Keep this record",
+    "notice": "Differing values are highlighted. Merging moves the categories, activities, training, equipment allocations and areas of the absorbed record to the kept record; civil-status fields are not merged automatically — correct the kept record before merging if necessary.",
+    "comment": "Comment",
+    "commentPlaceholder": "What motivated the decision — useful to the next operator",
+    "noPermission": "You do not have permission to handle duplicates.",
+    "alreadyHandled": "Pair already handled ({{status}})",
+    "alreadyHandledWithComment": "Pair already handled ({{status}}) — “{{comment}}”"
+  },
+  "mergeConfirm": {
+    "title": "Merge these two records?",
+    "content": "The record that is not kept will leave the current register. It remains viewable and the operation is logged in the audit trail, but the action cannot be undone from the interface.",
+    "ok": "Merge"
+  },
+  "scan": {
+    "title": "Scan the register",
+    "ok": "Run",
+    "description": "Matching combines the similarity of the last and first names with exact matches on phone number, date of birth and national ID number. A pair that has already been decided does not come back into the queue.",
+    "threshold": "Score threshold",
+    "thresholdHelp": "The lower the threshold, the more candidates the queue contains — and the more false positives to dismiss by hand."
+  },
+  "messages": {
+    "scanDone": "Scan complete: {{nouvelles}} new pair(s), {{actualisees}} updated, {{ignorees}} already decided",
+    "merged": "Records merged — the absorbed record leaves the current register",
+    "dismissed": "Pair dismissed: two different people"
+  },
+  "errors": {
+    "load": "Unable to load the duplicates queue",
+    "scanFailed": "The scan failed",
+    "chooseKept": "Select the record to keep",
+    "processFailed": "The operation failed"
+  }
+}

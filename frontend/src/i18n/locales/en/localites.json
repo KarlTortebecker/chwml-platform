@@ -19,6 +19,24 @@
   "root": "Regions",
   "importCsv": "Import a CSV",
   "newLevel": "New {{level}}",
+  "addLevel": {
+    "REGION": "Add a region",
+    "DEPARTEMENT": "Add a department",
+    "DISTRICT": "Add a health district",
+    "ARRONDISSEMENT": "Add a subdivision",
+    "COMMUNE": "Add a commune",
+    "AIRE_DE_SANTE": "Add a health area",
+    "QUARTIER": "Add a neighborhood / village"
+  },
+  "addLevelIn": {
+    "REGION": "Add a region in {{parent}}",
+    "DEPARTEMENT": "Add a department in {{parent}}",
+    "DISTRICT": "Add a health district in {{parent}}",
+    "ARRONDISSEMENT": "Add a subdivision in {{parent}}",
+    "COMMUNE": "Add a commune in {{parent}}",
+    "AIRE_DE_SANTE": "Add a health area in {{parent}}",
+    "QUARTIER": "Add a neighborhood / village in {{parent}}"
+  },
   "table": {
     "name": "Name",
     "level": "Level",
@@ -56,6 +74,7 @@
     "level": "Hierarchical level",
     "levelRequired": "The level is required",
     "levelTooltip": "The parent must be at the level immediately above; the backend rejects any inconsistency.",
+    "levelTooltipOffered": "The levels offered are those the parent accepts; the backend rejects any hierarchical inconsistency.",
     "sourceCode": "Source code (INS / MFL)",
     "sourceCodeTooltip": "Matching key for imports: two localities cannot share the same code.",
     "sourceCodePlaceholder": "e.g. CM-CE-MFOUNDI",
@@ -68,7 +87,7 @@
     "formatAlertTitle": "Expected format",
     "formatColumnsPrefix": "Columns:",
     "formatDescriptionBefore": "Matching is done on",
-    "formatDescriptionAfter": ": replaying the same file does not create a duplicate. Rows are processed from higher to lower levels; an invalid row does not stop the file.",
+    "formatDescriptionAfter": "— replaying the same file does not create a duplicate. Rows are processed from higher to lower levels; an invalid row does not stop the file.",
     "modeLabel": "Import type",
     "modeCreation": "New records only",
     "modeUpdate": "Updates only",

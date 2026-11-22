@@ -19,6 +19,24 @@
   "root": "Régions",
   "importCsv": "Importer un CSV",
   "newLevel": "Nouvelle {{level}}",
+  "addLevel": {
+    "REGION": "Ajouter une région",
+    "DEPARTEMENT": "Ajouter un département",
+    "DISTRICT": "Ajouter un district de santé",
+    "ARRONDISSEMENT": "Ajouter un arrondissement",
+    "COMMUNE": "Ajouter une commune",
+    "AIRE_DE_SANTE": "Ajouter une aire de santé",
+    "QUARTIER": "Ajouter un quartier / village"
+  },
+  "addLevelIn": {
+    "REGION": "Ajouter une région dans {{parent}}",
+    "DEPARTEMENT": "Ajouter un département dans {{parent}}",
+    "DISTRICT": "Ajouter un district de santé dans {{parent}}",
+    "ARRONDISSEMENT": "Ajouter un arrondissement dans {{parent}}",
+    "COMMUNE": "Ajouter une commune dans {{parent}}",
+    "AIRE_DE_SANTE": "Ajouter une aire de santé dans {{parent}}",
+    "QUARTIER": "Ajouter un quartier / village dans {{parent}}"
+  },
   "table": {
     "name": "Nom",
     "level": "Niveau",
@@ -56,6 +74,7 @@
     "level": "Niveau hiérarchique",
     "levelRequired": "Le niveau est requis",
     "levelTooltip": "Le parent doit être du niveau immédiatement supérieur ; le backend rejette toute incohérence.",
+    "levelTooltipOffered": "Les niveaux proposés sont ceux que le parent accepte ; le backend rejette toute incohérence hiérarchique.",
     "sourceCode": "Code source (INS / MFL)",
     "sourceCodeTooltip": "Clé de rapprochement des imports : deux localités ne peuvent pas partager le même code.",
     "sourceCodePlaceholder": "Ex : CM-CE-MFOUNDI",

@@ -39,7 +39,8 @@
     "userId": "Identifiant utilisateur",
     "objectId": "Identifiant de l'objet",
     "periodStart": "Du",
-    "periodEnd": "Au"
+    "periodEnd": "Au",
+    "reset": "Réinitialiser"
   },
   "table": {
     "timestamp": "Horodatage",

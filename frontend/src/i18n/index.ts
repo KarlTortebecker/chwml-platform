@@ -18,6 +18,7 @@ import syncFr from './locales/fr/sync.json';
 import importFr from './locales/fr/import.json';
 import formulaireFr from './locales/fr/formulaire.json';
 import registresFr from './locales/fr/registres.json';
+import doublonsFr from './locales/fr/doublons.json';
 
 import commonEn from './locales/en/common.json';
 import layoutEn from './locales/en/layout.json';
@@ -35,6 +36,7 @@ import syncEn from './locales/en/sync.json';
 import importEn from './locales/en/import.json';
 import formulaireEn from './locales/en/formulaire.json';
 import registresEn from './locales/en/registres.json';
+import doublonsEn from './locales/en/doublons.json';
 
 // Espace de noms par domaine fonctionnel plutôt qu'un seul fichier géant,
 // pour que chaque page ne charge/édite que ce qui la concerne.
@@ -57,6 +59,7 @@ export const resources = {
     import: importFr,
     formulaire: formulaireFr,
     registres: registresFr,
+    doublons: doublonsFr,
   },
   en: {
     common: commonEn,
@@ -75,6 +78,7 @@ export const resources = {
     import: importEn,
     formulaire: formulaireEn,
     registres: registresEn,
+    doublons: doublonsEn,
   },
 } as const;
 

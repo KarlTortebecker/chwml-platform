@@ -275,10 +275,10 @@ export function AuditPage() {
         <div>
           <Title level={4} style={{ margin: 0, color: BRAND.primaireTexte }}>
             <FileSearchOutlined style={{ marginRight: 8 }} />
-            Journal d'audit
+            {t('title')}
           </Title>
           <Text type="secondary" style={{ fontSize: 13 }}>
-            Traçabilité des opérations — cahier des charges §6.5
+            {t('subtitle')}
           </Text>
         </div>
         <Button icon={<ReloadOutlined />} onClick={charger}>
@@ -293,7 +293,7 @@ export function AuditPage() {
         <Space wrap size={12} style={{ width: '100%' }}>
           <Select
             allowClear
-            placeholder="Entité"
+            placeholder={t('filters.entity')}
             style={{ width: 200 }}
             value={entite}
             onChange={(v) => {
@@ -359,9 +359,9 @@ export function AuditPage() {
               setPeriode(v as typeof periode);
               setPage(1);
             }}
-            placeholder={['Du', 'Au']}
+            placeholder={[t('filters.periodStart'), t('filters.periodEnd')]}
           />
-          <Button onClick={reinitialiser}>Réinitialiser</Button>
+          <Button onClick={reinitialiser}>{t('filters.reset')}</Button>
         </Space>
       </Card>
 
@@ -387,7 +387,7 @@ export function AuditPage() {
       />
 
       <Drawer
-        title="Détail de l'opération"
+        title={t('detail.drawerTitle')}
         open={!!detail}
         onClose={() => setDetail(null)}
         width={isMobile ? '100%' : 720}
@@ -408,13 +408,13 @@ export function AuditPage() {
                   {detail.actionLibelle}
                 </Tag>
               </Descriptions.Item>
-              <Descriptions.Item label="Objet concerné">
+              <Descriptions.Item label={t('table.target')}>
                 <Text strong>{detail.cible}</Text>
                 <div style={{ fontSize: 12, color: '#6b7280' }}>
                   {detail.entiteLibelle}
                 </div>
               </Descriptions.Item>
-              <Descriptions.Item label="Auteur">
+              <Descriptions.Item label={t('table.author')}>
                 {detail.utilisateur ? (
                   <>
                     {detail.utilisateur.nomComplet}
@@ -423,10 +423,10 @@ export function AuditPage() {
                     </div>
                   </>
                 ) : (
-                  'Système'
+                  t('system')
                 )}
               </Descriptions.Item>
-              <Descriptions.Item label="Référence technique">
+              <Descriptions.Item label={t('table.technicalRef')}>
                 <Text code style={{ fontSize: 11 }}>
                   {detail.entiteId}
                 </Text>
@@ -436,10 +436,10 @@ export function AuditPage() {
             <div>
               <Text strong style={{ fontSize: 13 }}>
                 {estCreation(detail.action)
-                  ? 'Valeurs enregistrées'
+                  ? t('detail.recordedValues')
                   : detail.action === 'REMOVE'
-                    ? 'Valeurs supprimées'
-                    : 'Champs modifiés'}
+                    ? t('detail.deletedValues')
+                    : t('detail.changedFields')}
               </Text>
               <div style={{ marginTop: 8 }}>
                 <DiffAvantApres
@@ -448,7 +448,7 @@ export function AuditPage() {
                   champs={detail.champsModifies}
                   libelles={libelles}
                   masquerAvant={estCreation(detail.action)}
-                  vide="Aucun champ n'a changé de valeur"
+                  vide={t('detail.noChange')}
                 />
               </div>
             </div>

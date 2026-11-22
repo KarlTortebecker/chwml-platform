@@ -9,6 +9,7 @@ import {
   ReloadOutlined, ScanOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { useAuthStore } from '../store/auth.store';
 import { libelleChamp } from '../components/DiffAvantApres';
@@ -50,11 +51,12 @@ interface Doublon {
   traitePar: { nom: string | null; prenom: string | null; email: string } | null;
 }
 
-const STATUTS: { value: StatutDoublon; label: string; couleur: string }[] = [
-  { value: 'DETECTE', label: 'À examiner', couleur: 'gold' },
-  { value: 'CONFIRME', label: 'Confirmé', couleur: 'gold' },
-  { value: 'FUSIONNE', label: 'Fusionné', couleur: 'green' },
-  { value: 'REJETE', label: 'Écarté', couleur: 'default' },
+// Les libellés sont traduits à l'affichage (clé `status.<valeur>`) ; seule la couleur vit ici.
+const STATUTS: { value: StatutDoublon; couleur: string }[] = [
+  { value: 'DETECTE', couleur: 'gold' },
+  { value: 'CONFIRME', couleur: 'gold' },
+  { value: 'FUSIONNE', couleur: 'green' },
+  { value: 'REJETE', couleur: 'default' },
 ];
 
 const meta = (s: StatutDoublon) => STATUTS.find((x) => x.value === s) ?? STATUTS[0];
@@ -83,6 +85,7 @@ const couleurScore = (s: number) => (s >= 0.8 ? '#c22127' : s >= 0.65 ? '#f5c400
  * deux fiches champ par champ et de désigner explicitement celle qui reste.
  */
 export function DoublonsPage() {
+  const { t } = useTranslation('doublons');
   const screens = useBreakpoint();
   const isMobile = !screens.md;
   const { hasPermission } = useAuthStore();
@@ -113,7 +116,7 @@ export function DoublonsPage() {
       setLignes(data.data);
       setTotal(data.total);
     } catch {
-      message.error('Impossible de charger la file des doublons');
+      message.error(t('errors.load'));
       setLignes([]);
       setTotal(0);
     } finally {
@@ -130,7 +133,11 @@ export function DoublonsPage() {
     try {
       const { data } = await api.post('/ascp/doublons/detecter', { seuil });
       message.success(
-        `Balayage terminé : ${data.nouvelles} nouvelle(s) paire(s), ${data.actualisees} actualisée(s), ${data.ignorees} déjà tranchée(s)`,
+        t('messages.scanDone', {
+          nouvelles: data.nouvelles,
+          actualisees: data.actualisees,
+          ignorees: data.ignorees,
+        }),
         6,
       );
       setBalayageOuvert(false);
@@ -139,7 +146,7 @@ export function DoublonsPage() {
       charger();
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      message.error(msg ?? 'Le balayage a échoué');
+      message.error(msg ?? t('errors.scanFailed'));
     } finally {
       setBalayageEnCours(false);
     }
@@ -158,7 +165,7 @@ export function DoublonsPage() {
   const traiter = async (action: 'fusionner' | 'rejeter') => {
     if (!selection) return;
     if (action === 'fusionner' && !conserveId) {
-      message.error('Désignez la fiche à conserver');
+      message.error(t('errors.chooseKept'));
       return;
     }
     setEnCours(true);
@@ -169,14 +176,14 @@ export function DoublonsPage() {
       });
       message.success(
         action === 'fusionner'
-          ? 'Fiches fusionnées — la fiche absorbée quitte le registre courant'
-          : 'Paire écartée : deux personnes différentes',
+          ? t('messages.merged')
+          : t('messages.dismissed'),
       );
       setSelection(null);
       charger();
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      message.error(msg ?? 'Le traitement a échoué');
+      message.error(msg ?? t('errors.processFailed'));
     } finally {
       setEnCours(false);
     }
@@ -184,7 +191,7 @@ export function DoublonsPage() {
 
   const colonnes: ColumnsType<Doublon> = [
     {
-      title: 'Score',
+      title: t('table.score'),
       dataIndex: 'scoreSimilarite',
       width: 110,
       render: (s: number | null) => {
@@ -201,7 +208,7 @@ export function DoublonsPage() {
       },
     },
     {
-      title: 'Fiches rapprochées',
+      title: t('table.pairedRecords'),
       key: 'fiches',
       render: (_, d) => (
         <div style={{ fontSize: 13 }}>
@@ -211,7 +218,7 @@ export function DoublonsPage() {
       ),
     },
     {
-      title: 'Critères concordants',
+      title: t('table.matchingCriteria'),
       dataIndex: 'criteresCompares',
       responsive: ['lg'],
       render: (c: string | null) => (
@@ -223,19 +230,19 @@ export function DoublonsPage() {
       ),
     },
     {
-      title: 'Statut',
+      title: t('table.status'),
       dataIndex: 'statut',
       width: 120,
-      render: (s: StatutDoublon) => <Tag color={meta(s).couleur}>{meta(s).label}</Tag>,
+      render: (s: StatutDoublon) => <Tag color={meta(s).couleur}>{t(`status.${s}`)}</Tag>,
     },
     {
-      title: 'Action',
+      title: t('table.action'),
       key: 'action',
       width: 90,
       align: 'right',
       render: (_, d) => (
         <Button size="small" icon={<EyeOutlined />} onClick={() => ouvrir(d)}>
-          {isMobile ? '' : 'Examiner'}
+          {isMobile ? '' : t('actions.examine')}
         </Button>
       ),
     },
@@ -252,21 +259,21 @@ export function DoublonsPage() {
         <div>
           <Title level={3} style={{ margin: 0, fontSize: isMobile ? 20 : 24 }}>
             <BranchesOutlined style={{ marginRight: 8 }} />
-            Doublons
+            {t('title')}
           </Title>
           <Text type="secondary" style={{ fontSize: 13 }}>
-            Cahier des charges §10 — détecter, proposer et traiter les doublons d'ASCp
+            {t('subtitle')}
           </Text>
         </div>
         <Space wrap>
-          <Button icon={<ReloadOutlined />} onClick={charger}>Actualiser</Button>
+          <Button icon={<ReloadOutlined />} onClick={charger}>{t('common:actions.refresh')}</Button>
           <Button
             type="primary"
             icon={<ScanOutlined />}
             onClick={() => setBalayageOuvert(true)}
             style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}
           >
-            Lancer un balayage
+            {t('actions.scan')}
           </Button>
         </Space>
       </div>
@@ -275,12 +282,12 @@ export function DoublonsPage() {
         styles={{ body: { padding: isMobile ? 16 : 24 } }}>
         <Space wrap style={{ marginBottom: 16 }}>
           <Select
-            placeholder="Statut"
+            placeholder={t('filters.status')}
             allowClear
             style={{ width: 180 }}
             value={statut}
             onChange={(v) => { setStatut(v); setPage(1); }}
-            options={STATUTS.map((s) => ({ value: s.value, label: s.label }))}
+            options={STATUTS.map((s) => ({ value: s.value, label: t(`status.${s.value}`) }))}
           />
         </Space>
 
@@ -294,13 +301,13 @@ export function DoublonsPage() {
           locale={{
             emptyText:
               statut === 'DETECTE'
-                ? 'Aucun doublon en attente. Lancez un balayage pour analyser le registre.'
-                : 'Aucune paire pour ce statut',
+                ? t('empty.pending')
+                : t('empty.forStatus'),
           }}
           pagination={{
             current: page, pageSize: limit, total,
             showSizeChanger: true, pageSizeOptions: ['10', '20', '50', '100'],
-            showTotal: (t, [d, f]) => `${d}–${f} sur ${t}`,
+            showTotal: (tot, [d, f]) => t('common:table.total', { from: d, to: f, total: tot }),
             onChange: (p, l) => { setPage(p); setLimit(l); },
           }}
         />
@@ -308,7 +315,7 @@ export function DoublonsPage() {
 
       {/* ── Tiroir d'examen ── */}
       <Drawer
-        title="Examen du doublon"
+        title={t('drawer.title')}
         open={Boolean(selection)}
         onClose={() => setSelection(null)}
         width={isMobile ? '100%' : 720}
@@ -319,10 +326,14 @@ export function DoublonsPage() {
               type={(selection.scoreSimilarite ?? 0) >= 0.8 ? 'warning' : 'info'}
               showIcon
               style={{ marginBottom: 16, borderRadius: 10 }}
-              message={`Score de similarité : ${Math.round((selection.scoreSimilarite ?? 0) * 100)} %`}
+              message={t('drawer.similarityScore', {
+                score: Math.round((selection.scoreSimilarite ?? 0) * 100),
+              })}
               description={
-                <>Critères concordants : {(selection.criteresCompares ?? '—')
-                  .split(',').filter(Boolean).map(libelleChamp).join(', ') || '—'}</>
+                t('drawer.matchingCriteria', {
+                  criteria: (selection.criteresCompares ?? '—')
+                    .split(',').filter(Boolean).map(libelleChamp).join(', ') || '—',
+                })
               }
             />
 
@@ -342,10 +353,10 @@ export function DoublonsPage() {
                   b: valeurLisible(selection.ascpB, champ),
                 }))}
                 columns={[
-                  { title: 'Champ', dataIndex: 'champ', width: 150,
+                  { title: t('drawer.field'), dataIndex: 'champ', width: 150,
                     render: (c: string) => <Text strong style={{ fontSize: 13 }}>{libelleChamp(c)}</Text> },
                   {
-                    title: <Radio value={selection.ascpAId}>Conserver cette fiche</Radio>,
+                    title: <Radio value={selection.ascpAId}>{t('drawer.keepThisRecord')}</Radio>,
                     dataIndex: 'a',
                     render: (v: string, l: { a: string; b: string }) => (
                       <span style={{ fontSize: 13, fontWeight: l.a !== l.b ? 600 : 400,
@@ -353,7 +364,7 @@ export function DoublonsPage() {
                     ),
                   },
                   {
-                    title: <Radio value={selection.ascpBId}>Conserver cette fiche</Radio>,
+                    title: <Radio value={selection.ascpBId}>{t('drawer.keepThisRecord')}</Radio>,
                     dataIndex: 'b',
                     render: (v: string, l: { a: string; b: string }) => (
                       <span style={{ fontSize: 13, fontWeight: l.a !== l.b ? 600 : 400,
@@ -366,22 +377,18 @@ export function DoublonsPage() {
 
             <div style={{ marginTop: 16 }}>
               <Text type="secondary" style={{ fontSize: 12 }}>
-                Les valeurs divergentes sont surlignées. La fusion rattache les
-                catégories, activités, formations, dotations et zones de la fiche
-                absorbée à la fiche conservée ; les champs d'état civil ne sont
-                pas fusionnés automatiquement — corrigez la fiche conservée avant
-                de fusionner si nécessaire.
+                {t('drawer.notice')}
               </Text>
             </div>
 
             {aTraiter && peutTraiter ? (
               <>
-                <Form.Item label="Commentaire" style={{ marginTop: 16 }}>
+                <Form.Item label={t('drawer.comment')} style={{ marginTop: 16 }}>
                   <TextArea
                     rows={2}
                     value={commentaire}
                     onChange={(e) => setCommentaire(e.target.value)}
-                    placeholder="Ce qui a motivé la décision — utile au prochain opérateur"
+                    placeholder={t('drawer.commentPlaceholder')}
                   />
                 </Form.Item>
                 <Space>
@@ -391,21 +398,20 @@ export function DoublonsPage() {
                     loading={enCours}
                     onClick={() =>
                       Modal.confirm({
-                        title: 'Fusionner ces deux fiches ?',
-                        content:
-                          "La fiche non retenue quittera le registre courant. Elle reste consultable et l'opération est tracée dans le journal d'audit, mais l'action n'est pas annulable depuis l'interface.",
-                        okText: 'Fusionner',
-                        cancelText: 'Annuler',
+                        title: t('mergeConfirm.title'),
+                        content: t('mergeConfirm.content'),
+                        okText: t('mergeConfirm.ok'),
+                        cancelText: t('common:actions.cancel'),
                         okButtonProps: { danger: true },
                         onOk: () => traiter('fusionner'),
                       })
                     }
                     style={{ background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre }}
                   >
-                    Fusionner
+                    {t('actions.merge')}
                   </Button>
                   <Button icon={<CloseOutlined />} loading={enCours} onClick={() => traiter('rejeter')}>
-                    Ce sont deux personnes différentes
+                    {t('actions.notSamePerson')}
                   </Button>
                 </Space>
               </>
@@ -413,10 +419,15 @@ export function DoublonsPage() {
               <div style={{ marginTop: 16 }}>
                 <Text type="secondary" style={{ fontSize: 13 }}>
                   {!peutTraiter
-                    ? "Vous n'avez pas le droit de traiter les doublons."
-                    : `Paire déjà traitée (${meta(selection.statut).label.toLowerCase()})${
-                        selection.commentaire ? ` — « ${selection.commentaire} »` : ''
-                      }`}
+                    ? t('drawer.noPermission')
+                    : selection.commentaire
+                      ? t('drawer.alreadyHandledWithComment', {
+                          status: t(`status.${selection.statut}`).toLowerCase(),
+                          comment: selection.commentaire,
+                        })
+                      : t('drawer.alreadyHandled', {
+                          status: t(`status.${selection.statut}`).toLowerCase(),
+                        })}
                 </Text>
               </div>
             )}
@@ -426,21 +437,19 @@ export function DoublonsPage() {
 
       {/* ── Balayage ── */}
       <Modal
-        title="Balayer le registre"
+        title={t('scan.title')}
         open={balayageOuvert}
         onCancel={() => setBalayageOuvert(false)}
         onOk={lancerBalayage}
         confirmLoading={balayageEnCours}
-        okText="Lancer"
-        cancelText="Annuler"
+        okText={t('scan.ok')}
+        cancelText={t('common:actions.cancel')}
         okButtonProps={{ style: { background: BRAND.primaire, borderColor: BRAND.primaire, color: BRAND.encre } }}
       >
         <p style={{ fontSize: 13 }}>
-          Le rapprochement combine la similarité du nom et du prénom avec les
-          concordances exactes de téléphone, de date de naissance et de numéro
-          de CNI. Une paire déjà tranchée ne revient pas dans la file.
+          {t('scan.description')}
         </p>
-        <Form.Item label="Seuil de score" style={{ marginBottom: 0 }}>
+        <Form.Item label={t('scan.threshold')} style={{ marginBottom: 0 }}>
           <InputNumber
             min={0.1}
             max={1}
@@ -450,8 +459,7 @@ export function DoublonsPage() {
             style={{ width: 120 }}
           />
           <div style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>
-            Plus le seuil est bas, plus la file contient de candidats — et de
-            faux positifs à écarter à la main.
+            {t('scan.thresholdHelp')}
           </div>
         </Form.Item>
       </Modal>

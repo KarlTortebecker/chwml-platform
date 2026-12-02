@@ -8,9 +8,11 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { i18nValidationMessage } from 'nestjs-i18n';
+import { EmailNormalise } from '../../common/email';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'karlin@sntpartners.cm' })
+  @EmailNormalise()
   @IsEmail({}, { message: i18nValidationMessage('validation.isEmail') })
   email: string;
 

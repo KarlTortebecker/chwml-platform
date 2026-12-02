@@ -25,5 +25,6 @@
     "ACCUSE": "Accusé réception",
     "TRANSMIS": "Transmis",
     "RESOLU": "Résolu"
-  }
+  },
+  "incidentMemeGravite": "Choisissez une gravité différente de la gravité actuelle"
 }

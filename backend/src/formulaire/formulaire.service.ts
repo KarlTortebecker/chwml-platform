@@ -558,7 +558,9 @@ export class FormulaireService {
     if (!CHAMP_BASE_PAR_CLE.has(cle))
       throw new NotFoundException('Champ de base inconnu');
     await this.dataSource.transaction(async (manager) => {
-      await manager.delete(ChampBaseConfig, { cle });
+      // `remove` (et non `delete`) pour que la réinitialisation laisse une trace au journal d'audit.
+      const config = await manager.findOneBy(ChampBaseConfig, { cle });
+      if (config) await manager.remove(config);
       await this.creerVersion(
         manager,
         auteurId,

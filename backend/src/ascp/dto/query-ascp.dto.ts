@@ -138,6 +138,17 @@ export class FiltresGeoDto {
   })
   arrondissement?: string[];
 
+  @ApiPropertyOptional({ type: [String], description: 'Commune(s)' })
+  @IsOptional()
+  @Transform(versListe)
+  @IsArray({ message: i18nValidationMessage('validation.isArray') })
+  @ArrayMaxSize(200)
+  @IsString({
+    each: true,
+    message: i18nValidationMessage('validation.isString'),
+  })
+  commune?: string[];
+
   @ApiPropertyOptional({ type: [String], description: 'Aire(s) de santé' })
   @IsOptional()
   @Transform(versListe)

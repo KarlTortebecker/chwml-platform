@@ -57,6 +57,14 @@ export class AccuserIncidentDto {
   gravite: GraviteIncident;
 }
 
+export class ReclasserIncidentDto extends AccuserIncidentDto {
+  @ApiProperty({ description: 'Pourquoi la gravité change' })
+  @IsString({ message: i18nValidationMessage('validation.isString') })
+  @MinLength(10, { message: i18nValidationMessage('validation.minLength') })
+  @MaxLength(1000)
+  motif: string;
+}
+
 export class TransmettreIncidentDto {
   @ApiProperty({
     description: 'Fournisseur de la plateforme à qui l’incident est transmis',

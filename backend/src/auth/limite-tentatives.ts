@@ -29,6 +29,12 @@ export class LimiteTentatives {
     this.echecs.set(cle, [...this.recents(cle, maintenant), maintenant]);
   }
 
+  /** Retire la dernière tentative comptée d'avance (connexion réussie). */
+  liberer(cle: string): void {
+    const t = this.echecs.get(cle);
+    if (t?.length) t.pop();
+  }
+
   effacer(cle: string): void {
     this.echecs.delete(cle);
   }

@@ -31,6 +31,14 @@ export enum StatutIncident {
   RESOLU = 'RESOLU',
 }
 
+export interface Reclassement {
+  de: GraviteIncident;
+  vers: GraviteIncident;
+  motif: string;
+  parId: string;
+  le: string;
+}
+
 /**
  * Journal des incidents (manuel de gouvernance, POS-08) : tout incident technique signalé au service d'assistance,
  * son classement, sa transmission éventuelle au fournisseur et sa résolution, pour l'examen trimestriel.
@@ -83,6 +91,14 @@ export class Incident {
 
   @Column({ type: 'text', nullable: true })
   resolution: string | null;
+
+  /** Reclassements successifs de la gravité : le journal en garde la trace, avec leur motif. */
+  @Column({ type: 'jsonb', nullable: true })
+  reclassements: Reclassement[] | null;
+
+  /** Date de l'alerte « en retard » envoyée par courriel, pour ne pas la répéter. */
+  @Column({ type: 'timestamp', nullable: true })
+  alerteRetardLe: Date | null;
 
   /** Date d'examen à la réunion de gouvernance trimestrielle. */
   @Column({ type: 'date', nullable: true })

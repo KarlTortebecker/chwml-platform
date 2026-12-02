@@ -17,6 +17,9 @@ export enum TypeOperationAudit {
   INSERT = 'INSERT',
   UPDATE = 'UPDATE',
   REMOVE = 'REMOVE',
+  // Écrites par AuthService (entité « Connexion »), pas par l'abonné TypeORM.
+  CONNEXION = 'CONNEXION',
+  CONNEXION_ECHEC = 'CONNEXION_ECHEC',
 }
 
 /**

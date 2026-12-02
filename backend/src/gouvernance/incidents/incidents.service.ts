@@ -3,15 +3,19 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { In, Repository } from 'typeorm';
 import { I18nContext, I18nService } from 'nestjs-i18n';
-import { Incident, StatutIncident } from './incident.entity';
+import { GraviteIncident, Incident, StatutIncident } from './incident.entity';
+import { AlertesService } from './alertes.service';
 import {
   AccuserIncidentDto,
   CreateIncidentDto,
+  ReclasserIncidentDto,
   ResoudreIncidentDto,
   TransmettreIncidentDto,
 } from './incident.dto';
@@ -40,21 +44,86 @@ function heureLocale(d: Date): string {
 }
 
 @Injectable()
-export class IncidentsService {
+export class IncidentsService implements OnModuleInit, OnModuleDestroy {
+  private minuterie?: NodeJS.Timeout;
+
   constructor(
     @InjectRepository(Incident) private readonly repo: Repository<Incident>,
     private readonly config: ConfigService,
     private readonly i18n: I18nService,
+    private readonly alertes: AlertesService,
   ) {}
+
+  // shortcut: minuterie dans le processus de l'API, à remplacer par une tâche planifiée si l'API tourne en plusieurs exemplaires.
+  onModuleInit(): void {
+    if (!this.alertes.actives) return;
+    this.minuterie = setInterval(() => void this.alerterRetards(), 3600_000);
+    this.minuterie.unref();
+  }
+
+  onModuleDestroy(): void {
+    clearInterval(this.minuterie);
+  }
+
+  /** Une seule alerte par incident resté ouvert au-delà d'une échéance de la POS-08. */
+  async alerterRetards(maintenant: Date = new Date()): Promise<void> {
+    const retards = (await this.repo.find()).filter(
+      (i) =>
+        i.statut !== StatutIncident.RESOLU &&
+        !i.alerteRetardLe &&
+        etatDelais(i, maintenant).enRetard,
+    );
+    if (!retards.length) return;
+    if (!(await this.alertes.envoyer('retard', retards))) return;
+    await this.repo.update(
+      { id: In(retards.map((i) => i.id)) },
+      { alerteRetardLe: maintenant },
+    );
+  }
+
+  /** Change la gravité d'un incident classé et non résolu ; les échéances sont recalculées depuis le signalement. */
+  async reclasser(id: string, dto: ReclasserIncidentDto, acteurId: string) {
+    const i = await this.charger(id);
+    const ouverts = [StatutIncident.ACCUSE, StatutIncident.TRANSMIS];
+    if (!ouverts.includes(i.statut)) this.refuser(i.statut);
+    if (!i.gravite || i.gravite === dto.gravite)
+      throw new BadRequestException(
+        this.i18n.t('gouvernance.incidentMemeGravite', { lang: this.lang }),
+      );
+    const r = await this.repo.update(
+      { id, statut: In(ouverts), gravite: i.gravite },
+      {
+        gravite: dto.gravite,
+        reclassements: [
+          ...(i.reclassements ?? []),
+          {
+            de: i.gravite,
+            vers: dto.gravite,
+            motif: dto.motif.trim(),
+            parId: acteurId,
+            le: new Date().toISOString(),
+          },
+        ],
+        // Les nouvelles échéances peuvent rouvrir un retard : il sera signalé de nouveau.
+        alerteRetardLe: null,
+      },
+    );
+    if (!r.affected) this.refuser((await this.charger(id)).statut);
+    const apres = await this.charger(id);
+    if (dto.gravite === GraviteIncident.CRITIQUE)
+      void this.alertes.envoyer('critique', [apres]);
+    return this.enrichir(apres);
+  }
 
   private get lang() {
     return I18nContext.current()?.lang;
   }
 
   /** Canal désigné pour le signalement (POS-08), fixé par l'exploitation : e-mail, système de tickets, etc. */
-  canalAssistance(): { canal: string | null } {
+  canalAssistance(): { canal: string | null; alertesActives: boolean } {
     return {
       canal: this.config.get<string>('ASSISTANCE_CANAL')?.trim() || null,
+      alertesActives: this.alertes.actives,
     };
   }
 
@@ -106,6 +175,7 @@ export class IncidentsService {
         enregistreParId: acteurId,
       }),
     );
+    void this.alertes.envoyer('signalement', [saved]);
     return this.enrichir(saved);
   }
 
@@ -149,21 +219,26 @@ export class IncidentsService {
   }
 
   /** Accusé de réception et classement critique / standard (POS-08). */
-  accuser(id: string, dto: AccuserIncidentDto) {
-    return this.transiter(id, [StatutIncident.SIGNALE], {
+  async accuser(id: string, dto: AccuserIncidentDto) {
+    const apres = await this.transiter(id, [StatutIncident.SIGNALE], {
       accuseLe: new Date(),
       gravite: dto.gravite,
       statut: StatutIncident.ACCUSE,
     });
+    if (dto.gravite === GraviteIncident.CRITIQUE)
+      void this.alertes.envoyer('critique', [apres]);
+    return apres;
   }
 
   /** Transmission au fournisseur de la plateforme ; le coordinateur national en est informé hors plateforme (POS-08). */
-  transmettre(id: string, dto: TransmettreIncidentDto) {
-    return this.transiter(id, [StatutIncident.ACCUSE], {
+  async transmettre(id: string, dto: TransmettreIncidentDto) {
+    const apres = await this.transiter(id, [StatutIncident.ACCUSE], {
       transmisLe: new Date(),
       transmisA: dto.transmisA.trim(),
       statut: StatutIncident.TRANSMIS,
     });
+    void this.alertes.envoyer('transmission', [apres]);
+    return apres;
   }
 
   resoudre(id: string, dto: ResoudreIncidentDto) {

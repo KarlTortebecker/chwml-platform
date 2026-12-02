@@ -49,7 +49,7 @@ async function main(): Promise<void> {
     }
 
     let [utilisateur] = await ds.query<{ id: string }[]>(
-      'SELECT id FROM users WHERE email = $1',
+      'SELECT id FROM users WHERE LOWER(email) = $1',
       [email],
     );
     const existait = Boolean(utilisateur);

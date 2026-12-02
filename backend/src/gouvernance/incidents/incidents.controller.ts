@@ -21,6 +21,7 @@ import { IncidentsService } from './incidents.service';
 import {
   AccuserIncidentDto,
   CreateIncidentDto,
+  ReclasserIncidentDto,
   ResoudreIncidentDto,
   TransmettreIncidentDto,
 } from './incident.dto';
@@ -91,6 +92,17 @@ export class IncidentsController {
     @Body() dto: AccuserIncidentDto,
   ) {
     return this.service.accuser(id, dto);
+  }
+
+  @Patch(':id/reclasser')
+  @RequirePermissions(PERMISSIONS.INCIDENT_MANAGE)
+  @ApiOperation({ summary: 'Changer la gravité, avec un motif conservé' })
+  reclasser(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReclasserIncidentDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.service.reclasser(id, dto, user.id);
   }
 
   @Patch(':id/transmettre')

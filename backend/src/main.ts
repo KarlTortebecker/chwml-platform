@@ -12,10 +12,9 @@ async function bootstrap() {
   // Derrière nginx (et un éventuel mandataire TLS) : l'adresse du client est lue dans X-Forwarded-For, pas celle du dernier relais.
   app.set('trust proxy', 'loopback, linklocal, uniquelocal');
 
-  // Fichiers uploadés (photos ASCp) — hors du préfixe /api, servis en statique.
+  // Photos des agents : jamais servies en statique (GET /ascp/photos/:nom contrôle les droits et le périmètre).
   // Multer n'auto-crée pas ses dossiers de destination.
   mkdirSync(join(process.cwd(), 'uploads', 'ascp-photos'), { recursive: true });
-  app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads/' });
 
   app.setGlobalPrefix(process.env.API_PREFIX ?? 'api/v1');
 

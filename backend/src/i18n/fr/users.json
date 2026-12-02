@@ -3,5 +3,6 @@
   "userNotFound": "Utilisateur introuvable",
   "cannotResetOwnPassword": "Utilisez le formulaire de changement de mot de passe pour modifier votre propre mot de passe",
   "currentPasswordIncorrect": "Mot de passe actuel incorrect",
-  "cannotDeactivateSelf": "Impossible de modifier le statut de son propre compte"
+  "cannotDeactivateSelf": "Impossible de modifier le statut de son propre compte",
+  "newPasswordSame": "Le nouveau mot de passe doit être différent de l'actuel"
 }

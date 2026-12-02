@@ -4,6 +4,8 @@ import type { Request } from 'express';
 import { extname } from 'path';
 import { randomUUID } from 'crypto';
 
+/** Nom attribué à l'envoi : un identifiant aléatoire suivi d'une extension autorisée (aucun chemin possible). */
+export const NOM_PHOTO = /^[0-9a-f-]{36}\.(jpe?g|png|webp)$/i;
 const EXTENSIONS_AUTORISEES = ['.jpg', '.jpeg', '.png', '.webp'];
 const TAILLE_MAX_OCTETS = 5 * 1024 * 1024; // 5 Mo
 

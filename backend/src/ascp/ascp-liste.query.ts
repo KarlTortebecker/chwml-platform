@@ -23,6 +23,7 @@ export const COLONNES_GEO = {
   departement: 'a.adresse.departement',
   district: 'a.adresse.district',
   arrondissement: 'a.adresse.arrondissement',
+  commune: 'a.adresse.commune',
   aireSante: 'a.adresse.aireSante',
 } as const;
 

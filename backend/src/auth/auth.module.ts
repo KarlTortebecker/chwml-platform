@@ -8,9 +8,13 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LimiteTentatives } from './limite-tentatives';
+import { AucunSecondFacteur, SecondFacteur } from './second-facteur';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuditLog } from '../audit/entities/audit-log.entity';
 
 @Module({
   imports: [
+    TypeOrmModule.forFeature([AuditLog]),
     UsersModule,
     AccesModule,
     PassportModule,
@@ -26,7 +30,13 @@ import { LimiteTentatives } from './limite-tentatives';
       }),
     }),
   ],
-  providers: [AuthService, JwtStrategy, LimiteTentatives],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    LimiteTentatives,
+    // Double authentification : remplacer cette implémentation quand la solution sera choisie.
+    { provide: SecondFacteur, useClass: AucunSecondFacteur },
+  ],
   controllers: [AuthController],
   exports: [AuthService],
 })

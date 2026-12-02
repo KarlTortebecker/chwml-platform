@@ -10,6 +10,7 @@ import { FormationsService } from './formation/formations.service';
 import { FormationsController } from './formation/formations.controller';
 import { Incident } from './incidents/incident.entity';
 import { IncidentsService } from './incidents/incidents.service';
+import { AlertesService } from './incidents/alertes.service';
 import { IncidentsController } from './incidents/incidents.controller';
 import { DemandesModificationService } from './demandes-modification.service';
 import { DemandesModificationController } from './demandes-modification.controller';
@@ -44,6 +45,7 @@ import { GouvernanceParametresController } from './gouvernance-parametres.contro
     GouvernanceParametresService,
     FormationsService,
     IncidentsService,
+    AlertesService,
   ],
   controllers: [
     DemandesModificationController,

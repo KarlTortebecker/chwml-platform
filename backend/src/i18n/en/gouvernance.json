@@ -25,5 +25,6 @@
     "ACCUSE": "Acknowledged",
     "TRANSMIS": "Handed over",
     "RESOLU": "Resolved"
-  }
+  },
+  "incidentMemeGravite": "Choose a severity different from the current one"
 }

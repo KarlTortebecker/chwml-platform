@@ -17,6 +17,9 @@ import { I18nService, I18nContext } from 'nestjs-i18n';
 import { Ascp, StatutASC, StatutValidation } from './entities/ascp.entity';
 import { ActionValidation, decider, peutModifier } from './validation-workflow';
 import { dateLimiteTraitement } from './delai-traitement';
+import { CacheCourt } from '../common/cache-court';
+import { join } from 'path';
+import { NOM_PHOTO } from './ascp-photo.multer';
 import { CategorieAscp } from './entities/categorie-ascp.entity';
 import { ParcoursFormation } from './entities/parcours-formation.entity';
 import { ValidationModule } from './entities/validation-module.entity';
@@ -524,19 +527,41 @@ export class AscpService {
     }
   }
 
+  private readonly cacheTotaux = new CacheCourt<number>(60_000);
+  private readonly cacheFacettes = new CacheCourt<
+    Awaited<ReturnType<AscpService['calculerFacettes']>>
+  >(60_000);
+
   async findAll(query: QueryAscpDto, utilisateur?: AuthenticatedUser) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
 
+    const perimetre = await this.perimetres.de(utilisateur);
     const qb = this.repo.createQueryBuilder('a');
     appliquerFiltresListe(qb, query);
-    appliquerPerimetre(qb, await this.perimetres.de(utilisateur));
+    appliquerPerimetre(qb, perimetre);
+    // Le total ne dépend ni de la page ni du tri : on le garde une minute pour ne pas recompter tout le registre à
+    // chaque page, ni pour chaque utilisateur qui ouvre la même liste.
+    const comptage = qb.clone();
     appliquerTri(qb, query);
     // offset/limit (et non skip/take) : la requête n'a aucune jointure, les
     // filtres relationnels passent par EXISTS.
     qb.offset((page - 1) * limit).limit(limit);
 
-    const [data, total] = await qb.getManyAndCount();
+    const {
+      page: _p,
+      limit: _l,
+      tri: _t,
+      sortBy: _sb,
+      sortOrder: _so,
+      ...filtres
+    } = query;
+    const [data, total] = await Promise.all([
+      qb.getMany(),
+      this.cacheTotaux.obtenir(JSON.stringify({ filtres, perimetre }), () =>
+        comptage.getCount(),
+      ),
+    ]);
 
     const masquer = await this.doitMasquerChampsSensibles(utilisateur);
 
@@ -713,11 +738,20 @@ export class AscpService {
    */
   async facettes(filtres: FiltresGeoDto, utilisateur?: AuthenticatedUser) {
     const perimetre = await this.perimetres.de(utilisateur);
+    // Six requêtes de valeurs distinctes sur tout le registre, redemandées à chaque ouverture des filtres : une minute de cache.
+    return this.cacheFacettes.obtenir(
+      JSON.stringify({ filtres, perimetre }),
+      () => this.calculerFacettes(filtres, perimetre),
+    );
+  }
+
+  async calculerFacettes(filtres: FiltresGeoDto, perimetre: PerimetreGeo) {
     const parents: Record<NiveauGeo, NiveauGeo[]> = {
       region: [],
       departement: ['region'],
       district: ['region', 'departement'],
       arrondissement: ['region', 'departement'],
+      commune: ['region', 'departement', 'arrondissement'],
       aireSante: ['region', 'departement', 'district'],
     };
 
@@ -737,9 +771,22 @@ export class AscpService {
       return lignes.map((l) => l.valeur);
     };
 
-    const [regions, departements, districts, arrondissements, airesSante] =
-      await Promise.all(NIVEAUX_GEO.map(valeursDe));
-    return { regions, departements, districts, arrondissements, airesSante };
+    const [
+      regions,
+      departements,
+      districts,
+      arrondissements,
+      communes,
+      airesSante,
+    ] = await Promise.all(NIVEAUX_GEO.map(valeursDe));
+    return {
+      regions,
+      departements,
+      districts,
+      arrondissements,
+      communes,
+      airesSante,
+    };
   }
 
   /**
@@ -767,6 +814,33 @@ export class AscpService {
     if (!ascp)
       throw new NotFoundException(this.i18n.t('ascp.introuvable', { lang }));
     return ascp;
+  }
+
+  /**
+   * Fichier d'une photo, pour qui peut lire au moins une fiche qui la référence. Une photo hors périmètre, sans fiche
+   * ou au nom invalide donne la même réponse « introuvable ».
+   */
+  async cheminPhoto(
+    nom: string,
+    utilisateur: AuthenticatedUser,
+  ): Promise<string> {
+    const introuvable = () =>
+      new NotFoundException(
+        this.i18n.t('ascp.introuvable', { lang: I18nContext.current()?.lang }),
+      );
+    if (!NOM_PHOTO.test(nom)) throw introuvable();
+    const fiches = await this.repo.find({
+      where: { photoUrl: `/uploads/ascp-photos/${nom}` },
+    });
+    const perimetre = await this.perimetres.de(utilisateur);
+    for (const fiche of fiches) {
+      if (
+        perimetre === null ||
+        (await this.perimetres.autorise(fiche.adresse, perimetre))
+      )
+        return join(process.cwd(), 'uploads', 'ascp-photos', nom);
+    }
+    throw introuvable();
   }
 
   async findOneDetail(
@@ -1479,6 +1553,18 @@ export class AscpService {
    */
   async stats(utilisateur?: AuthenticatedUser) {
     const perimetre = await this.perimetres.de(utilisateur);
+    // Le tableau de bord est le premier écran de chacun : une minute de cache, partagée par périmètre, évite de
+    // recalculer les mêmes agrégats pour chaque utilisateur qui l'ouvre (engagement de 2 s sur 500 utilisateurs).
+    return this.cacheStats.obtenir(JSON.stringify(perimetre), () =>
+      this.calculerStats(perimetre),
+    );
+  }
+
+  private readonly cacheStats = new CacheCourt<
+    Awaited<ReturnType<AscpService['calculerStats']>>
+  >(60_000);
+
+  async calculerStats(perimetre: PerimetreGeo) {
     const [
       [totaux],
       parRegion,

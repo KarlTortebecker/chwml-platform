@@ -10,7 +10,9 @@ import {
   UseInterceptors,
   UploadedFile,
   BadRequestException,
+  Res,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
@@ -66,6 +68,22 @@ export class AscpController {
         this.i18n.t('ascp.photoManquante', { lang }),
       );
     return { url: `/uploads/ascp-photos/${file.filename}` };
+  }
+
+  @Get('photos/:nom')
+  @RequirePermissions(PERMISSIONS.ASCP_READ)
+  @ApiOperation({
+    summary: 'Photo d’un agent, pour qui peut lire sa fiche',
+  })
+  async photo(
+    @Param('nom') nom: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Res() res: Response,
+  ) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+    res.sendFile(await this.ascpService.cheminPhoto(nom, user));
   }
 
   @Get()

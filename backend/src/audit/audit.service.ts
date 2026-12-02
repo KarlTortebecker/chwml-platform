@@ -26,6 +26,13 @@ const LIBELLE_ENTITE: Record<string, string> = {
   DemandeModification: 'Demande de modification',
   Localite: 'Localité',
   StructureSanitaire: 'Structure sanitaire',
+  Connexion: 'Connexion',
+  ModuleFormation: 'Module de formation',
+  Ressource: 'Équipement ou intrant',
+  ChampFormulaire: 'Champ ajouté au formulaire',
+  ChampBaseConfig: 'Réglage d’un champ de base',
+  ParametreGouvernance: 'Régime d’un attribut',
+  AccordPartage: 'Accord de partage',
 };
 
 /** Actions du journal ASCp et opérations du journal générique, en clair. */
@@ -39,6 +46,8 @@ const LIBELLE_ACTION: Record<string, string> = {
   REJET: 'Rejet',
   CHANGEMENT_STATUT: 'Changement de statut',
   SUPPRESSION_LOGIQUE: 'Désactivation',
+  CONNEXION: 'Connexion réussie',
+  CONNEXION_ECHEC: 'Échec de connexion',
 };
 
 /**

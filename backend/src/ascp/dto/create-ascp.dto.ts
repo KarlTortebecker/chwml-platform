@@ -14,6 +14,7 @@ import {
   Max,
   ValidateNested,
   MaxLength,
+  Matches,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -413,6 +414,7 @@ export class CreateAscpDto {
   conditionPhysique?: ConditionPhysique;
   @ApiPropertyOptional()
   @IsOptional()
+  @Matches(/^\/uploads\/ascp-photos\/[0-9a-f-]{36}\.(jpe?g|png|webp)$/i)
   @IsString({ message: i18nValidationMessage('validation.isString') })
   photoUrl?: string;
 

@@ -8,6 +8,7 @@ import { BesoinRenforcement } from './entities/besoin-renforcement.entity';
 import { QueryAnalyticsDto } from './dto/query-analytics.dto';
 import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 import { PerimetreGeo } from './perimetre-geo';
+import { CacheCourt } from '../common/cache-court';
 import { COLONNE_GEO, appliquerFiltresGeo } from './analytics-filtres';
 import {
   IndicateursComplementaires,
@@ -94,6 +95,19 @@ export class AnalyticsService {
     utilisateur?: AuthenticatedUser,
   ): Promise<IndicateursTableauDeBord> {
     const perimetre = await this.perimetres.de(utilisateur);
+    // Calcul lourd (une douzaine d'agrégats sur tout le registre) demandé par beaucoup d'utilisateurs avec les mêmes
+    // filtres : une minute de cache, par périmètre et par filtres, et un seul calcul pour les demandes simultanées.
+    return this.cache.obtenir(JSON.stringify({ query, perimetre }), () =>
+      this.calculerIndicateurs(query, perimetre),
+    );
+  }
+
+  private readonly cache = new CacheCourt<IndicateursTableauDeBord>(60_000);
+
+  private async calculerIndicateurs(
+    query: QueryAnalyticsDto,
+    perimetre: PerimetreGeo,
+  ): Promise<IndicateursTableauDeBord> {
     const [
       nouveaux,
       totalParGeo,

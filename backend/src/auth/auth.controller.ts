@@ -12,7 +12,10 @@ import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import {
+  JwtAuthGuard,
+  PermisAvecMotDePasseProvisoire,
+} from './guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../acces/types/authenticated-user.type';
 import { UsersService } from '../users/users.service';
@@ -31,6 +34,7 @@ export class AuthController {
   }
 
   @Post('change-password')
+  @PermisAvecMotDePasseProvisoire()
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -46,6 +50,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @PermisAvecMotDePasseProvisoire()
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   me(@CurrentUser() user: AuthenticatedUser) {

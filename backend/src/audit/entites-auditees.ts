@@ -18,6 +18,15 @@ import { Affectation } from '../ascp/entities/affectation.entity';
 import { DotationRessource } from '../ascp/entities/dotation-ressource.entity';
 import { BesoinRenforcement } from '../ascp/entities/besoin-renforcement.entity';
 
+import { Localite } from '../geographie/entities/localite.entity';
+import { StructureSanitaire } from '../geographie/entities/structure-sanitaire.entity';
+import { ModuleFormation } from '../referentiels/entities/module-formation.entity';
+import { Ressource } from '../referentiels/entities/ressource.entity';
+import { ChampFormulaire } from '../formulaire/entities/champ-formulaire.entity';
+import { ChampBaseConfig } from '../formulaire/entities/champ-base-config.entity';
+import { ParametreGouvernance } from '../gouvernance/entities/parametre-gouvernance.entity';
+import { AccordPartage } from '../gouvernance/entities/accord-partage.entity';
+
 export type SinkAudit = 'generique' | 'ascp';
 
 /**
@@ -52,10 +61,11 @@ const parAscpId: ExtracteurAscpId = (entity) =>
  * Whitelist explicite des entités auditées, destination de leurs lignes
  * d'audit, et moyen d'en déduire l'ASCp concerné.
  *
- * Volontairement pas de « toutes les entités par défaut » : les référentiels
- * géographiques (Localite, StructureSanitaire) et les catalogues
- * (ModuleFormation, Ressource) changent peu et ne sont pas dans le périmètre
- * demandé. En revanche, tout ce qui compose la fiche ASCp y figure : le §10
+ * Volontairement pas de « toutes les entités par défaut ». Les référentiels,
+ * l'outil de collecte et le régime de gouvernance vont au journal générique.
+ * Seules les écritures faites par `save`/`remove` passent par l'abonné : la
+ * synchronisation MFL a son propre journal. Tout ce qui compose la fiche ASCp
+ * y figure aussi : le §10
  * exige « conserver l'historique complet des modifications d'un profil ASC »,
  * or un changement de contrat, de catégorie, d'activité ou de module validé
  * ne touche pas la table `ascp` et ne laissait donc aucune trace tant que
@@ -71,6 +81,15 @@ export const ENTITES_AUDITEES: ReadonlyMap<ClasseEntite, EntiteAuditee> =
     [RolePermission, { sink: 'generique' }],
     [UserRoleAssignment, { sink: 'generique' }],
     [Menu, { sink: 'generique' }],
+
+    [Localite, { sink: 'generique' }],
+    [StructureSanitaire, { sink: 'generique' }],
+    [ModuleFormation, { sink: 'generique' }],
+    [Ressource, { sink: 'generique' }],
+    [ChampFormulaire, { sink: 'generique' }],
+    [ChampBaseConfig, { sink: 'generique' }],
+    [ParametreGouvernance, { sink: 'generique' }],
+    [AccordPartage, { sink: 'generique' }],
 
     [Ascp, { sink: 'ascp', ascpId: (entity) => (entity.id as string) ?? null }],
     [CategorieAscp, { sink: 'ascp', ascpId: parAscpId }],

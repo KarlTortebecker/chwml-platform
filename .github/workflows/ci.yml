@@ -73,6 +73,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Copie locale hors ligne (chiffrement, synchronisation, fusion), filtres et exports.
+      - name: Tests
+        run: npm test
+
   images:
     name: Images Docker
     runs-on: ubuntu-latest
@@ -152,7 +156,7 @@ jobs:
         run: npm run migration:run
 
       # Échoue si les entités ont changé sans migration correspondante (le schéma de production ne suit pas les entités
-      # tout seul). Les 7 index de recherche de la table `ascp` que seules les migrations décrivent sont attendus.
+      # tout seul). Les 10 index de la table `ascp` que seules les migrations décrivent (recherche, liste par défaut) sont attendus.
       # Corriger avec : npm run migration:generate -- src/database/migrations/<NomDeLaMigration>
       - name: Schéma = entités
         env:
@@ -160,7 +164,7 @@ jobs:
           NODE_ENV: test
         run: |
           npm run typeorm -- schema:log > schema.log
-          ecarts=$(grep -E '^(CREATE|DROP|ALTER) ' schema.log | grep -vE '^DROP INDEX "public"\."IDX_ascp_(nomComplet_trgm|prenom_trgm|telephone|fusionneVersId|updatedAt_id|statutValidation|champsPersonnalises)";$' || true)
+          ecarts=$(grep -E '^(CREATE|DROP|ALTER) ' schema.log | grep -vE '^DROP INDEX "public"\."IDX_ascp_(nomComplet_trgm|prenom_trgm|telephone|fusionneVersId|updatedAt_id|statutValidation|champsPersonnalises|liste_defaut|codeAscp_trgm|photoUrl)";$' || true)
           if [ -n "$ecarts" ]; then
             echo "::error::Les entités ont changé sans migration : le schéma migré diffère du schéma attendu."
             echo "$ecarts"

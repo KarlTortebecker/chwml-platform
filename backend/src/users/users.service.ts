@@ -32,7 +32,7 @@ export class UsersService {
     acteurId: string,
   ): Promise<Omit<User, 'passwordHash'>> {
     const lang = I18nContext.current()?.lang;
-    const exists = await this.repo.findOne({ where: { email: dto.email } });
+    const exists = await this.findByEmail(dto.email);
     if (exists)
       throw new ConflictException(
         this.i18n.t('users.emailAlreadyUsed', { lang }),
@@ -86,8 +86,17 @@ export class UsersService {
     await this.repo.update({ id }, { derniereConnexion: new Date() });
   }
 
+  /**
+   * Compte d'une adresse, sans tenir compte de la casse : des comptes antérieurs portent des majuscules. La forme
+   * exacte l'emporte, pour que deux anciens comptes ne différant que par la casse restent tous deux joignables.
+   */
   async findByEmail(email: string): Promise<User | null> {
-    return this.repo.findOne({ where: { email } });
+    const exact = await this.repo.findOne({ where: { email } });
+    if (exact) return exact;
+    return this.repo
+      .createQueryBuilder('u')
+      .where('LOWER(u.email) = :email', { email: email.trim().toLowerCase() })
+      .getOne();
   }
 
   async findById(id: string): Promise<User> {
@@ -134,8 +143,8 @@ export class UsersService {
     const user = await this.findById(id);
 
     if (dto.email && dto.email !== user.email) {
-      const conflict = await this.repo.findOne({ where: { email: dto.email } });
-      if (conflict)
+      const conflict = await this.findByEmail(dto.email);
+      if (conflict && conflict.id !== id)
         throw new ConflictException(
           this.i18n.t('users.emailAlreadyUsed', { lang }),
         );
@@ -173,6 +182,10 @@ export class UsersService {
   ): Promise<void> {
     const lang = I18nContext.current()?.lang;
     const user = await this.findById(userId);
+    if (newPassword === currentPassword)
+      throw new BadRequestException(
+        this.i18n.t('users.newPasswordSame', { lang }),
+      );
     const valid = await bcrypt.compare(currentPassword, user.passwordHash);
     if (!valid)
       throw new UnauthorizedException(

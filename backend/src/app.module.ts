@@ -51,6 +51,9 @@ import { HealthController } from './common/health.controller';
         migrationsRun: cfg.get('NODE_ENV') === 'production',
         migrations: [join(__dirname, 'database', 'migrations', '*.js')],
         logging: cfg.get('NODE_ENV') === 'development',
+        // Connexions simultanées à la base (10 par défaut dans `pg`) : un tableau de bord lance une dizaine de requêtes
+        // d'un coup, et dix connexions suffisent à faire attendre tous les autres utilisateurs.
+        extra: { max: Number(cfg.get('DB_POOL_MAX') ?? 20) },
       }),
     }),
     AccesModule,

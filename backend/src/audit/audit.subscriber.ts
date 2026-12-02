@@ -3,6 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import {
   DataSource,
   EntityManager,
+  EntityMetadata,
   EntitySubscriberInterface,
   InsertEvent,
   UpdateEvent,
@@ -43,6 +44,12 @@ function instantane(
   }
   return snapshot;
 }
+
+/** Clé primaire de la ligne : toutes les tables n'ont pas de colonne `id` (réglages de champs : `cle`). */
+const identifiant = (
+  metadata: EntityMetadata,
+  entity: Record<string, unknown>,
+): string => String(metadata.primaryColumns[0].getEntityValue(entity));
 
 /**
  * Journalise automatiquement qui a fait quoi/quand/avant/après pour les
@@ -87,7 +94,7 @@ export class AuditSubscriber implements EntitySubscriberInterface {
 
     await this.enregistrerGenerique(event.manager, {
       entite: event.metadata.name,
-      entiteId: String(entite.id),
+      entiteId: identifiant(event.metadata, entite),
       operation: TypeOperationAudit.INSERT,
       utilisateurId: utilisateurCourant(),
       avant: null,
@@ -118,7 +125,7 @@ export class AuditSubscriber implements EntitySubscriberInterface {
 
     await this.enregistrerGenerique(event.manager, {
       entite: event.metadata.name,
-      entiteId: String(enBase.id),
+      entiteId: identifiant(event.metadata, enBase),
       operation: TypeOperationAudit.UPDATE,
       utilisateurId: utilisateurCourant(),
       avant,
@@ -150,7 +157,7 @@ export class AuditSubscriber implements EntitySubscriberInterface {
 
     await this.enregistrerGenerique(event.manager, {
       entite: event.metadata.name,
-      entiteId: String(event.entityId ?? entite.id),
+      entiteId: identifiant(event.metadata, entite),
       operation: TypeOperationAudit.REMOVE,
       utilisateurId: utilisateurCourant(),
       avant,

@@ -20,11 +20,12 @@ export interface Facettes {
   departements: string[];
   districts: string[];
   arrondissements: string[];
+  communes: string[];
   airesSante: string[];
 }
 
 const FACETTES_VIDES: Facettes = {
-  regions: [], departements: [], districts: [], arrondissements: [], airesSante: [],
+  regions: [], departements: [], districts: [], arrondissements: [], communes: [], airesSante: [],
 };
 
 /**
@@ -59,13 +60,14 @@ export function useFacettesGeo(
         if (f.region?.length) params.region = f.region.join(',');
         if (f.departement?.length) params.departement = f.departement.join(',');
         if (f.district?.length) params.district = f.district.join(',');
+        if (f.arrondissement?.length) params.arrondissement = f.arrondissement.join(',');
         const { data } = await api.get<Facettes>('/ascp/facettes', { params });
         if (annule) return;
         setFacettes(data);
 
         const purge: Partial<FiltresAscp> = {};
         const garder = (
-          niveau: 'departement' | 'district' | 'arrondissement' | 'aireSante',
+          niveau: 'departement' | 'district' | 'arrondissement' | 'commune' | 'aireSante',
           valides: string[],
         ) => {
           const choisies = filtresRef.current[niveau];
@@ -78,6 +80,7 @@ export function useFacettesGeo(
         garder('departement', data.departements);
         garder('district', data.districts);
         garder('arrondissement', data.arrondissements);
+        garder('commune', data.communes);
         garder('aireSante', data.airesSante);
         if (Object.keys(purge).length) onChangeRef.current(purge);
       } catch {
@@ -97,7 +100,7 @@ export function useFacettesGeo(
 
 export type ChampFiltre =
   | 'region' | 'sexe' | 'statut' | 'tranche' | 'age'
-  | 'departement' | 'district' | 'arrondissement' | 'aireSante'
+  | 'departement' | 'district' | 'arrondissement' | 'commune' | 'aireSante'
   | 'niveauScolaire' | 'statutMatrimonial' | 'conditionPhysique'
   | 'categorie' | 'contractualise' | 'typeContrat' | 'besoinRenforcement' | 'valide' | 'statutValidation'
   | 'periode';
@@ -186,6 +189,9 @@ export function ChampFiltreAscp({
       break;
     case 'arrondissement':
       controle = multi('arrondissement', deValeurs(facettes.arrondissements), { loading: chargementGeo });
+      break;
+    case 'commune':
+      controle = multi('commune', deValeurs(facettes.communes), { loading: chargementGeo });
       break;
     case 'aireSante':
       controle = multi('aireSante', deValeurs(facettes.airesSante), { loading: chargementGeo });
@@ -288,7 +294,7 @@ export function ChampFiltreAscp({
 
 /** Regroupement des champs du panneau « Plus de filtres » (et de l'export). */
 const GROUPES: { cle: string; champs: ChampFiltre[] }[] = [
-  { cle: 'geo', champs: ['departement', 'district', 'arrondissement', 'aireSante'] },
+  { cle: 'geo', champs: ['departement', 'district', 'arrondissement', 'commune', 'aireSante'] },
   { cle: 'profil', champs: ['age', 'niveauScolaire', 'statutMatrimonial', 'conditionPhysique'] },
   { cle: 'suivi', champs: ['categorie', 'contractualise', 'typeContrat', 'besoinRenforcement', 'valide', 'statutValidation'] },
   { cle: 'enregistrement', champs: ['periode'] },
@@ -373,7 +379,7 @@ export function useDescriptionFiltres() {
     const ajouter = (id: string, libelleChamp: string, valeur: string, efface: Partial<FiltresAscp>) =>
       res.push({ id, libelle: `${libelleChamp} : ${valeur}`, efface });
 
-    (['region', 'departement', 'district', 'arrondissement', 'aireSante'] as const).forEach((c) => {
+    (['region', 'departement', 'district', 'arrondissement', 'commune', 'aireSante'] as const).forEach((c) => {
       const v = f[c];
       if (v?.length) ajouter(c, t(`list.filters.${c}`), v.join(', '), { [c]: undefined });
     });

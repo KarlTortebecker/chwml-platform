@@ -97,11 +97,17 @@
     "actions": {
       "accuser": "Accuser réception",
       "transmettre": "Transmettre",
-      "resoudre": "Résoudre"
+      "resoudre": "Résoudre",
+      "reclasser": "Reclasser"
     },
     "reviewedOn": "Examiné le {{date}}",
     "receivedAt": "Reçu le",
     "receivedAtHelp": "Date et heure de réception du signalement : les délais courent à partir d'elle, pas de l'heure de saisie.",
-    "confirmReviewed": "Marquer cet incident comme examiné à la réunion trimestrielle ? La date est conservée."
+    "confirmReviewed": "Marquer cet incident comme examiné à la réunion trimestrielle ? La date est conservée.",
+    "reclassifyReason": "Motif du reclassement",
+    "reclassifyHelp": "Pourquoi la gravité change. Les échéances sont recalculées depuis la date de réception du signalement.",
+    "reclassified": "Reclassé de {{de}} à {{vers}} le {{date}} : {{motif}}",
+    "alertsOn": "Alertes par courriel actives : nouvel incident, incident critique, transmission, retard (sans titre ni description).",
+    "alertsOff": "Alertes par courriel inactives : renseigner SMTP_URL et ALERTES_INCIDENTS pour les activer."
   }
 }

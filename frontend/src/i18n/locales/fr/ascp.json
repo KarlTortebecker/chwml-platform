@@ -458,7 +458,7 @@
       "showResults": "Voir les {{count}} résultats",
       "more": "Plus de filtres", "reset": "Tout réinitialiser",
       "departement": "Département", "district": "District de santé",
-      "arrondissement": "Arrondissement", "aireSante": "Aire de santé",
+      "arrondissement": "Arrondissement", "commune": "Commune", "aireSante": "Aire de santé",
       "niveauScolaire": "Niveau d'éducation", "statutMatrimonial": "Statut matrimonial",
       "conditionPhysique": "Condition physique", "categorie": "Catégorie",
       "contractualise": "Contractualisé", "typeContrat": "Type de contrat",

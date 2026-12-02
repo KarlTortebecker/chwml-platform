@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
+import { ouvrirALaConnexion, verrouiller } from '../offline/deverrouillage';
 import { purgerCopieLocale } from '../offline/db';
 
 export type Role =
@@ -90,7 +91,7 @@ interface AuthState {
   user: AuthUser | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<{ mustChangePassword: boolean }>;
+  login: (email: string, password: string, code?: string) => Promise<{ mustChangePassword: boolean }>;
   logout: () => void;
   hasRole: (role: Role) => boolean;
   hasPermission: (permission: PermissionCode) => boolean;
@@ -104,16 +105,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   token: localStorage.getItem('chwml_token'),
   isLoading: false,
 
-  login: async (email, password) => {
+  login: async (email, password, code) => {
     set({ isLoading: true });
     try {
-      const { data } = await api.post('/auth/login', { email, password });
+      const { data } = await api.post('/auth/login', { email, password, ...(code ? { code } : {}) });
       // Autre agent sur le même appareil : la copie locale de son prédécesseur
       // ne doit pas lui rester accessible (saisies en attente exceptées).
       if (localStorage.getItem('chwml_dernier_utilisateur') !== data.user.id) {
         await purgerCopieLocale();
       }
       localStorage.setItem('chwml_dernier_utilisateur', data.user.id);
+      // Ouvre (ou crée) la clé qui protège la copie locale : le mot de passe vient d'être accepté par le serveur.
+      await ouvrirALaConnexion(data.user.id, password);
       localStorage.setItem('chwml_token', data.access_token);
       localStorage.setItem('chwml_user', JSON.stringify(data.user));
       set({ token: data.access_token, user: data.user, isLoading: false });
@@ -128,6 +131,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     localStorage.removeItem('chwml_token');
     localStorage.removeItem('chwml_user');
     void purgerCopieLocale();
+    verrouiller();
     set({ user: null, token: null });
   },
 

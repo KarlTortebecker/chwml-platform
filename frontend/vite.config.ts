@@ -52,8 +52,8 @@ export default defineConfig(({ mode }) => {
           // Le bundle (antd, recharts, xlsx, jspdf…) dépasse les 2 Mio par défaut.
           maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
           navigateFallback: '/index.html',
-          // Jamais de repli sur index.html pour l'API ni les photos : une 404 doit rester une 404.
-          navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
+          // Jamais de repli sur index.html pour l'API : une 404 doit rester une 404.
+          navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {
@@ -61,12 +61,6 @@ export default defineConfig(({ mode }) => {
               urlPattern: ({ url }) => url.pathname.startsWith('/geo/'),
               handler: 'StaleWhileRevalidate',
               options: { cacheName: 'geo' },
-            },
-            {
-              // Photos des ASCp : déjà vues, elles restent affichables hors ligne.
-              urlPattern: ({ url }) => url.pathname.startsWith('/uploads/'),
-              handler: 'StaleWhileRevalidate',
-              options: { cacheName: 'photos', expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 30 } },
             },
             {
               // Tuiles OpenStreetMap : bornées, pour ne pas remplir le stockage de l'appareil.
@@ -86,7 +80,6 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         '/api': { target: cibleApi, changeOrigin: true },
-        '/uploads': { target: cibleApi, changeOrigin: true },
       },
     },
     test: {

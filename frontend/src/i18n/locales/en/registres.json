@@ -97,11 +97,17 @@
     "actions": {
       "accuser": "Acknowledge",
       "transmettre": "Hand over",
-      "resoudre": "Resolve"
+      "resoudre": "Resolve",
+      "reclasser": "Reclassify"
     },
     "reviewedOn": "Reviewed on {{date}}",
     "receivedAt": "Received on",
     "receivedAtHelp": "Date and time the report was received: deadlines run from it, not from the time of entry.",
-    "confirmReviewed": "Mark this incident as reviewed at the quarterly meeting? The date is kept."
+    "confirmReviewed": "Mark this incident as reviewed at the quarterly meeting? The date is kept.",
+    "reclassifyReason": "Reason for reclassifying",
+    "reclassifyHelp": "Why the severity changes. Deadlines are recalculated from the date the report was received.",
+    "reclassified": "Reclassified from {{de}} to {{vers}} on {{date}}: {{motif}}",
+    "alertsOn": "Email alerts on: new incident, critical incident, hand-over, delay (without title or description).",
+    "alertsOff": "Email alerts off: set SMTP_URL and ALERTES_INCIDENTS to turn them on."
   }
 }

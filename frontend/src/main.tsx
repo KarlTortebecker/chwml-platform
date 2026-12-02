@@ -15,6 +15,9 @@ const appliquerMiseAJour = registerSW({
   },
 })
 
+// Les photos étaient autrefois gardées dans le cache du navigateur, hors de tout contrôle d'accès : on le vide.
+if ('caches' in window) void caches.delete('photos')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

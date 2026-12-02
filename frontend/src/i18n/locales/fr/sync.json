@@ -149,5 +149,20 @@
     "content": "Elles resteront sur cet appareil et seront envoyées à votre prochaine connexion. Les autres données téléchargées seront effacées.",
     "ok": "Me déconnecter",
     "cancel": "Rester connecté"
+  },
+  "unlock": {
+    "title": "Données hors ligne verrouillées",
+    "description": "Pour protéger les données personnelles gardées sur cet appareil, saisissez votre mot de passe.",
+    "titleOld": "Mot de passe précédent requis",
+    "descriptionOld": "Des saisies faites hors ligne n'ont pas encore été envoyées. Elles sont protégées par votre ancien mot de passe : saisissez-le pour les récupérer, ou abandonnez-les.",
+    "password": "Mot de passe",
+    "oldPassword": "Ancien mot de passe",
+    "submit": "Déverrouiller",
+    "incorrect": "Mot de passe incorrect",
+    "reconnect": "Cette session date d'avant la protection des données hors ligne : déconnectez-vous puis reconnectez-vous.",
+    "discard": "Abandonner ces saisies",
+    "discardConfirm": "Les saisies non envoyées seront définitivement perdues. Continuer ?",
+    "cancel": "Annuler",
+    "logout": "Se déconnecter"
   }
 }

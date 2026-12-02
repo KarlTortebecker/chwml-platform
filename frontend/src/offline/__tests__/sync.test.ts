@@ -8,6 +8,7 @@ vi.mock('../connectivity', async (original) => ({
   sonder: vi.fn().mockResolvedValue(true),
 }));
 
+import { poserCle } from '../chiffrement';
 import { db, ecrireKv, lireKv, type FicheLocale } from '../db';
 import { abandonnerOperation, enfilerCreation, enfilerModification, lireFiche } from '../outbox';
 import { CLE_ZONE, resoudreConflit, synchroniser, useSynchro } from '../sync';
@@ -47,6 +48,8 @@ beforeEach(async () => {
   localStorage.clear();
   localStorage.setItem('chwml_token', 'jeton');
   localStorage.setItem('chwml_user', JSON.stringify({ id: 'u1' }));
+  // La synchronisation exige la clé de l'utilisateur connecté (copie locale chiffrée).
+  poserCle({ userId: 'u1', dek: new Uint8Array(32).fill(7) });
   useSynchro.setState({ enCours: false, sessionExpiree: false, progression: null, derniere: null });
 });
 

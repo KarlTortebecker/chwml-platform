@@ -17,8 +17,9 @@ import { ChampsPersonnalises } from '../components/ChampsPersonnalises';
 import { FormItemBase } from '../components/FormItemBase';
 import { useFormulaire } from '../store/formulaire.store';
 import { SECTIONS_FORMULAIRE, conditionRemplie, estVide, nomChamp } from '../utils/champsPersonnalises';
+import { usePhoto } from '../lib/photo';
 import { api } from '../lib/api';
-import { db } from '../offline/db';
+import { ecrirePhoto, db } from '../offline/db';
 import { estErreurReseau } from '../offline/connectivity';
 import { nouvelUuid } from '../offline/outbox';
 import { avecRepliLocal, CLE_MODULES, CLE_RESSOURCES, CLE_STRUCTURES } from '../offline/referentiels';
@@ -696,6 +697,10 @@ export function AgentFormPage() {
     }
   };
 
+  const photoServeur = ((allValues.photoUrl as string) || (form.getFieldValue('photoUrl') as string)) as string;
+  const photoProtegee = usePhoto(photoServeur);
+  const [apercuEnvoye, setApercuEnvoye] = useState<string | null>(null);
+
   const uploadPhotoProps: UploadProps = {
     showUploadList: false,
     accept: '.jpg,.jpeg,.png,.webp',
@@ -709,6 +714,8 @@ export function AgentFormPage() {
         form.setFieldValue('photoUrl', data.url);
         setAllValues((prev) => ({ ...prev, photoUrl: data.url }));
         setPhotoLocale(null);
+        // Une photo qu'on vient d'envoyer n'est rattachée à aucune fiche : le serveur ne la sert pas encore, on montre le fichier choisi.
+        setApercuEnvoye(URL.createObjectURL(file as Blob));
         onSuccess?.(data);
         message.success(t('form.messages.photoUploaded'));
       } catch (err) {
@@ -716,7 +723,7 @@ export function AgentFormPage() {
           // Pas de réseau : la photo reste sur l'appareil et partira avec la fiche.
           const blob = file as File;
           const photoId = nouvelUuid();
-          await db.photos.put({ id: photoId, blob, nom: blob.name || 'photo.jpg' });
+          await ecrirePhoto(photoId, blob, blob.name || 'photo.jpg');
           setPhotoLocale({ id: photoId, apercu: URL.createObjectURL(blob) });
           onSuccess?.({ local: true });
           message.info(t('form.messages.photoQueued'));
@@ -755,7 +762,7 @@ export function AgentFormPage() {
     );
   }
 
-  const photoUrl = photoLocale?.apercu ?? ((allValues.photoUrl as string) || (form.getFieldValue('photoUrl') as string));
+  const photoUrl = photoLocale?.apercu ?? apercuEnvoye ?? photoProtegee;
 
   const identificationSection = (
     <Card key="ident" {...sp}>

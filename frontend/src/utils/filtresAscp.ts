@@ -15,6 +15,7 @@ export interface FiltresAscp {
   departement?: string[];
   district?: string[];
   arrondissement?: string[];
+  commune?: string[];
   aireSante?: string[];
   ageMin?: number;
   ageMax?: number;
@@ -46,7 +47,7 @@ export interface EtatListe {
 
 const CLES_LISTE = [
   'statut', 'sexe', 'region', 'departement', 'district', 'arrondissement',
-  'aireSante', 'niveauScolaire', 'statutMatrimonial', 'conditionPhysique',
+  'commune', 'aireSante', 'niveauScolaire', 'statutMatrimonial', 'conditionPhysique',
   'categorie', 'typeContrat', 'statutValidation',
 ] as const;
 const CLES_BOOLEENNES = ['contractualise', 'besoinRenforcement', 'valide', 'enRetard'] as const;
@@ -163,7 +164,7 @@ export function clesActives(f: FiltresAscp): (keyof FiltresAscp)[] {
 }
 
 const CLES_AVANCEES: (keyof FiltresAscp)[] = [
-  'departement', 'district', 'arrondissement', 'aireSante', 'niveauScolaire',
+  'departement', 'district', 'arrondissement', 'commune', 'aireSante', 'niveauScolaire',
   'statutMatrimonial', 'conditionPhysique', 'categorie', 'typeContrat',
   'contractualise', 'besoinRenforcement', 'valide', 'statutValidation', 'enRetard',
 ];

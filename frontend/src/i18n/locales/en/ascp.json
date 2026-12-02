@@ -458,7 +458,7 @@
       "showResults": "Show {{count}} results",
       "more": "More filters", "reset": "Reset all",
       "departement": "Department", "district": "Health district",
-      "arrondissement": "Subdivision", "aireSante": "Health area",
+      "arrondissement": "Subdivision", "commune": "Commune", "aireSante": "Health area",
       "niveauScolaire": "Education level", "statutMatrimonial": "Marital status",
       "conditionPhysique": "Physical condition", "categorie": "Category",
       "contractualise": "Under contract", "typeContrat": "Contract type",

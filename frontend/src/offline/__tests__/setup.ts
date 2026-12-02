@@ -11,3 +11,7 @@ Object.defineProperty(globalThis, 'localStorage', {
     clear: () => magasin.clear(),
   },
 });
+
+// Les tests existants manipulent la copie locale sans se connecter : on leur donne une clé de test.
+import { poserCle } from '../chiffrement';
+poserCle({ userId: 'test', dek: new Uint8Array(32).fill(7) });

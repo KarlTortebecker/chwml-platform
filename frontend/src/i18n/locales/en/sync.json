@@ -149,5 +149,20 @@
     "content": "They will stay on this device and be sent at your next sign-in. Other downloaded data will be erased.",
     "ok": "Sign out",
     "cancel": "Stay signed in"
+  },
+  "unlock": {
+    "title": "Offline data locked",
+    "description": "To protect the personal data kept on this device, enter your password.",
+    "titleOld": "Previous password required",
+    "descriptionOld": "Entries made offline have not been sent yet. They are protected by your previous password: enter it to recover them, or discard them.",
+    "password": "Password",
+    "oldPassword": "Previous password",
+    "submit": "Unlock",
+    "incorrect": "Incorrect password",
+    "reconnect": "This session predates offline data protection: log out, then log in again.",
+    "discard": "Discard these entries",
+    "discardConfirm": "Unsent entries will be permanently lost. Continue?",
+    "cancel": "Cancel",
+    "logout": "Log out"
   }
 }

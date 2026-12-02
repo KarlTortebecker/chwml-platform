@@ -87,8 +87,7 @@ const estCreation = (action: string) =>
 
 const CODES_ACTION = [
   'CREATION', 'MODIFICATION', 'VALIDATION', 'REJET', 'CHANGEMENT_STATUT',
-  'INSERT', 'UPDATE', 'REMOVE',
-];
+  'INSERT', 'UPDATE', 'REMOVE', 'CONNEXION', 'CONNEXION_ECHEC'];
 
 /**
  * Entités tracées, tous journaux confondus : la gestion des ASCp (agrégat et
@@ -99,6 +98,8 @@ const CODES_ENTITE = [
   'Supervision', 'Contrat', 'DifficulteRencontree', 'ZoneIntervention',
   'DotationRessource', 'BesoinRenforcement',
   'User', 'Role', 'Permission', 'RolePermission', 'UserRoleAssignment', 'Menu',
+  'Connexion', 'Localite', 'StructureSanitaire', 'ModuleFormation', 'Ressource',
+  'ChampFormulaire', 'ChampBaseConfig', 'ParametreGouvernance', 'AccordPartage',
 ];
 
 /**

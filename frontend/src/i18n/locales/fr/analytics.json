@@ -22,6 +22,7 @@
     "typeContrat": "Type de contrat",
     "categorie": "Catégorie d'agent",
     "reset": "Réinitialiser",
+    "export": "Exporter (Excel)",
     "partenaire": "Partenaire",
     "geographie": "Filtres géographiques (région, département, district, arrondissement, commune, aire de santé)"
   },

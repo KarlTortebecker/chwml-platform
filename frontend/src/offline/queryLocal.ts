@@ -54,6 +54,7 @@ export function correspond(f: FicheLocale, filtres: FiltresAscp, maintenant = ne
   if (!parmi(filtres.departement, adresse.departement)) return false;
   if (!parmi(filtres.district, adresse.district)) return false;
   if (!parmi(filtres.arrondissement, adresse.arrondissement)) return false;
+  if (!parmi(filtres.commune, adresse.commune)) return false;
   if (!parmi(filtres.aireSante, adresse.aireSante)) return false;
 
   if (filtres.ageMin != null || filtres.ageMax != null) {

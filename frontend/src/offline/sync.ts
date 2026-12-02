@@ -1,6 +1,7 @@
+import { cleCourante } from './chiffrement';
 import { create } from 'zustand';
 import { api } from '../lib/api';
-import { db, ecrireKv, lireKv, operationsEnVol, type FicheLocale, type Operation } from './db';
+import { lirePhoto, db, ecrireKv, lireKv, operationsEnVol, type FicheLocale, type Operation } from './db';
 import { estErreurReseau, sonder, useConnectivite } from './connectivity';
 import { appliquerChoix, fusionner, sansMasque } from './merge';
 import { instantane } from './outbox';
@@ -25,6 +26,7 @@ export interface Zone {
   departement?: string[];
   district?: string[];
   arrondissement?: string[];
+  commune?: string[];
   aireSante?: string[];
 }
 
@@ -138,7 +140,7 @@ async function majOperation(id: string, patch: Partial<Operation>): Promise<void
 
 /** Envoie une photo gardée dans la base locale et rend son URL serveur. */
 export async function televerserPhotoLocale(photoLocalId: string): Promise<string | undefined> {
-  const photo = await db.photos.get(photoLocalId);
+  const photo = await lirePhoto(photoLocalId);
   if (!photo) return undefined;
   const formData = new FormData();
   formData.append('photo', photo.blob, photo.nom);
@@ -433,6 +435,9 @@ async function executer(options: OptionsSynchro): Promise<ResultatSynchro> {
   const cumul = resultatVide();
   const utilisateur = utilisateurCourant();
   if (!utilisateur || !aUnJeton()) return cumul;
+  // Copie locale verrouillée (rechargement, ancien mot de passe) : rien ne peut être lu ni envoyé, et une tentative
+  // marquerait toute la file « en erreur ». La synchronisation repart au déverrouillage.
+  if (cleCourante()?.userId !== utilisateur.id) return cumul;
 
   useSynchro.setState({ enCours: true });
   try {

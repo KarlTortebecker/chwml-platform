@@ -11,7 +11,9 @@
     "VALIDATION": "Validated",
     "REJET": "Rejected",
     "CHANGEMENT_STATUT": "Status change",
-    "SUPPRESSION_LOGIQUE": "Deactivated"
+    "SUPPRESSION_LOGIQUE": "Deactivated",
+    "CONNEXION": "Successful login",
+    "CONNEXION_ECHEC": "Failed login"
   },
   "entities": {
     "User": "User",
@@ -30,7 +32,16 @@
     "DifficulteRencontree": "Reported difficulty",
     "ZoneIntervention": "Coverage area",
     "DotationRessource": "Allocation",
-    "BesoinRenforcement": "Training need"
+    "BesoinRenforcement": "Training need",
+    "Connexion": "Login",
+    "Localite": "Locality",
+    "StructureSanitaire": "Health facility",
+    "ModuleFormation": "Training module",
+    "Ressource": "Equipment or supply",
+    "ChampFormulaire": "Form field added",
+    "ChampBaseConfig": "Base field setting",
+    "ParametreGouvernance": "Attribute regime",
+    "AccordPartage": "Sharing agreement"
   },
   "filters": {
     "entity": "Entity",
@@ -128,6 +139,7 @@
     "validiteDebut": "Start of validity",
     "validiteFin": "End of validity",
     "createdAt": "Created on",
-    "updatedAt": "Updated on"
+    "updatedAt": "Updated on",
+    "motif": "Reason"
   }
 }

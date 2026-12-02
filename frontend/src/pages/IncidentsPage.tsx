@@ -13,7 +13,7 @@ const { Title, Text } = Typography;
 
 type Statut = 'SIGNALE' | 'ACCUSE' | 'TRANSMIS' | 'RESOLU';
 type Gravite = 'CRITIQUE' | 'STANDARD';
-type Action = 'accuser' | 'transmettre' | 'resoudre';
+type Action = 'accuser' | 'transmettre' | 'resoudre' | 'reclasser';
 
 interface Incident {
   id: string;
@@ -31,6 +31,7 @@ interface Incident {
   resoluLe: string | null;
   resolution: string | null;
   examineLe: string | null;
+  reclassements: { de: Gravite; vers: Gravite; motif: string; le: string }[] | null;
   echeanceAccuse: string;
   echeanceResolution: string | null;
   accuseEnRetard: boolean;
@@ -52,6 +53,7 @@ export function IncidentsPage() {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [resume, setResume] = useState<Resume | null>(null);
   const [canal, setCanal] = useState<string | null | undefined>(undefined);
+  const [alertesActives, setAlertesActives] = useState(false);
   const [chargement, setChargement] = useState(false);
   const [creation, setCreation] = useState(false);
   const [action, setAction] = useState<{ type: Action; incident: Incident } | null>(null);
@@ -64,11 +66,12 @@ export function IncidentsPage() {
     try {
       const [liste, c] = await Promise.all([
         api.get<{ incidents: Incident[]; resume: Resume }>('/gouvernance/incidents'),
-        api.get<{ canal: string | null }>('/gouvernance/incidents/canal'),
+        api.get<{ canal: string | null; alertesActives: boolean }>('/gouvernance/incidents/canal'),
       ]);
       setIncidents(liste.data.incidents);
       setResume(liste.data.resume);
       setCanal(c.data.canal);
+      setAlertesActives(c.data.alertesActives);
     } catch {
       message.error(t('errors.load'));
     } finally {
@@ -103,9 +106,7 @@ export function IncidentsPage() {
     if (!action) return;
     setEnCours(true);
     try {
-      const valeurs = action.type === 'accuser' || action.type === 'transmettre' || action.type === 'resoudre'
-        ? await formAction.validateFields()
-        : {};
+      const valeurs = await formAction.validateFields();
       await api.patch(`/gouvernance/incidents/${action.incident.id}/${action.type}`, valeurs);
       message.success(t('incident.updated'));
       setAction(null);
@@ -186,6 +187,7 @@ export function IncidentsPage() {
         <Space direction="vertical" size={4}>
           {i.statut === 'SIGNALE' && <Button size="small" type="primary" onClick={() => setAction({ type: 'accuser', incident: i })}>{t('incident.actions.accuser')}</Button>}
           {i.statut === 'ACCUSE' && <Button size="small" onClick={() => setAction({ type: 'transmettre', incident: i })}>{t('incident.actions.transmettre')}</Button>}
+          {(i.statut === 'ACCUSE' || i.statut === 'TRANSMIS') && <Button size="small" onClick={() => setAction({ type: 'reclasser', incident: i })}>{t('incident.actions.reclasser')}</Button>}
           {(i.statut === 'ACCUSE' || i.statut === 'TRANSMIS') && <Button size="small" onClick={() => setAction({ type: 'resoudre', incident: i })}>{t('incident.actions.resoudre')}</Button>}
           {!i.examineLe && (
             <Popconfirm title={t('incident.confirmReviewed')} okText={t('actions.confirm')} cancelText={t('actions.cancel')} onConfirm={() => examiner(i)}>
@@ -206,6 +208,9 @@ export function IncidentsPage() {
           ? <Alert type="info" showIcon style={{ marginBottom: 16 }} message={t('incident.channel', { canal })} />
           : <Alert type="warning" showIcon style={{ marginBottom: 16 }} message={t('incident.noChannel')} />
       )}
+      <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+        {t(alertesActives ? 'incident.alertsOn' : 'incident.alertsOff')}
+      </Text>
       {resume && (
         <Space size={8} wrap style={{ marginBottom: 16 }}>
           <Tag>{t('incident.summary.total', { count: resume.total })}</Tag>
@@ -225,6 +230,11 @@ export function IncidentsPage() {
         expandable={{ expandedRowRender: (i) => (
           <Space direction="vertical" size={4}>
             <Text>{i.description}</Text>
+            {i.reclassements?.map((r) => (
+              <Text key={r.le} type="secondary">
+                {t('incident.reclassified', { de: t(`incident.severities.${r.de}`), vers: t(`incident.severities.${r.vers}`), date: dayjs(r.le).format('DD/MM/YYYY HH:mm'), motif: r.motif })}
+              </Text>
+            ))}
             {i.resolution && <Text type="success">{t('incident.resolutionText')} : {i.resolution}</Text>}
           </Space>
         ) }}
@@ -253,11 +263,17 @@ export function IncidentsPage() {
         onCancel={() => setAction(null)} onOk={executer} confirmLoading={enCours}
         okText={t('actions.confirm')} cancelText={t('actions.cancel')} destroyOnClose
       >
-        <Form form={formAction} layout="vertical" initialValues={{ gravite: 'STANDARD' }}>
-          {action?.type === 'accuser' && (
+        <Form
+          form={formAction} layout="vertical"
+          initialValues={{ gravite: action?.type === 'reclasser' && action.incident.gravite !== 'CRITIQUE' ? 'CRITIQUE' : 'STANDARD' }}
+        >
+          {(action?.type === 'accuser' || action?.type === 'reclasser') && (
             <Form.Item name="gravite" label={t('incident.severity')} extra={t('incident.severityHelp')} rules={[{ required: true }]}>
               <Select options={(['CRITIQUE', 'STANDARD'] as const).map((g) => ({ value: g, label: t(`incident.severities.${g}`) }))} />
             </Form.Item>
+          )}
+          {action?.type === 'reclasser' && (
+            <Form.Item name="motif" label={t('incident.reclassifyReason')} extra={t('incident.reclassifyHelp')} rules={[{ required: true, min: 10 }]}><Input.TextArea rows={3} maxLength={1000} /></Form.Item>
           )}
           {action?.type === 'transmettre' && (
             <Form.Item name="transmisA" label={t('incident.transmittedTo')} extra={t('incident.transmitHelp')} rules={[{ required: true, min: 2 }]}><Input maxLength={200} /></Form.Item>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Row, Col, Card, Select, Typography, Grid, Button, Alert, Collapse } from 'antd';
-import { ReloadOutlined } from '@ant-design/icons';
+import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
+import { exporterIndicateurs } from '../utils/exportIndicateurs';
 import { useTranslation } from 'react-i18next';
 import { BRAND } from '../theme/brand';
 import { useAnalyticsStore } from '../store/analytics.store';
@@ -160,6 +161,23 @@ export function AnalyticsPage() {
           <Col xs={24} sm={8} lg={4}>
             <Button icon={<ReloadOutlined />} onClick={reinitialiser} style={{ width: '100%' }}>
               {t('filters.reset')}
+            </Button>
+          </Col>
+          <Col xs={24} sm={8} lg={4}>
+            <Button
+              icon={<FileExcelOutlined />}
+              disabled={!indicateurs}
+              style={{ width: '100%' }}
+              onClick={() =>
+                indicateurs &&
+                exporterIndicateurs(
+                  indicateurs,
+                  Object.fromEntries(Object.entries(filtres).map(([k, v]) => [k, v === undefined ? undefined : String(v)])),
+                  `indicateurs-${new Date().toISOString().slice(0, 10)}`,
+                )
+              }
+            >
+              {t('filters.export')}
             </Button>
           </Col>
         </Row>

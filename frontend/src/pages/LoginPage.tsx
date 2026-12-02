@@ -17,6 +17,7 @@ export function LoginPage() {
   const { t, i18n } = useTranslation('auth');
   const { login, isLoading } = useAuthStore();
   const [error, setError] = useState<string | null>(null);
+  const [codeDemande, setCodeDemande] = useState(false);
   const screens = useBreakpoint();
   const isMobile = !screens.md;
 
@@ -29,13 +30,19 @@ export function LoginPage() {
       ]
     : [];
 
-  const onFinish = async (v: { email: string; password: string }) => {
+  const onFinish = async (v: { email: string; password: string; code?: string }) => {
     setError(null);
     try {
-      const { mustChangePassword } = await login(v.email, v.password);
+      const { mustChangePassword } = await login(v.email, v.password, v.code);
       navigate(mustChangePassword ? '/change-password' : '/dashboard', { replace: true });
-    } catch {
-      setError(t('login.invalidCredentials'));
+    } catch (e) {
+      // Squelette de la double authentification : le serveur réclame un code, l'écran le demande.
+      const codeErreur = (e as { response?: { data?: { codeErreur?: string } } })?.response?.data?.codeErreur;
+      if (codeErreur === 'MFA_REQUIS') {
+        setCodeDemande(true);
+        return;
+      }
+      setError(codeErreur === 'MFA_INVALIDE' ? t('login.invalidCode') : t('login.invalidCredentials'));
     }
   };
 
@@ -128,6 +135,17 @@ export function LoginPage() {
                   }}
                 />
               </Form.Item>
+
+              {codeDemande && (
+                <Form.Item
+                  name="code"
+                  label={<span style={{ fontWeight: 600, fontSize: 13, color: '#374151' }}>{t('login.codeLabel')}</span>}
+                  rules={[{ required: true, message: t('login.codeRequired') }]}
+                  style={{ marginBottom: 28 }}
+                >
+                  <Input size="large" autoFocus inputMode="numeric" autoComplete="one-time-code" style={{ borderRadius: 10, height: 52 }} />
+                </Form.Item>
+              )}
 
               {error && (
                 <div style={{

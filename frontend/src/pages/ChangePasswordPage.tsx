@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Form, Input, Button, Typography, Grid } from 'antd';
 import { LockOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import { suivreChangementDeMotDePasse } from '../offline/deverrouillage';
 import { api } from '../lib/api';
 import { LogoMinsante } from '../components/BrandLogos';
 import { useAuthStore } from '../store/auth.store';
@@ -34,6 +35,8 @@ export function ChangePasswordPage() {
         newPassword: v.newPassword,
       });
       clearMustChangePassword();
+      const id = useAuthStore.getState().user?.id;
+      if (id) await suivreChangementDeMotDePasse(id, v.newPassword);
       navigate('/dashboard', { replace: true });
     } catch (e: any) {
       const msg = e?.response?.data?.message;

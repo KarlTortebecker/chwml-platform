@@ -273,6 +273,13 @@ Quatre règles du manuel que la plateforme ne portait pas (relevées dans la par
 - **POS-08, journal des incidents** : table `incidents` (référence INC-AAAA-NNNN), écran `/admin/incidents`, permissions `INCIDENT_READ` / `INCIDENT_MANAGE` ; accusé de réception + classement critique/standard, transmission au fournisseur, résolution, examen trimestriel ; échéances et retards calculés (`incidents/incident.delais.ts` : 72 h pour l'accusé ; 72 h pour un critique, résolu ou transmis ; 5 jours pour un standard, résolu seulement ; en heures et jours calendaires comme le rapport D8) ; transitions atomiques ; la date de réception du signalement est saisie et ne peut pas être future. `GET /gouvernance/incidents/maintenance?du=&au=` produit le champ `tickets` du rapport mensuel. Canal de signalement : variable `ASSISTANCE_CANAL` (à fixer avec le MINSANTE).
 - **Catalogue** : 4 permissions et 2 entrées de menu ajoutées ; à rejouer sur chaque environnement (`npm run seed:catalogue`, fait par le déploiement du serveur de test).
 
+### Sécurité, compléments et test de charge (2026-12-02)
+- **Sécurité** : photos servies par l'API avec droits et périmètre (plus de `/uploads/` public) ; mot de passe provisoire exigé par l'API (403 `MOT_DE_PASSE_A_CHANGER`) ; journal d'audit étendu (connexions réussies et échouées, référentiels, outil de collecte, régime des attributs) ; copie locale hors ligne chiffrée (AES-GCM, clé protégée par le mot de passe, redemandé après un rechargement) ; adresses e-mail normalisées en minuscules.
+- **Double authentification** : squelette seulement (`auth/second-facteur.ts`, désactivé) ; solution à choisir avant de l'activer.
+- **Compléments** : filtre par commune dans le registre ; export Excel des indicateurs ; reclassement d'un incident (motif conservé) ; alertes par courriel du journal des incidents (`SMTP_URL`, `ALERTES_INCIDENTS`, `ALERTES_DE`) ; tests du frontend dans la CI.
+- **Performance** (`tools/charge/README.md`) : cache court (60 s) des indicateurs, du total de la liste et des filtres ; index de la liste par défaut et de la recherche par code (migration `IndexListeRegistre`) ; pool de connexions à 20 (`DB_POOL_MAX`). Débit de 9 à 60-80 requêtes/s. **L'engagement de 2 s à 500 utilisateurs n'est pas tenu** sur le poste de test ; pistes dans le README.
+- **Local** : le conteneur `chwml_api` de développement n'a pas `nodemailer` dans son volume `node_modules` : reconstruire l'image ou `npm install` dans le conteneur.
+
 ## À faire — Backlog priorisé
 
 ### S12.1 — Paramétrage du régime de gouvernance ✅

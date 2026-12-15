@@ -11,7 +11,7 @@ import {
 } from './import-ascp.format';
 import { modificationsPour } from './import-ascp.diff';
 import { IndexGeo, Noeud } from './import-ascp.geo';
-import { choix, organisation } from './import-ascp.sections';
+import { choix, lireMontant, organisation } from './import-ascp.sections';
 import { CatalogueSections, sectionsPourDto } from './import-ascp.catalogue';
 import {
   FichierIllisible,
@@ -836,5 +836,19 @@ describe('clé d’identité de secours', () => {
     expect(cleIdentite('MBARGA', undefined, '1985-03-14')).toBeNull();
     expect(cleIdentite('MBARGA', 'Jeanne', undefined)).toBeNull();
     expect(cleIdentite('', 'Jeanne', '1985-03-14')).toBeNull();
+  });
+});
+
+describe('montant mensuel', () => {
+  it.each([
+    ['25000.00', 25000],
+    ['25000', 25000],
+    ['25 000', 25000],
+    ['25.000', 25000],
+    ['100,000', 100000],
+    ['1.000.000', 1000000],
+    ['100.000,50', 100000.5],
+  ])('lit « %s »', (brut, attendu) => {
+    expect(lireMontant(brut)).toBe(attendu);
   });
 });

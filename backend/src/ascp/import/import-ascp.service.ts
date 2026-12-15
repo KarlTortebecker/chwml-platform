@@ -621,26 +621,24 @@ export class ImportAscpService implements OnModuleInit {
     }
 
     // Empreinte des sections du dernier import (colonne masquée des lectures ordinaires).
-    const fiches = new Map<string, Ascp>();
-    for (const carte of [
-      resultat.parReference,
-      resultat.parCode,
-      resultat.parCni,
-    ])
-      for (const f of carte.values()) fiches.set(f.id, f);
-    for (const liste of resultat.parIdentite.values())
-      for (const f of liste) fiches.set(f.id, f);
-    const ids = [...fiches.keys()];
+    // Une même fiche retrouvée par deux clés donne deux objets : tous doivent recevoir l'empreinte, sinon les
+    // sections sont réécrites à chaque rejeu et les corrections faites à l'écran écrasées.
+    const chargees = [
+      ...resultat.parReference.values(),
+      ...resultat.parCode.values(),
+      ...resultat.parCni.values(),
+      ...[...resultat.parIdentite.values()].flat(),
+    ];
+    const ids = [...new Set(chargees.map((f) => f.id))];
+    const empreintes = new Map<string, string | null>();
     for (let i = 0; i < ids.length; i += LOT_REQUETE) {
       const lignes = await this.ascps.find({
         where: { id: In(ids.slice(i, i + LOT_REQUETE)) },
         select: { id: true, empreinteImport: true },
       });
-      for (const l of lignes) {
-        const f = fiches.get(l.id);
-        if (f) f.empreinteImport = l.empreinteImport;
-      }
+      for (const l of lignes) empreintes.set(l.id, l.empreinteImport);
     }
+    for (const f of chargees) f.empreinteImport = empreintes.get(f.id) ?? null;
     return resultat;
   }
 

@@ -400,6 +400,19 @@ const vide = (o: object) =>
   );
 
 /**
+ * « 25 000 », « 25.000 » et « 25000.00 » valent 25 000 : un point ou une virgule ne sépare les milliers que devant
+ * exactement trois chiffres, sinon c'est la décimale.
+ */
+export function lireMontant(brut: string): number {
+  return Number(
+    brut
+      .replace(/\s/g, '')
+      .replace(/[.,](?=\d{3}(\D|$))/g, '')
+      .replace(',', '.'),
+  );
+}
+
+/**
  * Lit les sections d'une ligne. Une valeur illisible n'est jamais une cause de
  * rejet : l'agent est repris, la valeur écartée avec un avertissement (un
  * montant mal saisi ne doit pas faire disparaître un agent du registre).
@@ -500,7 +513,7 @@ export function analyserSections(
     ct.motivationFinanciere = motivation;
   const montant = texte(valeurs.montantMensuel);
   if (montant) {
-    const m = Number(montant.replace(/[\s.]/g, '').replace(',', '.'));
+    const m = lireMontant(montant);
     if (Number.isFinite(m) && m >= 0 && m < 10_000_000) ct.montantMensuel = m;
     else ecarter('Montant mensuel', montant);
   }

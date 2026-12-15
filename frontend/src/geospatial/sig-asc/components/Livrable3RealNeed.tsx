@@ -915,7 +915,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-20 right-6 z-50 bg-[#0f172a] text-white px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2.5 font-mono text-xs animate-in slide-in-from-top-2 duration-200 border border-white/20">
-          <Sparkles className="w-4 h-4 text-[#86efac]" />
+          <Sparkles className="w-4 h-4 text-[#f6d98a]" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -929,7 +929,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
           <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-3">
             {/* Title & Directive */}
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#2a7b41]/10 text-[#2a7b41] flex items-center justify-center font-bold shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center font-bold shrink-0">
                 <Activity className="w-4 h-4" />
               </div>
               <div>
@@ -956,7 +956,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                 {/* 1. Filtre Régional */}
                 <div className="flex items-center gap-1.5 bg-[#f8fafc] px-2.5 py-1 rounded-xl border border-[#cbd5e1]/70">
                   <span className="text-[11px] font-mono font-bold text-[#475569] flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-[#2a7b41]" />
+                    <MapPin className="w-3 h-3 text-[#7a5400]" />
                     <span className="hidden md:inline">{language === 'fr' ? 'Région :' : 'Region:'}</span>
                   </span>
                   <select
@@ -971,7 +971,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                         }
                       }
                     }}
-                    className="bg-white border border-[#cbd5e1] text-[#0f172a] text-xs font-mono font-semibold rounded-lg px-2 py-1 focus:ring-1 focus:ring-[#2a7b41] focus:outline-none"
+                    className="bg-white border border-[#cbd5e1] text-[#0f172a] text-xs font-mono font-semibold rounded-lg px-2 py-1 focus:ring-1 focus:ring-[#eeab14] focus:outline-none"
                   >
                     <option value="">{language === 'fr' ? 'Toutes (National)' : 'All (National)'}</option>
                     {COVERAGE_CONFIG.REGIONS_LIST.map((reg) => (
@@ -984,8 +984,8 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
 
                 {/* 2. Filtre Libre : Département ou District (Recherche libre demandée par l'utilisateur) */}
                 <div ref={subdivDropdownRef} className="relative flex items-center">
-                  <div className="flex items-center gap-1.5 bg-[#f8fafc] px-2.5 py-1 rounded-xl border border-[#cbd5e1]/70 focus-within:border-[#2a7b41] focus-within:ring-1 focus-within:ring-[#2a7b41] transition-all">
-                    <Search className="w-3 h-3 text-[#2a7b41] shrink-0" />
+                  <div className="flex items-center gap-1.5 bg-[#f8fafc] px-2.5 py-1 rounded-xl border border-[#cbd5e1]/70 focus-within:border-[#eeab14] focus-within:ring-1 focus-within:ring-[#eeab14] transition-all">
+                    <Search className="w-3 h-3 text-[#7a5400] shrink-0" />
                     <input
                       type="text"
                       placeholder={language === 'fr' ? 'Dép. ou District (texte libre)...' : 'Dept. or District (free text)...'}
@@ -1049,7 +1049,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                             }
                             setIsSubdivDropdownOpen(false);
                           }}
-                          className="w-full text-left px-3 py-2 hover:bg-[#f0fdf4] transition-colors flex items-center justify-between border-b border-[#f8fafc] last:border-b-0 cursor-pointer"
+                          className="w-full text-left px-3 py-2 hover:bg-[#fdf4d9] transition-colors flex items-center justify-between border-b border-[#f8fafc] last:border-b-0 cursor-pointer"
                         >
                           <div className="flex items-center gap-2 overflow-hidden">
                             {item.type === 'district' ? (
@@ -1088,7 +1088,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                   className="inline-flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-[#f1f5f9] text-[#0f172a] border border-[#cbd5e1] rounded-xl text-xs font-semibold transition-all shadow-2xs"
                   title={language === 'fr' ? 'Exporter les indicateurs en CSV' : 'Export indicators as CSV'}
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#2a7b41]" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#7a5400]" />
                   <span className="hidden sm:inline">Export CSV</span>
                 </button>
                 </div>
@@ -1105,7 +1105,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
         {loading && (
           <div className="absolute inset-0 z-30 bg-white/60 backdrop-blur-xs flex items-center justify-center">
             <div className="bg-white p-4 rounded-2xl shadow-xl border border-[#cbd5e1] flex items-center gap-3 font-mono text-xs">
-              <div className="w-5 h-5 border-2 border-[#2a7b41] border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-5 h-5 border-2 border-[#eeab14] border-t-transparent rounded-full animate-spin"></div>
               <span>{language === 'fr' ? `Chargement de la couche vectorielle (${level})...` : `Loading vector layer (${level})...`}</span>
             </div>
           </div>
@@ -1126,22 +1126,22 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
             className="absolute bottom-6 left-4 z-30 bg-white/95 hover:bg-white text-[#0f172a] border border-[#cbd5e1] rounded-2xl px-3.5 py-2.5 shadow-xl font-sans text-xs font-bold flex items-center gap-2.5 transition-all hover:scale-105 backdrop-blur-md group cursor-pointer"
             title={language === 'fr' ? 'Afficher la légende' : 'Show legend'}
           >
-            <div className="w-6 h-6 rounded-lg bg-[#2a7b41]/10 text-[#2a7b41] flex items-center justify-center font-bold">
+            <div className="w-6 h-6 rounded-lg bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center font-bold">
               <Layers className="w-3.5 h-3.5" />
             </div>
             <div className="flex items-center gap-1.5 font-sans font-semibold text-xs text-[#0f172a]">
               <span>{language === 'fr' ? 'Légende' : 'Legend'}</span>
-              <span className="w-2.5 h-2.5 rounded-full bg-[#2a7b41]" title={language === 'fr' ? 'Couverture FOSA' : 'HF Coverage'} />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#eeab14]" title={language === 'fr' ? 'Couverture FOSA' : 'HF Coverage'} />
               <span className="w-2.5 h-2.5 rounded-full bg-[#e11d48]" title={language === 'fr' ? 'Raster Pop. Isolée' : 'Isolated Pop. Raster'} />
             </div>
-            <ChevronUp className="w-4 h-4 text-[#64748b] group-hover:text-[#2a7b41] transition-colors" />
+            <ChevronUp className="w-4 h-4 text-[#64748b] group-hover:text-[#7a5400] transition-colors" />
           </button>
         ) : (
           <div className="absolute bottom-6 left-4 z-30 pointer-events-auto flex flex-col gap-2.5 w-72 sm:w-80 bg-white/85 backdrop-blur-xl rounded-2xl shadow-2xl border border-[#cbd5e1]/80 p-3.5 text-xs font-mono animate-in fade-in zoom-in-95 duration-150">
             {/* Header Légende avec titre épuré et bouton réduire */}
             <div className="flex items-center justify-between pb-2 border-b border-[#e2e8f0]">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-[#2a7b41]/10 text-[#2a7b41] flex items-center justify-center font-bold">
+                <div className="w-6 h-6 rounded-lg bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center font-bold">
                   <Layers className="w-3.5 h-3.5" />
                 </div>
                 <div>
@@ -1171,7 +1171,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                     type="button"
                     onClick={() => setIsThematicVisible(!isThematicVisible)}
                     className={`p-1 rounded-md transition-colors cursor-pointer ${
-                      isThematicVisible ? 'text-[#2a7b41] hover:bg-[#e0f2fe]' : 'text-[#94a3b8] hover:bg-[#f1f5f9]'
+                      isThematicVisible ? 'text-[#7a5400] hover:bg-[#e0f2fe]' : 'text-[#94a3b8] hover:bg-[#f1f5f9]'
                     }`}
                     title={isThematicVisible ? (language === 'fr' ? "Masquer la couche thématique" : 'Hide thematic layer') : (language === 'fr' ? "Afficher la couche thématique" : 'Show thematic layer')}
                   >
@@ -1190,7 +1190,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                     </span>
                   </div>
                 </div>
-                <span className="text-[9px] bg-[#f1f5f9] px-1.5 py-0.5 rounded font-bold text-[#2a7b41]">
+                <span className="text-[9px] bg-[#f1f5f9] px-1.5 py-0.5 rounded font-bold text-[#7a5400]">
                   {Math.round(thematicOpacity * 100)}%
                 </span>
               </div>
@@ -1313,7 +1313,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
           {/* Badge territorial actif si filtre en cours */}
           {(selectedSubdivision || selectedRegion) && (
             <div className="flex items-center gap-1.5 bg-[#0f172a] text-white px-2.5 py-1 rounded-xl shadow-lg border border-white/20 font-mono text-[11px] w-fit animate-in fade-in slide-in-from-top-1">
-              <span className="text-[#86efac]">
+              <span className="text-[#f6d98a]">
                 {selectedSubdivision
                   ? (selectedSubdivision.type === 'district' ? '🏥 District :' : (language === 'fr' ? '🏢 Dép. :' : '🏢 Dept.:'))
                   : (language === 'fr' ? '📍 Région :' : '📍 Region:')}
@@ -1337,7 +1337,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
           )}
 
           <div data-tour="ciblage-map-search" className="bg-white/95 backdrop-blur-md p-1.5 rounded-2xl shadow-xl border border-[#cbd5e1] flex items-center gap-2 w-76">
-            <Search className="w-4 h-4 text-[#2a7b41] ml-1.5 shrink-0" />
+            <Search className="w-4 h-4 text-[#7a5400] ml-1.5 shrink-0" />
             <input
               type="text"
               placeholder={language === 'fr' ? `Rechercher et zoomer (${territorialFeatures.length} zones)...` : `Search and zoom (${territorialFeatures.length} zones)...`}
@@ -1421,7 +1421,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
           <div className="bg-white rounded-3xl shadow-2xl border border-[#cbd5e1] max-w-md w-full p-5 space-y-4 font-sans animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-2 border-b border-[#e2e8f0]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#2a7b41]/10 text-[#2a7b41] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center">
                   <Download className="w-4 h-4" />
                 </div>
                 <h3 className="font-bold text-sm text-[#0f172a]">
@@ -1446,12 +1446,12 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
               <p className="text-xs font-mono text-[#475569]">{language === 'fr' ? 'Orientation :' : 'Orientation:'}</p>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => setExportOrientation('portrait')}
-                  className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${exportOrientation === 'portrait' ? 'border-[#2a7b41] bg-[#f0fdf4] text-[#2a7b41] font-bold shadow-xs' : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'}`}>
+                  className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${exportOrientation === 'portrait' ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs' : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'}`}>
                   <div className="w-5 h-7 border-2 rounded-sm border-current" />
                   <span className="text-[10px] font-mono">{language === 'fr' ? 'Portrait' : 'Portrait'}</span>
                 </button>
                 <button type="button" onClick={() => setExportOrientation('landscape')}
-                  className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${exportOrientation === 'landscape' ? 'border-[#2a7b41] bg-[#f0fdf4] text-[#2a7b41] font-bold shadow-xs' : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'}`}>
+                  className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${exportOrientation === 'landscape' ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs' : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'}`}>
                   <div className="w-7 h-5 border-2 rounded-sm border-current" />
                   <span className="text-[10px] font-mono">{language === 'fr' ? 'Paysage' : 'Landscape'}</span>
                 </button>
@@ -1463,7 +1463,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                 {language === 'fr' ? 'Annuler' : 'Cancel'}
               </button>
               <button type="button" onClick={() => { setShowExportModal(false); handleExportMap(exportOrientation); }}
-                className="flex-1 py-2.5 px-4 bg-[#2a7b41] hover:bg-[#1d5a2e] text-white font-mono font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer">
+                className="flex-1 py-2.5 px-4 bg-[#eeab14] hover:bg-[#c98d00] text-[#1c1507] font-mono font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer">
                 <Download className="w-3.5 h-3.5" />
                 {language === 'fr' ? 'Générer PNG A4' : 'Generate A4 PNG'}
               </button>
@@ -1476,14 +1476,14 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
       {isExporting && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-2xl border border-[#cbd5e1] max-w-sm w-full p-5 space-y-3 font-sans text-center animate-in fade-in zoom-in-95 duration-150">
-            <div className="w-10 h-10 mx-auto rounded-2xl bg-[#2a7b41]/10 text-[#2a7b41] flex items-center justify-center">
+            <div className="w-10 h-10 mx-auto rounded-2xl bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center">
               <Download className="w-5 h-5 animate-pulse" />
             </div>
             <h3 className="font-bold text-sm text-[#0f172a]">
               {language === 'fr' ? "Génération de l'export cartographique" : 'Generating map export'}
             </h3>
             <div className="w-full bg-[#f1f5f9] rounded-full h-2.5 overflow-hidden">
-              <div className="bg-[#2a7b41] h-2.5 rounded-full transition-all duration-300" style={{ width: `${exportProgress}%` }} />
+              <div className="bg-[#eeab14] h-2.5 rounded-full transition-all duration-300" style={{ width: `${exportProgress}%` }} />
             </div>
             <p className="text-[11px] font-mono text-[#64748b]">{exportStatus}</p>
             <p className="text-[10px] font-mono text-[#94a3b8]">{exportProgress}% — A4 300 DPI</p>

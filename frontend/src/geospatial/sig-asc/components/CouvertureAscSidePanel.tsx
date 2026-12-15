@@ -346,10 +346,10 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
         type="button"
         data-tour="analysis-panel-btn"
         onClick={onToggleOpen}
-        className="absolute top-[102px] right-0 z-30 bg-white/85 hover:bg-white backdrop-blur-md text-[#0f172a] border-l-2 border-y border-[#2a7b41] rounded-l-2xl px-3 py-2.5 shadow-xl font-mono text-xs font-bold flex items-center gap-2 transition-all hover:pr-4"
+        className="absolute top-[102px] right-0 z-30 bg-white/85 hover:bg-white backdrop-blur-md text-[#0f172a] border-l-2 border-y border-[#eeab14] rounded-l-2xl px-3 py-2.5 shadow-xl font-mono text-xs font-bold flex items-center gap-2 transition-all hover:pr-4"
         title={isFr ? "Ouvrir le panneau d'analyse" : 'Open analysis panel'}
       >
-        <ChevronLeft className="w-4 h-4 text-[#2a7b41]" />
+        <ChevronLeft className="w-4 h-4 text-[#7a5400]" />
         <span className="hidden sm:inline">{isFr ? "Panneau d'analyse" : 'Analysis panel'}</span>
       </button>
     );
@@ -361,7 +361,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
       {/* 1. EN-TÊTE DU PANNEAU */}
       <div className="bg-white/70 backdrop-blur-md border-b border-[#e2e8f0]/80 px-4 py-3 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg bg-[#2a7b41]/10 text-[#2a7b41] flex items-center justify-center font-bold">
+          <div className="w-6 h-6 rounded-lg bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center font-bold">
             <BarChart3 className="w-3.5 h-3.5" />
           </div>
           <div>
@@ -372,7 +372,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
             </h3>
             <span className="text-[10px] font-mono text-[#64748b]">
               {isFr ? 'Niveau :' : 'Level:'}{' '}
-              <strong className="text-[#2a7b41]">{levelLabels[level]}</strong>
+              <strong className="text-[#7a5400]">{levelLabels[level]}</strong>
             </span>
           </div>
         </div>
@@ -401,7 +401,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
               onClick={onClearSelectedFeature}
               className="w-full py-1.5 px-3 bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#0f172a] font-mono text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-all border border-[#cbd5e1]/70"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#2a7b41]" />
+              <ArrowLeft className="w-3.5 h-3.5 text-[#7a5400]" />
               <span>{isFr ? 'Retour au résumé' : 'Back to summary'}</span>
             </button>
 
@@ -490,16 +490,16 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                 </div>
 
                 {/* ASCp Actifs */}
-                <div className="bg-[#f0fdf4] border border-[#bbf7d0] p-2.5 rounded-xl">
-                  <span className="text-[10px] text-[#166534] block">
+                <div className="bg-[#fdf4d9] border border-[#f6d98a] p-2.5 rounded-xl">
+                  <span className="text-[10px] text-[#7a5400] block">
                     {isFr ? 'ASC polyvalents (ASCp)' : 'Multipurpose CHWs (CHWp)'}
                   </span>
-                  <span className="font-bold text-xs text-[#2a7b41]">
+                  <span className="font-bold text-xs text-[#7a5400]">
                     {typeof zoneProps.EFF_ASCP_A === 'number'
                       ? zoneProps.EFF_ASCP_A.toLocaleString(locale)
                       : naText}
                   </span>
-                  <span className="text-[9px] text-[#166534] block mt-0.5">
+                  <span className="text-[9px] text-[#7a5400] block mt-0.5">
                     {isFr ? 'actifs sur le terrain' : 'active in the field'}
                   </span>
                 </div>
@@ -524,7 +524,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
             {/* Comparaison avec la Région et le District */}
             <div className="bg-[#f8fafc] p-3 rounded-2xl border border-[#cbd5e1] space-y-2.5">
               <div className="flex items-center gap-1.5 pb-1 border-b border-[#e2e8f0]">
-                <Target className="w-3.5 h-3.5 text-[#2a7b41]" />
+                <Target className="w-3.5 h-3.5 text-[#7a5400]" />
                 <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0f172a]">
                   {isFr
                     ? 'Comparaisons de ratio (1 ASCp pour X hab.)'
@@ -555,7 +555,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                         ? `Région (${zoneHierarchy?.region}) :`
                         : `Region (${zoneHierarchy?.region}):`}
                     </span>
-                    <span className="font-bold text-[#2a7b41]">
+                    <span className="font-bold text-[#7a5400]">
                       {isFr
                         ? `1 ASCp pour ${Math.round(parentRegionRatio).toLocaleString(locale)} hab.`
                         : `1 CHWp per ${Math.round(parentRegionRatio).toLocaleString(locale)} pop.`}
@@ -571,7 +571,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                             : `Heavier burden (+${Math.round(((zoneProps.RATIO_ASCP - parentRegionRatio) / parentRegionRatio) * 100)} %) than the region`}
                         </span>
                       ) : (
-                        <span className="text-[#16a34a]">
+                        <span className="text-[#7a5400]">
                           {isFr
                             ? `Couverture plus favorable (-${Math.round(((parentRegionRatio - zoneProps.RATIO_ASCP) / parentRegionRatio) * 100)} %) que la région`
                             : `Better coverage (-${Math.round(((parentRegionRatio - zoneProps.RATIO_ASCP) / parentRegionRatio) * 100)} %) than the region`}
@@ -607,7 +607,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                             : `Heavier burden (+${Math.round(((zoneProps.RATIO_ASCP - parentDistrictRatio) / parentDistrictRatio) * 100)} %) than the district`}
                         </span>
                       ) : (
-                        <span className="text-[#16a34a]">
+                        <span className="text-[#7a5400]">
                           {isFr
                             ? `Couverture plus favorable (-${Math.round(((parentDistrictRatio - zoneProps.RATIO_ASCP) / parentDistrictRatio) * 100)} %) que le district`
                             : `Better coverage (-${Math.round(((parentDistrictRatio - zoneProps.RATIO_ASCP) / parentDistrictRatio) * 100)} %) than the district`}
@@ -665,7 +665,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
             <div className="bg-white p-2.5 rounded-2xl border border-[#cbd5e1] space-y-2 shadow-2xs">
               <label className="text-[10px] font-mono uppercase font-bold text-[#64748b] flex items-center justify-between">
                 <span className="flex items-center gap-1">
-                  <Filter className="w-3 h-3 text-[#2a7b41]" />
+                  <Filter className="w-3 h-3 text-[#7a5400]" />
                   <span>{isFr ? 'Filtrer par région' : 'Filter by region'}</span>
                 </span>
                 {selectedRegion && (
@@ -687,7 +687,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                   onSelectRegion(e.target.value ? e.target.value : null);
                   if (selectedSubdivision) onSelectSubdivision(null);
                 }}
-                className="w-full bg-[#f8fafc] border border-[#cbd5e1] text-[#0f172a] text-xs font-mono font-semibold rounded-xl px-2.5 py-1.5 focus:ring-1 focus:ring-[#2a7b41] focus:outline-none"
+                className="w-full bg-[#f8fafc] border border-[#cbd5e1] text-[#0f172a] text-xs font-mono font-semibold rounded-xl px-2.5 py-1.5 focus:ring-1 focus:ring-[#eeab14] focus:outline-none"
               >
                 <option value="">
                   {isFr ? 'Toutes les régions (National)' : 'All regions (National)'}
@@ -701,8 +701,8 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
 
               {/* Badge d'activation Département / District sélectionné */}
               {selectedSubdivision && (
-                <div className="flex items-center justify-between bg-[#f0fdf4] border border-[#bbf7d0] px-2.5 py-1.5 rounded-xl font-mono text-xs">
-                  <span className="text-[#2a7b41] font-bold flex items-center gap-1.5 truncate">
+                <div className="flex items-center justify-between bg-[#fdf4d9] border border-[#f6d98a] px-2.5 py-1.5 rounded-xl font-mono text-xs">
+                  <span className="text-[#7a5400] font-bold flex items-center gap-1.5 truncate">
                     <span>
                       {selectedSubdivision.type === 'district'
                         ? (isFr ? '🏥 District' : '🏥 District')
@@ -750,11 +750,11 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                 </div>
 
                 {/* Total ASCp */}
-                <div className="bg-[#f0fdf4] border border-[#bbf7d0] p-2 rounded-xl text-center">
-                  <span className="text-[9px] text-[#166534] block">
+                <div className="bg-[#fdf4d9] border border-[#f6d98a] p-2 rounded-xl text-center">
+                  <span className="text-[9px] text-[#7a5400] block">
                     {isFr ? 'ASCp actifs' : 'Active CHWp'}
                   </span>
-                  <span className="font-bold text-xs sm:text-sm text-[#2a7b41]">
+                  <span className="font-bold text-xs sm:text-sm text-[#7a5400]">
                     {territoryTotals.totAscp.toLocaleString(locale)}
                   </span>
                 </div>
@@ -828,7 +828,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                     onClick={() => setChart1Metric('zones')}
                     className={`px-1.5 py-0.5 rounded-md transition-all ${
                       chart1Metric === 'zones'
-                        ? 'bg-white text-[#2a7b41] shadow-xs'
+                        ? 'bg-white text-[#7a5400] shadow-xs'
                         : 'text-[#64748b] hover:text-[#0f172a]'
                     }`}
                   >
@@ -839,7 +839,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                     onClick={() => setChart1Metric('population')}
                     className={`px-1.5 py-0.5 rounded-md transition-all ${
                       chart1Metric === 'population'
-                        ? 'bg-white text-[#2a7b41] shadow-xs'
+                        ? 'bg-white text-[#7a5400] shadow-xs'
                         : 'text-[#64748b] hover:text-[#0f172a]'
                     }`}
                   >

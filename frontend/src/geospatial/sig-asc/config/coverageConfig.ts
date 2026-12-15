@@ -96,7 +96,7 @@ export const COVERAGE_CONFIG = {
       shortLabel: 'ASCp',
       shortLabelEn: 'ASCp',
       description: 'Agents de Santé Communautaire Polyvalents',
-      color: '#2a7b41',
+      color: '#eeab14',
     },
     {
       field: 'EFF_ACC_A',

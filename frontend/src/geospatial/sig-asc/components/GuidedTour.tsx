@@ -39,14 +39,14 @@ interface TourStep {
   action?: TourAction;
 }
 
-const ACCENT = '#2a7b41';
+const ACCENT = '#eeab14';
 
 const TOUR_STEPS: TourStep[] = [
   {
     id: 'welcome',
     target: null,
     placement: 'center',
-    icon: <BookOpen className="w-7 h-7 text-[#2a7b41]" />,
+    icon: <BookOpen className="w-7 h-7 text-[#7a5400]" />,
     titleFr: 'Bienvenue sur la Plateforme SIG-ASC',
     titleEn: 'Welcome to the SIG-ASC Platform',
     descFr:
@@ -58,7 +58,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'couverture-map',
     target: '[data-tour="couverture-map"]',
     placement: 'center',
-    icon: <Map className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <Map className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Carte interactive',
     titleEn: 'Interactive map',
     descFr:
@@ -71,7 +71,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'legend-btn',
     target: '[data-tour="legend-btn"]',
     placement: 'top',
-    icon: <Layers className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <Layers className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Légende cartographique',
     titleEn: 'Map Legend',
     descFr:
@@ -84,7 +84,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'basemap-switcher',
     target: '[data-tour="basemap-switcher"]',
     placement: 'top',
-    icon: <Map className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <Map className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Fond de carte',
     titleEn: 'Basemap',
     descFr:
@@ -97,7 +97,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'level-selector',
     target: '[data-tour="level-selector"]',
     placement: 'right',
-    icon: <Layers className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <Layers className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Désagrégation Territoriale',
     titleEn: 'Territorial Disaggregation',
     descFr:
@@ -110,7 +110,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'horizontal-filter-bar',
     target: '[data-tour="horizontal-filter-bar"]',
     placement: 'bottom',
-    icon: <Filter className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <Filter className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Filtre',
     titleEn: 'Filter',
     descFr:
@@ -123,7 +123,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'analysis-panel',
     target: '[data-tour="analysis-panel-btn"]',
     placement: 'left',
-    icon: <BarChart3 className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <BarChart3 className="w-5 h-5 text-[#7a5400]" />,
     titleFr: `Panneau d'analyse & Légende`,
     titleEn: 'Analysis panel & Legend',
     descFr:
@@ -136,7 +136,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'couverture-tab-overview',
     target: '[data-tour="couverture-tab"]',
     placement: 'right',
-    icon: <Users className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <Users className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Module 1 : Couverture en ASC',
     titleEn: 'Module 1: CHW Coverage',
     descFr:
@@ -149,7 +149,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'coverage-proportional',
     target: '[data-tour="coverage-proportional"]',
     placement: 'right',
-    icon: <Users className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <Users className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Effectifs d\'ASC Actifs',
     titleEn: 'Active CHW Workforce',
     descFr:
@@ -162,7 +162,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'coverage-choropleth',
     target: '[data-tour="coverage-choropleth"]',
     placement: 'right',
-    icon: <BarChart3 className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <BarChart3 className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Cartes Choroplèthes de Ratio',
     titleEn: 'Ratio Choropleth Maps',
     descFr:
@@ -175,7 +175,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'l3-module',
     target: '[data-tour="ciblage-tab"]',
     placement: 'right',
-    icon: <Activity className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <Activity className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Module 2 : Ciblage du Besoin en ASC',
     titleEn: 'Module 2: CHW Need Targeting',
     descFr:
@@ -188,7 +188,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'l3-stats-csv',
     target: '[data-tour="ciblage-stats-csv"]',
     placement: 'bottom',
-    icon: <BarChart3 className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <BarChart3 className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Export CSV',
     titleEn: 'CSV Export',
     descFr:
@@ -201,7 +201,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'l3-map-search',
     target: '[data-tour="ciblage-map-search"]',
     placement: 'right',
-    icon: <Filter className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <Filter className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Recherche de Zone sur la Carte',
     titleEn: 'Map Zone Search',
     descFr:
@@ -214,7 +214,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'l3-layers',
     target: '[data-tour="ciblage-layer-controls"]',
     placement: 'right',
-    icon: <Layers className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <Layers className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Transparence & Populations non couvertes',
     titleEn: 'Transparency & Uncovered Population Grid',
     descFr:
@@ -227,7 +227,7 @@ const TOUR_STEPS: TourStep[] = [
     id: 'export',
     target: '[data-tour="export-btn"]',
     placement: 'bottom',
-    icon: <Download className="w-5 h-5 text-[#2a7b41]" />,
+    icon: <Download className="w-5 h-5 text-[#7a5400]" />,
     titleFr: 'Exporter / Imprimer la carte',
     titleEn: 'Export / Print Map',
     descFr:
@@ -371,8 +371,8 @@ function LangToggle({ language, onLanguageChange, dark = false }: LangToggleProp
             className={`text-[10px] font-bold px-2 py-0.5 rounded transition-colors uppercase cursor-pointer ${
               active
                 ? dark
-                  ? 'bg-white text-[#2a7b41]'
-                  : 'bg-[#2a7b41] text-white'
+                  ? 'bg-white text-[#7a5400]'
+                  : 'bg-[#eeab14] text-[#1c1507]'
                 : dark
                   ? 'text-white/60 hover:text-white'
                   : 'text-[#64748b] hover:text-[#0f172a]'
@@ -409,7 +409,7 @@ function WelcomeModal({ language, onLanguageChange, onStart, onSkip }: WelcomeMo
       {/* Card */}
       <div className="relative z-10 bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-300">
         {/* Header gradient */}
-        <div className="bg-gradient-to-br from-[#2a7b41] via-[#0f766e] to-[#0369a1] p-8 text-white">
+        <div className="bg-gradient-to-br from-[#eeab14] via-[#f5bd3d] to-[#c98d00] p-8 text-[#1c1507]">
           <div className="flex items-start gap-3 mb-4">
             <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm shrink-0">
               <BookOpen className="w-6 h-6 text-white" />
@@ -462,7 +462,7 @@ function WelcomeModal({ language, onLanguageChange, onStart, onSkip }: WelcomeMo
           <div className="flex gap-3 pt-2">
             <button
               onClick={onStart}
-              className="flex-1 flex items-center justify-center gap-2 bg-[#2a7b41] hover:bg-[#005538] text-white text-sm font-semibold rounded-xl py-3 px-4 transition-colors shadow-lg shadow-[#2a7b41]/25 cursor-pointer"
+              className="flex-1 flex items-center justify-center gap-2 bg-[#eeab14] hover:bg-[#c98d00] text-[#1c1507] text-sm font-semibold rounded-xl py-3 px-4 transition-colors shadow-lg shadow-[#eeab14]/25 cursor-pointer"
             >
               <Play className="w-4 h-4" />
               {fr ? 'Oui, faites-moi visiter' : 'Yes, show me around'}

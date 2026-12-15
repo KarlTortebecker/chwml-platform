@@ -87,13 +87,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside
       className={`absolute left-0 top-0 bottom-0 ${
         collapsed ? 'w-16' : 'w-72 sm:w-80'
-      } bg-white border-r border-[#bccac0]/40 z-40 flex flex-col justify-between shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all duration-300 select-none`}
+      } bg-white border-r border-[#f0e4c4]/40 z-40 flex flex-col justify-between shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all duration-300 select-none`}
     >
       <div className="flex flex-col flex-1 overflow-y-auto">
         {/* Deliverables Header Bar */}
-        <div className="px-3 py-2.5 border-b border-[#bccac0]/20 flex items-center justify-between bg-[#f8fafc]">
+        <div className="px-3 py-2.5 border-b border-[#f0e4c4]/20 flex items-center justify-between bg-[#f8fafc]">
           {!collapsed && (
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#2a7b41] font-bold flex items-center gap-1.5">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#7a5400] font-bold flex items-center gap-1.5">
               <Globe2 className="w-3.5 h-3.5" />
               {t.modulesCarto}
             </span>
@@ -109,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Module Navigation */}
-        <nav data-tour="sidebar-nav" className="p-2 space-y-1.5 border-b border-[#bccac0]/20">
+        <nav data-tour="sidebar-nav" className="p-2 space-y-1.5 border-b border-[#f0e4c4]/20">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeModule === item.id;
@@ -120,13 +120,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => setActiveModule(item.id)}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#2a7b41] text-white font-semibold shadow-sm'
+                    ? 'bg-[#eeab14] text-[#1c1507] font-semibold shadow-sm'
                     : 'text-[#334155] hover:bg-[#f1f5f9] hover:text-[#0f172a]'
                 }`}
                 title={collapsed ? `${item.label} • ${item.description}` : undefined}
                 type="button"
               >
-                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#2a7b41]'}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#7a5400]'}`} />
                 {!collapsed && (
                   <div className="flex-1 min-w-0">
                     <span className="text-xs font-bold block truncate leading-snug">{item.label}</span>
@@ -149,7 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div data-tour="level-selector" className="bg-[#f8fafc] border border-[#cbd5e1]/70 rounded-2xl p-3 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase font-bold text-[#475569] flex items-center gap-1.5">
-                  <Filter className="w-3.5 h-3.5 text-[#2a7b41]" />
+                  <Filter className="w-3.5 h-3.5 text-[#7a5400]" />
                   <span>{t.territorialDisagg}</span>
                 </span>
               </div>
@@ -160,13 +160,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={() => setCiblageLevel && setCiblageLevel('regions')}
                   className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
                     ciblageLevel === 'regions'
-                      ? 'bg-[#2a7b41] text-white shadow-xs'
+                      ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
                       : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1]'
                   }`}
                   type="button"
                 >
                   <div className="flex items-center gap-2">
-                    <Globe2 className={`w-4 h-4 shrink-0 ${ciblageLevel === 'regions' ? 'text-white' : 'text-[#2a7b41]'}`} />
+                    <Globe2 className={`w-4 h-4 shrink-0 ${ciblageLevel === 'regions' ? 'text-white' : 'text-[#7a5400]'}`} />
                     <div>
                       <span className="text-xs font-bold block">{t.regions10}</span>
                       <span className={`text-[10px] font-mono block ${ciblageLevel === 'regions' ? 'text-white/80' : 'text-[#64748b]'}`}>
@@ -212,7 +212,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     }}
                     className={`py-1.5 px-2 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                       ciblageCategory === 'administrative' || (ciblageCategory !== 'all' && (ciblageLevel === 'departements' || ciblageLevel === 'arrondissements'))
-                        ? 'bg-[#2a7b41] text-white shadow-xs'
+                        ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
                         : 'text-[#475569] hover:text-[#0f172a]'
                     }`}
                   >
@@ -230,7 +230,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     }}
                     className={`py-1.5 px-2 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                       ciblageCategory === 'sanitary' || (ciblageCategory !== 'all' && (ciblageLevel === 'districts_sante' || ciblageLevel === 'aires_sante'))
-                        ? 'bg-[#2a7b41] text-white shadow-xs'
+                        ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
                         : 'text-[#475569] hover:text-[#0f172a]'
                     }`}
                   >
@@ -262,7 +262,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             onClick={() => setCiblageLevel && setCiblageLevel(lvl.id)}
                             className={`w-full py-1.5 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
                               ciblageLevel === lvl.id
-                                ? 'bg-[#2a7b41] text-white shadow-xs'
+                                ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
                                 : 'bg-white hover:bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0]'
                             }`}
                             type="button"
@@ -279,8 +279,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {(ciblageCategory === 'sanitary' || ciblageCategory === 'all' || ciblageLevel === 'districts_sante' || ciblageLevel === 'aires_sante') && (
                     <div className="space-y-1">
                       {ciblageCategory === 'all' && (
-                        <span className="text-[10px] font-bold text-[#2a7b41] flex items-center gap-1 px-1 pt-1 border-t border-[#e2e8f0]">
-                          <Activity className="w-3 h-3 text-[#2a7b41]" />
+                        <span className="text-[10px] font-bold text-[#7a5400] flex items-center gap-1 px-1 pt-1 border-t border-[#e2e8f0]">
+                          <Activity className="w-3 h-3 text-[#7a5400]" />
                           <span>{t.sanitarySubdiv}</span>
                         </span>
                       )}
@@ -294,7 +294,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             onClick={() => setCiblageLevel && setCiblageLevel(lvl.id)}
                             className={`w-full py-1.5 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
                               ciblageLevel === lvl.id
-                                ? 'bg-[#2a7b41] text-white shadow-xs'
+                                ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
                                 : 'bg-white hover:bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0]'
                             }`}
                             type="button"
@@ -315,7 +315,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div data-tour="ciblage-layer-controls" className="bg-[#f8fafc] border border-[#cbd5e1]/70 rounded-2xl p-3 space-y-3">
                 <div className="flex items-center justify-between pb-1.5 border-b border-[#e2e8f0]">
                   <span className="font-mono text-[10px] uppercase font-bold text-[#0f172a] flex items-center gap-1.5">
-                    <Sliders className="w-3.5 h-3.5 text-[#2a7b41]" />
+                    <Sliders className="w-3.5 h-3.5 text-[#7a5400]" />
                     <span>{t.layerSettings}</span>
                   </span>
                   <span className="text-[9px] font-mono font-bold bg-[#e0f2fe] text-[#0369a1] px-1.5 py-0.5 rounded">
@@ -331,7 +331,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       type="button"
                       onClick={() => setCiblageIsThematicVisible && setCiblageIsThematicVisible(!ciblageIsThematicVisible)}
                       className={`p-1 rounded-lg transition-colors cursor-pointer ${
-                        ciblageIsThematicVisible ? 'text-[#2a7b41] bg-[#f0fdf4]' : 'text-[#94a3b8] bg-[#f1f5f9]'
+                        ciblageIsThematicVisible ? 'text-[#7a5400] bg-[#fdf4d9]' : 'text-[#94a3b8] bg-[#f1f5f9]'
                       }`}
                       title={ciblageIsThematicVisible ? t.hideLayer : t.showLayer}
                     >
@@ -348,7 +348,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       value={ciblageThematicOpacity}
                       disabled={!ciblageIsThematicVisible}
                       onChange={(e) => setCiblageThematicOpacity && setCiblageThematicOpacity(parseFloat(e.target.value))}
-                      className="w-full h-1.5 bg-[#e2e8f0] rounded-lg appearance-none cursor-pointer accent-[#2a7b41]"
+                      className="w-full h-1.5 bg-[#e2e8f0] rounded-lg appearance-none cursor-pointer accent-[#eeab14]"
                     />
                   </div>
                 </div>
@@ -397,10 +397,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div data-tour="map-selector" className="bg-[#f8fafc] border border-[#cbd5e1]/70 rounded-2xl p-3 space-y-3">
                 <div className="flex items-center justify-between pb-1.5 border-b border-[#e2e8f0]">
                   <span className="font-mono text-[10px] uppercase font-bold text-[#0f172a] flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-[#2a7b41]" />
+                    <Layers className="w-3.5 h-3.5 text-[#7a5400]" />
                     <span>{t.indicatorsMaps}</span>
                   </span>
-                  <span className="text-[9px] font-mono font-bold bg-[#ecfdf5] text-[#2a7b41] px-1.5 py-0.5 rounded border border-[#a7f3d0]">
+                  <span className="text-[9px] font-mono font-bold bg-[#ecfdf5] text-[#7a5400] px-1.5 py-0.5 rounded border border-[#a7f3d0]">
                     {t.maps5}
                   </span>
                 </div>
@@ -419,7 +419,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onClick={() => onCoverageActiveMapChange && onCoverageActiveMapChange('map-1')}
                       className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
                         coverageActiveMap === 'map-1'
-                          ? 'bg-[#2a7b41] text-white shadow-xs'
+                          ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
                           : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1]'
                       }`}
                     >
@@ -452,7 +452,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 onClick={() => onCoverageCategoryFieldChange && onCoverageCategoryFieldChange(cat.field)}
                                 className={`w-full text-left px-2 py-1.5 rounded-lg text-[10.5px] font-mono transition-all flex items-center justify-between cursor-pointer ${
                                   isCatActive
-                                    ? 'bg-[#2a7b41]/10 text-[#2a7b41] font-bold border border-[#2a7b41]/30'
+                                    ? 'bg-[#eeab14]/15 text-[#7a5400] font-bold border border-[#eeab14]/30'
                                     : 'text-[#475569] hover:bg-[#f1f5f9] hover:text-[#0f172a]'
                                 }`}
                               >
@@ -460,7 +460,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                   <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
                                   <span className="truncate">{isFr ? cat.shortLabel : cat.shortLabelEn}</span>
                                 </div>
-                                {isCatActive && <span className="text-[10px] font-bold text-[#2a7b41]">✓</span>}
+                                {isCatActive && <span className="text-[10px] font-bold text-[#7a5400]">✓</span>}
                               </button>
                             );
                           })}
@@ -484,12 +484,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => onCoverageActiveMapChange && onCoverageActiveMapChange('map-2a')}
                     className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
                       coverageActiveMap === 'map-2a'
-                        ? 'bg-[#2a7b41] text-white shadow-xs'
+                        ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
                         : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1]'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <ShieldCheck className={`w-3.5 h-3.5 shrink-0 ${coverageActiveMap === 'map-2a' ? 'text-white' : 'text-[#16a34a]'}`} />
+                      <ShieldCheck className={`w-3.5 h-3.5 shrink-0 ${coverageActiveMap === 'map-2a' ? 'text-white' : 'text-[#7a5400]'}`} />
                       <div className="truncate">
                         <span className="text-xs font-bold block truncate">{t.map2aLabel}</span>
                         <span className={`text-[10px] font-mono block truncate ${coverageActiveMap === 'map-2a' ? 'text-white/80' : 'text-[#64748b]'}`}>
@@ -506,7 +506,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => onCoverageActiveMapChange && onCoverageActiveMapChange('map-2b')}
                     className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
                       coverageActiveMap === 'map-2b'
-                        ? 'bg-[#2a7b41] text-white shadow-xs'
+                        ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
                         : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1]'
                     }`}
                   >
@@ -531,10 +531,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Footer */}
       {!collapsed && (
-        <div className="p-3 border-t border-[#bccac0]/20 bg-[#f8fafc] text-[10px] font-mono text-[#64748b] space-y-2">
+        <div className="p-3 border-t border-[#f0e4c4]/20 bg-[#f8fafc] text-[10px] font-mono text-[#64748b] space-y-2">
           <div className="flex items-center justify-between">
             <span>MINSANTE • DOSTS</span>
-            <span className="text-[#2a7b41] font-bold">WGS 84 / UTM 32N</span>
+            <span className="text-[#7a5400] font-bold">WGS 84 / UTM 32N</span>
           </div>
           <button
             type="button"
@@ -542,7 +542,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               localStorage.removeItem('sig_asc_tour_v1_completed');
               window.location.reload();
             }}
-            className="w-full flex items-center justify-center gap-1.5 text-[10px] font-mono text-[#64748b] hover:text-[#2a7b41] py-1 rounded-lg hover:bg-white transition-colors border border-transparent hover:border-[#bccac0]/40 cursor-pointer"
+            className="w-full flex items-center justify-center gap-1.5 text-[10px] font-mono text-[#64748b] hover:text-[#7a5400] py-1 rounded-lg hover:bg-white transition-colors border border-transparent hover:border-[#f0e4c4]/40 cursor-pointer"
             title={isFr ? 'Relancer le tour guidé de la plateforme' : 'Restart the platform guided tour'}
           >
             <BookOpen className="w-3 h-3" />

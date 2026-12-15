@@ -28,7 +28,7 @@ export const FloatingBasemapSwitcher: React.FC<FloatingBasemapSwitcherProps> = (
       className={`absolute z-20 pointer-events-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-[#cbd5e1] p-1 flex items-center gap-1 font-mono text-[11px] select-none transition-all duration-300 ${className}`}
     >
       <span className="text-[10px] text-[#64748b] font-bold uppercase px-1.5 hidden sm:flex items-center gap-1">
-        <Layers className="w-3 h-3 text-[#2a7b41]" />
+        <Layers className="w-3 h-3 text-[#7a5400]" />
         <span>{isFr ? 'Fond :' : 'Map:'}</span>
       </span>
       {options.map((bm) => {
@@ -41,7 +41,7 @@ export const FloatingBasemapSwitcher: React.FC<FloatingBasemapSwitcherProps> = (
             title={bm.title}
             className={`px-2 py-1 rounded-xl font-bold transition-all flex items-center gap-1 cursor-pointer ${
               isActive
-                ? 'bg-[#2a7b41] text-white shadow-xs'
+                ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
                 : 'bg-white hover:bg-[#f1f5f9] text-[#475569] border border-transparent hover:border-[#cbd5e1]'
             }`}
           >

@@ -711,7 +711,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
       cvgRow.innerHTML = `
         <div class="flex justify-between items-center text-[11px]">
           <span>${language === 'fr' ? 'ASC polyvalents (ASCp) :' : 'Multipurpose CHWs (CHWp):'}</span>
-          <strong class="text-[#2a7b41]">${typeof ascpCount === 'number' ? ascpCount.toLocaleString(locale) : '0'} ${language === 'fr' ? 'ASCp' : 'CHWp'}</strong>
+          <strong class="text-[#7a5400]">${typeof ascpCount === 'number' ? ascpCount.toLocaleString(locale) : '0'} ${language === 'fr' ? 'ASCp' : 'CHWp'}</strong>
         </div>
         ${ratioAscp ? `<div class="flex justify-between items-center text-[10px] text-[#64748b]"><span>${language === 'fr' ? 'Ratio :' : 'Ratio:'}</span><strong>${language === 'fr' ? `1 ASCp pour ${Math.round(ratioAscp).toLocaleString(locale)} hab.` : `1 CHWp per ${Math.round(ratioAscp).toLocaleString(locale)} pop.`}</strong></div>` : ''}
         ${classeDef ? `<div class="text-[10px] font-bold px-2 py-0.5 rounded-lg text-center" style="background-color: ${classeDef.color}15; color: ${classeDef.color}; border: 1px solid ${classeDef.color}40">${language === 'fr' ? classeDef.shortLabel : (classeDef as any).shortLabelEn || classeDef.shortLabel}</div>` : ''}
@@ -766,7 +766,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
     // Bouton discret d'ouverture de la fiche complète dans le panneau latéral (à la demande de l'utilisateur)
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'w-full py-1.5 px-2.5 rounded-xl bg-[#2a7b41]/10 hover:bg-[#2a7b41] text-[#2a7b41] hover:text-white font-mono text-[10.5px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-[#2a7b41]/20';
+    btn.className = 'w-full py-1.5 px-2.5 rounded-xl bg-[#eeab14]/15 hover:bg-[#eeab14] text-[#7a5400] hover:text-[#1c1507] font-mono text-[10.5px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-[#eeab14]/20';
     btn.innerHTML = `<span>${language === 'fr' ? 'Fiche & analyse complète' : 'Full profile & analysis'}</span><span>➔</span>`;
     btn.onclick = (e) => {
       e.stopPropagation();
@@ -1132,7 +1132,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
       <div className="bg-white/95 backdrop-blur-md border-b border-[#cbd5e1]/70 px-4 py-2 flex flex-wrap items-center justify-between gap-3 z-10 shadow-2xs">
         {/* Module Title & Active Thematic Map Badge */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#2a7b41]/10 text-[#2a7b41] font-mono text-[11px] font-bold">
+          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#eeab14]/15 text-[#7a5400] font-mono text-[11px] font-bold">
             <Users className="w-3.5 h-3.5" />
             <span>{language === 'fr' ? 'Couverture en ASC' : 'CHW Coverage'}</span>
           </div>
@@ -1140,7 +1140,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
             {activeMap === 'map-1' && (
               <>
                 <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7] shrink-0 animate-pulse"></span>
-                <Users className="w-4 h-4 text-[#2a7b41] shrink-0" />
+                <Users className="w-4 h-4 text-[#7a5400] shrink-0" />
                 <span className="font-bold text-[#0f172a]">{language === 'fr' ? 'Effectifs Actifs :' : 'Active CHWs:'}</span>
                 <span className="px-2 py-0.5 rounded-lg bg-[#e0f2fe] text-[#0369a1] font-bold text-[11px]">
                   {language === 'fr' ? activeCategory.shortLabel : activeCategory.shortLabelEn}
@@ -1149,8 +1149,8 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
             )}
             {activeMap === 'map-2a' && (
               <>
-                <span className="w-2.5 h-2.5 rounded-full bg-[#16a34a] shrink-0 animate-pulse"></span>
-                <ShieldCheck className="w-4 h-4 text-[#16a34a] shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#eeab14] shrink-0 animate-pulse"></span>
+                <ShieldCheck className="w-4 h-4 text-[#7a5400] shrink-0" />
                 <span className="font-bold text-[#0f172a]">{language === 'fr' ? 'Couverture Normative ASCp' : 'Normative CHWp Coverage'}</span>
                 <span className="text-[#64748b] text-[10px] hidden sm:inline">{language === 'fr' ? '(1 ASCp pour ≤ 1 000 hab.)' : '(1 CHWp per ≤ 1,000 pop.)'}</span>
               </>
@@ -1188,7 +1188,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
           {/* Filtre Régional */}
           <div className="flex items-center gap-1.5 bg-[#f8fafc] px-2.5 py-1 rounded-xl border border-[#cbd5e1]/70">
             <span className="text-[11px] font-mono font-bold text-[#475569] flex items-center gap-1">
-              <MapPin className="w-3 h-3 text-[#2a7b41]" />
+              <MapPin className="w-3 h-3 text-[#7a5400]" />
               <span className="hidden md:inline">{language === 'fr' ? 'Région :' : 'Region:'}</span>
             </span>
             <select
@@ -1203,7 +1203,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                   }
                 }
               }}
-              className="bg-white border border-[#cbd5e1] text-[#0f172a] text-xs font-mono font-semibold rounded-lg px-2 py-1 focus:ring-1 focus:ring-[#2a7b41] focus:outline-none"
+              className="bg-white border border-[#cbd5e1] text-[#0f172a] text-xs font-mono font-semibold rounded-lg px-2 py-1 focus:ring-1 focus:ring-[#eeab14] focus:outline-none"
             >
               <option value="">{language === 'fr' ? 'Toutes (National)' : 'All (National)'}</option>
               {COVERAGE_CONFIG.REGIONS_LIST.map((reg) => (
@@ -1216,8 +1216,8 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
 
           {/* Filtre Libre : Département ou District (Recherche libre demandée par l'utilisateur) */}
           <div data-tour="map-search" ref={subdivDropdownRef} className="relative flex items-center">
-            <div className="flex items-center gap-1.5 bg-[#f8fafc] px-2.5 py-1 rounded-xl border border-[#cbd5e1]/70 focus-within:border-[#2a7b41] focus-within:ring-1 focus-within:ring-[#2a7b41] transition-all">
-              <Search className="w-3 h-3 text-[#2a7b41] shrink-0" />
+            <div className="flex items-center gap-1.5 bg-[#f8fafc] px-2.5 py-1 rounded-xl border border-[#cbd5e1]/70 focus-within:border-[#eeab14] focus-within:ring-1 focus-within:ring-[#eeab14] transition-all">
+              <Search className="w-3 h-3 text-[#7a5400] shrink-0" />
               <input
                 type="text"
                 placeholder={language === 'fr' ? 'Dép. ou District (texte libre)...' : 'Dept. or District (free text)...'}
@@ -1281,7 +1281,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       }
                       setIsSubdivDropdownOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 hover:bg-[#f0fdf4] transition-colors flex items-center justify-between border-b border-[#f8fafc] last:border-b-0 cursor-pointer"
+                    className="w-full text-left px-3 py-2 hover:bg-[#fdf4d9] transition-colors flex items-center justify-between border-b border-[#f8fafc] last:border-b-0 cursor-pointer"
                   >
                     <div className="flex items-center gap-2 overflow-hidden">
                       {item.type === 'district' ? (
@@ -1324,7 +1324,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
         {loading && (
           <div className="absolute inset-0 bg-white/70 backdrop-blur-xs flex items-center justify-center z-30">
             <div className="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl shadow-xl border border-[#cbd5e1] font-mono text-xs text-[#0f172a]">
-              <div className="w-4 h-4 border-2 border-[#2a7b41] border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-4 h-4 border-2 border-[#eeab14] border-t-transparent rounded-full animate-spin"></div>
               <span>{language === 'fr' ? `Chargement des données (${level})...` : `Loading data (${level})...`}</span>
             </div>
           </div>
@@ -1339,7 +1339,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
             className="absolute bottom-6 left-4 z-20 bg-white/95 hover:bg-white text-[#0f172a] border border-[#cbd5e1] rounded-2xl px-3.5 py-2.5 shadow-xl font-sans text-xs font-bold flex items-center gap-2.5 transition-all hover:scale-105 backdrop-blur-md group cursor-pointer"
             title={language === 'fr' ? 'Afficher la légende' : 'Show legend'}
           >
-            <div className="w-6 h-6 rounded-lg bg-[#2a7b41]/10 text-[#2a7b41] flex items-center justify-center font-bold">
+            <div className="w-6 h-6 rounded-lg bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center font-bold">
               <Layers className="w-3.5 h-3.5" />
             </div>
             <div className="flex items-center gap-1.5 font-sans font-semibold text-xs text-[#0f172a]">
@@ -1348,7 +1348,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                 <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: activeCategory.color }}></span>
               )}
             </div>
-            <ChevronUp className="w-4 h-4 text-[#64748b] group-hover:text-[#2a7b41] transition-colors" />
+            <ChevronUp className="w-4 h-4 text-[#64748b] group-hover:text-[#7a5400] transition-colors" />
           </button>
         ) : (
           <div className="absolute bottom-6 left-4 z-20 max-w-xs sm:max-w-sm bg-white/80 backdrop-blur-xl rounded-2xl shadow-2xl border border-[#cbd5e1]/70 p-3 space-y-2 text-xs font-sans animate-in fade-in zoom-in-95 duration-150">
@@ -1698,7 +1698,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
             <div className="bg-white rounded-3xl shadow-2xl border border-[#cbd5e1] max-w-md w-full p-5 space-y-4 font-sans animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between pb-2 border-b border-[#e2e8f0]">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#2a7b41]/10 text-[#2a7b41] flex items-center justify-center font-bold">
+                  <div className="w-8 h-8 rounded-xl bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center font-bold">
                     <Download className="w-4 h-4" />
                   </div>
                   <div>
@@ -1733,7 +1733,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#64748b]">{language === 'fr' ? 'Découpage :' : 'Subdivision:'}</span>
-                  <strong className="text-[#2a7b41]">{level}</strong>
+                  <strong className="text-[#7a5400]">{level}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#64748b]">{language === 'fr' ? 'Territoire :' : 'Territory:'}</span>
@@ -1761,7 +1761,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       onClick={() => setExportType('single')}
                       className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
                         exportType === 'single'
-                          ? 'border-[#2a7b41] bg-[#f0fdf4] text-[#2a7b41] font-bold shadow-xs'
+                          ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs'
                           : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'
                       }`}
                     >
@@ -1773,7 +1773,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       onClick={() => setExportType('small-multiples')}
                       className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
                         exportType === 'small-multiples'
-                          ? 'border-[#2a7b41] bg-[#f0fdf4] text-[#2a7b41] font-bold shadow-xs'
+                          ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs'
                           : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'
                       }`}
                     >
@@ -1796,7 +1796,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       onClick={() => setExportOrientation('portrait')}
                       className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
                         exportOrientation === 'portrait'
-                          ? 'border-[#2a7b41] bg-[#f0fdf4] text-[#2a7b41] font-bold shadow-xs'
+                          ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs'
                           : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'
                       }`}
                     >
@@ -1808,7 +1808,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       onClick={() => setExportOrientation('landscape')}
                       className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
                         exportOrientation === 'landscape'
-                          ? 'border-[#2a7b41] bg-[#f0fdf4] text-[#2a7b41] font-bold shadow-xs'
+                          ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs'
                           : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'
                       }`}
                     >
@@ -1831,7 +1831,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       handleExportMap(exportOrientation);
                     }
                   }}
-                  className="flex-1 py-2.5 px-4 bg-[#2a7b41] hover:bg-[#1d5a2e] text-white font-mono font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="flex-1 py-2.5 px-4 bg-[#eeab14] hover:bg-[#c98d00] text-[#1c1507] font-mono font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>
@@ -1856,7 +1856,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
         {isExporting && (
           <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl shadow-2xl border border-[#cbd5e1] max-w-sm w-full p-5 space-y-3 font-sans text-center animate-in fade-in zoom-in-95 duration-150">
-              <div className="w-10 h-10 mx-auto rounded-2xl bg-[#2a7b41]/10 text-[#2a7b41] flex items-center justify-center">
+              <div className="w-10 h-10 mx-auto rounded-2xl bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center">
                 <Sparkles className="w-5 h-5 animate-pulse" />
               </div>
               <h3 className="font-bold text-sm text-[#0f172a]">
@@ -1869,7 +1869,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
               {/* Barre de progression */}
               <div className="w-full h-2.5 bg-[#f1f5f9] rounded-full overflow-hidden border border-[#e2e8f0]">
                 <div
-                  className="h-full bg-[#2a7b41] rounded-full transition-all duration-300"
+                  className="h-full bg-[#eeab14] rounded-full transition-all duration-300"
                   style={{ width: `${exportProgress}%` }}
                 />
               </div>

@@ -991,12 +991,12 @@ export async function exportSingleMapPng(options: {
   ctx.stroke();
 
   // En-tête de légende
-  ctx.fillStyle = '#2a7b41';
+  ctx.fillStyle = '#7a5400';
   ctx.font = 'bold 20px sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('LÉGENDE OFFICIELLE', legX + 22, legY + 36);
 
-  ctx.strokeStyle = '#2a7b41';
+  ctx.strokeStyle = '#eeab14';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(legX + 22, legY + 46);
@@ -1131,7 +1131,7 @@ export async function exportSingleMapPng(options: {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.font = 'bold 24px sans-serif';
-  ctx.fillStyle = '#2a7b41';
+  ctx.fillStyle = '#7a5400';
   ctx.fillText('RÉPUBLIQUE DU CAMEROUN • MINISTÈRE DE LA SANTÉ PUBLIQUE', canvasWidth / 2, 75);
 
   ctx.font = 'bold 17px monospace';
@@ -1179,7 +1179,7 @@ export async function exportSingleMapPng(options: {
   ctx.fillStyle = '#334155';
   ctx.fillText(mapSubtitle, canvasWidth / 2, 220);
 
-  ctx.strokeStyle = '#2a7b41';
+  ctx.strokeStyle = '#eeab14';
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(marginX, 255);
@@ -1310,7 +1310,7 @@ export async function exportSmallMultiplesPng(options: {
   // En-tête principal
   ctx.save();
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#2a7b41';
+  ctx.fillStyle = '#7a5400';
   ctx.font = 'bold 24px sans-serif';
   ctx.fillText('RÉPUBLIQUE DU CAMEROUN • MINISTÈRE DE LA SANTÉ PUBLIQUE • DOSTS', canvasWidth / 2, 70);
 
@@ -1332,7 +1332,7 @@ export async function exportSmallMultiplesPng(options: {
   ctx.fillStyle = '#475569';
   ctx.fillText(`Découpage : ${levelName} • Territoire : ${territoryStr} • Fond de carte : ${basemap.toUpperCase()} • Échelle commune`, canvasWidth / 2, 195);
 
-  ctx.strokeStyle = '#2a7b41';
+  ctx.strokeStyle = '#eeab14';
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(marginX, 230);
@@ -1762,11 +1762,11 @@ export async function exportCiblageAscMapPng(options: {
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#2a7b41';
+  ctx.fillStyle = '#7a5400';
   ctx.font = 'bold 20px sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(language === 'fr' ? 'LÉGENDE OFFICIELLE' : 'OFFICIAL LEGEND', legX + 22, legY + 36);
-  ctx.strokeStyle = '#2a7b41';
+  ctx.strokeStyle = '#eeab14';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(legX + 22, legY + 46);
@@ -1802,7 +1802,7 @@ export async function exportCiblageAscMapPng(options: {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.font = 'bold 24px sans-serif';
-  ctx.fillStyle = '#2a7b41';
+  ctx.fillStyle = '#7a5400';
   ctx.fillText(
     language === 'fr'
       ? 'RÉPUBLIQUE DU CAMEROUN • MINISTÈRE DE LA SANTÉ PUBLIQUE'
@@ -1831,7 +1831,7 @@ export async function exportCiblageAscMapPng(options: {
     `${language === 'fr' ? 'Découpage' : 'Level'} : ${levelName[level]} • ${language === 'fr' ? 'Territoire' : 'Territory'} : ${territoryStr} • ${language === 'fr' ? 'Fond' : 'Basemap'} : ${basemap.toUpperCase()}`,
     canvasWidth / 2, 220
   );
-  ctx.strokeStyle = '#2a7b41';
+  ctx.strokeStyle = '#eeab14';
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(marginX, 255);

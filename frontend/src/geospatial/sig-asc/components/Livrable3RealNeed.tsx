@@ -16,18 +16,12 @@ import {
   X
 } from 'lucide-react';
 import { type Language, type SubdivisionLevel, type BasemapType } from '../types';
-import { 
-  COVERAGE_CONFIG, 
-  getFeatureNameForLevel,
-  normalizeString,
-  isFeatureInTerritorialFilter,
-  type TerritorialFilter,
-} from '../config/coverageConfig';
+import { COVERAGE_CONFIG, getFeatureNameForLevel, normalizeString, isFeatureInTerritorialFilter, type TerritorialFilter } from '../config/coverageConfig';
 import { FloatingBasemapSwitcher } from './FloatingBasemapSwitcher';
 import { CiblageAscSidePanel } from './Livrable3SidePanel';
 import { exportCiblageAscMapPng, triggerBrowserDownload, sanitizeFilename } from '../utils/coverageExportUtils';
-
 import { fetchSig, IMAGE_VIDE, urlImageSig } from '../acces';
+
 interface CiblageAscMapProps {
   language: Language;
   level?: SubdivisionLevel;
@@ -204,9 +198,9 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
 
   // Color ramp based on popCoveredPercent (< 5 km of any FOSA)
   const getColor = (pct: number) => {
-    if (pct >= 90) return '#2a7b41'; // Deep emerald: excellent coverage
+    if (pct >= 90) return '#eeab14'; // Deep emerald: excellent coverage
     if (pct >= 80) return '#22c55e'; // Green: meets national target (>= 80%)
-    if (pct >= 65) return '#eab308'; // Amber: moderate gap
+    if (pct >= 65) return '#eeab14'; // Amber: moderate gap
     if (pct >= 50) return '#f97316'; // Orange: high deficit
     return '#dc2626';                // Red: critical deficit (< 50%)
   };
@@ -915,7 +909,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-20 right-6 z-50 bg-[#0f172a] text-white px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2.5 font-mono text-xs animate-in slide-in-from-top-2 duration-200 border border-white/20">
-          <Sparkles className="w-4 h-4 text-[#f6d98a]" />
+          <Sparkles className="w-4 h-4 text-[#7a5400]" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -1007,7 +1001,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                     />
                     {selectedSubdivision && (
                       <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md font-bold uppercase ${
-                        selectedSubdivision.type === 'district' ? 'bg-[#e0f2fe] text-[#0284c7]' : 'bg-[#fef3c7] text-[#d97706]'
+                        selectedSubdivision.type === 'district' ? 'bg-[#e0f2fe] text-[#0284c7]' : 'bg-[#fef3c7] text-[#7a5400]'
                       }`}>
                         {selectedSubdivision.type === 'district' ? 'Dist' : (language === 'fr' ? 'Dép' : 'Dept')}
                       </span>
@@ -1049,7 +1043,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                             }
                             setIsSubdivDropdownOpen(false);
                           }}
-                          className="w-full text-left px-3 py-2 hover:bg-[#fdf4d9] transition-colors flex items-center justify-between border-b border-[#f8fafc] last:border-b-0 cursor-pointer"
+                          className="w-full text-left px-3 py-2 hover:bg-[#fffbeb] transition-colors flex items-center justify-between border-b border-[#f8fafc] last:border-b-0 cursor-pointer"
                         >
                           <div className="flex items-center gap-2 overflow-hidden">
                             {item.type === 'district' ? (
@@ -1057,7 +1051,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                                 🏥
                               </span>
                             ) : (
-                              <span className="w-5 h-5 rounded-md bg-[#fef3c7] text-[#d97706] flex items-center justify-center shrink-0 text-[10px] font-bold">
+                              <span className="w-5 h-5 rounded-md bg-[#fef3c7] text-[#7a5400] flex items-center justify-center shrink-0 text-[10px] font-bold">
                                 🏢
                               </span>
                             )}
@@ -1071,7 +1065,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                             </div>
                           </div>
                           <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded shrink-0 ml-1.5 ${
-                            item.type === 'district' ? 'bg-[#e0f2fe] text-[#0284c7]' : 'bg-[#fef3c7] text-[#d97706]'
+                            item.type === 'district' ? 'bg-[#e0f2fe] text-[#0284c7]' : 'bg-[#fef3c7] text-[#7a5400]'
                           }`}>
                             {item.type === 'district' ? 'District' : (language === 'fr' ? 'Dép.' : 'Dept.')}
                           </span>
@@ -1199,7 +1193,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
               {isThematicVisible && (
                 <div className="pt-1 space-y-1 text-[10px]">
                   <div className="flex items-center gap-2">
-                    <span className="w-3.5 h-2.5 rounded shrink-0 shadow-2xs" style={{ backgroundColor: '#2a7b41' }}></span>
+                    <span className="w-3.5 h-2.5 rounded shrink-0 shadow-2xs" style={{ backgroundColor: '#eeab14' }}></span>
                     <span className="text-[#334155]">
                       {language === 'fr'
                         ? '≥ 90% (Accès optimal → Besoin ASC très résiduel)'
@@ -1215,7 +1209,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-3.5 h-2.5 rounded shrink-0 shadow-2xs" style={{ backgroundColor: '#eab308' }}></span>
+                    <span className="w-3.5 h-2.5 rounded shrink-0 shadow-2xs" style={{ backgroundColor: '#eeab14' }}></span>
                     <span className="text-[#334155]">
                       {language === 'fr'
                         ? '65% - 79.9% (Déficit modéré → Besoin ASC modéré)'
@@ -1313,7 +1307,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
           {/* Badge territorial actif si filtre en cours */}
           {(selectedSubdivision || selectedRegion) && (
             <div className="flex items-center gap-1.5 bg-[#0f172a] text-white px-2.5 py-1 rounded-xl shadow-lg border border-white/20 font-mono text-[11px] w-fit animate-in fade-in slide-in-from-top-1">
-              <span className="text-[#f6d98a]">
+              <span className="text-[#7a5400]">
                 {selectedSubdivision
                   ? (selectedSubdivision.type === 'district' ? '🏥 District :' : (language === 'fr' ? '🏢 Dép. :' : '🏢 Dept.:'))
                   : (language === 'fr' ? '📍 Région :' : '📍 Region:')}
@@ -1446,12 +1440,12 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
               <p className="text-xs font-mono text-[#475569]">{language === 'fr' ? 'Orientation :' : 'Orientation:'}</p>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => setExportOrientation('portrait')}
-                  className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${exportOrientation === 'portrait' ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs' : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'}`}>
+                  className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${exportOrientation === 'portrait' ? 'border-[#eeab14] bg-[#fffbeb] text-[#7a5400] font-bold shadow-xs' : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'}`}>
                   <div className="w-5 h-7 border-2 rounded-sm border-current" />
                   <span className="text-[10px] font-mono">{language === 'fr' ? 'Portrait' : 'Portrait'}</span>
                 </button>
                 <button type="button" onClick={() => setExportOrientation('landscape')}
-                  className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${exportOrientation === 'landscape' ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs' : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'}`}>
+                  className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${exportOrientation === 'landscape' ? 'border-[#eeab14] bg-[#fffbeb] text-[#7a5400] font-bold shadow-xs' : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'}`}>
                   <div className="w-7 h-5 border-2 rounded-sm border-current" />
                   <span className="text-[10px] font-mono">{language === 'fr' ? 'Paysage' : 'Landscape'}</span>
                 </button>
@@ -1463,7 +1457,7 @@ export const CiblageAscMap: React.FC<CiblageAscMapProps> = ({
                 {language === 'fr' ? 'Annuler' : 'Cancel'}
               </button>
               <button type="button" onClick={() => { setShowExportModal(false); handleExportMap(exportOrientation); }}
-                className="flex-1 py-2.5 px-4 bg-[#eeab14] hover:bg-[#c98d00] text-[#1c1507] font-mono font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer">
+                className="flex-1 py-2.5 px-4 bg-[#eeab14] hover:bg-[#92400e] text-[#1c1507] font-mono font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer">
                 <Download className="w-3.5 h-3.5" />
                 {language === 'fr' ? 'Générer PNG A4' : 'Generate A4 PNG'}
               </button>

@@ -9,7 +9,7 @@ import { Couche, NIVEAUX, remplirCouche } from './couverture';
  * remplacée sans passer par l'outil.
  */
 const CALCULES =
-  /^(EFF_|PCT_INACT$|RATIO_|CLASSE_CVG$|NB_AIRES$|NB_AIRES_|TAUX_COUVERTURE$|match_quality$)/;
+  /^(EFF_|PCT_INACT$|RATIO_|CLASSE_CVG$|NB_AIRES$|NB_AIRES_|TAUX_COUVERTURE$|POP_TOT$|STATUT_SRC$|match_quality)/;
 
 const lire = (niveau: string) =>
   JSON.parse(
@@ -27,6 +27,15 @@ describe('couches du SIG-ASC', () => {
       for (const cle of Object.keys(f.properties))
         if (CALCULES.test(cle)) restes.add(cle);
     expect([...restes]).toEqual([]);
+  });
+
+  it('aires de santé : milieu de résidence (norme applicable) conservé', () => {
+    const milieux = new Set(
+      lire('aires_sante').features.map((f) => f.properties.Categorie_AS),
+    );
+    expect([...milieux].sort()).toEqual(
+      expect.arrayContaining(['Rurale', 'Urbaine']),
+    );
   });
 
   it('aires de santé : code, nom, district et population de référence conservés', () => {
@@ -52,6 +61,8 @@ describe('couches du SIG-ASC', () => {
         expect(f.properties.EFF_TOT_A).toBe(0);
         expect(f.properties.EFF_OTH_A).toBe(0);
         expect(f.properties.EFF_TOT_I).toBe(0);
+        // Rien n'est documenté : jamais de zéro à la place d'une valeur manquante.
+        expect(f.properties.CLASSE_CVG).toBe('donnee_manquante');
       }
     },
   );

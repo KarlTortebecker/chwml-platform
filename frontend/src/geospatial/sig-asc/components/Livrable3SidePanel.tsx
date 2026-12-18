@@ -43,9 +43,9 @@ interface CiblageAscSidePanelProps {
 }
 
 const getColor = (pct: number): string => {
-  if (pct >= 90) return '#2a7b41';
+  if (pct >= 90) return '#eeab14';
   if (pct >= 80) return '#22c55e';
-  if (pct >= 65) return '#eab308';
+  if (pct >= 65) return '#eeab14';
   if (pct >= 50) return '#f97316';
   return '#dc2626';
 };
@@ -107,9 +107,9 @@ export const CiblageAscSidePanel: React.FC<CiblageAscSidePanelProps> = ({
   // Coverage class distribution
   const coverageDistrib = useMemo(() => {
     const classes = [
-      { min: 90, label: isFr ? '≥ 90 %' : '≥ 90%', color: '#2a7b41' },
+      { min: 90, label: isFr ? '≥ 90 %' : '≥ 90%', color: '#eeab14' },
       { min: 80, label: isFr ? '80–89 %' : '80–89%', color: '#22c55e' },
-      { min: 65, label: isFr ? '65–79 %' : '65–79%', color: '#eab308' },
+      { min: 65, label: isFr ? '65–79 %' : '65–79%', color: '#eeab14' },
       { min: 50, label: isFr ? '50–64 %' : '50–64%', color: '#f97316' },
       { min: 0,  label: isFr ? '< 50 %' : '< 50%',  color: '#dc2626' },
     ];
@@ -188,7 +188,7 @@ export const CiblageAscSidePanel: React.FC<CiblageAscSidePanelProps> = ({
             </button>
 
             {/* Zone identity */}
-            <div className="bg-gradient-to-br from-[#fdf4d9] to-[#f8fafc] rounded-2xl p-3.5 border border-[#f6d98a]/50 space-y-1">
+            <div className="bg-gradient-to-br from-[#fffbeb] to-[#f8fafc] rounded-2xl p-3.5 border border-[#fde68a] space-y-1">
               <span className="text-[10px] font-bold uppercase text-[#7a5400] tracking-wide block">
                 {levelSingular[level]}
               </span>
@@ -227,19 +227,19 @@ export const CiblageAscSidePanel: React.FC<CiblageAscSidePanelProps> = ({
               </div>
               <div className="flex items-center justify-between text-[10px] font-mono text-[#64748b]">
                 <span>0 %</span>
-                <span className="text-[#7a5400] font-bold">{isFr ? 'Cible SND30 : 80 %' : 'SND30 target: 80%'}</span>
+                <span className="text-[#16a34a] font-bold">{isFr ? 'Cible SND30 : 80 %' : 'SND30 target: 80%'}</span>
                 <span>100 %</span>
               </div>
               {/* SND30 target marker */}
               <div className="relative h-1 -mt-1">
-                <div className="absolute top-0 w-0.5 h-3 bg-[#eeab14] rounded" style={{ left: '80%', transform: 'translateX(-50%)' }} />
+                <div className="absolute top-0 w-0.5 h-3 bg-[#16a34a] rounded" style={{ left: '80%', transform: 'translateX(-50%)' }} />
               </div>
             </div>
 
             {/* Pop stats */}
             <div className="grid grid-cols-2 gap-2">
-              <div className="bg-[#fdf4d9] p-2.5 rounded-xl border border-[#f6d98a]/60">
-                <span className="text-[10px] text-[#7a5400] font-semibold block">
+              <div className="bg-[#fffbeb] p-2.5 rounded-xl border border-[#fde68a]">
+                <span className="text-[10px] text-[#92400e] font-semibold block">
                   {isFr ? 'Population totale' : 'Total population'}
                 </span>
                 <span className="font-bold text-sm text-[#0f172a]">
@@ -274,7 +274,7 @@ export const CiblageAscSidePanel: React.FC<CiblageAscSidePanelProps> = ({
             {/* Status badge */}
             <div className={`rounded-xl p-2.5 text-[11px] font-semibold flex items-center gap-2 ${
               (selectedFeature.popCoveredPercent || 0) >= 80
-                ? 'bg-[#fdf4d9] text-[#7a5400] border border-[#f6d98a]'
+                ? 'bg-[#fffbeb] text-[#166534] border border-[#86efac]'
                 : 'bg-[#fff1f2] text-[#be123c] border border-[#fecdd3]'
             }`}>
               {(selectedFeature.popCoveredPercent || 0) >= 80
@@ -289,10 +289,10 @@ export const CiblageAscSidePanel: React.FC<CiblageAscSidePanelProps> = ({
 
             {/* Upper tiers hierarchy */}
             {upperTiersHierarchy.length > 0 && (
-              <div className="bg-gradient-to-br from-[#f8fafc] to-[#fdf4d9] rounded-2xl p-3 border border-[#f6d98a]/50 space-y-2">
+              <div className="bg-gradient-to-br from-[#f8fafc] to-[#fffbeb] rounded-2xl p-3 border border-[#fde68a] space-y-2">
                 <div className="flex items-center gap-1.5 pb-1.5 border-b border-[#cbd5e1]/50">
                   <TrendingUp className="w-3.5 h-3.5 text-[#7a5400]" />
-                  <span className="text-[10px] font-bold uppercase text-[#7a5400]">
+                  <span className="text-[10px] font-bold uppercase text-[#92400e]">
                     {isFr ? 'Désagrégation paliers supérieurs' : 'Upper-tier disaggregation'}
                   </span>
                 </div>
@@ -327,23 +327,23 @@ export const CiblageAscSidePanel: React.FC<CiblageAscSidePanelProps> = ({
               <div className="space-y-2.5">
                 {/* Context subtitle */}
                 {territoryStats.subtitle && (
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#fdf4d9] rounded-xl border border-[#f6d98a]/50">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#fffbeb] rounded-xl border border-[#fde68a]">
                     <MapPin className="w-3 h-3 text-[#7a5400] shrink-0" />
                     <span className="text-[10px] font-mono font-bold text-[#7a5400] truncate">{territoryStats.subtitle}</span>
                   </div>
                 )}
 
                 {/* Population couverte */}
-                <div className="bg-[#fdf4d9] border border-[#f6d98a]/80 rounded-2xl p-2.5 space-y-1.5">
+                <div className="bg-[#fffbeb] border border-[#fde68a] rounded-2xl p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-[#7a5400] font-semibold">{isFr ? 'Population couverte (< 5 km)' : 'Covered population (< 5 km)'}</span>
+                    <span className="text-[#92400e] font-semibold">{isFr ? 'Population couverte (< 5 km)' : 'Covered population (< 5 km)'}</span>
                     <span className="font-bold text-sm text-[#7a5400]">{territoryStats.popCoveredPercent.toFixed(2)}%</span>
                   </div>
-                  <div className="h-2.5 w-full bg-[#dcfce7] rounded-full overflow-hidden relative">
+                  <div className="h-2.5 w-full bg-[#fef3c7] rounded-full overflow-hidden relative">
                     <div className="h-full bg-[#eeab14] rounded-full transition-all duration-500" style={{ width: `${Math.min(territoryStats.popCoveredPercent, 100)}%` }} />
-                    <div className="absolute top-0 bottom-0 w-0.5 bg-[#eeab14]" style={{ left: '80%' }} title="Cible SND30 80%" />
+                    <div className="absolute top-0 bottom-0 w-0.5 bg-[#16a34a]" style={{ left: '80%' }} title="Cible SND30 80%" />
                   </div>
-                  <div className="flex items-center justify-between text-[10px] font-mono text-[#7a5400] font-semibold">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#92400e] font-semibold">
                     <span>{Math.round(territoryStats.popCovered).toLocaleString(locale)} {isFr ? 'hab.' : 'pop.'}</span>
                     <span>{isFr ? 'Cible SND30 : ≥ 80 %' : 'SND30 target: ≥ 80%'}</span>
                   </div>
@@ -448,9 +448,9 @@ export const CiblageAscSidePanel: React.FC<CiblageAscSidePanelProps> = ({
             )}
 
             {priorityZones.length === 0 && territorialFeatures.length > 0 && (
-              <div className="bg-[#fdf4d9] rounded-2xl p-3 border border-[#f6d98a] flex items-center gap-2.5">
-                <CheckCircle2 className="w-5 h-5 text-[#7a5400] shrink-0" />
-                <p className="text-[11px] font-semibold text-[#7a5400]">
+              <div className="bg-[#fffbeb] rounded-2xl p-3 border border-[#86efac] flex items-center gap-2.5">
+                <CheckCircle2 className="w-5 h-5 text-[#16a34a] shrink-0" />
+                <p className="text-[11px] font-semibold text-[#166534]">
                   {isFr
                     ? 'Toutes les zones atteignent la cible SND30 (≥ 80 %).'
                     : 'All zones meet the SND30 target (≥ 80%).'}

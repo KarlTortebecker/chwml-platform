@@ -29,7 +29,7 @@ const cible = join(racine, 'backend', 'src', 'geospatial', 'couches');
 mkdirSync(cible, { recursive: true });
 
 const CALCULES =
-  /^(EFF_|PCT_INACT$|RATIO_|CLASSE_CVG$|NB_AIRES$|NB_AIRES_|TAUX_COUVERTURE$|match_quality$)/;
+  /^(EFF_|PCT_INACT$|RATIO_|CLASSE_CVG$|NB_AIRES$|NB_AIRES_|TAUX_COUVERTURE$|POP_TOT$|STATUT_SRC$|match_quality)/;
 
 const arrondir = (coords) =>
   typeof coords[0] === 'number'

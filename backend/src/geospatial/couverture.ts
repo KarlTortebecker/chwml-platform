@@ -1,9 +1,10 @@
 /**
  * Couverture en ASC par territoire, au format attendu par le WebGIS du Dr
- * Wasnyo (SIG-ASC, DOSTS) : `documentation_technique_migration.md` §4 et §5.5.
- * Les couches (géométrie, noms, population WorldPop, résultats AccessMod)
- * viennent de son livrable ; les effectifs, ratios et classes sont calculés ici
- * à partir du registre. Module pur : le service fournit les effectifs.
+ * Wasnyo (SIG-ASC, DOSTS) : `documentation_technique_migration.md` §4 et §5.5,
+ * et son dictionnaire des champs (annexe A, décembre 2026), dont les règles sont
+ * reprises ici. Les couches (géométrie, noms, population WorldPop, résultats
+ * AccessMod) viennent de son livrable ; les effectifs, ratios et classes sont
+ * calculés ici à partir du registre. Module pur : le service fournit les effectifs.
  */
 
 export const NIVEAUX = [
@@ -28,6 +29,10 @@ export interface Effectifs {
   relais: number;
   /** Autres acteurs : distributeurs communautaires, mentors TB, papas champions et « Autre » (EFF_OTH_A du SIG-ASC). */
   autres: number;
+  /** ASCp déclarés par les programmes mais pas encore recensés individuellement (EFF_ASCP_NR). */
+  ascpNonRecenses: number;
+  /** Fiches de l'adresse hors agents retirés : sans fiche, l'aire n'est « pas documentée » (donnee_manquante). */
+  fiches: number;
 }
 
 /** Effectifs du registre pour une adresse (région, district, aire) telle que la fiche la porte. */
@@ -65,6 +70,8 @@ const VIDE: Effectifs = {
   mereNavigatrice: 0,
   relais: 0,
   autres: 0,
+  ascpNonRecenses: 0,
+  fiches: 0,
 };
 
 /** Texte d'une propriété GeoJSON (chaîne ou nombre), vide sinon. */
@@ -105,6 +112,8 @@ function ajouter(a: Effectifs, b: Effectifs): Effectifs {
     mereNavigatrice: a.mereNavigatrice + b.mereNavigatrice,
     relais: a.relais + b.relais,
     autres: a.autres + b.autres,
+    ascpNonRecenses: a.ascpNonRecenses + b.ascpNonRecenses,
+    fiches: a.fiches + b.fiches,
   };
 }
 
@@ -117,32 +126,49 @@ const arrondi1 = (v: number) => Math.round(v * 10) / 10;
 /** Seuil du SIG-ASC (MIN_TOTAL_ASC_FOR_PCT) : en dessous, le pourcentage d'inactifs n'est pas significatif. */
 const MIN_POUR_POURCENTAGE = 5;
 
+/** Norme nationale : habitants par ASCp au plus, en milieu rural (et semi-urbain) puis urbain. */
+export const SEUIL_RURAL = 1000;
+export const SEUIL_URBAIN = 2500;
+
+/** Norme applicable à une aire selon son milieu de résidence (`Categorie_AS`) ; semi-urbain traité comme rural. */
+export const seuilDuMilieu = (categorie: unknown): number =>
+  cle(categorie) === 'urbaine' ? SEUIL_URBAIN : SEUIL_RURAL;
+
 /**
- * Classe normative : 1 ASCp pour 1 000 habitants en milieu rural (couverte),
- * jusqu'à 2 499 conforme en milieu urbain, au-delà sous-couverte.
+ * Classe de couverture (annexe A du SIG-ASC) : `couverte` si le ratio
+ * habitants par ASCp n'excède pas le seuil du milieu, `sous_couverte` sinon,
+ * `aucun_ascp_actif` si le territoire est documenté sans aucun ASCp actif,
+ * `donnee_manquante` s'il n'est rattaché à aucun effectif (jamais remplacé par zéro).
  */
 export function classeCouverture(
+  documente: boolean,
   population: number | null,
   ascp: number,
+  seuil: number = SEUIL_RURAL,
 ): string {
-  if (!population || population <= 0) return 'pop_manquante';
+  if (!documente || !population || population <= 0) return 'donnee_manquante';
   if (ascp === 0) return 'aucun_ascp_actif';
-  const ratio = population / ascp;
-  if (ratio <= 1000) return 'couverte';
-  if (ratio < 2500) return 'couverte_si_urbain';
-  return 'sous_couverte';
+  return population / ascp <= seuil ? 'couverte' : 'sous_couverte';
 }
 
-/** Champs calculés d'une entité, noms et types exacts du contrat SIG-ASC. */
+/**
+ * Champs calculés d'une entité, noms et types exacts du contrat SIG-ASC.
+ * `documente` : l'effectif est connu (au moins une fiche). Sans cela, ratios et
+ * classe restent vides ; avec un effectif nul, le ratio vaut zéro par convention.
+ */
 export function champsCalcules(
   e: Effectifs,
   population: number | null,
+  documente: boolean,
+  seuil: number = SEUIL_RURAL,
 ): Record<string, number | string | null> {
   const totalAscPourPct = e.actifs + e.inactifs;
   const pop = population && population > 0 ? population : null;
   return {
     EFF_TOT_A: e.actifs,
     EFF_ASCP_A: e.ascp,
+    EFF_ASCP_NR: e.ascpNonRecenses,
+    EFF_ASCP_ANR: e.ascp + e.ascpNonRecenses,
     EFF_ACC_A: e.accra,
     EFF_APS_A: e.aps,
     EFF_PE_A: e.pereEducateur,
@@ -154,9 +180,9 @@ export function champsCalcules(
       totalAscPourPct >= MIN_POUR_POURCENTAGE
         ? arrondi1((e.inactifs / totalAscPourPct) * 100)
         : null,
-    RATIO_ASCP: pop && e.ascp ? arrondi1(pop / e.ascp) : null,
+    RATIO_ASCP: pop && documente ? (e.ascp ? arrondi1(pop / e.ascp) : 0) : null,
     RATIO_TOT: pop && e.actifs ? arrondi1(pop / e.actifs) : null,
-    CLASSE_CVG: classeCouverture(pop, e.ascp),
+    CLASSE_CVG: classeCouverture(documente, pop, e.ascp, seuil),
   };
 }
 
@@ -167,40 +193,44 @@ const nombre = (v: unknown): number | null =>
       ? Number(v)
       : null;
 
-/**
- * Population de l'entité : `popTotal` pour les aires de santé, `POP_TOT` pour
- * les autres niveaux (règle du SIG-ASC, sans repli de l'un sur l'autre). Les
- * arrondissements livrés n'ont pas de `POP_TOT` : on le prend de leur
- * `popTotal` (même source WorldPop), arrondi comme les autres niveaux.
- */
-function population(niveau: Niveau, p: Record<string, unknown>): number | null {
-  if (niveau === 'aires_sante') return nombre(p.popTotal);
-  const pop = nombre(p.POP_TOT);
-  if (pop !== null) return pop;
-  if (niveau === 'arrondissements') {
-    const brute = nombre(p.popTotal);
-    return brute === null ? null : Math.round(brute);
-  }
-  return null;
-}
-
 /** Clé d'une aire de santé : son district et son nom, tels que les fiches les écrivent. */
 const cleAire = (district: unknown, aire: unknown) =>
   `${cleTerritoire(district)}|${cleTerritoire(aire)}`;
 
 export interface Localisation {
-  /** Fiches prises en compte (périmètre et filtres appliqués). */
+  /** Fiches prises en compte (périmètre et filtres appliqués, agents retirés exclus). */
   fiches: number;
-  /** Fiches rattachées à une entité de la couche demandée. */
+  /** Fiches rattachées à une aire de la couche des aires de santé. */
   rattachees: number;
 }
 
+type NiveauAgrege = Exclude<Niveau, 'aires_sante'>;
+
+/** Cumul d'un territoire agrégé : somme de ses aires documentées (annexe A du SIG-ASC). */
+interface Cumul {
+  effectifs: Effectifs;
+  /** `POP_TOT` : population des seules aires documentées, dénominateur du ratio. */
+  population: number;
+  aires: number;
+  nonResolues: number;
+  couvertes: number;
+}
+const cumulVide = (): Cumul => ({
+  effectifs: VIDE,
+  population: 0,
+  aires: 0,
+  nonResolues: 0,
+  couvertes: 0,
+});
+
 /**
- * Remplit les champs calculés de chaque entité de la couche. Les régions et
- * districts se comptent depuis l'adresse de la fiche ; les aires, depuis le
- * couple district + aire (relié au code `Code_AS` de la couche par le
- * référentiel) ; départements et arrondissements, en additionnant leurs aires
- * (les fiches n'en portent pas, la couche des aires dit où chacune se trouve).
+ * Remplit les champs calculés de chaque entité de la couche. Les effectifs
+ * se lisent par aire (couple district + aire de la fiche, relié au code
+ * `Code_AS` de la couche par le référentiel) ; régions, départements,
+ * arrondissements et districts additionnent leurs aires documentées, comme le
+ * SIG-ASC et son rapport : les fiches sans aire reconnue n'entrent pas dans
+ * ces totaux (voir `Localisation`). La classe d'une aire suit la norme de son
+ * milieu de résidence ; celle d'un territoire agrégé, la norme rurale.
  */
 export function remplirCouche(
   niveau: Niveau,
@@ -209,14 +239,10 @@ export function remplirCouche(
   lignes: LigneEffectifs[],
   referentiel: Referentiel,
 ): { couche: Couche; localisation: Localisation } {
-  const parRegion = new Map<string, Effectifs>();
-  const parDistrict = new Map<string, Effectifs>();
   const parAire = new Map<string, Effectifs>();
   let fiches = 0;
   for (const l of lignes) {
-    fiches += l.actifs + l.inactifs;
-    if (l.region) cumuler(parRegion, cleTerritoire(l.region), l);
-    if (l.district) cumuler(parDistrict, cleTerritoire(l.district), l);
+    fiches += l.fiches;
     if (l.district && l.aire) cumuler(parAire, cleAire(l.district, l.aire), l);
   }
 
@@ -248,76 +274,101 @@ export function remplirCouche(
     return cleCode && !pris.has(cleCode) ? cleCode : parNom;
   };
 
-  // Agrégats par département et arrondissement à partir des aires ; nombre d'aires par territoire.
-  const parDepartement = new Map<string, Effectifs>();
-  const parArrondissement = new Map<string, Effectifs>();
-  const nbAires = new Map<string, number>();
-  const compter = (k: string) => nbAires.set(k, (nbAires.get(k) ?? 0) + 1);
+  // Chaque aire de la couche : sa classe, puis le cumul des territoires qui la contiennent.
+  const territoires: Record<NiveauAgrege, Map<string, Cumul>> = {
+    regions: new Map(),
+    departements: new Map(),
+    arrondissements: new Map(),
+    districts_sante: new Map(),
+  };
   const airesVues = new Set<string>();
+  let rattachees = 0;
   for (const f of aires.features) {
     const p = f.properties;
     const k = cleDeFeatureAire(p);
-    compter(`regions|${cleTerritoire(p.Nom_Region)}`);
-    compter(`departements|${cleTerritoire(p.Nom_Dept)}`);
-    compter(`arrondissements|${cleTerritoire(p.Nom_Arrond)}`);
-    compter(`districts_sante|${cleDeFeatureDistrict(p)}`);
-    // Deux entités de la couche pour une même aire (codes dupliqués) : ses agents ne comptent qu'une fois.
-    if (airesVues.has(k)) continue;
-    airesVues.add(k);
     const e = parAire.get(k);
-    if (!e) continue;
-    cumuler(parDepartement, cleTerritoire(p.Nom_Dept), e);
-    cumuler(parArrondissement, cleTerritoire(p.Nom_Arrond), e);
+    const pop = nombre(p.popTotal);
+    const classe = classeCouverture(
+      !!e && e.fiches > 0,
+      pop,
+      e?.ascp ?? 0,
+      seuilDuMilieu(p.Categorie_AS),
+    );
+    // Deux entités de la couche pour une même aire (codes dupliqués) : ses agents ne comptent qu'une fois.
+    const premiere = !airesVues.has(k);
+    airesVues.add(k);
+    if (premiere && e) rattachees += e.fiches;
+    const cles: Record<NiveauAgrege, string> = {
+      regions: cleTerritoire(p.Nom_Region),
+      departements: cleTerritoire(p.Nom_Dept),
+      arrondissements: cleTerritoire(p.Nom_Arrond),
+      districts_sante: cleDeFeatureDistrict(p),
+    };
+    for (const n of Object.keys(cles) as NiveauAgrege[]) {
+      const c = territoires[n].get(cles[n]) ?? cumulVide();
+      c.aires += 1;
+      if (classe === 'donnee_manquante') c.nonResolues += 1;
+      else {
+        if (classe === 'couverte') c.couvertes += 1;
+        if (premiere && e) {
+          c.effectifs = ajouter(c.effectifs, e);
+          c.population += pop ?? 0;
+        }
+      }
+      territoires[n].set(cles[n], c);
+    }
   }
 
-  const source: Record<
-    Niveau,
-    {
-      effectifs: Map<string, Effectifs>;
-      cle: (p: Record<string, unknown>) => string;
-    }
-  > = {
-    regions: { effectifs: parRegion, cle: (p) => cleTerritoire(p.NAME_1) },
-    departements: {
-      effectifs: parDepartement,
-      cle: (p) => cleTerritoire(p.NAME_2),
-    },
-    arrondissements: {
-      effectifs: parArrondissement,
-      cle: (p) => cleTerritoire(p.NAME_3),
-    },
-    districts_sante: { effectifs: parDistrict, cle: cleDeFeatureDistrict },
-    aires_sante: { effectifs: parAire, cle: cleDeFeatureAire },
-  };
-
-  const { effectifs, cle: cleDe } = source[niveau];
-  const rattachees = new Set<string>();
   const features = couche.features.map((f) => {
-    const k = cleDe(f.properties);
-    const e = effectifs.get(k);
-    if (e) rattachees.add(k);
-    const nb = nbAires.get(`${niveau}|${k}`);
+    const p = f.properties;
+    if (niveau === 'aires_sante') {
+      const e = parAire.get(cleDeFeatureAire(p));
+      const documente = !!e && e.fiches > 0;
+      return {
+        ...f,
+        properties: {
+          ...p,
+          ...champsCalcules(
+            e ?? VIDE,
+            nombre(p.popTotal),
+            documente,
+            seuilDuMilieu(p.Categorie_AS),
+          ),
+          ...(documente ? { STATUT_SRC: 'registre_lmasc' } : {}),
+        },
+      };
+    }
+    const cleDe: Record<NiveauAgrege, string> = {
+      regions: cleTerritoire(p.NAME_1),
+      departements: cleTerritoire(p.NAME_2),
+      arrondissements: cleTerritoire(p.NAME_3),
+      districts_sante: cleDeFeatureDistrict(p),
+    };
+    const c = territoires[niveau].get(cleDe[niveau]);
+    const resolues = c ? c.aires - c.nonResolues : 0;
     return {
       ...f,
       properties: {
-        ...f.properties,
-        ...(niveau !== 'aires_sante'
-          ? { POP_TOT: population(niveau, f.properties) }
-          : {}),
-        ...champsCalcules(e ?? VIDE, population(niveau, f.properties)),
-        ...(niveau !== 'aires_sante' && nb !== undefined
-          ? { NB_AIRES: nb }
+        ...p,
+        POP_TOT: resolues > 0 && c ? Math.round(c.population) : null,
+        ...champsCalcules(
+          c?.effectifs ?? VIDE,
+          c?.population ?? null,
+          resolues > 0,
+        ),
+        ...(c
+          ? {
+              NB_AIRES: c.aires,
+              NB_AIRES_NON_RESOLUES: c.nonResolues,
+              NB_AIRES_COUVERTES: c.couvertes,
+              TAUX_COUVERTURE: resolues > 0 ? c.couvertes / resolues : null,
+            }
           : {}),
       },
     };
   });
-  let compte = 0;
-  for (const k of rattachees) {
-    const e = effectifs.get(k);
-    if (e) compte += e.actifs + e.inactifs;
-  }
   return {
     couche: { type: 'FeatureCollection', features },
-    localisation: { fiches, rattachees: compte },
+    localisation: { fiches, rattachees },
   };
 }

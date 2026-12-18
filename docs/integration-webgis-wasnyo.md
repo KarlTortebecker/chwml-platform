@@ -66,3 +66,21 @@ Comparée à la livraison du 18/10 (même dépôt, mêmes dépendances, `package
 **Cohérence avec le référentiel** : sa classification concorde avec la nôtre pour 1 896 des 1 900 aires rapprochées par code (99,8 %). Ses couches restent celles de 2024 (1 922 aires, 211 districts, 1 908 codes `Code_AS` distincts) : 351 aires du référentiel (2 251) n'y figurent pas.
 
 Points ouverts nouveaux : contenu exact de sa catégorie « Autre » ; source et année de sa nouvelle `popTotal` (et de `Pop_2026` des districts, 31,9 M) ; utilisation de la classification pour une norme rural / urbain par aire ; `TAUX_COUVERTURE` (part d'aires conformes, non affichée dans son interface) ; nouvelles couches pour les 351 aires et 3 districts récents.
+
+## Mise à jour du 18/12/2026 (`SIG_ASC_DOSTS (1).zip`, avec l'annexe A « Dictionnaire des champs »)
+
+Livraison alignée sur son rapport analytique du 16/12 : cinq cartes de plus, de nouveaux champs et une règle de classement par milieu de résidence.
+
+**Chez lui** : cartes « Habitants par ASCp » (`map-r1`, 4 classes), « Part d'aires bien couvertes » (`map-r2`, niveaux agrégés), accessibilité (`map-s3`), population éloignée (`map-s4`) et priorisation des aires (`map-prio`, croisement couverture × accessibilité, export CSV) ; curseurs d'opacité ; classes `couverte` / `sous_couverte` / `aucun_ascp_actif` / `donnee_manquante` (la classe « couverte si urbain » disparaît) ; population WorldPop 2026.
+
+**Reprise** : `python tools/geo/porter-sig-asc.py <son src>` applique les retouches d'intégration (`fetchSig`, couches de l'API, charte du LMASC, « Cible SND30 », panneaux dans la zone de contenu de la page, mentions « registre LMASC »), puis `--imports-inutiles` retire les imports que tsc signale ; reste à corriger à la main quelques variables inutilisées. `GeospatialPage` reprend la navigation de son `App.tsx` (les cartes d'accessibilité se lisent dans le module « Ciblage » mais s'affichent avec le composant de couverture). Couches : `tools/geo/preparer-couches-sig.mjs` (retire aussi `POP_TOT`, `STATUT_SRC`, `match_quality*`).
+
+**Serveur** (`backend/src/geospatial`, règles de l'annexe A) :
+- Effectifs lus **par aire** ; régions, départements, arrondissements et districts additionnent leurs **aires documentées** (comme son rapport). Les fiches sans aire reconnue n'entrent donc pas dans ces totaux (`meta.fiches` / `meta.rattachees` les compte).
+- Classe d'une aire : norme de son milieu (`Categorie_AS` : 1 ASCp pour 1 000 hab. en rural et semi-urbain, 2 500 en urbain) ; territoire agrégé : norme rurale. `donnee_manquante` : aire sans aucune fiche ; ratio nul par convention si l'effectif documenté est nul.
+- Champs ajoutés : `POP_TOT` (population des aires documentées), `NB_AIRES_COUVERTES`, `NB_AIRES_NON_RESOLUES`, `TAUX_COUVERTURE` (aires conformes / aires documentées), `EFF_ASCP_NR` et `EFF_ASCP_ANR`.
+- Agents `RETIRE` exclus ; agents `NON_RECENSE` (champ personnalisé `situation_recensement`) comptés seulement dans `EFF_ASCP_NR`, plus parmi les actifs.
+
+**Contrôle** (base de développement, 38 576 fiches) contre ses couches du 13/12 : effectif d'ASCp identique pour 1 703 aires sur 1 806 ; classe identique pour 1 841 des 1 922 aires ; ASCp des régions 8 259 chez nous, 8 179 chez lui (+1 %). Écarts à attendre : la base de développement porte 182 fiches de listes qu'il n'a pas, et son rapprochement par noms diffère du nôtre par codes.
+
+**Points ouverts** : 33 arrondissements de sa couche ne se rattachent à aucune aire par leur nom (et les districts Gawar et Tourou, qui n'ont pas d'aire sous ce nom) : ils restent vides ; la couche des aires date de 2024 (1 922 aires) ; `Classification` (Rural / Semi-Urbain / Urbain) est remplacée par `Categorie_AS` pour la norme.

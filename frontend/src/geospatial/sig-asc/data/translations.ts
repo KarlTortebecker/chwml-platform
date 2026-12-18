@@ -9,11 +9,11 @@ export const TRANSLATIONS = {
     navCouvertureAsc: "Couverture en ASC",
     navCouvertureAscDesc: "Effectifs, Ratio et Normes",
     navCiblageAsc: "Ciblage du besoin en ASC",
-    navCiblageAscDesc: "Population couverte par les FOSA",
+    navCiblageAscDesc: "Population à moins d'une heure de marche d'une FOSA",
     // Map footer
     scaleTitle: "ÉCHELLE GRAPHIQUE CALIBRÉE",
     projectionNotice: "Système de projection : WGS 84 / UTM Zone 32N (EPSG: 32632)",
-    sourcesNotice: "Sources : Données SNT, DOSTS, WorldPop 2024, AccessMod",
+    sourcesNotice: "Sources : Données SNT, DOSTS, WorldPop 2026, AccessMod",
     verifiedBadge: "VALIDÉ MINSANTE",
     // Sidebar — Territorial disaggregation
     territorialDisagg: "Désagrégation Territoriale",
@@ -32,7 +32,7 @@ export const TRANSLATIONS = {
     // Sidebar — Layer settings
     layerSettings: "Réglage des Couches",
     transparency: "Transparence",
-    thematicMapLayer: "Carte Thématique (% Pop)",
+    thematicMapLayer: "Cartes thématiques",
     opacity: "Opacité :",
     hideLayer: "Masquer la couche",
     showLayer: "Afficher la couche",
@@ -40,9 +40,9 @@ export const TRANSLATIONS = {
     showRaster: "Afficher le raster",
     // Sidebar — Indicators & Maps
     indicatorsMaps: "Indicateurs & Cartes",
-    maps5: "3 Cartes",
-    propSymbols: "Symboles Proportionnels",
-    choroMaps: "Cartes Choroplèthes",
+    maps5: "2 Cartes",
+    propSymbols: "Effectifs des agents communautaires",
+    choroMaps: "Couverture en ASCp",
     map1Label: "Effectifs d'ASC Actifs",
     effCategory: "Catégorie d'effectif :",
     map3aLabel: "Inactifs à Remplacer",
@@ -98,6 +98,33 @@ export const TRANSLATIONS = {
     exportTerrDistrict: "District",
     exportTerrDept: "Dép.",
     exportTerrRegion: "Région",
+    // Nouvelles cartes
+    mapR1Label: "Habitants par ASCp",
+    mapR1Desc: "Classes milieu-sensibles aux aires de santé",
+    mapR2Label: "Part d'aires bien couvertes",
+    mapR2Desc: "Niveaux agrégés uniquement",
+    mapS3Label: "Accessibilité géographique",
+    mapS3Desc: "Pop. à ≤ 1h de marche d'une FOSA",
+    mapS4Label: "Population éloignée des FOSA",
+    mapS4Desc: "Pop. à > 1h de marche d'une FOSA",
+    mapPrioLabel: "Priorisation des zones",
+    mapPrioDesc: "Déploiement de nouveaux ASC",
+    // Synthèse nationale
+    syntheseTitle: "Synthèse nationale",
+    syntheseAires: "Aires de santé analysées",
+    syntheseAscp: "ASCp actifs",
+    synthesePop: "Population totale",
+    syntheseRatio: "Hab. / ASCp",
+    syntheseConformes: "Aires conformes",
+    syntheseAccess: "Pop. accessible (≤ 1h)",
+    syntheseIsolee: "Population éloignée des FOSA",
+    // Priorisation
+    prioFilterLabel: "Filtrer par niveau de priorité",
+    prioExportCsv: "Exporter la liste en CSV",
+    prioAllLevels: "Tous les niveaux",
+    prioOnlyAires: "Disponible au niveau des aires de santé uniquement",
+    // AccessMod note
+    accessModNote: "Calculé par AccessMod : temps de trajet ≤ 60 min. Les « 5 km » sont une équivalence approximative en terrain plat.",
   },
   en: {
     // Header
@@ -109,11 +136,11 @@ export const TRANSLATIONS = {
     navCouvertureAsc: "CHW Coverage",
     navCouvertureAscDesc: "Workforce, Ratio & Standards",
     navCiblageAsc: "Need Targeting",
-    navCiblageAscDesc: "Population covered by health facilities",
+    navCiblageAscDesc: "Population within one hour's walk of a health facility",
     // Map footer
     scaleTitle: "CALIBRATED GRAPHICAL SCALE",
     projectionNotice: "Projection: WGS 84 / UTM Zone 32N (EPSG: 32632)",
-    sourcesNotice: "Sources: SNT Census, DOSTS, WorldPop 2024, AccessMod",
+    sourcesNotice: "Sources: SNT Census, DOSTS, WorldPop 2026, AccessMod",
     verifiedBadge: "MINSANTE VALIDATED",
     // Sidebar — Territorial disaggregation
     territorialDisagg: "Territorial Disaggregation",
@@ -132,7 +159,7 @@ export const TRANSLATIONS = {
     // Sidebar — Layer settings
     layerSettings: "Layer Settings",
     transparency: "Opacity",
-    thematicMapLayer: "Thematic Map (% Pop)",
+    thematicMapLayer: "Thematic maps",
     opacity: "Opacity:",
     hideLayer: "Hide layer",
     showLayer: "Show layer",
@@ -140,9 +167,9 @@ export const TRANSLATIONS = {
     showRaster: "Show raster",
     // Sidebar — Indicators & Maps
     indicatorsMaps: "Indicators & Maps",
-    maps5: "3 Maps",
-    propSymbols: "Proportional Symbols",
-    choroMaps: "Choropleth Maps",
+    maps5: "2 Maps",
+    propSymbols: "CHW Workforce",
+    choroMaps: "CHWp Coverage",
     map1Label: "Active CHW Count",
     effCategory: "CHW category:",
     map3aLabel: "Inactive to Replace",
@@ -198,5 +225,32 @@ export const TRANSLATIONS = {
     exportTerrDistrict: "District",
     exportTerrDept: "Dept.",
     exportTerrRegion: "Region",
+    // New maps
+    mapR1Label: "Inhabitants per CHWp",
+    mapR1Desc: "Milieu-sensitive classes at health area level",
+    mapR2Label: "Share of well-covered areas",
+    mapR2Desc: "Aggregated levels only",
+    mapS3Label: "Geographic accessibility",
+    mapS3Desc: "Pop. within ≤ 1h walk of a facility",
+    mapS4Label: "Population distant from FOSA",
+    mapS4Desc: "Pop. > 1h walk from a FOSA",
+    mapPrioLabel: "Zone prioritization",
+    mapPrioDesc: "Accessibility × coverage cross-analysis",
+    // National synthesis
+    syntheseTitle: "National summary",
+    syntheseAires: "Health areas analyzed",
+    syntheseAscp: "Active CHWp",
+    synthesePop: "Total population",
+    syntheseRatio: "Pop. / CHWp",
+    syntheseConformes: "Compliant areas",
+    syntheseAccess: "Accessible pop. (≤ 1h)",
+    syntheseIsolee: "Isolated population",
+    // Prioritization
+    prioFilterLabel: "Filter by priority level",
+    prioExportCsv: "Export list as CSV",
+    prioAllLevels: "All levels",
+    prioOnlyAires: "Available at health area level only",
+    // AccessMod note
+    accessModNote: "Computed by AccessMod: travel time ≤ 60 min. '5 km' is an approximate equivalent on flat terrain.",
   },
 };

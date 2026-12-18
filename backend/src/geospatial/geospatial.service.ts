@@ -34,6 +34,16 @@ export const FICHIERS_CIBLAGE = new Set([
   'pop_uncovered_raster.png',
 ]);
 
+/**
+ * Champ personnalisé (section Suivi) qui distingue, parmi les fiches chargées
+ * depuis la base des programmes, les agents « NON_RECENSE » (déclarés, pas encore
+ * recensés) et « RETIRE » (signalés par les régions comme n'exerçant plus). Sans ce
+ * champ, toutes les fiches sont des agents recensés.
+ */
+const CHAMP_SITUATION = 'situation_recensement';
+const SITUATION_NON_RECENSE = 'NON_RECENSE';
+const SITUATION_RETIRE = 'RETIRE';
+
 /** Le référentiel change rarement (seed, synchronisation MFL) : relu au plus toutes les dix minutes. */
 const DUREE_REFERENTIEL_MS = 10 * 60 * 1000;
 
@@ -73,7 +83,7 @@ export class GeospatialService {
         niveau,
         genereLe: new Date().toISOString(),
         source:
-          'Effectifs : registre LMASC. Population : WorldPop. Accessibilité : AccessMod (SIG-ASC, DOSTS).',
+          'Effectifs : registre LMASC. Population : WorldPop 2026. Accessibilité : AccessMod (SIG-ASC, DOSTS).',
       },
     };
   }
@@ -100,27 +110,37 @@ export class GeospatialService {
 
   /**
    * Effectifs par adresse (région, district, aire), fiches du périmètre de
-   * l'utilisateur, fusionnées exclues. Actifs et à remplacer (inactifs,
-   * décédés) ; par catégorie, les actifs seulement (carte 1 du SIG-ASC).
+   * l'utilisateur, fusionnées et agents retirés exclus. Actifs et à remplacer
+   * (inactifs, décédés) des seuls agents recensés ; les agents des listes des
+   * programmes pas encore recensés ne comptent que dans les ASCp « non
+   * recensés » (EFF_ASCP_NR). Par catégorie, les actifs seulement (carte 1).
    */
   private async effectifs(
     utilisateur: AuthenticatedUser,
   ): Promise<LigneEffectifs[]> {
+    const situation = `coalesce(a."champsPersonnalises"->>'${CHAMP_SITUATION}', '')`;
+    const recense = `${situation} = ''`;
+    const aCategorie = (...types: TypeCategorieAscp[]) =>
+      `EXISTS (SELECT 1 FROM ascp_categories c WHERE c."ascpId" = a.id AND c.type IN (${types.map((t) => `'${t}'`).join(', ')}))`;
     const categorie = (...types: TypeCategorieAscp[]) =>
-      `count(*) FILTER (WHERE a."statutFonctionnel" = '${StatutASC.ACTIF}' AND EXISTS (
-         SELECT 1 FROM ascp_categories c WHERE c."ascpId" = a.id AND c.type IN (${types.map((t) => `'${t}'`).join(', ')})))::int`;
+      `count(*) FILTER (WHERE a."statutFonctionnel" = '${StatutASC.ACTIF}' AND ${recense} AND ${aCategorie(...types)})::int`;
     const qb = this.ascps
       .createQueryBuilder('a')
       .select('a.adresse_region', 'region')
       .addSelect('a.adresse_district', 'district')
       .addSelect('a.adresse_aire_sante', 'aire')
+      .addSelect('count(*)::int', 'fiches')
       .addSelect(
-        `count(*) FILTER (WHERE a."statutFonctionnel" = '${StatutASC.ACTIF}')::int`,
+        `count(*) FILTER (WHERE a."statutFonctionnel" = '${StatutASC.ACTIF}' AND ${recense})::int`,
         'actifs',
       )
       .addSelect(
-        `count(*) FILTER (WHERE a."statutFonctionnel" IN ('${StatutASC.INACTIF}', '${StatutASC.DECEDE}'))::int`,
+        `count(*) FILTER (WHERE a."statutFonctionnel" IN ('${StatutASC.INACTIF}', '${StatutASC.DECEDE}') AND ${recense})::int`,
         'inactifs',
+      )
+      .addSelect(
+        `count(*) FILTER (WHERE ${situation} = '${SITUATION_NON_RECENSE}' AND ${aCategorie(TypeCategorieAscp.ASCP)})::int`,
+        'ascpNonRecenses',
       )
       .addSelect(categorie(TypeCategorieAscp.ASCP), 'ascp')
       .addSelect(categorie(TypeCategorieAscp.ACCRA), 'accra')
@@ -141,6 +161,7 @@ export class GeospatialService {
         'autres',
       )
       .where('a."fusionneVersId" IS NULL')
+      .andWhere(`${situation} <> '${SITUATION_RETIRE}'`)
       .groupBy('a.adresse_region')
       .addGroupBy('a.adresse_district')
       .addGroupBy('a.adresse_aire_sante');

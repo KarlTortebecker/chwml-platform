@@ -9,15 +9,7 @@ import {
   Target
 } from 'lucide-react';
 import { type SubdivisionLevel } from '../types';
-import {
-  COVERAGE_CONFIG,
-  getPopulationForLevel,
-  getFeatureNameForLevel,
-  getCanonicalRegionName,
-  normalizeString,
-  type TerritorialFilter,
-  isFeatureInTerritorialFilter
-} from '../config/coverageConfig';
+import { COVERAGE_CONFIG, getPopulationForLevel, getFeatureNameForLevel, getCanonicalRegionName, normalizeString, type TerritorialFilter, isFeatureInTerritorialFilter } from '../config/coverageConfig';
 
 interface CouvertureAscSidePanelProps {
   isOpen: boolean;
@@ -172,10 +164,9 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
   const classeDistribution = useMemo(() => {
     const counts: Record<string, { zones: number; population: number }> = {
       couverte: { zones: 0, population: 0 },
-      couverte_si_urbain: { zones: 0, population: 0 },
       sous_couverte: { zones: 0, population: 0 },
       aucun_ascp_actif: { zones: 0, population: 0 },
-      pop_manquante: { zones: 0, population: 0 },
+      donnee_manquante: { zones: 0, population: 0 },
     };
 
     let totalZones = 0;
@@ -212,7 +203,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
   const topSousCouvertes = useMemo(() => {
     const list = filteredCurrentLevelFeatures.filter((f) => {
       const c = f.properties?.[COVERAGE_CONFIG.FIELDS.CLASSE_CVG];
-      return c !== null && c !== undefined && c !== 'pop_manquante';
+      return c !== null && c !== undefined && c !== 'donnee_manquante';
     });
 
     list.sort((a, b) => {
@@ -361,7 +352,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
       {/* 1. EN-TÊTE DU PANNEAU */}
       <div className="bg-white/70 backdrop-blur-md border-b border-[#e2e8f0]/80 px-4 py-3 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center font-bold">
+          <div className="w-6 h-6 rounded-lg bg-[#eeab14]/30 text-[#0f172a] flex items-center justify-center font-bold">
             <BarChart3 className="w-3.5 h-3.5" />
           </div>
           <div>
@@ -372,7 +363,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
             </h3>
             <span className="text-[10px] font-mono text-[#64748b]">
               {isFr ? 'Niveau :' : 'Level:'}{' '}
-              <strong className="text-[#7a5400]">{levelLabels[level]}</strong>
+              <strong className="text-[#0f172a] bg-[#eeab14]/30 px-1.5 py-0.5 rounded">{levelLabels[level]}</strong>
             </span>
           </div>
         </div>
@@ -444,6 +435,16 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                   </div>
                 );
               })()}
+
+              {/* Milieu de résidence — uniquement pour les aires de santé */}
+              {level === 'aires_sante' && zoneProps[COVERAGE_CONFIG.FIELDS.CATEGORIE_AS] && (
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#64748b] border-t border-[#f1f5f9] pt-1.5 mt-1">
+                  <span>{isFr ? 'Milieu :' : 'Setting:'}</span>
+                  <span className="font-bold text-[#0f172a] px-2 py-0.5 rounded-lg bg-[#f1f5f9] border border-[#e2e8f0]">
+                    {zoneProps[COVERAGE_CONFIG.FIELDS.CATEGORIE_AS]}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Chiffres clés de la zone */}
@@ -490,8 +491,8 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                 </div>
 
                 {/* ASCp Actifs */}
-                <div className="bg-[#fdf4d9] border border-[#f6d98a] p-2.5 rounded-xl">
-                  <span className="text-[10px] text-[#7a5400] block">
+                <div className="bg-[#fffbeb] border border-[#fde68a] p-2.5 rounded-xl">
+                  <span className="text-[10px] text-[#475569] block">
                     {isFr ? 'ASC polyvalents (ASCp)' : 'Multipurpose CHWs (CHWp)'}
                   </span>
                   <span className="font-bold text-xs text-[#7a5400]">
@@ -499,7 +500,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                       ? zoneProps.EFF_ASCP_A.toLocaleString(locale)
                       : naText}
                   </span>
-                  <span className="text-[9px] text-[#7a5400] block mt-0.5">
+                  <span className="text-[9px] text-[#64748b] block mt-0.5">
                     {isFr ? 'actifs sur le terrain' : 'active in the field'}
                   </span>
                 </div>
@@ -518,8 +519,127 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                     {isFr ? 'à remplacer' : 'to replace'}
                   </span>
                 </div>
+
+                {/* ASCp Non Recrutés */}
+                {(zoneProps[COVERAGE_CONFIG.FIELDS.EFF_ASCP_NR] != null || zoneProps[COVERAGE_CONFIG.FIELDS.EFF_ASCP_ANR] != null) && (
+                  <>
+                    {zoneProps[COVERAGE_CONFIG.FIELDS.EFF_ASCP_NR] != null && (
+                      <div className="bg-[#faf5ff] border border-[#d8b4fe] p-2.5 rounded-xl">
+                        <span className="text-[10px] text-[#6b21a8] block">
+                          {isFr ? 'ASCp non recrutés' : 'Unrecruited CHWp'}
+                        </span>
+                        <span className="font-bold text-xs text-[#7c3aed]">
+                          {Number(zoneProps[COVERAGE_CONFIG.FIELDS.EFF_ASCP_NR]).toLocaleString(locale)}
+                        </span>
+                        <span className="text-[9px] text-[#6b21a8] block mt-0.5">
+                          {isFr ? 'à recruter' : 'to recruit'}
+                        </span>
+                      </div>
+                    )}
+                    {zoneProps[COVERAGE_CONFIG.FIELDS.EFF_ASCP_ANR] != null && (
+                      <div className="bg-[#fdf4ff] border border-[#e9d5ff] p-2.5 rounded-xl">
+                        <span className="text-[10px] text-[#86198f] block">
+                          {isFr ? 'ASCp actifs non recrutés' : 'Active unrecruited CHWp'}
+                        </span>
+                        <span className="font-bold text-xs text-[#a21caf]">
+                          {Number(zoneProps[COVERAGE_CONFIG.FIELDS.EFF_ASCP_ANR]).toLocaleString(locale)}
+                        </span>
+                        <span className="text-[9px] text-[#86198f] block mt-0.5">
+                          {isFr ? 'actifs sans recrutement officiel' : 'active, not officially recruited'}
+                        </span>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
+
+              {/* Taux de couverture + Aires conformes — niveaux agrégés uniquement */}
+              {level !== 'aires_sante' && (
+                <div className="grid grid-cols-2 gap-2 font-mono mt-2">
+                  {zoneProps[COVERAGE_CONFIG.FIELDS.TAUX_COUVERTURE] != null && (
+                    <div className="bg-[#f0fdf4] border border-[#86efac] p-2.5 rounded-xl">
+                      <span className="text-[10px] text-[#15803d] block">
+                        {isFr ? 'Taux couverture ASCp' : 'CHWp coverage rate'}
+                      </span>
+                      <span className="font-bold text-xs text-[#16a34a]">
+                        {(Number(zoneProps[COVERAGE_CONFIG.FIELDS.TAUX_COUVERTURE]) * 100).toFixed(1)} %
+                      </span>
+                      <span className="text-[9px] text-[#64748b] block mt-0.5">
+                        {isFr ? 'aires conformes / total' : 'compliant / total'}
+                      </span>
+                    </div>
+                  )}
+                  {zoneProps[COVERAGE_CONFIG.FIELDS.NB_AIRES_COUVERTES] != null && (
+                    <div className="bg-[#f0fdf4] border border-[#86efac] p-2.5 rounded-xl">
+                      <span className="text-[10px] text-[#15803d] block">
+                        {isFr ? 'Aires conformes' : 'Compliant areas'}
+                      </span>
+                      <span className="font-bold text-xs text-[#16a34a]">
+                        {Number(zoneProps[COVERAGE_CONFIG.FIELDS.NB_AIRES_COUVERTES]).toLocaleString(locale)}
+                      </span>
+                      <span className="text-[9px] text-[#64748b] block mt-0.5">
+                        {isFr ? '(1 ASCp ≤ 1 000 hab.)' : '(1 CHWp ≤ 1,000 pop.)'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
+
+            {/* Données supplémentaires selon le niveau */}
+            {(() => {
+              const extras: React.ReactNode[] = [];
+
+              // NB_DISTRICTS — régions et départements
+              if ((level === 'regions' || level === 'departements') && zoneProps[COVERAGE_CONFIG.FIELDS.NB_DISTRICTS] != null) {
+                extras.push(
+                  <div key="nb_districts" className="flex items-center justify-between text-[11px] font-mono bg-[#f8fafc] p-2 rounded-xl border border-[#e2e8f0]">
+                    <span className="text-[#475569]">{isFr ? 'Districts de santé :' : 'Health districts:'}</span>
+                    <span className="font-bold text-[#0f172a]">{Number(zoneProps[COVERAGE_CONFIG.FIELDS.NB_DISTRICTS]).toLocaleString(locale)}</span>
+                  </div>
+                );
+              }
+
+              // Pop_2026 et popTot_ZS1 — districts de santé
+              if (level === 'districts_sante') {
+                if (zoneProps[COVERAGE_CONFIG.FIELDS.POP_2026] != null) {
+                  extras.push(
+                    <div key="pop_2026" className="flex items-center justify-between text-[11px] font-mono bg-[#f8fafc] p-2 rounded-xl border border-[#e2e8f0]">
+                      <span className="text-[#475569]">{isFr ? 'Pop. administrative 2026 :' : '2026 administrative pop.:'}</span>
+                      <span className="font-bold text-[#0f172a]">{Number(zoneProps[COVERAGE_CONFIG.FIELDS.POP_2026]).toLocaleString(locale)} {isFr ? 'hab.' : 'pop.'}</span>
+                    </div>
+                  );
+                }
+                if (zoneProps[COVERAGE_CONFIG.FIELDS.POP_TOT_ZS1] != null) {
+                  extras.push(
+                    <div key="pop_zs1" className="flex items-center justify-between text-[11px] font-mono bg-[#f8fafc] p-2 rounded-xl border border-[#e2e8f0]">
+                      <span className="text-[#475569]">{isFr ? 'Pop. zone type 1 :' : 'Type 1 zone pop.:'}</span>
+                      <span className="font-bold text-[#0f172a]">{Number(zoneProps[COVERAGE_CONFIG.FIELDS.POP_TOT_ZS1]).toLocaleString(locale)} {isFr ? 'hab.' : 'pop.'}</span>
+                    </div>
+                  );
+                }
+              }
+
+              // STATUT_SRC — aires de santé
+              if (level === 'aires_sante' && zoneProps[COVERAGE_CONFIG.FIELDS.STATUT_SRC]) {
+                extras.push(
+                  <div key="statut_src" className="flex items-center justify-between text-[11px] font-mono bg-[#f8fafc] p-2 rounded-xl border border-[#e2e8f0]">
+                    <span className="text-[#475569]">{isFr ? 'Statut source données :' : 'Data source status:'}</span>
+                    <span className="font-bold text-[#0f172a] px-1.5 py-0.5 rounded bg-[#f1f5f9] border border-[#e2e8f0] text-[10px]">{zoneProps[COVERAGE_CONFIG.FIELDS.STATUT_SRC]}</span>
+                  </div>
+                );
+              }
+
+              if (extras.length === 0) return null;
+              return (
+                <div className="space-y-1.5">
+                  <span className="text-[10px] font-mono uppercase font-bold text-[#64748b] tracking-wider block">
+                    {isFr ? 'Données complémentaires' : 'Additional data'}
+                  </span>
+                  {extras}
+                </div>
+              );
+            })()}
 
             {/* Comparaison avec la Région et le District */}
             <div className="bg-[#f8fafc] p-3 rounded-2xl border border-[#cbd5e1] space-y-2.5">
@@ -571,7 +691,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                             : `Heavier burden (+${Math.round(((zoneProps.RATIO_ASCP - parentRegionRatio) / parentRegionRatio) * 100)} %) than the region`}
                         </span>
                       ) : (
-                        <span className="text-[#7a5400]">
+                        <span className="text-[#16a34a]">
                           {isFr
                             ? `Couverture plus favorable (-${Math.round(((parentRegionRatio - zoneProps.RATIO_ASCP) / parentRegionRatio) * 100)} %) que la région`
                             : `Better coverage (-${Math.round(((parentRegionRatio - zoneProps.RATIO_ASCP) / parentRegionRatio) * 100)} %) than the region`}
@@ -607,7 +727,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                             : `Heavier burden (+${Math.round(((zoneProps.RATIO_ASCP - parentDistrictRatio) / parentDistrictRatio) * 100)} %) than the district`}
                         </span>
                       ) : (
-                        <span className="text-[#7a5400]">
+                        <span className="text-[#16a34a]">
                           {isFr
                             ? `Couverture plus favorable (-${Math.round(((parentDistrictRatio - zoneProps.RATIO_ASCP) / parentDistrictRatio) * 100)} %) que le district`
                             : `Better coverage (-${Math.round(((parentDistrictRatio - zoneProps.RATIO_ASCP) / parentDistrictRatio) * 100)} %) than the district`}
@@ -701,14 +821,14 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
 
               {/* Badge d'activation Département / District sélectionné */}
               {selectedSubdivision && (
-                <div className="flex items-center justify-between bg-[#fdf4d9] border border-[#f6d98a] px-2.5 py-1.5 rounded-xl font-mono text-xs">
-                  <span className="text-[#7a5400] font-bold flex items-center gap-1.5 truncate">
+                <div className="flex items-center justify-between bg-[#fffbeb] border border-[#fde68a] px-2.5 py-1.5 rounded-xl font-mono text-xs">
+                  <span className="text-[#0f172a] font-bold flex items-center gap-1.5 truncate">
                     <span>
                       {selectedSubdivision.type === 'district'
                         ? (isFr ? '🏥 District' : '🏥 District')
                         : (isFr ? '🏢 Dép.' : '🏢 Dept.')}{' '}:
                     </span>
-                    <strong className="text-[#0f172a] truncate">{selectedSubdivision.name}</strong>
+                    <strong className="text-[#7a5400] truncate">{selectedSubdivision.name}</strong>
                   </span>
                   <button
                     type="button"
@@ -750,8 +870,8 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                 </div>
 
                 {/* Total ASCp */}
-                <div className="bg-[#fdf4d9] border border-[#f6d98a] p-2 rounded-xl text-center">
-                  <span className="text-[9px] text-[#7a5400] block">
+                <div className="bg-[#fffbeb] border border-[#fde68a] p-2 rounded-xl text-center">
+                  <span className="text-[9px] text-[#475569] block">
                     {isFr ? 'ASCp actifs' : 'Active CHWp'}
                   </span>
                   <span className="font-bold text-xs sm:text-sm text-[#7a5400]">
@@ -828,7 +948,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                     onClick={() => setChart1Metric('zones')}
                     className={`px-1.5 py-0.5 rounded-md transition-all ${
                       chart1Metric === 'zones'
-                        ? 'bg-white text-[#7a5400] shadow-xs'
+                        ? 'bg-white text-[#7a5400] font-bold shadow-xs'
                         : 'text-[#64748b] hover:text-[#0f172a]'
                     }`}
                   >
@@ -839,7 +959,7 @@ export const CouvertureAscSidePanel: React.FC<CouvertureAscSidePanelProps> = ({
                     onClick={() => setChart1Metric('population')}
                     className={`px-1.5 py-0.5 rounded-md transition-all ${
                       chart1Metric === 'population'
-                        ? 'bg-white text-[#7a5400] shadow-xs'
+                        ? 'bg-white text-[#7a5400] font-bold shadow-xs'
                         : 'text-[#64748b] hover:text-[#0f172a]'
                     }`}
                   >

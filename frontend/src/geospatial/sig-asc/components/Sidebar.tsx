@@ -12,8 +12,11 @@ import {
   EyeOff,
   Layers,
   ShieldCheck,
-  BarChart3,
-  BookOpen
+  BookOpen,
+  MapPin,
+  Navigation,
+  AlertTriangle,
+  Wifi
 } from 'lucide-react';
 import { type ActiveModule, type Language, type SubdivisionLevel, type BasemapType, type CoverageMapType } from '../types';
 import { TRANSLATIONS } from '../data/translations';
@@ -68,6 +71,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const isFr = language === 'fr';
   const [ciblageCategory, setCiblageCategory] = useState<'sanitary' | 'administrative' | 'all'>('sanitary');
 
+  // Niveaux désactivés selon la carte active
+  const levelRestriction: { allowed: SubdivisionLevel[]; tooltip: string } | null =
+    coverageActiveMap === 'map-prio'
+      ? {
+          allowed: ['aires_sante'],
+          tooltip: isFr
+            ? 'Cette carte est disponible uniquement au niveau des Aires de Santé. Pour explorer une région ou un district précis, utilisez les filtres de la barre horizontale.'
+            : 'This map is available at Health Area level only. To explore a specific region or district, use the filters in the horizontal bar.',
+        }
+      : null;
+
+  const isLevelDisabled = (lvl: SubdivisionLevel) => {
+    if (levelRestriction !== null && !levelRestriction.allowed.includes(lvl)) return true;
+    if (activeModule === 'couverture-asc' && lvl === 'arrondissements') return true;
+    return false;
+  };
+
   const navItems = [
     {
       id: 'couverture-asc' as ActiveModule,
@@ -120,7 +140,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => setActiveModule(item.id)}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#eeab14] text-[#1c1507] font-semibold shadow-sm'
+                    ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-sm'
                     : 'text-[#334155] hover:bg-[#f1f5f9] hover:text-[#0f172a]'
                 }`}
                 title={collapsed ? `${item.label} • ${item.description}` : undefined}
@@ -131,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <div className="flex-1 min-w-0">
                     <span className="text-xs font-bold block truncate leading-snug">{item.label}</span>
                     {item.description && (
-                      <span className={`text-[10px] block truncate font-mono mt-0.5 ${isActive ? 'text-white/80' : 'text-[#64748b]'}`}>
+                      <span className={`text-[10px] block truncate font-mono mt-0.5 ${isActive ? 'text-white/90 font-semibold' : 'text-[#64748b]'}`}>
                         {item.description}
                       </span>
                     )}
@@ -157,11 +177,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {/* Regions pivot */}
               <div>
                 <button
-                  onClick={() => setCiblageLevel && setCiblageLevel('regions')}
-                  className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
-                    ciblageLevel === 'regions'
-                      ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
-                      : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1]'
+                  onClick={() => !isLevelDisabled('regions') && setCiblageLevel && setCiblageLevel('regions')}
+                  disabled={isLevelDisabled('regions')}
+                  title={isLevelDisabled('regions') ? levelRestriction!.tooltip : undefined}
+                  className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between ${
+                    isLevelDisabled('regions')
+                      ? 'opacity-35 cursor-not-allowed bg-white text-[#94a3b8] border border-[#e2e8f0]'
+                      : ciblageLevel === 'regions'
+                        ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-xs cursor-pointer'
+                        : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1] cursor-pointer'
                   }`}
                   type="button"
                 >
@@ -169,7 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <Globe2 className={`w-4 h-4 shrink-0 ${ciblageLevel === 'regions' ? 'text-white' : 'text-[#7a5400]'}`} />
                     <div>
                       <span className="text-xs font-bold block">{t.regions10}</span>
-                      <span className={`text-[10px] font-mono block ${ciblageLevel === 'regions' ? 'text-white/80' : 'text-[#64748b]'}`}>
+                      <span className={`text-[10px] font-mono block ${ciblageLevel === 'regions' ? 'text-white/90' : 'text-[#64748b]'}`}>
                         {t.nationalBase}
                       </span>
                     </div>
@@ -204,16 +228,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div className="grid grid-cols-2 gap-1 bg-[#f1f5f9] p-1 rounded-xl text-xs font-mono border border-[#cbd5e1]/60">
                   <button
                     type="button"
+                    disabled={coverageActiveMap === 'map-prio'}
+                    title={coverageActiveMap === 'map-prio' ? levelRestriction!.tooltip : undefined}
                     onClick={() => {
+                      if (coverageActiveMap === 'map-prio') return;
                       setCiblageCategory('administrative');
                       if (ciblageLevel === 'districts_sante' || ciblageLevel === 'aires_sante') {
                         setCiblageLevel && setCiblageLevel('departements');
                       }
                     }}
-                    className={`py-1.5 px-2 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                      ciblageCategory === 'administrative' || (ciblageCategory !== 'all' && (ciblageLevel === 'departements' || ciblageLevel === 'arrondissements'))
-                        ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
-                        : 'text-[#475569] hover:text-[#0f172a]'
+                    className={`py-1.5 px-2 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5 ${
+                      coverageActiveMap === 'map-prio'
+                        ? 'opacity-35 cursor-not-allowed text-[#94a3b8]'
+                        : ciblageCategory === 'administrative' || (ciblageCategory !== 'all' && (ciblageLevel === 'departements' || ciblageLevel === 'arrondissements'))
+                          ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-xs cursor-pointer'
+                          : 'text-[#475569] hover:text-[#0f172a] cursor-pointer'
                     }`}
                   >
                     <Building2 className="w-3.5 h-3.5" />
@@ -230,7 +259,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     }}
                     className={`py-1.5 px-2 rounded-lg font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                       ciblageCategory === 'sanitary' || (ciblageCategory !== 'all' && (ciblageLevel === 'districts_sante' || ciblageLevel === 'aires_sante'))
-                        ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
+                        ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-xs'
                         : 'text-[#475569] hover:text-[#0f172a]'
                     }`}
                   >
@@ -256,21 +285,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           ...((activeModule !== 'couverture-asc' || COVERAGE_CONFIG.ENABLE_ARRONDISSEMENTS)
                             ? [{ id: 'arrondissements' as SubdivisionLevel, label: t.arrondissements360 }]
                             : []),
-                        ].map((lvl) => (
-                          <button
-                            key={lvl.id}
-                            onClick={() => setCiblageLevel && setCiblageLevel(lvl.id)}
-                            className={`w-full py-1.5 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
-                              ciblageLevel === lvl.id
-                                ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
-                                : 'bg-white hover:bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0]'
-                            }`}
-                            type="button"
-                          >
-                            <span className="text-xs">{lvl.label}</span>
-                            {ciblageLevel === lvl.id && <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>}
-                          </button>
-                        ))}
+                        ].map((lvl) => {
+                          const disabled = isLevelDisabled(lvl.id);
+                          return (
+                            <button
+                              key={lvl.id}
+                              onClick={() => !disabled && setCiblageLevel && setCiblageLevel(lvl.id)}
+                              disabled={disabled}
+                              title={disabled ? (levelRestriction?.tooltip ?? (isFr ? 'Non disponible pour ce module' : 'Not available for this module')) : undefined}
+                              className={`w-full py-1.5 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between ${
+                                disabled
+                                  ? 'opacity-35 cursor-not-allowed bg-white text-[#94a3b8] border border-[#e2e8f0]'
+                                  : ciblageLevel === lvl.id
+                                    ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-xs cursor-pointer'
+                                    : 'bg-white hover:bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0] cursor-pointer'
+                              }`}
+                              type="button"
+                            >
+                              <span className="text-xs">{lvl.label}</span>
+                              {ciblageLevel === lvl.id && !disabled && <span className="w-1.5 h-1.5 rounded-full bg-[#0f172a] shrink-0"></span>}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -288,21 +324,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         {[
                           { id: 'districts_sante' as SubdivisionLevel, label: t.districtsSante211 },
                           { id: 'aires_sante' as SubdivisionLevel, label: t.airesSante1922 },
-                        ].map((lvl) => (
-                          <button
-                            key={lvl.id}
-                            onClick={() => setCiblageLevel && setCiblageLevel(lvl.id)}
-                            className={`w-full py-1.5 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
-                              ciblageLevel === lvl.id
-                                ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
-                                : 'bg-white hover:bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0]'
-                            }`}
-                            type="button"
-                          >
-                            <span className="text-xs">{lvl.label}</span>
-                            {ciblageLevel === lvl.id && <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>}
-                          </button>
-                        ))}
+                        ].map((lvl) => {
+                          const disabled = isLevelDisabled(lvl.id);
+                          return (
+                            <button
+                              key={lvl.id}
+                              onClick={() => !disabled && setCiblageLevel && setCiblageLevel(lvl.id)}
+                              disabled={disabled}
+                              title={disabled ? (levelRestriction?.tooltip ?? (isFr ? 'Non disponible pour ce module' : 'Not available for this module')) : undefined}
+                              className={`w-full py-1.5 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between ${
+                                disabled
+                                  ? 'opacity-35 cursor-not-allowed bg-white text-[#94a3b8] border border-[#e2e8f0]'
+                                  : ciblageLevel === lvl.id
+                                    ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-xs cursor-pointer'
+                                    : 'bg-white hover:bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0] cursor-pointer'
+                              }`}
+                              type="button"
+                            >
+                              <span className="text-xs">{lvl.label}</span>
+                              {ciblageLevel === lvl.id && !disabled && <span className="w-1.5 h-1.5 rounded-full bg-[#0f172a] shrink-0"></span>}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -310,28 +353,94 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             </div>
 
-            {/* 2. Layer settings (Livrable 3 only) */}
+            {/* 2. AccessMod + Réglage des couches (bloc fusionné, Ciblage module) */}
             {activeModule === 'ciblage-asc' && (
               <div data-tour="ciblage-layer-controls" className="bg-[#f8fafc] border border-[#cbd5e1]/70 rounded-2xl p-3 space-y-3">
+                {/* Header */}
                 <div className="flex items-center justify-between pb-1.5 border-b border-[#e2e8f0]">
-                  <span className="font-mono text-[10px] uppercase font-bold text-[#0f172a] flex items-center gap-1.5">
-                    <Sliders className="w-3.5 h-3.5 text-[#7a5400]" />
-                    <span>{t.layerSettings}</span>
-                  </span>
-                  <span className="text-[9px] font-mono font-bold bg-[#e0f2fe] text-[#0369a1] px-1.5 py-0.5 rounded">
-                    {t.transparency}
+                  <span className="font-mono text-[10px] uppercase font-bold text-[#0369a1] flex items-center gap-1.5">
+                    <Navigation className="w-3.5 h-3.5 text-[#0369a1]" />
+                    <span>{isFr ? 'Accessibilité géographique aux FOSA et priorité de déploiement d\'ASCp' : 'Geographic accessibility to FOSA & CHWp deployment priority'}</span>
                   </span>
                 </div>
 
-                {/* Thematic layer */}
+                {/* Boutons de cartes AccessMod */}
+                <button
+                  type="button"
+                  onClick={() => { onCoverageActiveMapChange && onCoverageActiveMapChange('map-s3'); }}
+                  className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
+                    coverageActiveMap === 'map-s3'
+                      ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-xs'
+                      : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Wifi className={`w-3.5 h-3.5 shrink-0 ${coverageActiveMap === 'map-s3' ? 'text-white' : 'text-[#0369a1]'}`} />
+                    <div className="truncate">
+                      <span className="text-xs font-bold block truncate">{(t as any).mapS3Label}</span>
+                      <span className={`text-[10px] font-mono block truncate ${coverageActiveMap === 'map-s3' ? 'text-white/90' : 'text-[#64748b]'}`}>{(t as any).mapS3Desc}</span>
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCoverageActiveMapChange && onCoverageActiveMapChange('map-s4');
+                  }}
+                  className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
+                    coverageActiveMap === 'map-s4'
+                      ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-xs'
+                      : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <MapPin className={`w-3.5 h-3.5 shrink-0 ${coverageActiveMap === 'map-s4' ? 'text-white' : 'text-[#7c3aed]'}`} />
+                    <div className="truncate">
+                      <span className="text-xs font-bold block truncate">{(t as any).mapS4Label}</span>
+                      <span className={`text-[10px] font-mono block truncate ${coverageActiveMap === 'map-s4' ? 'text-white/90' : 'text-[#64748b]'}`}>{(t as any).mapS4Desc}</span>
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCoverageActiveMapChange && onCoverageActiveMapChange('map-prio');
+                    setCiblageLevel && setCiblageLevel('aires_sante');
+                  }}
+                  className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
+                    coverageActiveMap === 'map-prio'
+                      ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-xs'
+                      : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <AlertTriangle className={`w-3.5 h-3.5 shrink-0 ${coverageActiveMap === 'map-prio' ? 'text-white' : 'text-[#dc2626]'}`} />
+                    <div className="truncate">
+                      <span className="text-xs font-bold block truncate">{(t as any).mapPrioLabel}</span>
+                      <span className={`text-[10px] font-mono block truncate ${coverageActiveMap === 'map-prio' ? 'text-white/90' : 'text-[#64748b]'}`}>{(t as any).mapPrioDesc}</span>
+                    </div>
+                  </div>
+                </button>
+
+                {/* Séparateur + contrôles couches — visibles uniquement si une carte AccessMod est active */}
+                {['map-s3', 'map-s4', 'map-prio'].includes(coverageActiveMap) && (<>
+
+                <div className="flex items-center gap-2 pt-1 border-t border-[#e2e8f0]">
+                  <Sliders className="w-3 h-3 text-[#64748b]" />
+                  <span className="font-mono text-[9px] uppercase font-bold text-[#64748b]">{t.layerSettings}</span>
+                </div>
+
+                {/* Couche thématique (carte AccessMod active) */}
                 <div className="bg-white p-2.5 rounded-xl border border-[#e2e8f0] space-y-2 shadow-2xs">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-xs text-[#0f172a]">{t.thematicMapLayer}</span>
                     <button
                       type="button"
                       onClick={() => setCiblageIsThematicVisible && setCiblageIsThematicVisible(!ciblageIsThematicVisible)}
-                      className={`p-1 rounded-lg transition-colors cursor-pointer ${
-                        ciblageIsThematicVisible ? 'text-[#7a5400] bg-[#fdf4d9]' : 'text-[#94a3b8] bg-[#f1f5f9]'
+                      className={`p-1 rounded-lg transition-colors cursor-pointer flex-shrink-0 ${
+                        ciblageIsThematicVisible ? 'text-[#0f172a] bg-[#eeab14]' : 'text-[#94a3b8] bg-[#f1f5f9]'
                       }`}
                       title={ciblageIsThematicVisible ? t.hideLayer : t.showLayer}
                     >
@@ -353,21 +462,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </div>
                 </div>
 
-                {/* Raster layer */}
+                {/* Couche raster */}
                 <div className="bg-white p-2.5 rounded-xl border border-[#fecdd3]/80 space-y-2 shadow-2xs">
                   <div className="flex items-center justify-between">
-                    <span
-                      className="font-bold text-xs text-[#be123c] leading-tight"
-                      title={isFr
-                        ? 'Distribution de la population non couverte / Grid distribution of uncovered population > 5 km de toute FOSA'
-                        : 'Grid distribution of uncovered population > 5 km from any health facility'}
-                    >
-                      {isFr ? '2. Distribution Pop. Non Couverte' : '2. Uncovered Pop. Grid'}
-                    </span>
+                    <div>
+                      <span className="font-bold text-xs text-[#be123c] leading-tight">
+                        {isFr ? 'Distribution de la population à plus de 5 km des FOSA' : 'Population distribution > 5 km from FOSA'}
+                      </span>
+                      <p className="text-[9px] text-[#64748b] mt-0.5">
+                        {isFr ? 'Grille raster de densité spatiale' : 'Spatial density raster grid'}
+                      </p>
+                    </div>
                     <button
                       type="button"
                       onClick={() => setCiblageIsRasterVisible && setCiblageIsRasterVisible(!ciblageIsRasterVisible)}
-                      className={`p-1 rounded-lg transition-colors cursor-pointer ${
+                      className={`p-1 rounded-lg transition-colors cursor-pointer flex-shrink-0 ${
                         ciblageIsRasterVisible ? 'text-[#e11d48] bg-[#fff1f2]' : 'text-[#94a3b8] bg-[#f1f5f9]'
                       }`}
                       title={ciblageIsRasterVisible ? t.hideRaster : t.showRaster}
@@ -389,6 +498,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     />
                   </div>
                 </div>
+
+                </>)}
               </div>
             )}
 
@@ -400,7 +511,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <Layers className="w-3.5 h-3.5 text-[#7a5400]" />
                     <span>{t.indicatorsMaps}</span>
                   </span>
-                  <span className="text-[9px] font-mono font-bold bg-[#ecfdf5] text-[#7a5400] px-1.5 py-0.5 rounded border border-[#a7f3d0]">
+                  <span className="text-[9px] font-mono font-bold bg-[#eeab14]/20 text-[#0f172a] px-1.5 py-0.5 rounded border border-[#eeab14]/50">
                     {t.maps5}
                   </span>
                 </div>
@@ -419,7 +530,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onClick={() => onCoverageActiveMapChange && onCoverageActiveMapChange('map-1')}
                       className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
                         coverageActiveMap === 'map-1'
-                          ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
+                          ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-xs'
                           : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1]'
                       }`}
                     >
@@ -427,7 +538,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <Users className={`w-3.5 h-3.5 shrink-0 ${coverageActiveMap === 'map-1' ? 'text-white' : 'text-[#0284c7]'}`} />
                         <div className="truncate">
                           <span className="text-xs font-bold block truncate">{t.map1Label}</span>
-                          <span className={`text-[10px] font-mono block truncate ${coverageActiveMap === 'map-1' ? 'text-white/80' : 'text-[#64748b]'}`}>
+                          <span className={`text-[10px] font-mono block truncate ${coverageActiveMap === 'map-1' ? 'text-white/90' : 'text-[#64748b]'}`}>
                             {isFr
                               ? (COVERAGE_CONFIG.ASC_CATEGORIES.find(c => c.field === coverageCategoryField)?.shortLabel || 'Total actifs')
                               : (COVERAGE_CONFIG.ASC_CATEGORIES.find(c => c.field === coverageCategoryField)?.shortLabelEn || 'Total active')}
@@ -452,7 +563,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 onClick={() => onCoverageCategoryFieldChange && onCoverageCategoryFieldChange(cat.field)}
                                 className={`w-full text-left px-2 py-1.5 rounded-lg text-[10.5px] font-mono transition-all flex items-center justify-between cursor-pointer ${
                                   isCatActive
-                                    ? 'bg-[#eeab14]/15 text-[#7a5400] font-bold border border-[#eeab14]/30'
+                                    ? 'bg-[#eeab14]/30 text-[#0f172a] font-bold border border-[#eeab14]'
                                     : 'text-[#475569] hover:bg-[#f1f5f9] hover:text-[#0f172a]'
                                 }`}
                               >
@@ -460,7 +571,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                   <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
                                   <span className="truncate">{isFr ? cat.shortLabel : cat.shortLabelEn}</span>
                                 </div>
-                                {isCatActive && <span className="text-[10px] font-bold text-[#7a5400]">✓</span>}
+                                {isCatActive && <span className="text-[10px] font-bold text-[#0f172a]">✓</span>}
                               </button>
                             );
                           })}
@@ -471,60 +582,61 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 </div>
 
-                {/* Choropleth category */}
+                {/* Couverture en ASCp — Habitants par ASCp uniquement */}
                 <div data-tour="coverage-choropleth" className="space-y-1.5 pt-2 border-t border-[#e2e8f0]">
                   <div className="text-[10px] font-mono uppercase font-bold text-[#059669] flex items-center gap-1.5 px-1">
                     <span className="w-2 h-2 rounded-full bg-[#059669]"></span>
                     <span>{t.choroMaps}</span>
                   </div>
 
-                  {/* Map 2a */}
+                  {/* Habitants par ASCp (map-r1) */}
                   <button
                     type="button"
-                    onClick={() => onCoverageActiveMapChange && onCoverageActiveMapChange('map-2a')}
+                    onClick={() => onCoverageActiveMapChange && onCoverageActiveMapChange('map-r1')}
                     className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
-                      coverageActiveMap === 'map-2a'
-                        ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
+                      coverageActiveMap === 'map-r1'
+                        ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-xs'
                         : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1]'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <ShieldCheck className={`w-3.5 h-3.5 shrink-0 ${coverageActiveMap === 'map-2a' ? 'text-white' : 'text-[#7a5400]'}`} />
+                      <Users className={`w-3.5 h-3.5 shrink-0 ${coverageActiveMap === 'map-r1' ? 'text-white' : 'text-[#f59e0b]'}`} />
                       <div className="truncate">
-                        <span className="text-xs font-bold block truncate">{t.map2aLabel}</span>
-                        <span className={`text-[10px] font-mono block truncate ${coverageActiveMap === 'map-2a' ? 'text-white/80' : 'text-[#64748b]'}`}>
-                          {t.map2aDesc}
+                        <span className="text-xs font-bold block truncate">{(t as any).mapR1Label}</span>
+                        <span className={`text-[10px] font-mono block truncate ${coverageActiveMap === 'map-r1' ? 'text-white/90' : 'text-[#64748b]'}`}>
+                          {(t as any).mapR1Desc}
                         </span>
                       </div>
                     </div>
-                    {coverageActiveMap === 'map-2a' && <span className="w-2 h-2 rounded-full bg-white shrink-0"></span>}
+                    {coverageActiveMap === 'map-r1' && <span className="w-2 h-2 rounded-full bg-white shrink-0"></span>}
                   </button>
 
-                  {/* Map 2b */}
-                  <button
+                  {/* Part d'aires bien couvertes (map-r2) — masqué au niveau aires de santé */}
+                  {ciblageLevel !== 'aires_sante' && <button
                     type="button"
-                    onClick={() => onCoverageActiveMapChange && onCoverageActiveMapChange('map-2b')}
+                    onClick={() => onCoverageActiveMapChange && onCoverageActiveMapChange('map-r2')}
                     className={`w-full py-2 px-2.5 rounded-xl text-left font-semibold transition-all flex items-center justify-between cursor-pointer ${
-                      coverageActiveMap === 'map-2b'
-                        ? 'bg-[#eeab14] text-[#1c1507] shadow-xs'
+                      coverageActiveMap === 'map-r2'
+                        ? 'bg-[#eeab14] text-[#1c1507] font-bold shadow-xs'
                         : 'bg-white hover:bg-[#f1f5f9] text-[#1e293b] border border-[#cbd5e1]'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <BarChart3 className={`w-3.5 h-3.5 shrink-0 ${coverageActiveMap === 'map-2b' ? 'text-white' : 'text-[#8b5cf6]'}`} />
+                      <ShieldCheck className={`w-3.5 h-3.5 shrink-0 ${coverageActiveMap === 'map-r2' ? 'text-white' : 'text-[#16a34a]'}`} />
                       <div className="truncate">
-                        <span className="text-xs font-bold block truncate">{t.map2bLabel}</span>
-                        <span className={`text-[10px] font-mono block truncate ${coverageActiveMap === 'map-2b' ? 'text-white/80' : 'text-[#64748b]'}`}>
-                          {t.map2bDesc}
+                        <span className="text-xs font-bold block truncate">{(t as any).mapR2Label}</span>
+                        <span className={`text-[10px] font-mono block truncate ${coverageActiveMap === 'map-r2' ? 'text-white/90' : 'text-[#64748b]'}`}>
+                          {(t as any).mapR2Desc}
                         </span>
                       </div>
                     </div>
-                    {coverageActiveMap === 'map-2b' && <span className="w-2 h-2 rounded-full bg-white shrink-0"></span>}
-                  </button>
+                    {coverageActiveMap === 'map-r2' && <span className="w-2 h-2 rounded-full bg-white shrink-0"></span>}
+                  </button>}
 
                 </div>
               </div>
             )}
+
           </div>
         )}
       </div>
@@ -539,7 +651,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => {
-              localStorage.removeItem('sig_asc_tour_v1_completed');
+              localStorage.removeItem('sig_asc_tour_v2_completed');
               window.location.reload();
             }}
             className="w-full flex items-center justify-center gap-1.5 text-[10px] font-mono text-[#64748b] hover:text-[#7a5400] py-1 rounded-lg hover:bg-white transition-colors border border-transparent hover:border-[#f0e4c4]/40 cursor-pointer"

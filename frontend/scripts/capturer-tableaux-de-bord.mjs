@@ -60,6 +60,14 @@ const journal = [];
 for (const { chemin, prefixe } of PAGES) {
   await page.goto(`${base}${chemin}`);
   await page.waitForLoadState('networkidle');
+  // Un rechargement verrouille les données hors ligne : on les déverrouille comme à l'écran.
+  const verrou = page.locator('input[type="password"]');
+  if (await verrou.isVisible()) {
+    await verrou.fill(motDePasse);
+    await page.click('button[type="submit"]');
+    await verrou.waitFor({ state: 'hidden' });
+    await page.waitForLoadState('networkidle');
+  }
   // Squelettes de chargement et cartes (fonds de carte) : on laisse le temps de se dessiner.
   await page.waitForFunction(() => !document.querySelector('.ant-skeleton-active'), null, { timeout: 30_000 }).catch(() => {});
   await page.waitForTimeout(3000);
@@ -85,6 +93,8 @@ for (const { chemin, prefixe } of PAGES) {
     // Une carte étirée à la hauteur de sa voisine laisserait un grand vide blanc sous son contenu.
     await carte.evaluate((el) => { el.style.height = 'auto'; });
     // Les graphiques se redessinent (et s'animent) après ce changement de taille : on attend qu'ils soient finis.
+    // Sans quoi le pointeur, resté sur un graphique, y laisse une info-bulle.
+    await page.mouse.move(0, 0);
     await page.waitForTimeout(1500);
     await carte.screenshot({ path: join(dossier, nom), timeout: 120_000 });
     journal.push(nom);

@@ -1,41 +1,33 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { 
-  Users, 
+import {
+  Users,
   ShieldCheck,
   Layers,
-  MapPin, 
-  UserMinus, 
-  Percent, 
-  BarChart3, 
+  Activity,
+  MapPin,
+  UserMinus,
+  Percent,
+  BarChart3,
   Download,
   X,
   Sparkles,
   ChevronDown,
   ChevronUp,
   Search,
+  Building2,
+  Wifi,
+  AlertTriangle,
+  FileDown
 } from 'lucide-react';
 import { type SubdivisionLevel, type BasemapType, type CoverageMapType } from '../types';
-import { 
-  COVERAGE_CONFIG, 
-  getPopulationForLevel, 
-  getFeatureNameForLevel,
-  normalizeString,
-  isFeatureInTerritorialFilter,
-  type TerritorialFilter,
-} from '../config/coverageConfig';
+import { COVERAGE_CONFIG, getPopulationForLevel, getCoveredPercentForLevel, getPopIsolatedForLevel, getPriorityLevelForFeature, getFeatureNameForLevel, normalizeString, isFeatureInTerritorialFilter, safeNumber, type TerritorialFilter } from '../config/coverageConfig';
 import { CouvertureAscSidePanel } from './CouvertureAscSidePanel';
 import { FloatingBasemapSwitcher } from './FloatingBasemapSwitcher';
-import { 
-  exportSingleMapPng, 
-  exportSmallMultiplesPng,  
-  triggerBrowserDownload, 
-  sanitizeFilename,
-  getFeatureCenter 
-} from '../utils/coverageExportUtils';
-
+import { exportSingleMapPng, exportSmallMultiplesPng, triggerBrowserDownload, sanitizeFilename, getFeatureCenter } from '../utils/coverageExportUtils';
 import { fetchSig } from '../acces';
+
 interface CouvertureAscMapProps {
   language: 'fr' | 'en';
   level: SubdivisionLevel;
@@ -47,6 +39,10 @@ interface CouvertureAscMapProps {
   onActiveMapChange?: (map: CoverageMapType) => void;
   selectedCategoryField?: string;
   onSelectedCategoryFieldChange?: (field: string) => void;
+  thematicOpacity?: number;
+  isThematicVisible?: boolean;
+  rasterOpacity?: number;
+  isRasterVisible?: boolean;
 }
 
 export interface QuantileClass {
@@ -142,15 +138,21 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
   exportTrigger = 0,
   activeMap: externalActiveMap,
   selectedCategoryField: externalCategoryField,
+  thematicOpacity = 0.85,
+  isThematicVisible = true,
+  rasterOpacity = 0.85,
+  isRasterVisible = true,
 }) => {
   // Navigation active entre les cartes (gérée par le parent ou en interne)
   const [internalActiveMap] = useState<CoverageMapType>('map-1');
   const activeMap = externalActiveMap ?? internalActiveMap;
+
   // Sélecteur de catégorie d'effectifs pour Carte 1 (défaut : EFF_TOT_A)
   const [internalCategoryField] = useState<string>(
     COVERAGE_CONFIG.FIELDS.EFF_TOT_A
   );
   const selectedCategoryField = externalCategoryField ?? internalCategoryField;
+
   // Filtre par région (persistant lors du changement de carte)
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
 
@@ -272,6 +274,9 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
     return [...deptMatches, ...distMatches].slice(0, 15);
   }, [searchSubdivText, departmentsList, districtsList, selectedRegion]);
 
+  // Filtre de priorité pour la vue map-prio (null = afficher tous les niveaux)
+  const [selectedPriorityFilter, setSelectedPriorityFilter] = useState<string | null>(null);
+
   // États d'exportation
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportProgress, setExportProgress] = useState<number>(0);
@@ -279,12 +284,44 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
   const [showExportModal, setShowExportModal] = useState<boolean>(false);
   const [exportOrientation, setExportOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const [exportType, setExportType] = useState<'single' | 'small-multiples'>('single');
+  const [exportTitle, setExportTitle] = useState<string>('');
+
+  const buildDefaultExportTitle = (): string => {
+    const isFr = language === 'fr';
+    const isAccessMod = ['map-s3', 'map-s4', 'map-prio'].includes(activeMap ?? '');
+    const tab = isAccessMod
+      ? (isFr ? 'Ciblage du besoin en ASC' : 'Need Targeting')
+      : (isFr ? 'Couverture en ASC' : 'CHW Coverage');
+    const mapNames: Record<string, string> = {
+      'map-1': isFr ? "Effectifs d'ASC Actifs" : 'Active CHW Count',
+      'map-2a': isFr ? 'Couverture normative ASCp' : 'Normative CHWp Coverage',
+      'map-2b': isFr ? 'Ratios Toutes Catégories' : 'All-Category Ratios',
+      'map-3a': isFr ? 'Inactifs à Remplacer' : 'Inactive to Replace',
+      'map-3b': isFr ? "Part d'Inactifs (%)" : 'Inactive Share (%)',
+      'map-r1': isFr ? 'Habitants par ASCp' : 'Inhabitants per CHWp',
+      'map-r2': isFr ? "Part d'Aires Bien Couvertes" : 'Share of Well-Covered Areas',
+      'map-s3': isFr ? 'Accessibilité Géographique' : 'Geographic Accessibility',
+      'map-s4': isFr ? 'Population Éloignée des FOSA' : 'Population Distant from FOSA',
+      'map-prio': isFr ? 'Priorisation des Zones' : 'Zone Prioritization',
+    };
+    const mapName = mapNames[activeMap ?? ''] ?? activeMap ?? '';
+    const categoryPart = activeMap === 'map-1'
+      ? ` — ${isFr ? activeCategory.shortLabel : activeCategory.shortLabelEn}`
+      : '';
+    let filterPart = '';
+    if (activeMap === 'map-prio' && selectedPriorityFilter) {
+      const prioDef = COVERAGE_CONFIG.PRIORITY_LEVELS.find((pl) => pl.id === selectedPriorityFilter);
+      if (prioDef) filterPart = ` — ${isFr ? prioDef.label : (prioDef as any).labelEn || prioDef.label}`;
+    }
+    return `${tab} — ${mapName}${categoryPart}${filterPart}`;
+  };
 
   // Déclencheur d'export depuis la barre d'en-tête horizontale
   useEffect(() => {
     if (exportTrigger > 0 && exportTrigger !== prevExportTriggerRef.current) {
       prevExportTriggerRef.current = exportTrigger;
       setExportType('single');
+      setExportTitle(buildDefaultExportTitle());
       setShowExportModal(true);
     }
   }, [exportTrigger]);
@@ -311,6 +348,8 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
           setExportProgress(pct);
           setExportStatus(msg);
         },
+        mapTitle: exportTitle || buildDefaultExportTitle(),
+        selectedPriorityFilter,
       });
 
       const dateStr = new Date().toISOString().split('T')[0];
@@ -394,15 +433,75 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
     }
   };
 
-  // 3. Exportation des données CSV
+
+  // Export CSV des zones prioritaires (map-prio)
+  const handleExportPriorityCsv = () => {
+    if (!geoData) return;
+    const rows: string[] = [
+      ['Nom_AS', 'District_S', 'Nom_Region', 'CLASSE_CVG', 'popCoveredPercent', 'EFF_ASCP_A', 'EFF_ASCP_NR', 'EFF_ASCP_ANR', 'RATIO_ASCP', 'STATUT_SRC', 'Priorite'].join(';'),
+    ];
+    geoData.features.forEach((f: any) => {
+      const p = f.properties || {};
+      const prioLevel = getPriorityLevelForFeature(p);
+      if (!prioLevel || prioLevel === 'conforme') return;
+      if (selectedPriorityFilter && prioLevel !== selectedPriorityFilter) return;
+      const prioDef = COVERAGE_CONFIG.PRIORITY_LEVELS.find((pl) => pl.id === prioLevel);
+      rows.push([
+        `"${(p.Nom_AS || '').replace(/"/g, '""')}"`,
+        `"${(p.District_S || '').replace(/"/g, '""')}"`,
+        `"${(p.Nom_Region || p.region || '').replace(/"/g, '""')}"`,
+        p.CLASSE_CVG || '',
+        typeof p.popCoveredPercent === 'number' ? p.popCoveredPercent.toFixed(1) : '',
+        safeNumber(p.EFF_ASCP_A) !== null ? String(Math.round(safeNumber(p.EFF_ASCP_A)!)) : '',
+        safeNumber(p[COVERAGE_CONFIG.FIELDS.EFF_ASCP_NR]) !== null ? String(Math.round(safeNumber(p[COVERAGE_CONFIG.FIELDS.EFF_ASCP_NR])!)) : '',
+        safeNumber(p[COVERAGE_CONFIG.FIELDS.EFF_ASCP_ANR]) !== null ? String(Math.round(safeNumber(p[COVERAGE_CONFIG.FIELDS.EFF_ASCP_ANR])!)) : '',
+        safeNumber(p.RATIO_ASCP) !== null ? String(Math.round(safeNumber(p.RATIO_ASCP)!)) : '',
+        p[COVERAGE_CONFIG.FIELDS.STATUT_SRC] || '',
+        language === 'fr' ? (prioDef?.label || prioLevel) : (prioDef?.labelEn || prioLevel),
+      ].join(';'));
+    });
+    const bom = '﻿';
+    const csvBlob = new Blob([bom + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const dateStr = new Date().toISOString().split('T')[0];
+    const filterPart = selectedPriorityFilter ? `_${selectedPriorityFilter}` : '_toutes_priorites';
+    triggerBrowserDownload(csvBlob, `prioritisation_zones${filterPart}_${dateStr}.csv`);
+  };
+
   // Références Leaflet et UI
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const polygonsLayerRef = useRef<L.GeoJSON | null>(null);
   const circlesLayerRef = useRef<L.LayerGroup | null>(null);
+  const rasterLayerRef = useRef<L.ImageOverlay | null>(null);
   const subdivDropdownRef = useRef<HTMLDivElement>(null);
-  const prevExportTriggerRef = useRef<number>(0);
+  const prevExportTriggerRef = useRef<number>(exportTrigger);
+
+  // Visibilité / opacité couche thématique (map-s3/s4/prio) contrôlées depuis la sidebar
+  useEffect(() => {
+    const layer = polygonsLayerRef.current;
+    const map = mapInstanceRef.current;
+    if (!layer || !map) return;
+    if (!['map-s3', 'map-s4', 'map-prio'].includes(activeMap ?? '')) return;
+    if (!isThematicVisible) {
+      if (map.hasLayer(layer)) layer.remove();
+    } else {
+      if (!map.hasLayer(layer)) layer.addTo(map);
+      layer.setStyle({ fillOpacity: thematicOpacity });
+    }
+  }, [thematicOpacity, isThematicVisible, activeMap]);
+
+  // Visibilité / opacité raster pop. non couverte (uniquement cartes AccessMod)
+  useEffect(() => {
+    const raster = rasterLayerRef.current;
+    if (!raster) return;
+    const isAccessMod = ['map-s3', 'map-s4', 'map-prio'].includes(activeMap ?? '');
+    if (!isAccessMod || !isRasterVisible) {
+      raster.setOpacity(0);
+    } else {
+      raster.setOpacity(rasterOpacity);
+    }
+  }, [rasterOpacity, isRasterVisible, activeMap]);
 
   // Tour: simulate click on first polygon to show demo popup
   useEffect(() => {
@@ -442,12 +541,21 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
     if (!geoData || !geoData.features) return 100;
     let max = 0;
     geoData.features.forEach((f: any) => {
-      const val = f.properties?.[COVERAGE_CONFIG.FIELDS.EFF_TOT_A];
-      if (typeof val === 'number' && val > max) {
-        max = val;
-      }
+      const val = safeNumber(f.properties?.[COVERAGE_CONFIG.FIELDS.EFF_TOT_A]);
+      if (val !== null && val > max) max = val;
     });
     return max > 0 ? max : 100;
+  }, [geoData]);
+
+  // Max de la population isolée pour carte map-s4 (symboles proportionnels)
+  const globalMaxPopIsolated = useMemo(() => {
+    if (!geoData || !geoData.features) return 10000;
+    let max = 0;
+    geoData.features.forEach((f: any) => {
+      const val = getPopIsolatedForLevel(f.properties);
+      if (val !== null && val > max) max = val;
+    });
+    return max > 0 ? max : 10000;
   }, [geoData]);
 
   // Valeur maximale de la catégorie courante pour informations (Carte 1)
@@ -477,10 +585,8 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
     if (!geoData || !geoData.features) return 50;
     let max = 0;
     geoData.features.forEach((f: any) => {
-      const val = f.properties?.[COVERAGE_CONFIG.FIELDS.EFF_TOT_I];
-      if (typeof val === 'number' && val > max) {
-        max = val;
-      }
+      const val = safeNumber(f.properties?.[COVERAGE_CONFIG.FIELDS.EFF_TOT_I]);
+      if (val !== null && val > max) max = val;
     });
     return max > 0 ? max : 50;
   }, [geoData]);
@@ -494,15 +600,22 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
     return Math.max(minRadius, ratio * maxRadius);
   };
 
+  // Échelle racine carrée Vue 4 (Population isolée)
+  const calculatePopIsolatedRadius = (val: number): number => {
+    if (val <= 0 || isNaN(val)) return 0;
+    const maxRadius = 32;
+    const minRadius = 3;
+    const ratio = Math.sqrt(val / globalMaxPopIsolated);
+    return Math.max(minRadius, ratio * maxRadius);
+  };
+
   // Calcul des quantiles Carte 2b (RATIO_TOT) sur toutes les zones du niveau actif
   const quantileBreaks = useMemo((): QuantileClass[] => {
     if (!geoData || !geoData.features) return [];
     const vals: number[] = [];
     geoData.features.forEach((f: any) => {
-      const v = f.properties?.[COVERAGE_CONFIG.FIELDS.RATIO_TOT];
-      if (typeof v === 'number' && !isNaN(v)) {
-        vals.push(v);
-      }
+      const v = safeNumber(f.properties?.[COVERAGE_CONFIG.FIELDS.RATIO_TOT]);
+      if (v !== null) vals.push(v);
     });
     return computeQuintileBreaks(vals, language);
   }, [geoData, language]);
@@ -563,6 +676,20 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
     // Groupes de couches
     const circlesGroup = L.layerGroup().addTo(map);
     circlesLayerRef.current = circlesGroup;
+
+    // Raster pop. non couverte (overlay uniquement pour cartes AccessMod)
+    const rasterBounds: L.LatLngBoundsExpression = [[1.64752, 8.42112], [13.12005, 16.3138]];
+    const rasterLayer = L.imageOverlay('/data/pop_uncovered_raster.png', rasterBounds, {
+      opacity: 0,
+      interactive: false,
+      crossOrigin: true,
+    });
+    rasterLayer.on('load', () => {
+      const el = rasterLayer.getElement();
+      if (el) el.style.filter = 'saturate(260%) contrast(190%) brightness(0.92)';
+    });
+    rasterLayer.addTo(map);
+    rasterLayerRef.current = rasterLayer;
 
     mapInstanceRef.current = map;
 
@@ -759,6 +886,126 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
         ${inactCount !== undefined && inactCount !== null ? `<div class="flex justify-between items-center text-[10px] text-[#64748b]"><span>${language === 'fr' ? 'Volume à remplacer :' : 'Volume to replace:'}</span><strong>${inactCount.toLocaleString(locale)} ${language === 'fr' ? 'ASC' : 'CHW'}</strong></div>` : ''}
       `;
       card.appendChild(pctRow);
+    } else if (activeMap === 'map-r1') {
+      const ascpCount = safeNumber(props[COVERAGE_CONFIG.FIELDS.EFF_ASCP_A]);
+      const ratioAscp = safeNumber(props[COVERAGE_CONFIG.FIELDS.RATIO_ASCP]);
+
+      // Couleur = classe du polygone (RATIO_ASCP_CLASSES)
+      let r1Color = '#7f1d1d'; // aucun_ascp par défaut
+      if (ascpCount !== null && ascpCount > 0 && ratioAscp !== null) {
+        for (const cls of COVERAGE_CONFIG.RATIO_ASCP_CLASSES) {
+          if (cls.id === 'aucun_ascp') continue;
+          if (ratioAscp <= cls.max) { r1Color = cls.color; break; }
+        }
+      }
+
+      const r1Row = document.createElement('div');
+      r1Row.className = 'pt-1 border-t border-[#e2e8f0] space-y-1';
+      r1Row.innerHTML = `
+        <div class="flex justify-between items-center text-[11px]">
+          <span>${language === 'fr' ? 'ASCp actifs :' : 'Active CHWp:'}</span>
+          <strong style="color:${r1Color}">${ascpCount !== null ? Math.round(ascpCount).toLocaleString(locale) : 'N/A'} ${language === 'fr' ? 'ASCp' : 'CHWp'}</strong>
+        </div>
+        ${ascpCount === 0 ? `<div class="text-[10px] font-bold px-2 py-0.5 rounded-lg text-center" style="background-color:${r1Color}18;color:${r1Color};border:1px solid ${r1Color}40">${language === 'fr' ? 'Aucun ASCp — zone non couverte' : 'No CHWp — uncovered zone'}</div>` : ''}
+        ${ascpCount !== null && ascpCount > 0 && ratioAscp !== null ? `<div class="flex justify-between items-center text-[10px] text-[#64748b]"><span>${language === 'fr' ? 'Ratio :' : 'Ratio:'}</span><strong style="color:${r1Color}">${language === 'fr' ? `1 ASCp / ${Math.round(ratioAscp).toLocaleString(locale)} hab.` : `1 CHWp / ${Math.round(ratioAscp).toLocaleString(locale)} pop.`}</strong></div>` : ''}
+      `;
+      card.appendChild(r1Row);
+    } else if (activeMap === 'map-r2') {
+      const tauxR2 = safeNumber(props[COVERAGE_CONFIG.FIELDS.TAUX_COUVERTURE]);
+      const nbCouvertes = safeNumber(props[COVERAGE_CONFIG.FIELDS.NB_AIRES_COUVERTES]);
+      const nbTotal = safeNumber(props[COVERAGE_CONFIG.FIELDS.NB_AIRES]);
+      const pctR2 = tauxR2 !== null ? tauxR2 * 100 : null;
+
+      // Couleur = classe du polygone (AIRES_COUVERTES_CLASSES)
+      let r2Color = COVERAGE_CONFIG.AIRES_COUVERTES_CLASSES[0].color;
+      if (pctR2 !== null) {
+        for (const cls of COVERAGE_CONFIG.AIRES_COUVERTES_CLASSES) {
+          if (pctR2 >= cls.min && pctR2 < cls.max) { r2Color = cls.color; break; }
+        }
+      }
+
+      const r2Row = document.createElement('div');
+      r2Row.className = 'pt-1 border-t border-[#e2e8f0] space-y-1';
+      r2Row.innerHTML = `
+        <div class="flex justify-between items-center text-[11px]">
+          <span>${language === 'fr' ? 'Aires bien couvertes en ASC :' : 'Well-covered health areas:'}</span>
+          <strong style="color:${r2Color}">${pctR2 !== null ? `${pctR2.toFixed(1)} %` : 'N/A'}</strong>
+        </div>
+        ${nbCouvertes !== null && nbTotal !== null ? `<div class="flex justify-between items-center text-[10px] text-[#64748b]"><span>${language === 'fr' ? 'Aires / Total :' : 'Areas / Total:'}</span><strong style="color:${r2Color}">${Math.round(nbCouvertes)} / ${Math.round(nbTotal)}</strong></div>` : ''}
+      `;
+      card.appendChild(r2Row);
+    } else if (activeMap === 'map-s3') {
+      const covPct = getCoveredPercentForLevel(level, props);
+      const popCov = covPct !== null && popVal !== null ? Math.round(popVal * covPct / 100) : null;
+      let s3Color = COVERAGE_CONFIG.POP_COVERED_CLASSES[COVERAGE_CONFIG.POP_COVERED_CLASSES.length - 1].color;
+      if (covPct !== null) {
+        for (const cls of COVERAGE_CONFIG.POP_COVERED_CLASSES) {
+          if (covPct < cls.max) { s3Color = cls.color; break; }
+        }
+      }
+
+      const s3Row = document.createElement('div');
+      s3Row.className = 'pt-1 border-t border-[#e2e8f0] space-y-1';
+      s3Row.innerHTML = `
+        <div class="flex justify-between items-center text-[11px]">
+          <span>${language === 'fr' ? 'Pop. accessible (≤ 1h) :' : 'Accessible pop. (≤ 1h):'}</span>
+          <strong style="color:${s3Color}">${covPct !== null ? `${covPct.toFixed(1)} %` : 'N/A'}</strong>
+        </div>
+        ${popCov !== null ? `<div class="flex justify-between items-center text-[10px] text-[#64748b]"><span>${language === 'fr' ? 'Effectif couvert :' : 'Covered count:'}</span><strong>${popCov.toLocaleString(locale)} ${popUnit}</strong></div>` : ''}
+      `;
+      card.appendChild(s3Row);
+    } else if (activeMap === 'map-s4') {
+      const popIso = getPopIsolatedForLevel(props);
+      const pctUncov = safeNumber(props[COVERAGE_CONFIG.FIELDS.POP_UNCOVERED_PCT] ?? props['popUncoveredPercent']);
+
+      const s4Row = document.createElement('div');
+      s4Row.className = 'pt-1 border-t border-[#e2e8f0] space-y-1';
+      s4Row.innerHTML = `
+        <div class="flex justify-between items-center text-[11px]">
+          <span>${language === 'fr' ? 'Population éloignée des FOSA :' : 'Population distant from FOSA:'}</span>
+          <strong class="text-[#7c3aed]">${popIso !== null ? Math.round(popIso).toLocaleString(locale) : 'N/A'} ${popUnit}</strong>
+        </div>
+        ${pctUncov !== null ? `<div class="flex justify-between items-center text-[10px] text-[#64748b]"><span>${language === 'fr' ? 'Hors portée (%) :' : 'Out of reach (%):'}</span><strong>${pctUncov.toFixed(1)} %</strong></div>` : ''}
+      `;
+      card.appendChild(s4Row);
+    } else if (activeMap === 'map-prio') {
+      const prioLevel = getPriorityLevelForFeature(props);
+      const prioDef = prioLevel ? COVERAGE_CONFIG.PRIORITY_LEVELS.find((pl) => pl.id === prioLevel) : null;
+      const classeRaw = props[COVERAGE_CONFIG.FIELDS.CLASSE_CVG];
+      const covPct = getCoveredPercentForLevel(level, props);
+
+      const prioRow = document.createElement('div');
+      prioRow.className = 'pt-1 border-t border-[#e2e8f0] space-y-1';
+      prioRow.innerHTML = `
+        ${prioDef ? `<div class="text-[10px] font-bold px-2 py-0.5 rounded-lg text-center" style="background-color: ${prioDef.color}20; color: ${prioDef.color}; border: 1px solid ${prioDef.color}50">${language === 'fr' ? prioDef.label : (prioDef as any).labelEn || prioDef.label}</div>` : `<div class="text-[10px] text-[#64748b]">${language === 'fr' ? 'Priorité non déterminée' : 'Priority undetermined'}</div>`}
+        ${classeRaw ? `<div class="flex justify-between items-center text-[10px] text-[#64748b]"><span>${language === 'fr' ? 'Couverture ASCp :' : 'CHWp coverage:'}</span><strong>${escHtml(classeRaw)}</strong></div>` : ''}
+        ${covPct !== null ? `<div class="flex justify-between items-center text-[10px] text-[#64748b]"><span>${language === 'fr' ? 'Accessibilité :' : 'Accessibility:'}</span><strong>${covPct.toFixed(1)} %</strong></div>` : ''}
+      `;
+      card.appendChild(prioRow);
+    }
+
+    // Milieu de résidence (aires de santé uniquement)
+    if (level === 'aires_sante') {
+      const categAS = props[COVERAGE_CONFIG.FIELDS.CATEGORIE_AS];
+      if (categAS) {
+        const categRow = document.createElement('div');
+        categRow.className = 'flex justify-between items-center text-[10px] text-[#64748b] border-t border-[#e2e8f0] pt-1 mt-1';
+        categRow.innerHTML = `<span>${language === 'fr' ? 'Milieu :' : 'Setting:'}</span><strong class="text-[#0f172a]">${escHtml(categAS)}</strong>`;
+        card.appendChild(categRow);
+      }
+    }
+
+    // ASCp Non Recrutés / Anciens Non Recrutés (aires_sante + districts_sante si présents)
+    const nrVal = safeNumber(props[COVERAGE_CONFIG.FIELDS.EFF_ASCP_NR]);
+    const anrVal = safeNumber(props[COVERAGE_CONFIG.FIELDS.EFF_ASCP_ANR]);
+    if (nrVal !== null || anrVal !== null) {
+      const nrRow = document.createElement('div');
+      nrRow.className = 'pt-1 border-t border-[#e2e8f0] space-y-0.5';
+      nrRow.innerHTML = `
+        ${nrVal !== null ? `<div class="flex justify-between items-center text-[10px] text-[#64748b]"><span>${language === 'fr' ? 'ASCp non recrutés :' : 'Unrecruited CHWp:'}</span><strong class="text-[#7c3aed]">${Math.round(nrVal).toLocaleString(locale)}</strong></div>` : ''}
+        ${anrVal !== null ? `<div class="flex justify-between items-center text-[10px] text-[#64748b]"><span>${language === 'fr' ? 'ASCp actifs non recrutés :' : 'Active unrecruited CHWp:'}</span><strong class="text-[#a21caf]">${Math.round(anrVal).toLocaleString(locale)}</strong></div>` : ''}
+      `;
+      card.appendChild(nrRow);
     }
 
     container.appendChild(card);
@@ -766,7 +1013,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
     // Bouton discret d'ouverture de la fiche complète dans le panneau latéral (à la demande de l'utilisateur)
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'w-full py-1.5 px-2.5 rounded-xl bg-[#eeab14]/15 hover:bg-[#eeab14] text-[#7a5400] hover:text-[#1c1507] font-mono text-[10.5px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-[#eeab14]/20';
+    btn.className = 'w-full py-1.5 px-2.5 rounded-xl bg-[#eeab14] hover:bg-[#eeab14] text-[#0f172a] font-mono text-[10.5px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-[#eeab14] shadow-xs';
     btn.innerHTML = `<span>${language === 'fr' ? 'Fiche & analyse complète' : 'Full profile & analysis'}</span><span>➔</span>`;
     btn.onclick = (e) => {
       e.stopPropagation();
@@ -799,31 +1046,119 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
       const p = feature.properties || {};
 
       if (activeMap === 'map-2a') {
-        // CARTE 2a : Choroplèthe catégorielle CLASSE_CVG
-        const classeVal = p[COVERAGE_CONFIG.FIELDS.CLASSE_CVG];
-        const classeDef = classeVal ? COVERAGE_CONFIG.NORMATIVE_CLASSES[classeVal] : null;
-
-        if (classeDef) {
-          return {
-            fillColor: classeDef.color,
-            fillOpacity: 0.82,
-            weight: strokeWeight,
-            color: '#ffffff',
-            opacity: 1,
-          };
-        } else {
-          if (classeVal) {
-            console.warn(`[Couverture ASC] Valeur CLASSE_CVG inconnue : "${classeVal}" pour l'entité :`, p.name || p.Nom_AS);
+        if (level === 'aires_sante') {
+          // CARTE 2a à l'échelle des aires : CLASSE_CVG (4 classes)
+          const classeVal = p[COVERAGE_CONFIG.FIELDS.CLASSE_CVG];
+          const classeDef = classeVal ? COVERAGE_CONFIG.NORMATIVE_CLASSES[classeVal] : null;
+          if (classeDef) {
+            return { fillColor: classeDef.color, fillOpacity: 0.82, weight: strokeWeight, color: '#ffffff', opacity: 1 };
           }
-          return {
-            fillColor: 'url(#hatch-gray)',
-            fillOpacity: 0.85,
-            weight: strokeWeight,
-            color: '#94a3b8',
-            opacity: 0.9,
-            dashArray: '3, 4',
-          };
+          if (classeVal) {
+            console.warn(`[Couverture ASC] Valeur CLASSE_CVG inconnue : "${classeVal}" pour l'entité :`, p.Nom_AS || p.name);
+          }
+          return { fillColor: 'url(#hatch-gray)', fillOpacity: 0.85, weight: strokeWeight, color: '#94a3b8', opacity: 0.9, dashArray: '3, 4' };
+        } else {
+          // CARTE 2a aux niveaux agrégés (districts/depts/régions) : TAUX_COUVERTURE
+          // Arrondissements n'ont pas TAUX_COUVERTURE → hachures
+          const tauxVal = safeNumber(p[COVERAGE_CONFIG.FIELDS.TAUX_COUVERTURE]);
+          if (tauxVal === null) {
+            return { fillColor: 'url(#hatch-gray)', fillOpacity: 0.85, weight: strokeWeight, color: '#94a3b8', opacity: 0.9, dashArray: '3, 4' };
+          }
+          let matchedColor = COVERAGE_CONFIG.TAUX_CVG_CLASSES[COVERAGE_CONFIG.TAUX_CVG_CLASSES.length - 1].color;
+          for (const cls of COVERAGE_CONFIG.TAUX_CVG_CLASSES) {
+            if (tauxVal <= cls.max && tauxVal >= cls.min) {
+              matchedColor = cls.color;
+              break;
+            }
+          }
+          return { fillColor: matchedColor, fillOpacity: 0.85, weight: strokeWeight, color: '#ffffff', opacity: 1 };
         }
+      } else if (activeMap === 'map-r1') {
+        // CARTE R1 : Habitants par ASCp
+        const ascpCount = safeNumber(p[COVERAGE_CONFIG.FIELDS.EFF_ASCP_A]);
+        if (ascpCount === null) {
+          return { fillColor: 'url(#hatch-gray)', fillOpacity: 0.85, weight: strokeWeight, color: '#94a3b8', dashArray: '3, 4' };
+        }
+        if (level === 'aires_sante') {
+          // 4 classes milieu-sensibles : Couverte / Sous couverte / Aucun ASCp / Pas de données
+          if (ascpCount === 0) {
+            return { fillColor: '#dc2626', fillOpacity: 0.88, weight: strokeWeight, color: '#ffffff', opacity: 1 };
+          }
+          const ratioAires = safeNumber(p[COVERAGE_CONFIG.FIELDS.RATIO_ASCP]);
+          if (ratioAires === null) {
+            return { fillColor: 'url(#hatch-gray)', fillOpacity: 0.85, weight: strokeWeight, color: '#94a3b8', dashArray: '3, 4' };
+          }
+          const categorieAs = String(p[COVERAGE_CONFIG.FIELDS.CATEGORIE_AS] ?? '').toLowerCase();
+          const threshold = categorieAs.includes('urbain') ? 2500 : 1000;
+          const fillColor = ratioAires <= threshold ? '#16a34a' : '#f97316';
+          return { fillColor, fillOpacity: 0.88, weight: strokeWeight, color: '#ffffff', opacity: 1 };
+        }
+        // Autres niveaux : 4 classes fixes RATIO_ASCP_CLASSES
+        if (ascpCount === 0) {
+          return { fillColor: '#7f1d1d', fillOpacity: 0.85, weight: strokeWeight, color: '#ffffff', opacity: 1 };
+        }
+        const ratioAscp = safeNumber(p[COVERAGE_CONFIG.FIELDS.RATIO_ASCP]);
+        if (ratioAscp === null) {
+          return { fillColor: 'url(#hatch-gray)', fillOpacity: 0.85, weight: strokeWeight, color: '#94a3b8', dashArray: '3, 4' };
+        }
+        let r1Color = COVERAGE_CONFIG.RATIO_ASCP_CLASSES[2].color;
+        if (ratioAscp <= 1000) r1Color = COVERAGE_CONFIG.RATIO_ASCP_CLASSES[0].color;
+        else if (ratioAscp <= 2500) r1Color = COVERAGE_CONFIG.RATIO_ASCP_CLASSES[1].color;
+        return { fillColor: r1Color, fillOpacity: 0.85, weight: strokeWeight, color: '#ffffff', opacity: 1 };
+      } else if (activeMap === 'map-r2') {
+        // CARTE R2 : Part d'aires bien couvertes — TAUX_COUVERTURE (0–1) × 100, niveaux agrégés
+        if (level === 'aires_sante') {
+          return { fillColor: 'url(#hatch-gray)', fillOpacity: 0.85, weight: strokeWeight, color: '#94a3b8', dashArray: '3, 4' };
+        }
+        const tauxR2 = safeNumber(p[COVERAGE_CONFIG.FIELDS.TAUX_COUVERTURE]);
+        if (tauxR2 === null) {
+          return { fillColor: 'url(#hatch-gray)', fillOpacity: 0.85, weight: strokeWeight, color: '#94a3b8', dashArray: '3, 4' };
+        }
+        const pctR2 = tauxR2 * 100;
+        let r2Color = '#dc2626';
+        if (pctR2 === 0) r2Color = '#dc2626';
+        else if (pctR2 < 25) r2Color = '#f97316';
+        else if (pctR2 < 50) r2Color = '#eab308';
+        else if (pctR2 < 75) r2Color = '#22c55e';
+        else r2Color = '#16a34a';
+        return { fillColor: r2Color, fillOpacity: 0.85, weight: strokeWeight, color: '#ffffff', opacity: 1 };
+      } else if (activeMap === 'map-s3') {
+        // CARTE S3 : Accessibilité géographique (popCoveredPercent, 5 classes fixes)
+        const covPct = getCoveredPercentForLevel(level, p);
+        if (covPct === null) {
+          return { fillColor: 'url(#hatch-gray)', fillOpacity: 0.85, weight: strokeWeight, color: '#94a3b8', dashArray: '3, 4' };
+        }
+        let s3Color = COVERAGE_CONFIG.POP_COVERED_CLASSES[COVERAGE_CONFIG.POP_COVERED_CLASSES.length - 1].color;
+        for (const cls of COVERAGE_CONFIG.POP_COVERED_CLASSES) {
+          if (covPct < cls.max) { s3Color = cls.color; break; }
+        }
+        return { fillColor: s3Color, fillOpacity: 0.85, weight: strokeWeight, color: '#ffffff', opacity: 1 };
+      } else if (activeMap === 'map-s4') {
+        // VUE 4 : Population isolée en effectif absolu (symboles proportionnels sur fond neutre)
+        // Disponible uniquement districts et arrondissements
+        const popIso = getPopIsolatedForLevel(p);
+        if (popIso === null) {
+          return { fillColor: 'url(#hatch-gray)', fillOpacity: 0.85, weight: strokeWeight, color: '#94a3b8', dashArray: '3, 4' };
+        }
+        return { fillColor: '#f5f3ff', fillOpacity: 0.75, weight: strokeWeight, color: '#c4b5fd', opacity: 1 };
+      } else if (activeMap === 'map-prio') {
+        // VUE PRIORISATION (uniquement aires de santé)
+        if (level !== 'aires_sante') {
+          return { fillColor: 'url(#hatch-gray)', fillOpacity: 0.85, weight: strokeWeight, color: '#94a3b8', dashArray: '3, 4' };
+        }
+        const prioLevel = getPriorityLevelForFeature(p);
+        if (!prioLevel) {
+          return { fillColor: 'url(#hatch-gray)', fillOpacity: 0.85, weight: strokeWeight, color: '#94a3b8', dashArray: '3, 4' };
+        }
+        // Filtre actif : griser les niveaux non sélectionnés (y compris conforme)
+        if (selectedPriorityFilter && prioLevel !== selectedPriorityFilter) {
+          return { fillColor: '#f1f5f9', fillOpacity: 0.5, weight: strokeWeight, color: '#cbd5e1', opacity: 0.6 };
+        }
+        if (prioLevel === 'conforme') {
+          return { fillColor: '#16a34a', fillOpacity: 0.85, weight: strokeWeight, color: '#ffffff', opacity: 1 };
+        }
+        const prioDef = COVERAGE_CONFIG.PRIORITY_LEVELS.find((pl) => pl.id === prioLevel);
+        return { fillColor: prioDef?.color || '#94a3b8', fillOpacity: 0.85, weight: strokeWeight, color: '#ffffff', opacity: 1 };
       } else if (activeMap === 'map-2b') {
         // CARTE 2b : Couverture toutes catégories (RATIO_TOT, 5 classes par quantiles)
         const ratioTot = p[COVERAGE_CONFIG.FIELDS.RATIO_TOT];
@@ -1007,9 +1342,8 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
 
         // D. CARTE 3a : Symboles proportionnels ASC inactifs
         if (activeMap === 'map-3a') {
-          const val = p[COVERAGE_CONFIG.FIELDS.EFF_TOT_I];
-          // Une zone avec 0 inactif n'a pas de cercle ; une zone sans données reste en gris hachuré
-          if (typeof val === 'number' && val > 0 && circlesLayerRef.current) {
+          const val = safeNumber(p[COVERAGE_CONFIG.FIELDS.EFF_TOT_I]);
+          if (val !== null && val > 0 && circlesLayerRef.current) {
             try {
               const [centerLng, centerLat] = getFeatureCenter(feature);
               const center = L.latLng(centerLat, centerLng);
@@ -1029,7 +1363,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
               circleMarker.bindTooltip(
                 `<div class="font-mono text-xs">
                   <strong>${escHtml(safeName)}</strong><br/>
-                  <span>ASC inactifs à remplacer : <strong>${val.toLocaleString('fr-FR')}</strong></span>
+                  <span>ASC inactifs à remplacer : <strong>${Math.round(val).toLocaleString('fr-FR')}</strong></span>
                 </div>`,
                 { sticky: true }
               );
@@ -1045,12 +1379,52 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
             }
           }
         }
+
+        // E. VUE 4 (map-s4) : Symboles proportionnels Population isolée (districts + arrondissements)
+        if (activeMap === 'map-s4') {
+          const popIso = getPopIsolatedForLevel(p);
+          if (popIso !== null && popIso > 0 && circlesLayerRef.current) {
+            try {
+              const [centerLng, centerLat] = getFeatureCenter(feature);
+              const center = L.latLng(centerLat, centerLng);
+              const radius = calculatePopIsolatedRadius(popIso);
+
+              const circleMarker = L.circleMarker(center, {
+                radius,
+                fillColor: '#7c3aed',
+                fillOpacity: 0.6,
+                weight: 1.5,
+                color: '#ffffff',
+                opacity: 1,
+                pane: 'markerPane',
+              });
+
+              const safeName = getFeatureNameForLevel(level, p);
+              circleMarker.bindTooltip(
+                `<div class="font-mono text-xs">
+                  <strong>${escHtml(safeName)}</strong><br/>
+                  <span>${language === 'fr' ? 'Pop. éloignée des FOSA' : 'Pop. distant from FOSA'} : <strong>${Math.round(popIso).toLocaleString('fr-FR')}</strong></span>
+                </div>`,
+                { sticky: true }
+              );
+
+              circleMarker.on('click', () => {
+                layer.openPopup();
+                setSelectedFeature(feature);
+              });
+
+              circlesLayerRef.current.addLayer(circleMarker);
+            } catch (err) {
+              console.error('Erreur positionnement cercle proportionnel Vue 4:', err);
+            }
+          }
+        }
       },
     });
 
     polyLayer.addTo(map);
     polygonsLayerRef.current = polyLayer;
-  }, [geoData, activeMap, selectedCategoryField, activeCategory, globalMaxTotalActifs, globalMaxInactive, quantileBreaks, selectedRegion, selectedSubdivision, language]);
+  }, [geoData, activeMap, selectedCategoryField, activeCategory, globalMaxTotalActifs, globalMaxInactive, globalMaxPopIsolated, quantileBreaks, selectedRegion, selectedSubdivision, selectedPriorityFilter, language]);
 
   // Recentrage lors du changement de filtre territorial (région ou département/district)
   useEffect(() => {
@@ -1132,7 +1506,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
       <div className="bg-white/95 backdrop-blur-md border-b border-[#cbd5e1]/70 px-4 py-2 flex flex-wrap items-center justify-between gap-3 z-10 shadow-2xs">
         {/* Module Title & Active Thematic Map Badge */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#eeab14]/15 text-[#7a5400] font-mono text-[11px] font-bold">
+          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#eeab14]/20 text-[#0f172a] border border-[#eeab14]/50 font-mono text-[11px] font-bold">
             <Users className="w-3.5 h-3.5" />
             <span>{language === 'fr' ? 'Couverture en ASC' : 'CHW Coverage'}</span>
           </div>
@@ -1149,8 +1523,8 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
             )}
             {activeMap === 'map-2a' && (
               <>
-                <span className="w-2.5 h-2.5 rounded-full bg-[#eeab14] shrink-0 animate-pulse"></span>
-                <ShieldCheck className="w-4 h-4 text-[#7a5400] shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#16a34a] shrink-0 animate-pulse"></span>
+                <ShieldCheck className="w-4 h-4 text-[#16a34a] shrink-0" />
                 <span className="font-bold text-[#0f172a]">{language === 'fr' ? 'Couverture Normative ASCp' : 'Normative CHWp Coverage'}</span>
                 <span className="text-[#64748b] text-[10px] hidden sm:inline">{language === 'fr' ? '(1 ASCp pour ≤ 1 000 hab.)' : '(1 CHWp per ≤ 1,000 pop.)'}</span>
               </>
@@ -1177,6 +1551,45 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                 <Percent className="w-4 h-4 text-[#dc2626] shrink-0" />
                 <span className="font-bold text-[#0f172a]">{language === 'fr' ? "Part d'ASC Inactifs" : 'Inactive CHW Share'}</span>
                 <span className="text-[#dc2626] font-bold text-[11px] hidden sm:inline">(%)</span>
+              </>
+            )}
+            {activeMap === 'map-r1' && (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b] shrink-0 animate-pulse"></span>
+                <Users className="w-4 h-4 text-[#f59e0b] shrink-0" />
+                <span className="font-bold text-[#0f172a]">{language === 'fr' ? 'Habitants par ASCp' : 'Inhabitants per CHWp'}</span>
+                <span className="text-[#64748b] text-[10px] hidden sm:inline">{language === 'fr' ? '(classes milieu-sensibles aux aires)' : '(milieu-sensitive at health area level)'}</span>
+              </>
+            )}
+            {activeMap === 'map-r2' && (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#16a34a] shrink-0 animate-pulse"></span>
+                <ShieldCheck className="w-4 h-4 text-[#16a34a] shrink-0" />
+                <span className="font-bold text-[#0f172a]">{language === 'fr' ? "Part d'aires bien couvertes" : 'Share of well-covered areas'}</span>
+                <span className="text-[#64748b] text-[10px] hidden sm:inline">{language === 'fr' ? '(niveaux agrégés)' : '(aggregated levels)'}</span>
+              </>
+            )}
+            {activeMap === 'map-s3' && (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#16a34a] shrink-0 animate-pulse"></span>
+                <Wifi className="w-4 h-4 text-[#16a34a] shrink-0" />
+                <span className="font-bold text-[#0f172a]">{language === 'fr' ? 'Accessibilité Géographique' : 'Geographic Accessibility'}</span>
+                <span className="text-[#64748b] text-[10px] hidden sm:inline">{language === 'fr' ? '(≤ 1h de marche)' : '(≤ 1h walk)'}</span>
+              </>
+            )}
+            {activeMap === 'map-s4' && (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#7c3aed] shrink-0 animate-pulse"></span>
+                <AlertTriangle className="w-4 h-4 text-[#7c3aed] shrink-0" />
+                <span className="font-bold text-[#0f172a]">{language === 'fr' ? 'Population éloignée des FOSA' : 'Population distant from FOSA'}</span>
+              </>
+            )}
+            {activeMap === 'map-prio' && (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0 animate-pulse"></span>
+                <MapPin className="w-4 h-4 text-[#dc2626] shrink-0" />
+                <span className="font-bold text-[#0f172a]">{language === 'fr' ? 'Priorisation des Zones' : 'Zone Prioritization'}</span>
+                <span className="text-[#64748b] text-[10px] hidden sm:inline">{language === 'fr' ? '(Aires de santé uniquement)' : '(Health areas only)'}</span>
               </>
             )}
           </div>
@@ -1239,7 +1652,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
               />
               {selectedSubdivision && (
                 <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md font-bold uppercase ${
-                  selectedSubdivision.type === 'district' ? 'bg-[#e0f2fe] text-[#0284c7]' : 'bg-[#fef3c7] text-[#d97706]'
+                  selectedSubdivision.type === 'district' ? 'bg-[#e0f2fe] text-[#0284c7]' : 'bg-[#fef3c7] text-[#7a5400]'
                 }`}>
                   {selectedSubdivision.type === 'district' ? 'Dist' : (language === 'fr' ? 'Dép' : 'Dept')}
                 </span>
@@ -1281,16 +1694,16 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       }
                       setIsSubdivDropdownOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 hover:bg-[#fdf4d9] transition-colors flex items-center justify-between border-b border-[#f8fafc] last:border-b-0 cursor-pointer"
+                    className="w-full text-left px-3 py-2 hover:bg-[#fffbeb] transition-colors flex items-center justify-between border-b border-[#f8fafc] last:border-b-0 cursor-pointer"
                   >
                     <div className="flex items-center gap-2 overflow-hidden">
                       {item.type === 'district' ? (
-                        <span className="w-5 h-5 rounded-md bg-[#e0f2fe] text-[#0284c7] flex items-center justify-center shrink-0 text-[10px] font-bold">
-                          🏥
+                        <span className="w-5 h-5 rounded-md bg-[#e0f2fe] flex items-center justify-center shrink-0">
+                          <Activity className="w-3 h-3 text-[#0284c7]" />
                         </span>
                       ) : (
-                        <span className="w-5 h-5 rounded-md bg-[#fef3c7] text-[#d97706] flex items-center justify-center shrink-0 text-[10px] font-bold">
-                          🏢
+                        <span className="w-5 h-5 rounded-md bg-[#fef3c7] flex items-center justify-center shrink-0">
+                          <Building2 className="w-3 h-3 text-[#7a5400]" />
                         </span>
                       )}
                       <div className="truncate">
@@ -1303,7 +1716,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       </div>
                     </div>
                     <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded shrink-0 ml-1.5 ${
-                      item.type === 'district' ? 'bg-[#e0f2fe] text-[#0284c7]' : 'bg-[#fef3c7] text-[#d97706]'
+                      item.type === 'district' ? 'bg-[#e0f2fe] text-[#0284c7]' : 'bg-[#fef3c7] text-[#7a5400]'
                     }`}>
                       {item.type === 'district' ? 'District' : (language === 'fr' ? 'Dép.' : 'Dept.')}
                     </span>
@@ -1323,8 +1736,8 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
         {/* Indicateur de chargement */}
         {loading && (
           <div className="absolute inset-0 bg-white/70 backdrop-blur-xs flex items-center justify-center z-30">
-            <div className="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl shadow-xl border border-[#cbd5e1] font-mono text-xs text-[#0f172a]">
-              <div className="w-4 h-4 border-2 border-[#eeab14] border-t-transparent rounded-full animate-spin"></div>
+            <div className="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl shadow-xl border border-[#cbd5e1] font-mono text-xs text-[#0f172a]" role="status" aria-live="polite">
+              <div className="w-4 h-4 border-2 border-[#eeab14] border-t-transparent rounded-full animate-spin motion-reduce:animate-none motion-reduce:opacity-60"></div>
               <span>{language === 'fr' ? `Chargement des données (${level})...` : `Loading data (${level})...`}</span>
             </div>
           </div>
@@ -1339,7 +1752,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
             className="absolute bottom-6 left-4 z-20 bg-white/95 hover:bg-white text-[#0f172a] border border-[#cbd5e1] rounded-2xl px-3.5 py-2.5 shadow-xl font-sans text-xs font-bold flex items-center gap-2.5 transition-all hover:scale-105 backdrop-blur-md group cursor-pointer"
             title={language === 'fr' ? 'Afficher la légende' : 'Show legend'}
           >
-            <div className="w-6 h-6 rounded-lg bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center font-bold">
+            <div className="w-6 h-6 rounded-lg bg-[#eeab14]/30 text-[#0f172a] flex items-center justify-center font-bold">
               <Layers className="w-3.5 h-3.5" />
             </div>
             <div className="flex items-center gap-1.5 font-sans font-semibold text-xs text-[#0f172a]">
@@ -1368,8 +1781,8 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsLegendOpen(false)}
-                      className="p-1 rounded-md hover:bg-[#e2e8f0] text-[#64748b] hover:text-[#0f172a] transition-colors cursor-pointer"
-                      title={language === 'fr' ? 'Réduire la légende' : 'Collapse legend'}
+                      aria-label={language === 'fr' ? 'Réduire la légende' : 'Collapse legend'}
+                      className="p-1.5 rounded-md hover:bg-[#e2e8f0] text-[#64748b] hover:text-[#0f172a] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eeab14]"
                     >
                       <ChevronDown className="w-3.5 h-3.5" />
                     </button>
@@ -1530,8 +1943,8 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsLegendOpen(false)}
-                      className="p-1 rounded-md hover:bg-[#e2e8f0] text-[#64748b] hover:text-[#0f172a] transition-colors cursor-pointer"
-                      title={language === 'fr' ? 'Réduire la légende' : 'Collapse legend'}
+                      aria-label={language === 'fr' ? 'Réduire la légende' : 'Collapse legend'}
+                      className="p-1.5 rounded-md hover:bg-[#e2e8f0] text-[#64748b] hover:text-[#0f172a] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eeab14]"
                     >
                       <ChevronDown className="w-3.5 h-3.5" />
                     </button>
@@ -1638,10 +2051,223 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
               </div>
             )}
 
+            {/* Légende Carte R1 : Habitants par ASCp */}
+            {activeMap === 'map-r1' && (
+              <div className="space-y-2">
+                <div className="border-b border-[#e2e8f0] pb-1 font-bold text-xs text-[#0f172a] flex items-center justify-between gap-2">
+                  <span>{language === 'fr' ? 'Habitants par ASCp' : 'Inhabitants per CHWp'}</span>
+                  <button type="button" onClick={() => setIsLegendOpen(false)} aria-label={language === 'fr' ? 'Réduire la légende' : 'Collapse legend'} className="p-1.5 rounded-md hover:bg-[#e2e8f0] text-[#64748b] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eeab14]">
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                {level === 'aires_sante' ? (
+                  <div className="space-y-1 font-mono text-[11px]">
+                    <div className="flex items-center gap-2">
+                      <span className="w-3.5 h-3.5 rounded shrink-0 shadow-2xs border border-black/10" style={{ backgroundColor: '#16a34a' }}></span>
+                      <span className="text-[#334155] leading-tight text-[10px]">{language === 'fr' ? 'Couverte (Rural ≤1/1 000 hab. · Urbain ≤1/2 500 hab.)' : 'Covered (Rural ≤1/1,000 pop. · Urban ≤1/2,500 pop.)'}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-3.5 h-3.5 rounded shrink-0 shadow-2xs border border-black/10" style={{ backgroundColor: '#f97316' }}></span>
+                      <span className="text-[#334155] leading-tight text-[10px]">{language === 'fr' ? 'Sous couverte' : 'Under-covered'}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-3.5 h-3.5 rounded shrink-0 shadow-2xs border border-black/10" style={{ backgroundColor: '#dc2626' }}></span>
+                      <span className="text-[#334155] leading-tight text-[10px]">{language === 'fr' ? 'Aucun ASCp actif' : 'No active CHWp'}</span>
+                    </div>
+                    <div className="flex items-center gap-2 pt-1 border-t border-[#f1f5f9]">
+                      <span className="w-3.5 h-3.5 rounded shrink-0 border border-[#94a3b8]" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #cbd5e1, #cbd5e1 2px, #f1f5f9 2px, #f1f5f9 6px)' }}></span>
+                      <span className="text-[#64748b] text-[10px]">{language === 'fr' ? 'Données non disponibles' : 'No data available'}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-1 font-mono text-[11px]">
+                    {COVERAGE_CONFIG.RATIO_ASCP_CLASSES.map((cls) => (
+                      <div key={cls.id} className="flex items-center gap-2">
+                        <span className="w-3.5 h-3.5 rounded shrink-0 shadow-2xs border border-black/10" style={{ backgroundColor: cls.color }}></span>
+                        <span className="text-[#334155] leading-tight text-[10px]">{language === 'fr' ? cls.label : cls.labelEn}</span>
+                      </div>
+                    ))}
+                    <div className="flex items-center gap-2 pt-1 border-t border-[#f1f5f9]">
+                      <span className="w-3.5 h-3.5 rounded shrink-0 border border-[#94a3b8]" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #cbd5e1, #cbd5e1 2px, #f1f5f9 2px, #f1f5f9 6px)' }}></span>
+                      <span className="text-[#64748b] text-[10px]">{language === 'fr' ? COVERAGE_CONFIG.NO_DATA_STYLE.label : COVERAGE_CONFIG.NO_DATA_STYLE.labelEn}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Légende Carte R2 : Part d'aires bien couvertes */}
+            {activeMap === 'map-r2' && (
+              <div className="space-y-2">
+                <div className="border-b border-[#e2e8f0] pb-1 font-bold text-xs text-[#0f172a] flex items-center justify-between gap-2">
+                  <span>{language === 'fr' ? "Part d'aires bien couvertes" : 'Share of well-covered areas'}</span>
+                  <button type="button" onClick={() => setIsLegendOpen(false)} aria-label={language === 'fr' ? 'Réduire la légende' : 'Collapse legend'} className="p-1.5 rounded-md hover:bg-[#e2e8f0] text-[#64748b] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eeab14]">
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="space-y-1 font-mono text-[11px]">
+                  {COVERAGE_CONFIG.AIRES_COUVERTES_CLASSES.map((cls) => (
+                    <div key={cls.id} className="flex items-center gap-2">
+                      <span className="w-3.5 h-3.5 rounded shrink-0 shadow-2xs border border-black/10" style={{ backgroundColor: cls.color }}></span>
+                      <span className="text-[#334155] leading-tight text-[10px]">{language === 'fr' ? cls.label : cls.labelEn}</span>
+                    </div>
+                  ))}
+                  <div className="flex items-center gap-2 pt-1 border-t border-[#f1f5f9]">
+                    <span className="w-3.5 h-3.5 rounded shrink-0 border border-[#94a3b8]" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #cbd5e1, #cbd5e1 2px, #f1f5f9 2px, #f1f5f9 6px)' }}></span>
+                    <span className="text-[#64748b] text-[10px]">{language === 'fr' ? 'Données non disponibles' : 'No data available'}</span>
+                  </div>
+                </div>
+                <div className="text-[10px] text-[#475569] bg-[#f8fafc] p-2 rounded-lg border border-[#e2e8f0] leading-snug">
+                  <strong>{language === 'fr' ? 'Note :' : 'Note:'}</strong> {language === 'fr' ? 'Rural ≤1 ASCp/1 000 hab. · Urbain ≤1 ASCp/2 500 hab. — Non disponible au niveau des aires de santé.' : 'Rural ≤1 CHWp/1,000 · Urban ≤1 CHWp/2,500 — Not available at health area level.'}
+                </div>
+              </div>
+            )}
+
+            {/* Légende Carte 2a niveaux agrégés : TAUX_COUVERTURE */}
+            {activeMap === 'map-2a' && level !== 'aires_sante' && (
+              <div className="text-[10px] text-[#475569] bg-[#f8fafc] p-2 rounded-lg border border-[#e2e8f0] leading-snug">
+                <strong>{language === 'fr' ? 'Note :' : 'Note:'}</strong> {language === 'fr' ? 'Taux d\'aires conformes dans le découpage (TAUX_COUVERTURE)' : 'Compliant area rate within subdivision (TAUX_COUVERTURE)'}
+              </div>
+            )}
+
+            {/* Légende Carte S3 : Accessibilité géographique */}
+            {activeMap === 'map-s3' && (
+              <div className="space-y-2">
+                <div className="border-b border-[#e2e8f0] pb-1 font-bold text-xs text-[#0f172a] flex items-center justify-between gap-2">
+                  <span>{language === 'fr' ? 'Population accessible (≤ 1h de marche)' : 'Accessible population (≤ 1h walk)'}</span>
+                  <button type="button" onClick={() => setIsLegendOpen(false)} aria-label={language === 'fr' ? 'Réduire la légende' : 'Collapse legend'} className="p-1.5 rounded-md hover:bg-[#e2e8f0] text-[#64748b] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eeab14]">
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="space-y-1 font-mono text-[11px]">
+                  {COVERAGE_CONFIG.POP_COVERED_CLASSES.map((cls) => (
+                    <div key={cls.id} className="flex items-center gap-2">
+                      <span className="w-3.5 h-3.5 rounded shrink-0 shadow-2xs border border-black/10" style={{ backgroundColor: cls.color }}></span>
+                      <span className="text-[#334155] leading-tight text-[10px]">{language === 'fr' ? cls.label : cls.labelEn}</span>
+                    </div>
+                  ))}
+                  <div className="flex items-center gap-2 pt-1 border-t border-[#f1f5f9]">
+                    <span className="w-3.5 h-3.5 rounded shrink-0 border border-[#94a3b8]" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #cbd5e1, #cbd5e1 2px, #f1f5f9 2px, #f1f5f9 6px)' }}></span>
+                    <span className="text-[#64748b] text-[10px]">{language === 'fr' ? COVERAGE_CONFIG.NO_DATA_STYLE.label : COVERAGE_CONFIG.NO_DATA_STYLE.labelEn}</span>
+                  </div>
+                </div>
+                <div className="text-[10px] text-[#475569] bg-[#f8fafc] p-2 rounded-lg border border-[#e2e8f0] leading-snug">
+                  <strong>{language === 'fr' ? 'Note :' : 'Note:'}</strong> {language === 'fr' ? COVERAGE_CONFIG.SOURCES.ACCESS_NOTE : COVERAGE_CONFIG.SOURCES.ACCESS_NOTE_EN}
+                </div>
+              </div>
+            )}
+
+            {/* Légende Vue 4 (map-s4) : Population isolée */}
+            {activeMap === 'map-s4' && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between border-b border-[#e2e8f0] pb-1.5 gap-2">
+                  <span className="font-bold text-xs text-[#0f172a] flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-[#7c3aed]"></span>
+                    <span>{language === 'fr' ? 'Population éloignée des FOSA (symboles)' : 'Population distant from FOSA (symbols)'}</span>
+                  </span>
+                  <button type="button" onClick={() => setIsLegendOpen(false)} aria-label={language === 'fr' ? 'Réduire la légende' : 'Collapse legend'} className="p-1.5 rounded-md hover:bg-[#e2e8f0] text-[#64748b] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eeab14]">
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="text-[10px] text-[#475569] bg-[#f5f3ff] p-2 rounded-lg border border-[#c4b5fd] leading-snug">
+                  {language === 'fr'
+                    ? 'Cercle proportionnel à la population ne pouvant pas atteindre une FOSA en ≤ 60 min'
+                    : 'Circle proportional to population unable to reach a facility in ≤ 60 min'}
+                </div>
+                {false && (
+                  <div className="text-[10px] text-[#dc2626] bg-red-50 p-2 rounded-lg border border-red-200 leading-snug">
+                    {language === 'fr' ? '' : ''}
+                  </div>
+                )}
+                <div className="text-[10px] text-[#475569] bg-[#f8fafc] p-2 rounded-lg border border-[#e2e8f0] leading-snug">
+                  <strong>{language === 'fr' ? 'Note :' : 'Note:'}</strong> {language === 'fr' ? COVERAGE_CONFIG.SOURCES.POP_ISOLATED_NOTE : COVERAGE_CONFIG.SOURCES.POP_ISOLATED_NOTE_EN}
+                </div>
+              </div>
+            )}
+
+            {/* Légende Vue Priorisation (map-prio) */}
+            {activeMap === 'map-prio' && (
+              <div className="space-y-2">
+                <div className="border-b border-[#e2e8f0] pb-1 font-bold text-xs text-[#0f172a] flex items-center justify-between gap-2">
+                  <span>{language === 'fr' ? 'Priorisation des zones (Accessibilité × Couverture)' : 'Zone prioritization (Accessibility × Coverage)'}</span>
+                  <button type="button" onClick={() => setIsLegendOpen(false)} aria-label={language === 'fr' ? 'Réduire la légende' : 'Collapse legend'} className="p-1.5 rounded-md hover:bg-[#e2e8f0] text-[#64748b] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eeab14]">
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="space-y-1 font-mono text-[11px]">
+                  {COVERAGE_CONFIG.PRIORITY_LEVELS.map((pl) => (
+                    <div key={pl.id} className="flex items-center gap-2">
+                      <span className="w-3.5 h-3.5 rounded shrink-0 shadow-2xs border border-black/10" style={{ backgroundColor: pl.color }}></span>
+                      <span className="text-[#334155] leading-tight text-[10px]">{language === 'fr' ? pl.label : (pl as any).labelEn || pl.label}</span>
+                    </div>
+                  ))}
+                  <div className="flex items-center gap-2 pt-1 border-t border-[#f1f5f9]">
+                    <span className="w-3.5 h-3.5 rounded shrink-0 border border-[#94a3b8]" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #cbd5e1, #cbd5e1 2px, #f1f5f9 2px, #f1f5f9 6px)' }}></span>
+                    <span className="text-[#64748b] text-[10px]">{language === 'fr' ? 'Niveau non-aires (non disponible)' : 'Non-areas level (not available)'}</span>
+                  </div>
+                </div>
+                {level !== 'aires_sante' && (
+                  <div className="text-[10px] text-[#dc2626] bg-red-50 p-2 rounded-lg border border-red-200 leading-snug">
+                    {language === 'fr' ? 'Disponible uniquement au niveau des aires de santé.' : 'Available at health area level only.'}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Source cartographique obligatoire sur chaque carte */}
             <div className="text-[9px] text-[#94a3b8] font-mono border-t border-[#e2e8f0] pt-1 leading-tight">
               {language === 'fr' ? 'Source :' : 'Source:'} {language === 'fr' ? COVERAGE_CONFIG.SOURCES.MAP_SOURCE : COVERAGE_CONFIG.SOURCES.MAP_SOURCE_EN}
             </div>
+          </div>
+        )}
+
+        {/* Panneau de filtre priorisation (map-prio) */}
+        {activeMap === 'map-prio' && (
+          <div className="absolute top-4 right-4 z-20 bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-[#cbd5e1]/80 p-3 space-y-2 w-64 font-sans text-xs animate-in fade-in zoom-in-95 duration-150">
+            <div className="font-bold text-[#0f172a] text-xs flex items-center gap-1.5 border-b border-[#e2e8f0] pb-1.5">
+              <MapPin className="w-3.5 h-3.5 text-[#dc2626] shrink-0" />
+              {language === 'fr' ? 'Filtrer par priorité' : 'Filter by priority'}
+            </div>
+            <div className="space-y-1">
+              <button
+                type="button"
+                title={language === 'fr' ? 'Tous les niveaux' : 'All levels'}
+                onClick={() => setSelectedPriorityFilter(null)}
+                className={`w-full text-left px-2.5 py-1.5 rounded-xl text-[11px] font-mono font-semibold transition-all cursor-pointer ${!selectedPriorityFilter ? 'bg-[#0f172a] text-white' : 'bg-[#f8fafc] text-[#475569] hover:bg-[#f1f5f9]'}`}
+              >
+                {language === 'fr' ? 'Tous les niveaux' : 'All levels'}
+              </button>
+              {COVERAGE_CONFIG.PRIORITY_LEVELS.map((pl) => {
+                const fullLabel = language === 'fr' ? pl.label : (pl as any).labelEn || pl.label;
+                return (
+                  <button
+                    key={pl.id}
+                    type="button"
+                    title={fullLabel}
+                    onClick={() => setSelectedPriorityFilter(selectedPriorityFilter === pl.id ? null : pl.id)}
+                    className={`w-full text-left px-2.5 py-1.5 rounded-xl text-[11px] font-mono font-semibold transition-all cursor-pointer flex items-center gap-2 ${selectedPriorityFilter === pl.id ? 'text-white' : 'bg-[#f8fafc] text-[#475569] hover:bg-[#f1f5f9]'}`}
+                    style={selectedPriorityFilter === pl.id ? { backgroundColor: pl.color } : {}}
+                  >
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/50" style={{ backgroundColor: pl.color }}></span>
+                    <span className="truncate">{fullLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {level !== 'aires_sante' && (
+              <div className="text-[10px] text-[#dc2626] bg-red-50 p-2 rounded-lg border border-red-200 leading-snug">
+                {language === 'fr' ? 'Passez au niveau Aires de santé pour voir les données.' : 'Switch to health area level to see data.'}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={handleExportPriorityCsv}
+              disabled={!geoData || level !== 'aires_sante'}
+              className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-white font-mono text-[11px] font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              {language === 'fr' ? 'Exporter CSV' : 'Export CSV'}
+            </button>
           </div>
         )}
 
@@ -1698,7 +2324,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
             <div className="bg-white rounded-3xl shadow-2xl border border-[#cbd5e1] max-w-md w-full p-5 space-y-4 font-sans animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between pb-2 border-b border-[#e2e8f0]">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center font-bold">
+                  <div className="w-8 h-8 rounded-xl bg-[#eeab14]/30 text-[#0f172a] flex items-center justify-center font-bold">
                     <Download className="w-4 h-4" />
                   </div>
                   <div>
@@ -1713,10 +2339,26 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowExportModal(false)}
-                  className="p-1 rounded-lg hover:bg-[#f1f5f9] text-[#64748b] transition-colors cursor-pointer"
+                  aria-label={language === 'fr' ? 'Fermer la fenêtre d\'export' : 'Close export dialog'}
+                  className="p-1.5 rounded-lg hover:bg-[#f1f5f9] text-[#64748b] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eeab14]"
                 >
                   <X className="w-4 h-4" />
                 </button>
+              </div>
+
+              {/* Titre de la carte (éditable) */}
+              <div className="space-y-1">
+                <label htmlFor="export-map-title" className="text-[11px] font-mono font-bold text-[#475569]">
+                  {language === 'fr' ? 'Titre de la carte :' : 'Map title:'}
+                </label>
+                <input
+                  id="export-map-title"
+                  type="text"
+                  value={exportTitle}
+                  onChange={(e) => setExportTitle(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-[#cbd5e1] bg-white text-[#0f172a] text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#eeab14]/60 focus:border-[#eeab14]"
+                  placeholder={language === 'fr' ? 'Titre de la carte...' : 'Map title...'}
+                />
               </div>
 
               {/* Détails du document à exporter */}
@@ -1729,11 +2371,16 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                     {activeMap === 'map-2b' && (language === 'fr' ? 'Ratios toutes catégories' : 'All-category ratios')}
                     {activeMap === 'map-3a' && (language === 'fr' ? 'ASC inactifs à remplacer' : 'Inactive CHWs to replace')}
                     {activeMap === 'map-3b' && (language === 'fr' ? "Part d'inactifs (%)" : 'Inactive share (%)')}
+                    {activeMap === 'map-r1' && (language === 'fr' ? 'Habitants par ASCp' : 'Inhabitants per CHWp')}
+                    {activeMap === 'map-r2' && (language === 'fr' ? "Part d'aires bien couvertes" : 'Share of well-covered areas')}
+                    {activeMap === 'map-s3' && (language === 'fr' ? 'Accessibilité géographique' : 'Geographic accessibility')}
+                    {activeMap === 'map-s4' && (language === 'fr' ? 'Population éloignée des FOSA' : 'Population distant from FOSA')}
+                    {activeMap === 'map-prio' && (language === 'fr' ? 'Priorité déploiement ASC' : 'ASC deployment priority')}
                   </strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#64748b]">{language === 'fr' ? 'Découpage :' : 'Subdivision:'}</span>
-                  <strong className="text-[#7a5400]">{level}</strong>
+                  <strong className="text-[#0f172a] bg-[#eeab14]/30 px-1.5 py-0.5 rounded">{level}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#64748b]">{language === 'fr' ? 'Territoire :' : 'Territory:'}</span>
@@ -1761,7 +2408,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       onClick={() => setExportType('single')}
                       className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
                         exportType === 'single'
-                          ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs'
+                          ? 'border-[#eeab14] bg-[#eeab14]/20 text-[#0f172a] font-bold shadow-xs'
                           : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'
                       }`}
                     >
@@ -1773,12 +2420,12 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       onClick={() => setExportType('small-multiples')}
                       className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
                         exportType === 'small-multiples'
-                          ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs'
+                          ? 'border-[#eeab14] bg-[#eeab14]/20 text-[#0f172a] font-bold shadow-xs'
                           : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'
                       }`}
                     >
                       <span>Small Multiples</span>
-                      <span className="text-[10px] text-[#64748b] font-normal">{language === 'fr' ? 'Planche 2x4 (8 catégories)' : '2×4 sheet (8 categories)'}</span>
+                      <span className="text-[10px] text-[#64748b] font-normal">{language === 'fr' ? 'Planche 2x3 (6 catégories)' : '2×3 sheet (6 categories)'}</span>
                     </button>
                   </div>
                 </div>
@@ -1796,7 +2443,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       onClick={() => setExportOrientation('portrait')}
                       className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
                         exportOrientation === 'portrait'
-                          ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs'
+                          ? 'border-[#eeab14] bg-[#eeab14]/20 text-[#0f172a] font-bold shadow-xs'
                           : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'
                       }`}
                     >
@@ -1808,7 +2455,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       onClick={() => setExportOrientation('landscape')}
                       className={`py-2 px-3 rounded-xl border flex flex-col items-center gap-1 transition-all cursor-pointer ${
                         exportOrientation === 'landscape'
-                          ? 'border-[#eeab14] bg-[#fdf4d9] text-[#7a5400] font-bold shadow-xs'
+                          ? 'border-[#eeab14] bg-[#eeab14]/20 text-[#0f172a] font-bold shadow-xs'
                           : 'border-[#cbd5e1] bg-white text-[#475569] hover:bg-[#f8fafc]'
                       }`}
                     >
@@ -1831,7 +2478,7 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
                       handleExportMap(exportOrientation);
                     }
                   }}
-                  className="flex-1 py-2.5 px-4 bg-[#eeab14] hover:bg-[#c98d00] text-[#1c1507] font-mono font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="flex-1 py-2.5 px-4 bg-[#eeab14] hover:bg-[#eeab14] text-[#0f172a] font-mono font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>
@@ -1856,8 +2503,8 @@ export const CouvertureAscMap: React.FC<CouvertureAscMapProps> = ({
         {isExporting && (
           <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl shadow-2xl border border-[#cbd5e1] max-w-sm w-full p-5 space-y-3 font-sans text-center animate-in fade-in zoom-in-95 duration-150">
-              <div className="w-10 h-10 mx-auto rounded-2xl bg-[#eeab14]/15 text-[#7a5400] flex items-center justify-center">
-                <Sparkles className="w-5 h-5 animate-pulse" />
+              <div className="w-10 h-10 mx-auto rounded-2xl bg-[#eeab14]/30 text-[#0f172a] flex items-center justify-center">
+                <Sparkles className="w-5 h-5 animate-pulse text-[#7a5400]" />
               </div>
               <h3 className="font-bold text-sm text-[#0f172a]">
                 {language === 'fr' ? "Génération de l'export cartographique" : 'Generating map export'}

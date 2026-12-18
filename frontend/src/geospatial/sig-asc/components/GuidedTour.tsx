@@ -140,9 +140,9 @@ const TOUR_STEPS: TourStep[] = [
     titleFr: 'Module 1 : Couverture en ASC',
     titleEn: 'Module 1: CHW Coverage',
     descFr:
-      `Ce module présente deux types de représentations cartographiques :\n\n• Symboles proportionnels : figurent les effectifs d'ASC actifs selon la catégorie sélectionnée.\n\n• Cartes choroplèthes : représentent les taux et ratios de couverture par unité territoriale.`,
+      `Ce module regroupe deux grandes familles d'indicateurs :\n\n• Effectifs des agents communautaires : effectifs d'ASCp actifs par catégorie, représentés par des symboles proportionnels.\n\n• Couverture en ASCp : cartes choroplèthes montrant le ratio habitants/ASCp et la part d'aires bien couvertes.`,
     descEn:
-      'This module offers two types of map representations:\n\n• Proportional symbols: show active CHW workforce by selected category.\n\n• Choropleth maps: display coverage rates and ratios per territorial unit.',
+      'This module groups two indicator families:\n\n• CHW workforce: active CHWp headcounts by category, as proportional symbols.\n\n• CHWp coverage: choropleth maps showing the inhabitants-per-CHWp ratio and the share of well-covered areas.',
     action: { type: 'navigate', module: 'couverture-asc' },
   },
   {
@@ -150,12 +150,12 @@ const TOUR_STEPS: TourStep[] = [
     target: '[data-tour="coverage-proportional"]',
     placement: 'right',
     icon: <Users className="w-5 h-5 text-[#7a5400]" />,
-    titleFr: 'Effectifs d\'ASC Actifs',
-    titleEn: 'Active CHW Workforce',
+    titleFr: 'Effectifs des agents communautaires',
+    titleEn: 'CHW Workforce',
     descFr:
-      `Cette carte affiche les effectifs d'ASC actifs sous forme de symboles proportionnels. Il est possible de sélectionner différentes catégories d'ASC (total, polyvalents, travailleurs, etc.) pour adapter la représentation à l'analyse souhaitée.`,
+      `Cette carte affiche les effectifs d'ASCp actifs sous forme de symboles proportionnels. Sélectionnez la catégorie souhaitée (total, polyvalents, travailleurs, etc.) pour adapter la représentation à l'analyse.`,
     descEn:
-      'This map displays active CHW workforce as proportional symbols. Different CHW categories (total, polyvalent, worker, etc.) can be selected to tailor the representation to the desired analysis.',
+      'This map displays active CHWp headcounts as proportional symbols. Select the desired category (total, polyvalent, worker, etc.) to tailor the representation to your analysis.',
     action: { type: 'navigate', module: 'couverture-asc' },
   },
   {
@@ -163,12 +163,12 @@ const TOUR_STEPS: TourStep[] = [
     target: '[data-tour="coverage-choropleth"]',
     placement: 'right',
     icon: <BarChart3 className="w-5 h-5 text-[#7a5400]" />,
-    titleFr: 'Cartes Choroplèthes de Ratio',
-    titleEn: 'Ratio Choropleth Maps',
+    titleFr: 'Couverture en ASCp',
+    titleEn: 'CHWp Coverage',
     descFr:
-      `Deux cartes choroplèthes sont disponibles :\n\n• Couverture ASCp : ratio d'ASC polyvalents pour 1 000 habitants, selon la norme OMS.\n\n• Ratios toutes catégories : ratio global exprimé en nombre d'habitants par ASC, toutes catégories confondues.`,
+      `Deux cartes choroplèthes sont disponibles :\n\n• Habitants par ASCp : ratio habitants/ASCp avec 4 classes milieu-sensibles aux aires de santé (Rural ≤1/1 000 hab. · Urbain ≤1/2 500 hab.).\n\n• Part d'aires bien couvertes : pourcentage d'aires conformes dans chaque unité agrégée (régions, départements, districts).`,
     descEn:
-      'Two choropleth maps are available:\n\n• CHWp coverage: ratio of polyvalent CHWs per 1,000 inhabitants, per WHO standard.\n\n• All-category ratios: overall ratio expressed as inhabitants per CHW, across all categories.',
+      'Two choropleth maps are available:\n\n• Inhabitants per CHWp: inhabitants-to-CHWp ratio with 4 milieu-sensitive classes at health area level (Rural ≤1/1,000 · Urban ≤1/2,500).\n\n• Share of well-covered areas: percentage of compliant areas within each aggregated unit (regions, departments, districts).',
     action: { type: 'navigate', module: 'couverture-asc' },
   },
   {
@@ -179,9 +179,22 @@ const TOUR_STEPS: TourStep[] = [
     titleFr: 'Module 2 : Ciblage du Besoin en ASC',
     titleEn: 'Module 2: CHW Need Targeting',
     descFr:
-      `Ce module analyse et évalue le pourcentage de la population couverte par une formation sanitaire (FOSA) fonctionnelle, en considérant un rayon d'action de 5 km autour de chaque FOSA.\n\nPar déduction inverse, il identifie les zones où la population se trouve hors de portée de toute FOSA, et priorise ces territoires pour le déploiement d'ASC.`,
+      `Ce module évalue l'accessibilité géographique aux FOSA en modélisant un temps de marche de 60 minutes à pied, à une vitesse de base de 5 km/h. La modélisation repose sur un chemin de moindre coût qui simule le déplacement à pied en tenant compte du relief, des barrières naturelles, de la présence des routes et de l'occupation du sol. Cette distance correspond à environ 5 km sur terrain plat, mais varie significativement selon la topographie et les obstacles.`,
     descEn:
-      'This module analyzes and evaluates the percentage of the population covered by a functional health facility (FOSA), considering a 5 km catchment radius around each facility.\n\nBy inverse deduction, it identifies areas where the population lies beyond the reach of any FOSA, and prioritizes those territories for CHW deployment.',
+      `This module assesses geographic accessibility to health facilities (FOSA) by modelling a 60-minute walk at a base speed of 5 km/h. The modelling uses a least-cost path that simulates foot travel accounting for terrain relief, natural barriers, road presence, and land cover. This corresponds to roughly 5 km on flat terrain, but varies significantly with topography and obstacles.`,
+    action: { type: 'navigate', module: 'ciblage-asc' },
+  },
+  {
+    id: 'l3-layers',
+    target: '[data-tour="ciblage-layer-controls"]',
+    placement: 'right',
+    icon: <Layers className="w-5 h-5 text-[#7a5400]" />,
+    titleFr: 'Cartes & Réglage des couches',
+    titleEn: 'Maps & Layer Settings',
+    descFr:
+      `Trois cartes disponibles :\n\n• Accessibilité géographique : part de population à ≤ 1h d'une FOSA.\n• Population éloignée : effectifs à > 5 km d'une FOSA.\n• Priorisation des zones : croisement couverture ASCp × accessibilité (niveau aires de santé).\n\nOpacité réglable indépendamment pour la carte thématique et la couche raster.`,
+    descEn:
+      `Three maps available:\n\n• Geographic accessibility: share of population within ≤ 1h of a FOSA.\n• Distant population: headcounts > 5 km from a FOSA.\n• Zone prioritization: CHWp coverage × accessibility cross-analysis (health area level).\n\nOpacity independently adjustable for the thematic map and raster layer.`,
     action: { type: 'navigate', module: 'ciblage-asc' },
   },
   {
@@ -211,19 +224,6 @@ const TOUR_STEPS: TourStep[] = [
     action: { type: 'navigate', module: 'ciblage-asc' },
   },
   {
-    id: 'l3-layers',
-    target: '[data-tour="ciblage-layer-controls"]',
-    placement: 'right',
-    icon: <Layers className="w-5 h-5 text-[#7a5400]" />,
-    titleFr: 'Transparence & Populations non couvertes',
-    titleEn: 'Transparency & Uncovered Population Grid',
-    descFr:
-      `• Transparence des couches : réglez l'opacité des polygones thématiques pour révéler la couche ou le fond de carte sous-jacent.\n\n• Distribution pop. non couverte : affiche la répartition spatiale des populations situées à plus de 5 km de toute FOSA. La grille indique la densité en nombre d'habitants par pixel (1 pixel = 1 hectare).`,
-    descEn:
-      '• Layer transparency: adjust polygon opacity to reveal the underlying layer or basemap.\n\n• Uncovered pop. distribution: shows the spatial distribution of populations living more than 5 km from any health facility. The grid indicates density in inhabitants per pixel (1 pixel = 1 hectare).',
-    action: { type: 'navigate', module: 'ciblage-asc' },
-  },
-  {
     id: 'export',
     target: '[data-tour="export-btn"]',
     placement: 'bottom',
@@ -241,7 +241,7 @@ const TOUR_STEPS: TourStep[] = [
 /* ─────────────────────────────────────────────
    localStorage key
 ───────────────────────────────────────────── */
-const TOUR_STORAGE_KEY = 'sig_asc_tour_v1_completed';
+const TOUR_STORAGE_KEY = 'sig_asc_tour_v2_completed';
 
 /* ─────────────────────────────────────────────
    Helper: compute tooltip position
@@ -462,7 +462,7 @@ function WelcomeModal({ language, onLanguageChange, onStart, onSkip }: WelcomeMo
           <div className="flex gap-3 pt-2">
             <button
               onClick={onStart}
-              className="flex-1 flex items-center justify-center gap-2 bg-[#eeab14] hover:bg-[#c98d00] text-[#1c1507] text-sm font-semibold rounded-xl py-3 px-4 transition-colors shadow-lg shadow-[#eeab14]/25 cursor-pointer"
+              className="flex-1 flex items-center justify-center gap-2 bg-[#eeab14] hover:bg-[#005538] text-[#1c1507] text-sm font-semibold rounded-xl py-3 px-4 transition-colors shadow-lg shadow-[#eeab14]/25 cursor-pointer"
             >
               <Play className="w-4 h-4" />
               {fr ? 'Oui, faites-moi visiter' : 'Yes, show me around'}

@@ -41,10 +41,19 @@ export function GeospatialPage() {
   const [ciblageRasterOpacity, setCiblageRasterOpacity] = useState<number>(0.85);
   const [ciblageIsRasterVisible, setCiblageIsRasterVisible] = useState<boolean>(true);
 
-  const [coverageActiveMap, setCoverageActiveMap] = useState<CoverageMapType>('map-1');
+  const [coverageActiveMap, setCoverageActiveMap] = useState<CoverageMapType>('map-r1');
   const [coverageCategoryField, setCoverageCategoryField] = useState<string>(
     COVERAGE_CONFIG.FIELDS.EFF_TOT_A,
   );
+
+  // Les cartes d'accessibilité (map-s3, s4, prio) se lisent dans le module « Ciblage » mais s'affichent avec la carte de couverture.
+  const cartesAccessibilite: CoverageMapType[] = ['map-s3', 'map-s4', 'map-prio'];
+  const ciblageSeul = activeModule === 'ciblage-asc' && !cartesAccessibilite.includes(coverageActiveMap);
+  const changerModule = (module: ActiveModule) => {
+    if (module === 'ciblage-asc') setCoverageActiveMap('map-s3');
+    if (module === 'couverture-asc') setCoverageActiveMap('map-r1');
+    setActiveModule(module);
+  };
 
   const [coverageExportTrigger, setCoverageExportTrigger] = useState<number>(0);
   const [ciblageExportTrigger, setCiblageExportTrigger] = useState<number>(0);
@@ -65,7 +74,7 @@ export function GeospatialPage() {
     >
       <GuidedTour
         language={language}
-        onNavigate={(module) => setActiveModule(module)}
+        onNavigate={changerModule}
         onLanguageChange={(l) => void i18n.changeLanguage(l)}
       />
 
@@ -96,7 +105,7 @@ export function GeospatialPage() {
             data-tour="export-btn"
             icon={<PrinterOutlined />}
             onClick={() =>
-              activeModule === 'ciblage-asc'
+              ciblageSeul
                 ? setCiblageExportTrigger((n) => n + 1)
                 : setCoverageExportTrigger((n) => n + 1)
             }
@@ -109,7 +118,7 @@ export function GeospatialPage() {
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
         <Sidebar
           activeModule={activeModule}
-          setActiveModule={setActiveModule}
+          setActiveModule={changerModule}
           language={language}
           collapsed={sidebarCollapsed}
           setCollapsed={setSidebarCollapsed}
@@ -134,7 +143,7 @@ export function GeospatialPage() {
             sidebarCollapsed ? 'ml-16' : 'ml-72 sm:ml-80'
           } overflow-hidden relative`}
         >
-          {activeModule === 'ciblage-asc' && (
+          {ciblageSeul && (
             <CiblageAscMap
               language={language}
               level={spatialLevel}
@@ -152,7 +161,7 @@ export function GeospatialPage() {
               exportTrigger={ciblageExportTrigger}
             />
           )}
-          {activeModule === 'couverture-asc' && (
+          {!ciblageSeul && (
             <CouvertureAscMap
               language={language}
               level={spatialLevel}
@@ -164,6 +173,10 @@ export function GeospatialPage() {
               onActiveMapChange={setCoverageActiveMap}
               selectedCategoryField={coverageCategoryField}
               onSelectedCategoryFieldChange={setCoverageCategoryField}
+              thematicOpacity={ciblageThematicOpacity}
+              isThematicVisible={ciblageIsThematicVisible}
+              rasterOpacity={ciblageRasterOpacity}
+              isRasterVisible={ciblageIsRasterVisible}
             />
           )}
         </main>

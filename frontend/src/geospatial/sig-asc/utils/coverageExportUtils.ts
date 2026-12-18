@@ -13,14 +13,8 @@
  */
 
 import { type SubdivisionLevel, type CoverageMapType, type BasemapType } from '../types';
-import { 
-  COVERAGE_CONFIG, 
-  getPopulationForLevel, 
-  getFeatureNameForLevel,
-  type TerritorialFilter,
-  isFeatureInTerritorialFilter
-} from '../config/coverageConfig';
-import { type QuantileClass } from '../components/CouvertureAscMap';
+import { COVERAGE_CONFIG, getPopulationForLevel, getFeatureNameForLevel, getCoveredPercentForLevel, getPopIsolatedForLevel, getPriorityLevelForFeature, safeNumber, type TerritorialFilter, isFeatureInTerritorialFilter } from '../config/coverageConfig';
+import type { QuantileClass } from '../components/CouvertureAscMap';
 
 export interface ExportProgressCallback {
   (progressPercent: number, statusMessage: string): void;
@@ -393,7 +387,8 @@ async function fetchAndRenderBasemapTiles(
   mapFrameW: number,
   mapFrameH: number,
   toCanvasX: (px: number) => number,
-  toCanvasY: (py: number) => number
+  toCanvasY: (py: number) => number,
+  onTileProgress?: (pct: number, msg: string) => void
 ): Promise<void> {
   const z = getOptimalTileZoom(minLng, maxLng, mapFrameW);
   const n = Math.pow(2, z);
@@ -455,7 +450,20 @@ async function fetchAndRenderBasemapTiles(
     }
   }
 
-  const results = await Promise.all(promises);
+  let loadedTiles = 0;
+  const totalTiles = promises.length;
+  const results = await Promise.all(
+    promises.map((p) =>
+      p.then((r) => {
+        loadedTiles++;
+        onTileProgress?.(
+          Math.round((loadedTiles / totalTiles) * 100),
+          `Fond de carte : ${loadedTiles}/${totalTiles} tuiles`
+        );
+        return r;
+      })
+    )
+  );
 
   ctx.save();
   ctx.beginPath();
@@ -597,6 +605,8 @@ export async function exportSingleMapPng(options: {
   basemap?: BasemapType;
   orientation?: 'portrait' | 'landscape';
   onProgress?: ExportProgressCallback;
+  mapTitle?: string;
+  selectedPriorityFilter?: string | null;
 }): Promise<Blob> {
   const {
     activeMap,
@@ -609,6 +619,8 @@ export async function exportSingleMapPng(options: {
     basemap = 'hot',
     orientation = 'portrait',
     onProgress,
+    mapTitle: customMapTitle,
+    selectedPriorityFilter = null,
   } = options;
 
   onProgress?.(5, 'Initialisation du document A4 (300 DPI)...');
@@ -693,7 +705,10 @@ export async function exportSingleMapPng(options: {
       mapFrameW,
       mapFrameH,
       toCanvasX,
-      toCanvasY
+      toCanvasY,
+      (tilePct, tileMsg) => {
+        onProgress?.(30 + Math.round(tilePct * 0.22), tileMsg);
+      }
     );
   } catch (err) {
     console.warn("Impossible de charger les tuiles de fond de carte, export sans fond de carte:", err);
@@ -743,9 +758,22 @@ export async function exportSingleMapPng(options: {
     let fillAlpha = 0.78;
 
     if (activeMap === 'map-2a') {
-      const c = p[COVERAGE_CONFIG.FIELDS.CLASSE_CVG];
-      const def = c ? COVERAGE_CONFIG.NORMATIVE_CLASSES[c] : null;
-      fillColor = def ? def.color : (hatchPattern || '#94a3b8');
+      if (level === 'aires_sante') {
+        const c = p[COVERAGE_CONFIG.FIELDS.CLASSE_CVG];
+        const def = c ? COVERAGE_CONFIG.NORMATIVE_CLASSES[c] : null;
+        fillColor = def ? def.color : (hatchPattern || '#94a3b8');
+      } else {
+        const taux = safeNumber(p[COVERAGE_CONFIG.FIELDS.TAUX_COUVERTURE]);
+        if (taux === null) {
+          fillColor = hatchPattern || '#94a3b8';
+        } else {
+          let matched = COVERAGE_CONFIG.TAUX_CVG_CLASSES[COVERAGE_CONFIG.TAUX_CVG_CLASSES.length - 1].color;
+          for (const cls of COVERAGE_CONFIG.TAUX_CVG_CLASSES) {
+            if (taux <= cls.max && taux >= cls.min) { matched = cls.color; break; }
+          }
+          fillColor = matched;
+        }
+      }
       fillAlpha = 0.82;
     } else if (activeMap === 'map-2b') {
       const r = p[COVERAGE_CONFIG.FIELDS.RATIO_TOT];
@@ -753,14 +781,8 @@ export async function exportSingleMapPng(options: {
         let matched = COVERAGE_CONFIG.RATIO_TOT_PALETTE[COVERAGE_CONFIG.RATIO_TOT_PALETTE.length - 1];
         for (const cls of quantileBreaks) {
           if (cls.isLast) {
-            if (r >= cls.min) {
-              matched = cls.color;
-              break;
-            }
-          } else if (r <= cls.max) {
-            matched = cls.color;
-            break;
-          }
+            if (r >= cls.min) { matched = cls.color; break; }
+          } else if (r <= cls.max) { matched = cls.color; break; }
         }
         fillColor = matched;
         fillAlpha = 0.82;
@@ -772,7 +794,6 @@ export async function exportSingleMapPng(options: {
       const totA = p[COVERAGE_CONFIG.FIELDS.EFF_TOT_A];
       const totI = p[COVERAGE_CONFIG.FIELDS.EFF_TOT_I];
       const totalAsc = (totA || 0) + (totI || 0);
-
       if (pct === null || pct === undefined || isNaN(pct) || totA === null) {
         fillColor = hatchPattern || '#94a3b8';
       } else if (totalAsc < COVERAGE_CONFIG.MIN_TOTAL_ASC_FOR_PCT) {
@@ -780,16 +801,98 @@ export async function exportSingleMapPng(options: {
       } else {
         let matched = COVERAGE_CONFIG.PCT_INACT_CLASSES[COVERAGE_CONFIG.PCT_INACT_CLASSES.length - 1].color;
         for (const cls of COVERAGE_CONFIG.PCT_INACT_CLASSES) {
-          if (pct < cls.max) {
-            matched = cls.color;
-            break;
-          }
+          if (pct < cls.max) { matched = cls.color; break; }
         }
         fillColor = matched;
         fillAlpha = 0.82;
       }
+    } else if (activeMap === 'map-r1') {
+      const ascpCount = safeNumber(p[COVERAGE_CONFIG.FIELDS.EFF_ASCP_A]);
+      if (ascpCount === null) {
+        fillColor = hatchPattern || '#94a3b8';
+      } else if (level === 'aires_sante') {
+        if (ascpCount === 0) {
+          fillColor = '#dc2626';
+        } else {
+          const ratioAires = safeNumber(p[COVERAGE_CONFIG.FIELDS.RATIO_ASCP]);
+          if (ratioAires === null) {
+            fillColor = hatchPattern || '#94a3b8';
+          } else {
+            const categorie = String(p[COVERAGE_CONFIG.FIELDS.CATEGORIE_AS] ?? '').toLowerCase();
+            const threshold = categorie.includes('urbain') ? 2500 : 1000;
+            fillColor = ratioAires <= threshold ? '#16a34a' : '#f97316';
+          }
+        }
+      } else {
+        if (ascpCount === 0) {
+          fillColor = '#7f1d1d';
+        } else {
+          const ratioAscp = safeNumber(p[COVERAGE_CONFIG.FIELDS.RATIO_ASCP]);
+          if (ratioAscp === null) {
+            fillColor = hatchPattern || '#94a3b8';
+          } else {
+            let r1Color = COVERAGE_CONFIG.RATIO_ASCP_CLASSES[2].color;
+            if (ratioAscp <= 1000) r1Color = COVERAGE_CONFIG.RATIO_ASCP_CLASSES[0].color;
+            else if (ratioAscp <= 2500) r1Color = COVERAGE_CONFIG.RATIO_ASCP_CLASSES[1].color;
+            fillColor = r1Color;
+          }
+        }
+      }
+      fillAlpha = 0.85;
+    } else if (activeMap === 'map-r2') {
+      if (level === 'aires_sante') {
+        fillColor = hatchPattern || '#94a3b8';
+      } else {
+        const tauxR2 = safeNumber(p[COVERAGE_CONFIG.FIELDS.TAUX_COUVERTURE]);
+        if (tauxR2 === null) {
+          fillColor = hatchPattern || '#94a3b8';
+        } else {
+          const pctR2 = tauxR2 * 100;
+          if (pctR2 === 0) fillColor = '#dc2626';
+          else if (pctR2 < 25) fillColor = '#f97316';
+          else if (pctR2 < 50) fillColor = '#eab308';
+          else if (pctR2 < 75) fillColor = '#22c55e';
+          else fillColor = '#16a34a';
+        }
+      }
+      fillAlpha = 0.85;
+    } else if (activeMap === 'map-s3') {
+      const covPct = getCoveredPercentForLevel(level, p);
+      if (covPct === null) {
+        fillColor = hatchPattern || '#94a3b8';
+      } else {
+        let s3Color = COVERAGE_CONFIG.POP_COVERED_CLASSES[COVERAGE_CONFIG.POP_COVERED_CLASSES.length - 1].color;
+        for (const cls of COVERAGE_CONFIG.POP_COVERED_CLASSES) {
+          if (covPct < cls.max) { s3Color = cls.color; break; }
+        }
+        fillColor = s3Color;
+      }
+      fillAlpha = 0.85;
+    } else if (activeMap === 'map-s4') {
+      const popIso = getPopIsolatedForLevel(p);
+      fillColor = popIso === null ? (hatchPattern || '#94a3b8') : '#f5f3ff';
+      fillAlpha = popIso === null ? 0.85 : 0.75;
+    } else if (activeMap === 'map-prio') {
+      if (level !== 'aires_sante') {
+        fillColor = hatchPattern || '#94a3b8';
+        fillAlpha = 0.85;
+      } else {
+        const prioLevel = getPriorityLevelForFeature(p);
+        if (!prioLevel) {
+          fillColor = hatchPattern || '#94a3b8';
+        } else if (selectedPriorityFilter && prioLevel !== selectedPriorityFilter) {
+          fillColor = '#f1f5f9';
+          fillAlpha = 0.5;
+        } else if (prioLevel === 'conforme') {
+          fillColor = '#16a34a';
+        } else {
+          const prioDef = COVERAGE_CONFIG.PRIORITY_LEVELS.find((pl) => pl.id === prioLevel);
+          fillColor = prioDef?.color || '#94a3b8';
+        }
+        if (fillColor !== '#f1f5f9') fillAlpha = 0.85;
+      }
     } else {
-      // Cartes 1 et 3a : fond semi-transparent neutre pour faire ressortir le relief et les cercles
+      // Cartes 1 et 3a : fond neutre, les cercles proportionnels portent l'information
       fillColor = 'rgba(248, 250, 252, 0.45)';
       fillAlpha = 0.5;
     }
@@ -972,6 +1075,57 @@ export async function exportSingleMapPng(options: {
     const footerW = ctx.measureText('Surfaces proportionnelles (échelle racine carrée)').width;
     maxRequiredWidth = Math.max(maxRequiredWidth, 22 + footerW + 24);
     legendH = 76 + 24 + 3 * 46 + 26 + 16;
+  } else if (activeMap === 'map-r1') {
+    ctx.font = 'bold 14px monospace';
+    const r1SubW = ctx.measureText('Ratio habitants / ASCp :').width;
+    maxRequiredWidth = Math.max(maxRequiredWidth, 22 + r1SubW + 24);
+    ctx.font = 'bold 15px sans-serif';
+    COVERAGE_CONFIG.RATIO_ASCP_CLASSES.forEach((cls) => {
+      maxRequiredWidth = Math.max(maxRequiredWidth, 22 + swatchW + 16 + ctx.measureText(cls.label).width + 24);
+    });
+    maxRequiredWidth = Math.max(maxRequiredWidth, 22 + swatchW + 16 + ctx.measureText('Données non disponibles').width + 24);
+    legendH = 76 + 24 + (COVERAGE_CONFIG.RATIO_ASCP_CLASSES.length + 1) * 34 + 16;
+  } else if (activeMap === 'map-r2') {
+    ctx.font = 'bold 15px sans-serif';
+    COVERAGE_CONFIG.AIRES_COUVERTES_CLASSES.forEach((cls) => {
+      maxRequiredWidth = Math.max(maxRequiredWidth, 22 + swatchW + 16 + ctx.measureText(cls.label).width + 24);
+    });
+    maxRequiredWidth = Math.max(maxRequiredWidth, 22 + swatchW + 16 + ctx.measureText('Données non disponibles').width + 24);
+    legendH = 76 + (COVERAGE_CONFIG.AIRES_COUVERTES_CLASSES.length + 1) * 34 + 16;
+  } else if (activeMap === 'map-s3') {
+    ctx.font = 'bold 14px monospace';
+    maxRequiredWidth = Math.max(maxRequiredWidth, 22 + ctx.measureText('Pop. accessible (≤ 1h de marche) :').width + 24);
+    ctx.font = 'bold 15px sans-serif';
+    COVERAGE_CONFIG.POP_COVERED_CLASSES.forEach((cls) => {
+      maxRequiredWidth = Math.max(maxRequiredWidth, 22 + swatchW + 16 + ctx.measureText(cls.label).width + 24);
+    });
+    maxRequiredWidth = Math.max(maxRequiredWidth, 22 + swatchW + 16 + ctx.measureText('Données non disponibles').width + 24);
+    legendH = 76 + 24 + (COVERAGE_CONFIG.POP_COVERED_CLASSES.length + 1) * 34 + 16;
+  } else if (activeMap === 'map-s4') {
+    ctx.font = 'bold 14px monospace';
+    maxRequiredWidth = Math.max(maxRequiredWidth, 22 + ctx.measureText('Population éloignée des FOSA (effectif) :').width + 24);
+    ctx.font = 'bold 15px monospace';
+    const s4Vals = [1, 0.5, 0.1].map((r) => {
+      let s4Max = 0;
+      filteredFeatures.forEach((f) => { const v = getPopIsolatedForLevel(f.properties || {}); if (v !== null && v > s4Max) s4Max = v; });
+      return Math.round((s4Max || 1000) * r);
+    });
+    s4Vals.forEach((val, i) => {
+      const lbl = ['Maximum observé', 'Médiane (50 %)', 'Référence (10 %)'][i];
+      maxRequiredWidth = Math.max(maxRequiredWidth, 85 + ctx.measureText(`${val.toLocaleString('fr-FR')} hab.`).width + 12 + ctx.measureText(`(${lbl})`).width + 24);
+    });
+    legendH = 76 + 24 + 3 * 46 + 26 + 16;
+  } else if (activeMap === 'map-prio') {
+    ctx.font = 'bold 15px sans-serif';
+    const prioItems = selectedPriorityFilter
+      ? COVERAGE_CONFIG.PRIORITY_LEVELS.filter((pl) => pl.id === selectedPriorityFilter)
+      : COVERAGE_CONFIG.PRIORITY_LEVELS;
+    prioItems.forEach((pl) => {
+      maxRequiredWidth = Math.max(maxRequiredWidth, 22 + swatchW + 16 + ctx.measureText(pl.label).width + 24);
+    });
+    maxRequiredWidth = Math.max(maxRequiredWidth, 22 + swatchW + 16 + ctx.measureText('Données non disponibles').width + 24);
+    const extraRow = selectedPriorityFilter ? 1 : 0;
+    legendH = 76 + (prioItems.length + 1 + extraRow) * 34 + 16;
   }
   ctx.restore();
 
@@ -991,12 +1145,12 @@ export async function exportSingleMapPng(options: {
   ctx.stroke();
 
   // En-tête de légende
-  ctx.fillStyle = '#7a5400';
+  ctx.fillStyle = '#b45309';
   ctx.font = 'bold 20px sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('LÉGENDE OFFICIELLE', legX + 22, legY + 36);
 
-  ctx.strokeStyle = '#eeab14';
+  ctx.strokeStyle = '#b45309';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(legX + 22, legY + 46);
@@ -1123,6 +1277,142 @@ export async function exportSingleMapPng(options: {
     ctx.fillStyle = '#64748b';
     ctx.font = 'italic 13px sans-serif';
     ctx.fillText('Surfaces proportionnelles (échelle racine carrée)', legX + 22, itemY);
+  } else if (activeMap === 'map-r1') {
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText('Ratio habitants / ASCp :', legX + 22, itemY - 6);
+    itemY += 24;
+
+    COVERAGE_CONFIG.RATIO_ASCP_CLASSES.forEach((cls) => {
+      ctx.fillStyle = cls.color;
+      ctx.fillRect(legX + 22, itemY - 16, swatchW, swatchH);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(legX + 22, itemY - 16, swatchW, swatchH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(cls.label, textX, itemY);
+      itemY += 34;
+    });
+
+    ctx.fillStyle = hatchPattern || '#94a3b8';
+    ctx.fillRect(legX + 22, itemY - 16, swatchW, swatchH);
+    ctx.strokeRect(legX + 22, itemY - 16, swatchW, swatchH);
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('Données non disponibles', textX, itemY);
+  } else if (activeMap === 'map-r2') {
+    COVERAGE_CONFIG.AIRES_COUVERTES_CLASSES.forEach((cls) => {
+      ctx.fillStyle = cls.color;
+      ctx.fillRect(legX + 22, itemY - 16, swatchW, swatchH);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(legX + 22, itemY - 16, swatchW, swatchH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(cls.label, textX, itemY);
+      itemY += 34;
+    });
+
+    ctx.fillStyle = hatchPattern || '#94a3b8';
+    ctx.fillRect(legX + 22, itemY - 16, swatchW, swatchH);
+    ctx.strokeRect(legX + 22, itemY - 16, swatchW, swatchH);
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('Données non disponibles', textX, itemY);
+  } else if (activeMap === 'map-s3') {
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText('Pop. accessible (≤ 1h de marche) :', legX + 22, itemY - 6);
+    itemY += 24;
+
+    COVERAGE_CONFIG.POP_COVERED_CLASSES.forEach((cls) => {
+      ctx.fillStyle = cls.color;
+      ctx.fillRect(legX + 22, itemY - 16, swatchW, swatchH);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(legX + 22, itemY - 16, swatchW, swatchH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(cls.label, textX, itemY);
+      itemY += 34;
+    });
+
+    ctx.fillStyle = hatchPattern || '#94a3b8';
+    ctx.fillRect(legX + 22, itemY - 16, swatchW, swatchH);
+    ctx.strokeRect(legX + 22, itemY - 16, swatchW, swatchH);
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('Données non disponibles', textX, itemY);
+  } else if (activeMap === 'map-s4') {
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText('Population éloignée des FOSA (effectif) :', legX + 22, itemY - 6);
+    itemY += 24;
+
+    let s4Max = 0;
+    filteredFeatures.forEach((f) => { const v = getPopIsolatedForLevel(f.properties || {}); if (v !== null && v > s4Max) s4Max = v; });
+    const s4Refs = [s4Max, Math.round(s4Max * 0.5), Math.round(s4Max * 0.1)];
+    const s4Labels = ['Maximum observé', 'Médiane (50 %)', 'Référence (10 %)'];
+
+    s4Refs.forEach((val, idx) => {
+      const r = Math.max(5, Math.sqrt(val / (s4Max || 1)) * 36);
+      ctx.beginPath();
+      ctx.arc(legX + 38, itemY, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.globalAlpha = 0.78;
+      ctx.fill();
+      ctx.globalAlpha = 1.0;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 15px monospace';
+      const valStr = `${val.toLocaleString('fr-FR')} hab.`;
+      ctx.fillText(valStr, legX + 85, itemY + 5);
+      const valStrW = ctx.measureText(valStr).width;
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '13px sans-serif';
+      ctx.fillText(`(${s4Labels[idx]})`, legX + 85 + valStrW + 12, itemY + 5);
+
+      itemY += 46;
+    });
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'italic 13px sans-serif';
+    ctx.fillText('Surfaces proportionnelles (échelle racine carrée)', legX + 22, itemY);
+  } else if (activeMap === 'map-prio') {
+    const prioItems = selectedPriorityFilter
+      ? COVERAGE_CONFIG.PRIORITY_LEVELS.filter((pl) => pl.id === selectedPriorityFilter)
+      : COVERAGE_CONFIG.PRIORITY_LEVELS;
+
+    if (selectedPriorityFilter) {
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText('Filtre actif — priorité affichée :', legX + 22, itemY - 6);
+      itemY += 24;
+    }
+
+    prioItems.forEach((pl) => {
+      ctx.fillStyle = pl.color;
+      ctx.fillRect(legX + 22, itemY - 16, swatchW, swatchH);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(legX + 22, itemY - 16, swatchW, swatchH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(pl.label, textX, itemY);
+      itemY += 34;
+    });
+
+    ctx.fillStyle = hatchPattern || '#94a3b8';
+    ctx.fillRect(legX + 22, itemY - 16, swatchW, swatchH);
+    ctx.strokeRect(legX + 22, itemY - 16, swatchW, swatchH);
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('Données non disponibles', textX, itemY);
   }
 
   ctx.restore();
@@ -1131,7 +1421,7 @@ export async function exportSingleMapPng(options: {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.font = 'bold 24px sans-serif';
-  ctx.fillStyle = '#7a5400';
+  ctx.fillStyle = '#b45309';
   ctx.fillText('RÉPUBLIQUE DU CAMEROUN • MINISTÈRE DE LA SANTÉ PUBLIQUE', canvasWidth / 2, 75);
 
   ctx.font = 'bold 17px monospace';
@@ -1169,7 +1459,24 @@ export async function exportSingleMapPng(options: {
   } else if (activeMap === 'map-3b') {
     mapTitle = 'Part d\'Agents de Santé Communautaire inactifs (%)';
     mapSubtitle = `Découpage : ${levelName} • Territoire : ${territoryStr} • Seuils fixes d\'inactivité • Fond de carte : ${basemap.toUpperCase()}`;
+  } else if (activeMap === 'map-r1') {
+    mapTitle = 'Habitants par Agent de Santé Communautaire Polyvalent (ASCp)';
+    mapSubtitle = `Découpage : ${levelName} • Territoire : ${territoryStr} • Classes milieu-sensibles`;
+  } else if (activeMap === 'map-r2') {
+    mapTitle = "Part d'aires de santé bien couvertes en ASCp";
+    mapSubtitle = `Découpage : ${levelName} • Territoire : ${territoryStr} • Niveaux agrégés uniquement`;
+  } else if (activeMap === 'map-s3') {
+    mapTitle = 'Accessibilité géographique aux FOSA (≤ 1h de marche)';
+    mapSubtitle = `Découpage : ${levelName} • Territoire : ${territoryStr} • Source : AccessMod • Fond de carte : ${basemap.toUpperCase()}`;
+  } else if (activeMap === 'map-s4') {
+    mapTitle = 'Population éloignée des FOSA (> 1h de marche)';
+    mapSubtitle = `Découpage : ${levelName} • Territoire : ${territoryStr} • Source : AccessMod • Fond de carte : ${basemap.toUpperCase()}`;
+  } else if (activeMap === 'map-prio') {
+    mapTitle = 'Priorisation des zones pour le déploiement de nouveaux ASC';
+    mapSubtitle = `Découpage : ${levelName} • Territoire : ${territoryStr} • Accessibilité × Couverture • Source : AccessMod`;
   }
+
+  if (customMapTitle) mapTitle = customMapTitle;
 
   ctx.font = 'bold 36px sans-serif';
   ctx.fillStyle = '#0f172a';
@@ -1179,7 +1486,7 @@ export async function exportSingleMapPng(options: {
   ctx.fillStyle = '#334155';
   ctx.fillText(mapSubtitle, canvasWidth / 2, 220);
 
-  ctx.strokeStyle = '#eeab14';
+  ctx.strokeStyle = '#b45309';
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(marginX, 255);
@@ -1310,7 +1617,7 @@ export async function exportSmallMultiplesPng(options: {
   // En-tête principal
   ctx.save();
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#7a5400';
+  ctx.fillStyle = '#b45309';
   ctx.font = 'bold 24px sans-serif';
   ctx.fillText('RÉPUBLIQUE DU CAMEROUN • MINISTÈRE DE LA SANTÉ PUBLIQUE • DOSTS', canvasWidth / 2, 70);
 
@@ -1332,7 +1639,7 @@ export async function exportSmallMultiplesPng(options: {
   ctx.fillStyle = '#475569';
   ctx.fillText(`Découpage : ${levelName} • Territoire : ${territoryStr} • Fond de carte : ${basemap.toUpperCase()} • Échelle commune`, canvasWidth / 2, 195);
 
-  ctx.strokeStyle = '#eeab14';
+  ctx.strokeStyle = '#b45309';
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(marginX, 230);
@@ -1670,7 +1977,7 @@ export async function exportCiblageAscMapPng(options: {
   ctx.strokeRect(mapFrameX, mapFrameY, mapFrameW, mapFrameH);
 
   const getColorForPct = (pct: number): string => {
-    if (pct >= 90) return '#2a7b41';
+    if (pct >= 90) return '#b45309';
     if (pct >= 80) return '#22c55e';
     if (pct >= 65) return '#eab308';
     if (pct >= 50) return '#f97316';
@@ -1729,7 +2036,7 @@ export async function exportCiblageAscMapPng(options: {
   await new Promise((r) => setTimeout(r, 20));
 
   const legendClasses = [
-    { color: '#2a7b41', label: language === 'fr' ? '≥ 90 % — Excellente couverture' : '≥ 90% — Excellent coverage' },
+    { color: '#b45309', label: language === 'fr' ? '≥ 90 % — Excellente couverture' : '≥ 90% — Excellent coverage' },
     { color: '#22c55e', label: language === 'fr' ? '80–89 % — Cible SND30 atteinte' : '80–89% — SND30 target met' },
     { color: '#eab308', label: language === 'fr' ? '65–79 % — Déficit modéré' : '65–79% — Moderate gap' },
     { color: '#f97316', label: language === 'fr' ? '50–64 % — Déficit élevé' : '50–64% — High deficit' },
@@ -1762,11 +2069,11 @@ export async function exportCiblageAscMapPng(options: {
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#7a5400';
+  ctx.fillStyle = '#b45309';
   ctx.font = 'bold 20px sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(language === 'fr' ? 'LÉGENDE OFFICIELLE' : 'OFFICIAL LEGEND', legX + 22, legY + 36);
-  ctx.strokeStyle = '#eeab14';
+  ctx.strokeStyle = '#b45309';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(legX + 22, legY + 46);
@@ -1802,7 +2109,7 @@ export async function exportCiblageAscMapPng(options: {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.font = 'bold 24px sans-serif';
-  ctx.fillStyle = '#7a5400';
+  ctx.fillStyle = '#b45309';
   ctx.fillText(
     language === 'fr'
       ? 'RÉPUBLIQUE DU CAMEROUN • MINISTÈRE DE LA SANTÉ PUBLIQUE'
@@ -1831,7 +2138,7 @@ export async function exportCiblageAscMapPng(options: {
     `${language === 'fr' ? 'Découpage' : 'Level'} : ${levelName[level]} • ${language === 'fr' ? 'Territoire' : 'Territory'} : ${territoryStr} • ${language === 'fr' ? 'Fond' : 'Basemap'} : ${basemap.toUpperCase()}`,
     canvasWidth / 2, 220
   );
-  ctx.strokeStyle = '#eeab14';
+  ctx.strokeStyle = '#b45309';
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(marginX, 255);
@@ -1905,8 +2212,8 @@ export function exportCoverageCsv(options: {
     'ASC polyvalents (ASCp)',
     'ACCRA',
     'APS',
-    'Pères éducateurs',
-    'Mères navigatrices',
+    'Pairs Éducateurs',
+    'Mères Mentors',
     'Relais Communautaires',
     'Autre',
     'ASC inactifs',

@@ -157,6 +157,18 @@ describe('remplissage des couches', () => {
       Categorie_AS: 'Rurale',
       popTotal: 5000,
     }),
+    // Aire dont le registre ne porte que des agents non recensés : documentée, sans ASCp actif.
+    feature({
+      Code_AS: '01AAA04',
+      Nom_AS: 'Non recensés',
+      District_S: 'Akonolinga',
+      Code_DS: 'AKO',
+      Nom_Dept: 'Nyong et Mfoumou',
+      Nom_Arrond: 'Akonolinga',
+      Nom_Region: 'Centre',
+      Categorie_AS: 'Rurale',
+      popTotal: 1000,
+    }),
   );
   // Le référentiel du LMASC nomme la seconde aire autrement que la couche : le code fait le lien.
   const referentiel: Referentiel = {
@@ -165,6 +177,7 @@ describe('remplissage des couches', () => {
       ['01AAA01', { aire: 'Abem', district: 'Akonolinga' }],
       ['01AAA02', { aire: 'Nouveau nom', district: 'Akonolinga' }],
       ['01AAA03', { aire: 'Sans fiche', district: 'Akonolinga' }],
+      ['01AAA04', { aire: 'Non recensés', district: 'Akonolinga' }],
     ]),
   };
   const lignes = [
@@ -172,6 +185,8 @@ describe('remplissage des couches', () => {
     ligne('Centre', 'Akonolinga', 'Nouveau nom', 1, 1, 1, 2),
     // Aire inconnue de la couche : ses fiches ne rejoignent aucun total.
     ligne('Centre', 'Akonolinga', 'Aire nouvelle', 4),
+    // Que des agents non recensés : l'aire est documentée (comme dans la base du Dr Wasnyo), sans ASCp actif.
+    ligne('Centre', 'Akonolinga', 'Non recensés', 0, 0, 0, 3),
   ];
 
   it('classe chaque aire selon sa norme et distingue les aires sans fiche', () => {
@@ -182,7 +197,7 @@ describe('remplissage des couches', () => {
       lignes,
       referentiel,
     );
-    expect(c.features.map((f) => f.properties.EFF_TOT_A)).toEqual([2, 1, 0]);
+    expect(c.features.map((f) => f.properties.EFF_TOT_A)).toEqual([2, 1, 0, 0]);
     expect(c.features[0].properties).toMatchObject({
       RATIO_ASCP: 1000,
       CLASSE_CVG: 'couverte',
@@ -198,7 +213,13 @@ describe('remplissage des couches', () => {
       CLASSE_CVG: 'donnee_manquante',
       RATIO_ASCP: null,
     });
-    expect(localisation).toEqual({ fiches: 10, rattachees: 6 });
+    expect(c.features[3].properties).toMatchObject({
+      CLASSE_CVG: 'aucun_ascp_actif',
+      RATIO_ASCP: 0,
+      EFF_ASCP_NR: 3,
+      EFF_ASCP_ANR: 3,
+    });
+    expect(localisation).toEqual({ fiches: 13, rattachees: 9 });
   });
 
   it('additionne les aires documentées à chaque niveau, avec taux de couverture et aires non résolues', () => {
@@ -208,13 +229,13 @@ describe('remplissage des couches', () => {
       EFF_TOT_A: 3,
       EFF_ASCP_A: 3,
       EFF_TOT_I: 1,
-      POP_TOT: 4400,
-      NB_AIRES: 3,
+      POP_TOT: 5400,
+      NB_AIRES: 4,
       NB_AIRES_NON_RESOLUES: 1,
       NB_AIRES_COUVERTES: 2,
-      TAUX_COUVERTURE: 1,
+      TAUX_COUVERTURE: 2 / 3,
     });
-    // 4 400 habitants pour 3 ASCp : 1 467 hab./ASCp, au-dessus de la norme rurale.
+    // 5 400 habitants pour 3 ASCp : 1 800 hab./ASCp, au-dessus de la norme rurale.
     expect(r.couche.features[0].properties.CLASSE_CVG).toBe('sous_couverte');
 
     const districts = couche(
@@ -240,7 +261,7 @@ describe('remplissage des couches', () => {
         lignes,
         referentiel,
       ).couche.features[0].properties.NB_AIRES,
-    ).toBe(3);
+    ).toBe(4);
   });
 
   it('ne donne pas à un district récent les agents du district dont il reprend le code', () => {

@@ -113,7 +113,10 @@ export class GeospatialService {
    * l'utilisateur, fusionnées et agents retirés exclus. Actifs et à remplacer
    * (inactifs, décédés) des seuls agents recensés ; les agents des listes des
    * programmes pas encore recensés ne comptent que dans les ASCp « non
-   * recensés » (EFF_ASCP_NR). Par catégorie, les actifs seulement (carte 1).
+   * recensés » (EFF_ASCP_NR). `fiches` compte tous les agents non retirés : une aire
+   * est documentée si elle en porte au moins un, recensé ou non — c'est ce que
+   * donne la base du Dr Wasnyo (51 aires qui n'ont que des non recensés y sont
+   * « aucun_ascp_actif »). Par catégorie, les actifs seulement (carte 1).
    */
   private async effectifs(
     utilisateur: AuthenticatedUser,

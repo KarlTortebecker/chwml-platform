@@ -31,7 +31,7 @@ export interface Effectifs {
   autres: number;
   /** ASCp déclarés par les programmes mais pas encore recensés individuellement (EFF_ASCP_NR). */
   ascpNonRecenses: number;
-  /** Fiches de l'adresse hors agents retirés : sans fiche, l'aire n'est « pas documentée » (donnee_manquante). */
+  /** Agents de l'adresse hors retirés, recensés ou non : sans aucun, l'aire n'est « pas documentée » (donnee_manquante). */
   fiches: number;
 }
 
@@ -198,9 +198,9 @@ const cleAire = (district: unknown, aire: unknown) =>
   `${cleTerritoire(district)}|${cleTerritoire(aire)}`;
 
 export interface Localisation {
-  /** Fiches prises en compte (périmètre et filtres appliqués, agents retirés exclus). */
+  /** Agents pris en compte (périmètre et filtres appliqués, agents retirés exclus). */
   fiches: number;
-  /** Fiches rattachées à une aire de la couche des aires de santé. */
+  /** Agents rattachés à une aire de la couche des aires de santé. */
   rattachees: number;
 }
 

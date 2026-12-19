@@ -42,7 +42,7 @@ PRENOMS_M = ('Paul Pierre Jean Joseph Emmanuel Samuel Daniel Martin Alain Serge 
 
 aires = json.load(open(os.path.join(RACINE, 'frontend', 'public', 'geo', 'aires-sante.geojson'), encoding='utf-8'))['features']
 LIEUX = [f['properties'] for f in aires]
-CATEGORIES = [('ASCp', 55), ('ACCRA', 15), ('APS', 10), ('Relais communautaire', 10), ('Mère navigatrice', 5), ('Père éducateur', 5)]
+CATEGORIES = [('ASCp', 55), ('ACCRA', 15), ('APS', 10), ('Relais communautaire', 10), ('Mère mentor', 5), ('Pair éducateur', 5)]
 STATUTS = [('Actif', 90), ('Inactif', 9), ('Décédé', 1)]
 ANGLAIS = {'Nord-Ouest': 'North West', 'Sud-Ouest': 'South West'}
 

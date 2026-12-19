@@ -6,6 +6,7 @@ import {
   analyserLigne,
   cleIdentite,
   lireDate,
+  CATEGORIES,
   normaliser,
   reconnaitreColonnes,
 } from './import-ascp.format';
@@ -850,5 +851,16 @@ describe('montant mensuel', () => {
     ['100.000,50', 100000.5],
   ])('lit « %s »', (brut, attendu) => {
     expect(lireMontant(brut)).toBe(attendu);
+  });
+});
+
+describe('intitulés de catégorie', () => {
+  it.each([
+    ['Pair éducateur', 'PERE_EDUCATEUR'],
+    ['Père éducateur', 'PERE_EDUCATEUR'],
+    ['Mères mentors', 'MERE_NAVIGATEUR'],
+    ['Mère navigatrice', 'MERE_NAVIGATEUR'],
+  ])('« %s » → %s', (intitule, attendue) => {
+    expect(CATEGORIES[normaliser(intitule)]).toBe(attendue);
   });
 });

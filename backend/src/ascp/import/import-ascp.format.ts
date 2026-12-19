@@ -509,8 +509,13 @@ export const CATEGORIES: Record<string, TypeCategorieAscp> = {
   asc: TypeCategorieAscp.ASCP,
   accra: TypeCategorieAscp.ACCRA,
   aps: TypeCategorieAscp.APS,
+  'pair educateur': TypeCategorieAscp.PERE_EDUCATEUR,
+  'pairs educateurs': TypeCategorieAscp.PERE_EDUCATEUR,
+  // anciens intitulés, encore présents dans les fichiers en circulation
   'pere educateur': TypeCategorieAscp.PERE_EDUCATEUR,
   'peres educateurs': TypeCategorieAscp.PERE_EDUCATEUR,
+  'mere mentor': TypeCategorieAscp.MERE_NAVIGATEUR,
+  'meres mentors': TypeCategorieAscp.MERE_NAVIGATEUR,
   'mere navigatrice': TypeCategorieAscp.MERE_NAVIGATEUR,
   'mere navigateur': TypeCategorieAscp.MERE_NAVIGATEUR,
   'meres navigatrices': TypeCategorieAscp.MERE_NAVIGATEUR,

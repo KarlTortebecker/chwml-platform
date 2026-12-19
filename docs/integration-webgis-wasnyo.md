@@ -84,3 +84,5 @@ Livraison alignée sur son rapport analytique du 16/12 : cinq cartes de plus, de
 **Contrôle** (base de développement, 38 576 fiches) contre ses couches du 13/12 : effectif d'ASCp identique pour 1 703 aires sur 1 806 ; classe identique pour 1 841 des 1 922 aires ; ASCp des régions 8 259 chez nous, 8 179 chez lui (+1 %). Écarts à attendre : la base de développement porte 182 fiches de listes qu'il n'a pas, et son rapprochement par noms diffère du nôtre par codes.
 
 **Points ouverts** : 33 arrondissements de sa couche ne se rattachent à aucune aire par leur nom (et les districts Gawar et Tourou, qui n'ont pas d'aire sous ce nom) : ils restent vides ; la couche des aires date de 2024 (1 922 aires) ; `Classification` (Rural / Semi-Urbain / Urbain) est remplacée par `Categorie_AS` pour la norme.
+
+**19/12 :** libellés du registre alignés sur ceux du SIG-ASC et du rapport : « Pair éducateur » (`PERE_EDUCATEUR`) et « Mère mentor » (`MERE_NAVIGATEUR`) ; les codes ne changent pas et l'import lit toujours les anciens intitulés.
